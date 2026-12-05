@@ -15,7 +15,7 @@ import Sheet from "../components/Sheet";
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 export default function NamesScreen({ navigation }) {
-  const { colors, night, now } = useApp();
+  const { duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
@@ -32,27 +32,27 @@ export default function NamesScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title="99 Names of Allah" sub="Al-Asma ul-Husna" arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: -22 }}>
-          <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`Name of the day: ${today.name}, ${today.meaning}`} style={[styles.today, { backgroundColor: night ? "#123A31" : "#0F3D33" }]}>
+          <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`Name of the day: ${today.name}, ${today.meaning}`} style={[styles.today, { backgroundColor: colors.hero }]}>
             <Text style={styles.todayOver}>Name of the day · {today.n} of 99</Text>
             <Text style={styles.todayAr}>{today.arabic}</Text>
             <Text style={styles.todayName}>{today.name}</Text>
-            <Text style={styles.todayMeaning}>{today.meaning}</Text>
+            <Text style={[styles.todayMeaning, { color: colors.heroSub }]}>{today.meaning}</Text>
           </PressableScale>
 
           <Text style={[styles.lead, { color: colors.sub }]}>
             The Prophet ﷺ said: Allah has ninety-nine names; whoever learns them by heart will enter Paradise. (Bukhari, Muslim)
           </Text>
 
-          <View style={[styles.grid, { gap }]}>
+          <View style={[styles.grid, { gap }]} accessibilityLabel="Names, read from right to left">
             {NAMES.map((n) => (
               <Animated.View key={n.n} entering={n.n < 16 ? FadeIn.delay(n.n * 25) : undefined}>
                 <PressableScale
                   onPress={() => setOpen(n)}
                   accessibilityLabel={`${n.n}. ${n.name}, ${n.meaning}`}
-                  style={[styles.cell, { width: cellW, backgroundColor: colors.card, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
+                  style={[styles.cell, { width: cellW, backgroundColor: colors.tile, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
                 >
                   <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
-                  <Text style={[styles.cellAr, { color: night ? gold.bright : "#0F3D33" }]} numberOfLines={1} adjustsFontSizeToFit>{n.arabic}</Text>
+                  <Text style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} adjustsFontSizeToFit>{n.arabic}</Text>
                   <Text style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>{n.name}</Text>
                   <Text style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={2}>{n.meaning}</Text>
                 </PressableScale>
@@ -70,12 +70,12 @@ export default function NamesScreen({ navigation }) {
             <Text style={styles.detailCall}>
               Call on Allah by this name in your duas: “Ya {open.name.replace(/^(Al|Ar|As|Ash|At|Ad|Az|An)-/, "")}”.
             </Text>
-            <View style={styles.navRow}>
+            <View style={[styles.navRow, { flexDirection: "row-reverse" }]}>
               <PressableScale onPress={() => setOpen(NAMES[(open.n - 2 + 99) % 99])} style={styles.navBtn} accessibilityLabel="Previous name">
-                <Text style={styles.navText}>‹ Previous</Text>
+                <Text style={styles.navText}>Previous ›</Text>
               </PressableScale>
               <PressableScale onPress={() => setOpen(NAMES[open.n % 99])} style={[styles.navBtn, styles.navNext]} accessibilityLabel="Next name">
-                <Text style={[styles.navText, { color: "#0B2230" }]}>Next ›</Text>
+                <Text style={[styles.navText, { color: "#0B2230" }]}>‹ Next</Text>
               </PressableScale>
             </View>
           </View>
@@ -93,8 +93,8 @@ const styles = StyleSheet.create({
   todayName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   todayMeaning: { fontFamily: fonts.bodyMedium, fontSize: 14, color: "#CFE0D8", textAlign: "center" },
   lead: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center", paddingHorizontal: 8 },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
-  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", minHeight: 132 },
+  grid: { flexDirection: "row-reverse", flexWrap: "wrap" },
+  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 146 },
   num: { fontFamily: fonts.quran, fontSize: 13, lineHeight: 22 },
   cellAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44 },
   cellName: { fontFamily: fonts.bodyBold, fontSize: 12.5 },

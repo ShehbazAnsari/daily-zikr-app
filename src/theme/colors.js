@@ -96,6 +96,24 @@ export const motherPalettes = {
   },
 };
 
+// Duas section: twilight plum with gold, lavender by day
+export const duasPalettes = {
+  day: {
+    bg: "#F6F1F7", band: "#3A2152", card: "#FFFDFE", cardBorder: "#E3D2EA",
+    ink: "#3A2152", sub: "#6E6178", goldText: "#8A6A2B", track: "#EDE3F1", rule: "#E3D2EA",
+    pattern: "#9B7BB5", patternOpacity: 0.2, nav: "#3A2152", navIdle: "#C8B4D6",
+    hero: "#3A2152", heroSub: "#DCCDE8", accent: "#5B3A78", arabic: "#4A2A66",
+    iconBg: "#F1E7F5", iconInk: "#6E4A8E", tile: "#F9F4FB",
+  },
+  night: {
+    bg: "#130E1A", band: "#1F1430", card: "#1F1729", cardBorder: "#3D2E52",
+    ink: "#F1E9F5", sub: "#B8A9C6", goldText: "#D8B866", track: "#2C2140", rule: "#3D2E52",
+    pattern: "#C9A24D", patternOpacity: 0.14, nav: "#1F1729", navIdle: "#A893BC",
+    hero: "#2A1C3E", heroSub: "#CDBEDC", accent: "#5B3E7C", arabic: "#E9C877",
+    iconBg: "#2E2242", iconInk: "#E9C877", tile: "#1F1729",
+  },
+};
+
 // Tasbeeh: always a night-sky theme; night mode only deepens it
 export const tasbeehPalettes = {
   day: { skyTop: "#14344A", skyBottom: "#081822", button: "#12324A", nav: "#0F2C3E" },

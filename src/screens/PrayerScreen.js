@@ -18,7 +18,7 @@ import { Spinner } from "../components/Loader";
 import { PinIcon } from "../components/Icons";
 
 export default function PrayerScreen({ navigation }) {
-  const { state, update, colors, night, now } = useApp();
+  const { state, update, duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 600);
@@ -97,13 +97,13 @@ export default function PrayerScreen({ navigation }) {
             </View>
           ) : (
             <>
-              <View style={[styles.next, { backgroundColor: night ? "#123A31" : "#0F3D33" }]}>
+              <View style={[styles.next, { backgroundColor: colors.hero }]}>
                 <Text style={styles.over}>Next prayer</Text>
                 <View style={styles.nextRow}>
                   <Text style={styles.nextName}>{status.next.label}</Text>
                   <Text style={styles.nextAr}>{status.next.arabic}</Text>
                 </View>
-                <Text style={styles.nextTime}>{fmtTime(status.next.time)} · in {fmtLeft(status.minutesLeft)}</Text>
+                <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · in {fmtLeft(status.minutesLeft)}</Text>
               </View>
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 6 }]}>
@@ -119,7 +119,7 @@ export default function PrayerScreen({ navigation }) {
                         </Text>
                       </View>
                       <Text style={[styles.rowAr, { color: colors.goldText }]}>{t.arabic}</Text>
-                      <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : "#0F3D33" }]}>{fmtTime(t.time)}</Text>
+                      <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : colors.accent }]}>{fmtTime(t.time)}</Text>
                     </View>
                   );
                 })}
@@ -127,7 +127,7 @@ export default function PrayerScreen({ navigation }) {
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, alignItems: "center" }]}>
                 <Text style={[styles.h, { color: colors.ink, alignSelf: "flex-start" }]}>Qibla</Text>
-                <Compass bearing={qibla} heading={heading} night={night} ink={colors.ink} />
+                <Compass bearing={qibla} heading={heading} night={night} ink={colors.ink} face={colors.tile} ring={colors.rule} />
                 <Text style={[styles.qiblaDeg, { color: colors.ink }]}>
                   {Math.round(qibla)}° from North ({compassName(qibla)})
                 </Text>
@@ -150,7 +150,7 @@ export default function PrayerScreen({ navigation }) {
                       accessibilityRole="radio"
                       accessibilityState={{ checked: p.asr === k }}
                       onPress={() => update((s) => ({ ...s, prayer: { ...s.prayer, asr: k } }))}
-                      style={[styles.segBtn, p.asr === k && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+                      style={[styles.segBtn, p.asr === k && { backgroundColor: colors.accent }]}
                     >
                       <Text style={[styles.segText, { color: p.asr === k ? "#F2E3B8" : colors.sub }]}>{label}</Text>
                     </PressableScale>
@@ -217,19 +217,18 @@ function SettingRow({ label, value, colors, onPress }) {
 
 // Compass dial. With a live heading the dial turns so that North points
 // north; without one, North is drawn at the top.
-function Compass({ bearing, heading, night, ink }) {
+function Compass({ bearing, heading, night, ink, face, ring }) {
   const size = 220;
   const c = size / 2;
   const rot = heading === null ? 0 : -heading;
   const rad = ((bearing - 90) * Math.PI) / 180;
   const kx = c + (c - 30) * Math.cos(rad);
   const ky = c + (c - 30) * Math.sin(rad);
-  const ring = night ? "#2C5247" : "#E2CF9F";
   return (
     <View style={{ width: size, height: size, marginVertical: 8 }} accessible accessibilityLabel={`Qibla is ${Math.round(bearing)} degrees from North`}>
       <Svg width={size} height={size}>
         <G rotation={rot} origin={`${c}, ${c}`}>
-          <Circle cx={c} cy={c} r={c - 4} fill={night ? "#0C2620" : "#FBF6EC"} stroke={ring} strokeWidth={2} />
+          <Circle cx={c} cy={c} r={c - 4} fill={face} stroke={ring} strokeWidth={2} />
           {Array.from({ length: 36 }).map((_, i) => {
             const a = ((i * 10 - 90) * Math.PI) / 180;
             const long = i % 9 === 0;

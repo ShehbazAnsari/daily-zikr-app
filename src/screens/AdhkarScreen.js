@@ -17,7 +17,7 @@ import { CheckIcon } from "../components/Icons";
 const SETS = Object.keys(ADHKAR);
 
 export default function AdhkarScreen({ route, navigation }) {
-  const { state, update, colors, night } = useApp();
+  const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
@@ -44,7 +44,7 @@ export default function AdhkarScreen({ route, navigation }) {
                   accessibilityRole="tab"
                   accessibilityState={{ selected: set === s }}
                   onPress={() => switchSet(s)}
-                  style={[styles.switchBtn, set === s && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+                  style={[styles.switchBtn, set === s && { backgroundColor: colors.accent }]}
                 >
                   <Text style={[styles.switchText, { color: set === s ? "#F2E3B8" : colors.sub }]}>{s === "morning" ? "Morning" : "Evening"}</Text>
                 </PressableScale>
@@ -101,7 +101,7 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen }) {
           <Text style={[styles.title, { color: colors.ink }]}>{d.title}</Text>
           <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
         </View>
-        <Text style={[styles.arabic, { color: night ? gold.bright : "#0F3D33" }]}>{d.arabic}</Text>
+        <Text style={[styles.arabic, { color: colors.arabic }]}>{d.arabic}</Text>
         <Text style={[styles.translit, { color: colors.goldText }]}>{d.translit}</Text>
         <Text style={[styles.meaning, { color: colors.sub }]}>{d.meaning}</Text>
         {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{d.note}</Text> : null}
@@ -118,7 +118,7 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen }) {
               onPress={press}
               haptic={false}
               accessibilityLabel={done ? `${d.title}, done` : `Count ${d.title}. ${n} of ${d.count}`}
-              style={[styles.counter, done ? styles.counterDone : { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+              style={[styles.counter, done ? styles.counterDone : { backgroundColor: colors.accent }]}
             >
               {done ? <CheckIcon color="#0B2230" /> : null}
               <Text style={[styles.counterText, done && { color: "#0B2230" }]}>

@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState as RNAppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
-import { motherPalettes, palettes, tasbeehPalettes } from "../theme/colors";
+import { motherPalettes, palettes, tasbeehPalettes, duasPalettes } from "../theme/colors";
 
 const KEY = "dailyzikr:state:v1";
 const Ctx = createContext(null);
@@ -78,6 +78,7 @@ export function AppStateProvider({ children }) {
       mother: motherNight ? motherPalettes.night : motherPalettes.day,
       motherNight,
       tasbeehColors: night ? tasbeehPalettes.night : tasbeehPalettes.day,
+      duas: night ? duasPalettes.night : duasPalettes.day,
       now,
     };
   }, [state, loaded, update, now]);

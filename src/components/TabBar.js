@@ -12,7 +12,7 @@ const ICONS = { Home: HomeIcon, Surahs: BookIcon, Tasbeeh: BeadsIcon, Duas: Moon
 // Floating tab bar whose colour follows the section you are in.
 export default function TabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mother, tasbeehColors } = useApp();
+  const { colors, mother, tasbeehColors, duas } = useApp();
   const current = state.routes[state.index].name;
 
   let bg = colors.nav;
@@ -21,6 +21,9 @@ export default function TabBar({ state, navigation }) {
   if (current === "Tasbeeh") {
     bg = tasbeehColors.nav;
     idle = "#9FB6C2";
+  } else if (current === "Duas") {
+    bg = duas.nav;
+    idle = duas.navIdle;
   } else if (current === "Mothers") {
     bg = mother.nav;
     idle = mother.navIdle;
