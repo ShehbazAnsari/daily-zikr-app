@@ -2,7 +2,7 @@
 
 _Last updated: 6 December 2026_
 
-This app ("Tasbeeh Fatima & Mothers Zikr", also called Daily Zikr) is made by Shehbaz Ansari.
+This app ("Barakah: Daily Zikr & Quran") is made by Shehbaz Ansari.
 
 ## What the app collects
 

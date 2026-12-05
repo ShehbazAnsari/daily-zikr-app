@@ -1,4 +1,6 @@
-# Daily Zikr — Tasbeeh Fatima & Mothers Zikr
+# Barakah: Daily Zikr & Quran
+
+Store title: **Barakah: Daily Zikr & Quran**. Name on the phone: **Barakah**.
 
 A calm, offline app for daily Quran reading and zikr:
 

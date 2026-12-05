@@ -52,7 +52,7 @@ export default function HomeScreen({ navigation }) {
               </PressableScale>
             </View>
             <Text style={styles.bismillah}>{BISMILLAH}</Text>
-            <Text style={styles.title} accessibilityRole="header">Daily Zikr</Text>
+            <Text style={styles.title} accessibilityRole="header">Barakah</Text>
             <Text style={styles.greeting}>{night ? "A peaceful night to you" : "Assalamu alaikum, have a blessed day"}</Text>
           </View>
         </View>
