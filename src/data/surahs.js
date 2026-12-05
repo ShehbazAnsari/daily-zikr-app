@@ -1,0 +1,133 @@
+// Generated list of surahs and their mushaf page images.
+// Pages are WebP, ordered first to last (the reader shows them right-to-left like a mushaf).
+
+export const SURAHS = {
+  yaseen: {
+    id: "yaseen",
+    name: "Surah Yaseen",
+    arabic: "يسٓ",
+    number: "٣٦",
+    note: "Morning recitation",
+    group: "daily",
+    pages: [
+      require("../../assets/pages/yaseen/01.webp"),
+      require("../../assets/pages/yaseen/02.webp"),
+      require("../../assets/pages/yaseen/03.webp"),
+      require("../../assets/pages/yaseen/04.webp"),
+      require("../../assets/pages/yaseen/05.webp"),
+      require("../../assets/pages/yaseen/06.webp"),
+      require("../../assets/pages/yaseen/07.webp"),
+      require("../../assets/pages/yaseen/08.webp"),
+    ],
+  },
+  mulk: {
+    id: "mulk",
+    name: "Surah Mulk",
+    arabic: "الملك",
+    number: "٦٧",
+    note: "Before sleep",
+    group: "daily",
+    pages: [
+      require("../../assets/pages/mulk/01.webp"),
+      require("../../assets/pages/mulk/02.webp"),
+      require("../../assets/pages/mulk/03.webp"),
+      require("../../assets/pages/mulk/04.webp"),
+    ],
+  },
+  fatiha: {
+    id: "fatiha",
+    name: "Surah Al-Fatiha",
+    arabic: "الفاتحة",
+    number: "١",
+    note: "General blessings and protection",
+    group: "mothers",
+    pages: [
+      require("../../assets/pages/fatiha/01.webp"),
+    ],
+  },
+  luqman: {
+    id: "luqman",
+    name: "Surah Luqman",
+    arabic: "لقمان",
+    number: "٣١",
+    note: "Wisdom and good upbringing",
+    group: "mothers",
+    pages: [
+      require("../../assets/pages/luqman/01.webp"),
+      require("../../assets/pages/luqman/02.webp"),
+      require("../../assets/pages/luqman/03.webp"),
+      require("../../assets/pages/luqman/04.webp"),
+      require("../../assets/pages/luqman/05.webp"),
+      require("../../assets/pages/luqman/06.webp"),
+      require("../../assets/pages/luqman/07.webp"),
+    ],
+  },
+  maryam: {
+    id: "maryam",
+    name: "Surah Maryam",
+    arabic: "مريم",
+    number: "١٩",
+    note: "Traditionally recited for an easy birth",
+    group: "mothers",
+    pages: [
+      require("../../assets/pages/maryam/01.webp"),
+      require("../../assets/pages/maryam/02.webp"),
+      require("../../assets/pages/maryam/03.webp"),
+      require("../../assets/pages/maryam/04.webp"),
+      require("../../assets/pages/maryam/05.webp"),
+      require("../../assets/pages/maryam/06.webp"),
+      require("../../assets/pages/maryam/07.webp"),
+      require("../../assets/pages/maryam/08.webp"),
+      require("../../assets/pages/maryam/09.webp"),
+      require("../../assets/pages/maryam/10.webp"),
+      require("../../assets/pages/maryam/11.webp"),
+    ],
+  },
+  yusuf: {
+    id: "yusuf",
+    name: "Surah Yusuf",
+    arabic: "يوسف",
+    number: "١٢",
+    note: "Traditionally recited for good character",
+    group: "mothers",
+    pages: [
+      require("../../assets/pages/yusuf/01.webp"),
+      require("../../assets/pages/yusuf/02.webp"),
+      require("../../assets/pages/yusuf/03.webp"),
+      require("../../assets/pages/yusuf/04.webp"),
+      require("../../assets/pages/yusuf/05.webp"),
+      require("../../assets/pages/yusuf/06.webp"),
+      require("../../assets/pages/yusuf/07.webp"),
+      require("../../assets/pages/yusuf/08.webp"),
+      require("../../assets/pages/yusuf/09.webp"),
+      require("../../assets/pages/yusuf/10.webp"),
+      require("../../assets/pages/yusuf/11.webp"),
+      require("../../assets/pages/yusuf/12.webp"),
+      require("../../assets/pages/yusuf/13.webp"),
+      require("../../assets/pages/yusuf/14.webp"),
+      require("../../assets/pages/yusuf/15.webp"),
+      require("../../assets/pages/yusuf/16.webp"),
+      require("../../assets/pages/yusuf/17.webp"),
+      require("../../assets/pages/yusuf/18.webp"),
+      require("../../assets/pages/yusuf/19.webp"),
+    ],
+  },
+  inshiqaq: {
+    id: "inshiqaq",
+    name: "Surah Al-Inshiqaq",
+    arabic: "الانشقاق",
+    number: "٨٤",
+    note: "Traditionally recited for ease in labour",
+    group: "mothers",
+    pages: [
+      require("../../assets/pages/inshiqaq/01.webp"),
+      require("../../assets/pages/inshiqaq/02.webp"),
+    ],
+  },
+};
+
+export const DAILY_IDS = ["yaseen", "mulk"];
+export const MOTHER_IDS = ["fatiha", "luqman", "maryam", "yusuf", "inshiqaq"];
+export const ALL_IDS = [...DAILY_IDS, ...MOTHER_IDS];
+
+export const isSurahId = (id) => Object.prototype.hasOwnProperty.call(SURAHS, id);

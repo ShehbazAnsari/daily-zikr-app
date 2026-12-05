@@ -1,5 +1,73 @@
+import React, { useEffect } from "react";
+import { View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useFonts } from "expo-font";
+import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
+import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond";
+import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import AppNavigator from "./navigation/AppNavigator";
+import { AppStateProvider, useApp } from "./src/state/AppState";
+import { askPermission, syncReminders } from "./src/notifications";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Keeps phone reminders in step with the settings and with today's reading.
+function ReminderSync() {
+  const { state, loaded } = useApp();
+  const { reminders, today, streak } = state;
+  useEffect(() => {
+    if (!loaded) return;
+    syncReminders(state).catch(() => {});
+    // Only re-run when something that changes the schedule changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, reminders, today.read, today.date, streak.lastDate]);
+
+  // First launch: ask once whether reminders may be shown.
+  useEffect(() => {
+    if (loaded) askPermission().then((ok) => ok && syncReminders(state)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+  return null;
+}
+
+function Root() {
+  const { loaded, colors } = useApp();
+  const [fontsLoaded, fontError] = useFonts({
+    AmiriQuran_400Regular,
+    CormorantGaramond_600SemiBold,
+    CormorantGaramond_700Bold,
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+  });
+  const ready = loaded && (fontsLoaded || fontError);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  if (!ready) return <View style={{ flex: 1, backgroundColor: "#FFF2D5" }} />;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <StatusBar style="light" />
+      <ReminderSync />
+      <AppNavigator />
+    </View>
+  );
+}
 
 export default function App() {
-  return <AppNavigator />;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AppStateProvider>
+          <Root />
+        </AppStateProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
 }

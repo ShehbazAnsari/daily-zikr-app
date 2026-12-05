@@ -1,31 +1,88 @@
 {
   "expo": {
-    "name": "Tasbeeh Fatima & Mothers Zikr",
+    "name": "Barakah",
     "slug": "tasbeeh-fatima-mothers-zikr",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFF2D5"
-    },
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F3E8",
+    "assetBundlePatterns": ["assets/**/*"],
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.shehbaazansari.zikrdaily",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false }
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ]
+      }
     },
     "android": {
+      "package": "com.shehbaazansari.zikrdaily",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon1.png",
         "backgroundColor": "#FFF2D5"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.shehbaazansari.zikrdaily"
+      "allowBackup": false,
+      "permissions": ["android.permission.VIBRATE", "android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "plugins": [
+      "expo-status-bar",
+      "expo-font",
+      "expo-image",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF2D5",
+          "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#0A1A17" }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0F3D33"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "usesCleartextTraffic": false
+          }
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "bdf54cd4-2f05-458a-b9f5-61b2bdab6381"

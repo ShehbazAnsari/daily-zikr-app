@@ -1,0 +1,78 @@
+import React from "react";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
+
+const base = (size, color, w = 1.8) => ({
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: color,
+  strokeWidth: w,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+});
+
+export const HomeIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color)}><Path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" /></Svg>
+);
+export const BookIcon = ({ size = 22, color, width }) => (
+  <Svg {...base(size, color, width)}>
+    <Path d="M12 6c-2-1.6-5-2-8-1.6v13c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6v-13C17 4 14 4.4 12 6z" />
+    <Path d="M12 6v13" />
+  </Svg>
+);
+export const BeadsIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color)}>
+    <Circle cx={12} cy={5} r={2} /><Circle cx={18} cy={10} r={2} /><Circle cx={16} cy={17} r={2} />
+    <Circle cx={8} cy={17} r={2} /><Circle cx={6} cy={10} r={2} />
+  </Svg>
+);
+export const HeartIcon = ({ size = 22, color, inner = false }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M12 20s-7-4.2-7-10a4 4 0 017-2.4A4 4 0 0119 10c0 5.8-7 10-7 10z" />
+    {inner ? <Path d="M12 15.5s-3.4-2-3.4-4.8a1.9 1.9 0 013.4-1.1 1.9 1.9 0 013.4 1.1c0 2.8-3.4 4.8-3.4 4.8z" /> : null}
+  </Svg>
+);
+export const MoonIcon = ({ size = 18, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+    <Path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />
+  </Svg>
+);
+export const SunIcon = ({ size = 18, color }) => (
+  <Svg {...base(size, color)}>
+    <Circle cx={12} cy={12} r={4} />
+    <Path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" />
+  </Svg>
+);
+export const BellIcon = ({ size = 19, color }) => (
+  <Svg {...base(size, color, 1.7)}>
+    <Path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" />
+    <Path d="M10 20a2 2 0 004 0" />
+  </Svg>
+);
+export const BackIcon = ({ size = 20, color }) => (
+  <Svg {...base(size, color, 2)}><Path d="M15 6l-6 6 6 6" /></Svg>
+);
+export const ChevronIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color, 2)}><Path d="M9 6l6 6-6 6" /></Svg>
+);
+export const ShieldIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color)}>
+    <Path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><Path d="M9 12l2 2 4-4" />
+  </Svg>
+);
+export const FlameIcon = ({ size = 14, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+    <Path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z" />
+  </Svg>
+);
+export const ResetIcon = ({ size = 16, color }) => (
+  <Svg {...base(size, color)}><Path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></Svg>
+);
+export const StarMark = ({ size = 56, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.2}>
+    <Rect x={6} y={6} width={12} height={12} />
+    <Rect x={6} y={6} width={12} height={12} transform="rotate(45 12 12)" />
+    <Circle cx={12} cy={12} r={2.5} fill={color} />
+  </Svg>
+);

@@ -1,0 +1,179 @@
+import React from "react";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import Svg, { Circle, Path } from "react-native-svg";
+import { useApp } from "../state/AppState";
+import { visibleStreak } from "../state/logic";
+import { SURAHS } from "../data/surahs";
+import { BISMILLAH } from "../data/zikr";
+import { fonts } from "../theme/fonts";
+import { gold } from "../theme/colors";
+import { HeaderBand, StarPattern } from "../components/Pattern";
+import PressableScale from "../components/PressableScale";
+import { BellIcon, BookIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
+import { TAB_BAR_SPACE } from "../components/TabBar";
+
+const MAX_W = 560;
+
+export default function HomeScreen({ navigation }) {
+  const { state, update, colors, night } = useApp();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const w = Math.min(width, MAX_W);
+  const bandH = 250 + insets.top;
+
+  const last = state.lastRead;
+  const lastSurah = SURAHS[last.surah];
+  const pct = (last.page + 1) / lastSurah.pages.length;
+  const streak = visibleStreak(state);
+
+  const themeLabel = state.theme === "auto" ? (night ? "Auto · night" : "Auto · day") : night ? "Night" : "Day";
+  const cycleTheme = () =>
+    update((s) => ({ ...s, mothersNight: null, theme: s.theme === "auto" ? (night ? "day" : "night") : s.theme === "day" ? "night" : "auto" }));
+
+  const open = (id) => navigation.navigate("Reader", { surah: id });
+  const t = colors.tiles;
+
+  return (
+    <View style={[styles.flex, { backgroundColor: colors.bg }]}>
+      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+        <View style={{ width, height: bandH }}>
+          <HeaderBand width={width} height={bandH} color={colors.band} />
+          <View style={[styles.headerInner, { paddingTop: insets.top + 12, width: w, alignSelf: "center" }]}>
+            <View style={styles.topRow}>
+              <PressableScale onPress={cycleTheme} accessibilityLabel={`Theme: ${themeLabel}. Tap to change`} style={styles.chip}>
+                {night ? <MoonIcon color={gold.soft} /> : <SunIcon color={gold.soft} />}
+                <Text style={styles.chipText}>{themeLabel}</Text>
+              </PressableScale>
+              <PressableScale onPress={() => navigation.navigate("Settings")} accessibilityLabel="Reminders and settings" style={styles.roundBtn}>
+                <BellIcon color={gold.soft} />
+              </PressableScale>
+            </View>
+            <Text style={styles.bismillah}>{BISMILLAH}</Text>
+            <Text style={styles.title} accessibilityRole="header">Barakah</Text>
+            <Text style={styles.greeting}>{night ? "A peaceful night to you" : "Assalamu alaikum, have a blessed day"}</Text>
+          </View>
+        </View>
+
+        <View style={{ width: w, paddingHorizontal: 20, marginTop: -40 }}>
+          <Animated.View entering={FadeInDown.duration(380)}>
+            <PressableScale
+              onPress={() => open(last.surah)}
+              accessibilityLabel={`Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
+              style={[styles.continue, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+            >
+              <View style={styles.continueIcon}><BookIcon color={gold.base} size={26} width={1.6} /></View>
+              <View style={styles.flex}>
+                <Text style={[styles.overline, { color: colors.goldText }]}>Continue reading</Text>
+                <Text style={[styles.continueTitle, { color: colors.ink }]} numberOfLines={1}>
+                  {lastSurah.name} · Page {last.page + 1} of {lastSurah.pages.length}
+                </Text>
+                <View style={[styles.track, { backgroundColor: colors.track }]}>
+                  <View style={[styles.fill, { width: `${Math.round(pct * 100)}%` }]} />
+                </View>
+              </View>
+              <ChevronIcon color={colors.ink} />
+            </PressableScale>
+          </Animated.View>
+
+          <View style={styles.sectionRow}>
+            <Text style={[styles.h2, { color: colors.ink }]}>Your sections</Text>
+            <View style={[styles.rule, { backgroundColor: colors.rule }]} />
+            <View style={styles.streak}>
+              <FlameIcon color={gold.base} />
+              <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? `${streak}-day streak` : "Start a streak today"}</Text>
+            </View>
+          </View>
+
+          <View style={styles.grid}>
+            <Tile delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
+              top={<Text style={[styles.tileArabic, { color: t.yaseen.art }]}>يسٓ</Text>}
+              art={<ArchArt color={t.yaseen.art} />} title="Surah Yaseen" sub="Morning recitation · 8 pages" />
+            <Tile delay={120} c={t.mulk} onPress={() => open("mulk")} label="Surah Mulk, 4 pages"
+              top={<Text style={[styles.tileArabic, { color: t.mulk.art }]}>الملك</Text>}
+              art={<MoonArt color={t.mulk.art} />} title="Surah Mulk" sub="Before sleep · 4 pages" />
+            <Tile delay={180} c={t.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`Tasbeeh, ${state.today.rounds} rounds today`}
+              top={<Text style={[styles.rounds, { color: t.tasbeeh.number }]}>{state.today.rounds}<Text style={[styles.roundsSmall, { color: t.tasbeeh.sub }]}>  rounds today</Text></Text>}
+              art={<BeadsArt color={t.tasbeeh.art} />} title="Tasbeeh" sub="Fatima · free counter" />
+            <Tile delay={240} c={t.mothers} onPress={() => navigation.navigate("Mothers")} label="For expecting mothers, 5 surahs"
+              top={<Text style={[styles.overline, { color: t.mothers.number }]}>5 surahs</Text>}
+              art={<HeartArt color={t.mothers.art} />} title="Expecting mothers" sub="Duas for a blessed journey" />
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function Tile({ c, top, art, title, sub, onPress, label, delay }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { backgroundColor: c.bg, borderColor: c.border }]}>
+        <View style={styles.tileArt} pointerEvents="none">{art}</View>
+        {top}
+        <View>
+          <Text style={[styles.tileTitle, { color: c.title }]}>{title}</Text>
+          <Text style={[styles.tileSub, { color: c.sub }]}>{sub}</Text>
+        </View>
+      </PressableScale>
+    </Animated.View>
+  );
+}
+
+const ArchArt = ({ color }) => (
+  <Svg width={90} height={110} viewBox="0 0 90 110" fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.6}>
+    <Path d="M10 110V50a35 35 0 0170 0v60" /><Path d="M22 110V54a23 23 0 0146 0v56" />
+  </Svg>
+);
+const MoonArt = ({ color }) => (
+  <Svg width={80} height={80} viewBox="0 0 80 80" fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.6}>
+    <Path d="M52 14a26 26 0 1 0 14 40 22 22 0 1 1-14-40z" /><Path d="M60 24l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" />
+  </Svg>
+);
+const BeadsArt = ({ color }) => (
+  <Svg width={84} height={84} viewBox="0 0 84 84" fill={color} fillOpacity={0.7}>
+    {[[42, 12], [63, 21], [72, 42], [63, 63], [42, 72], [21, 63], [12, 42], [21, 21]].map(([x, y]) => (
+      <Circle key={`${x}-${y}`} cx={x} cy={y} r={5} />
+    ))}
+  </Svg>
+);
+const HeartArt = ({ color }) => (
+  <Svg width={80} height={80} viewBox="0 0 80 80" fill="none" stroke={color} strokeWidth={1.3} strokeOpacity={0.8}>
+    <Path d="M40 66s-24-14-24-32a12 12 0 0124-4 12 12 0 0124 4c0 18-24 32-24 32z" />
+    <Path d="M40 54s-12-7-12-16a6 6 0 0112-2 6 6 0 0112 2c0 9-12 16-12 16z" />
+  </Svg>
+);
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  headerInner: { paddingHorizontal: 20, alignItems: "center" },
+  topRow: { width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  chip: { height: 40, paddingLeft: 10, paddingRight: 14, borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", flexDirection: "row", alignItems: "center", gap: 8 },
+  chipText: { color: "#F2E3B8", fontSize: 12, fontFamily: fonts.bodySemi },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
+  bismillah: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
+  title: { fontFamily: fonts.displaySemi, fontSize: 38, lineHeight: 42, color: "#F7F3E8" },
+  greeting: { fontFamily: fonts.body, fontSize: 13, color: "#CFE0D8", marginTop: 2 },
+  continue: { borderRadius: 22, borderWidth: 1, paddingVertical: 16, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  continueIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: "#0F3D33", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
+  overline: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
+  continueTitle: { fontFamily: fonts.display, fontSize: 20, marginTop: 4 },
+  track: { height: 6, borderRadius: 3, overflow: "hidden", marginTop: 8 },
+  fill: { height: 6, borderRadius: 3, backgroundColor: gold.base },
+  sectionRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 26, marginBottom: 12 },
+  h2: { fontFamily: fonts.display, fontSize: 22 },
+  rule: { flex: 1, height: 1 },
+  streak: { flexDirection: "row", alignItems: "center", gap: 4 },
+  streakText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  tileWrap: { width: "48.3%" },
+  tile: { height: 152, borderRadius: 22, borderWidth: 1, padding: 16, justifyContent: "space-between", overflow: "hidden" },
+  tileArt: { position: "absolute", right: -10, top: -10 },
+  tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 40, textAlign: "left" },
+  tileTitle: { fontFamily: fonts.display, fontSize: 20 },
+  tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
+  rounds: { fontFamily: fonts.display, fontSize: 30 },
+  roundsSmall: { fontFamily: fonts.body, fontSize: 12 },
+});
