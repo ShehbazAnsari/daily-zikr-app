@@ -1,19 +1,34 @@
-import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import PressableScale from "./PressableScale";
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import * as Haptics from "expo-haptics";
 import { BeadsIcon, BookIcon, HeartIcon, HomeIcon, MoonStarIcon } from "./Icons";
 import { useApp } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 
 const ICONS = { Home: HomeIcon, Surahs: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
+const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 
 // Floating tab bar whose colour follows the section you are in.
+// Like Instagram's bar: the chosen tab grows a little and pops when tapped,
+// the others shrink back, and a soft highlight slides to the chosen tab.
 export default function TabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
   const { colors, mother, tasbeehColors, duas } = useApp();
   const current = state.routes[state.index].name;
+  const [barW, setBarW] = useState(0);
+  const count = state.routes.length;
+  const pad = 6;
+  const itemW = barW ? (barW - pad * 2) / count : 0;
 
   let bg = colors.nav;
   let idle = colors.navIdle;
@@ -30,32 +45,89 @@ export default function TabBar({ state, navigation }) {
     active = mother.navActive;
   }
 
+  const slide = useSharedValue(state.index);
+  useEffect(() => {
+    slide.value = withSpring(state.index, SPRING);
+  }, [state.index, slide]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pad + slide.value * itemW }] }));
+
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={[styles.bar, { backgroundColor: bg }]} accessibilityRole="tablist">
-        {state.routes.map((route, i) => {
-          const focused = state.index === i;
-          const Icon = ICONS[route.name];
-          const color = focused ? active : idle;
-          return (
-            <PressableScale
-              key={route.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              accessibilityLabel={route.name}
-              onPress={() => {
-                const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-                if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
-              }}
-              style={styles.item}
-            >
-              <Icon color={color} />
-              <Text style={[styles.label, { color, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }]}>{route.name}</Text>
-            </PressableScale>
-          );
-        })}
+      <View
+        style={[styles.bar, { backgroundColor: bg }]}
+        accessibilityRole="tablist"
+        onLayout={(e) => setBarW(e.nativeEvent.layout.width)}
+      >
+        {itemW > 0 ? (
+          <Animated.View pointerEvents="none" style={[styles.pill, { width: itemW, borderColor: active + "55", backgroundColor: active + "1F" }, pill]} />
+        ) : null}
+        {state.routes.map((route, i) => (
+          <TabItem
+            key={route.key}
+            name={route.name}
+            focused={state.index === i}
+            active={active}
+            idle={idle}
+            onPress={() => {
+              const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+              if (state.index !== i && !e.defaultPrevented) navigation.navigate(route.name);
+            }}
+          />
+        ))}
       </View>
     </View>
+  );
+}
+
+function TabItem({ name, focused, active, idle, onPress }) {
+  const Icon = ICONS[name];
+  const p = useSharedValue(focused ? 1 : 0);
+  const pop = useSharedValue(1);
+
+  useEffect(() => {
+    p.value = withSpring(focused ? 1 : 0, SPRING);
+  }, [focused, p]);
+
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: interpolate(p.value, [0, 1], [2, -2]) },
+      { scale: interpolate(p.value, [0, 1], [0.9, 1.12]) * pop.value },
+    ],
+  }));
+  const labelStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0, 1], [0.75, 1]),
+    transform: [{ scale: interpolate(p.value, [0, 1], [0.94, 1]) }],
+  }));
+  const dot = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: p.value }] }));
+
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={name}
+      onPressIn={() => {
+        pop.value = withTiming(0.82, { duration: 90 });
+      }}
+      onPressOut={() => {
+        pop.value = withSequence(withSpring(1.18, { damping: 6, stiffness: 320 }), withSpring(1, SPRING));
+      }}
+      onPress={() => {
+        if (!focused) Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+      style={styles.item}
+    >
+      <Animated.View style={iconStyle}>
+        <Icon color={focused ? active : idle} />
+      </Animated.View>
+      <Animated.Text
+        style={[styles.label, { color: focused ? active : idle, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }, labelStyle]}
+        numberOfLines={1}
+      >
+        {name}
+      </Animated.Text>
+      <Animated.View style={[styles.dot, { backgroundColor: active }, dot]} />
+    </Pressable>
   );
 }
 
@@ -64,19 +136,21 @@ const styles = StyleSheet.create({
   bar: {
     width: "100%",
     maxWidth: 520,
-    height: 68,
+    height: 70,
     borderRadius: 26,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-around",
+    paddingHorizontal: 6,
     shadowColor: "#000",
     shadowOpacity: 0.28,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
     elevation: 10,
   },
-  item: { flex: 1, minWidth: 52, height: 56, alignItems: "center", justifyContent: "center", gap: 3 },
-  label: { fontSize: 11 },
+  pill: { position: "absolute", left: 0, top: 6, bottom: 6, borderRadius: 20, borderWidth: 1 },
+  item: { flex: 1, height: 58, alignItems: "center", justifyContent: "center", gap: 2 },
+  label: { fontSize: 10.5 },
+  dot: { width: 4, height: 4, borderRadius: 2, marginTop: 1 },
 });
 
 export const TAB_BAR_SPACE = 100;
