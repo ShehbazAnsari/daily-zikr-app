@@ -10,6 +10,10 @@ import TasbeehScreen from "../src/screens/TasbeehScreen";
 import MothersScreen from "../src/screens/MothersScreen";
 import ReaderScreen from "../src/screens/ReaderScreen";
 import SettingsScreen from "../src/screens/SettingsScreen";
+import DuasScreen from "../src/screens/DuasScreen";
+import AdhkarScreen from "../src/screens/AdhkarScreen";
+import NamesScreen from "../src/screens/NamesScreen";
+import PrayerScreen from "../src/screens/PrayerScreen";
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -23,6 +27,7 @@ function MainTabs() {
       <Tabs.Screen name="Home" component={HomeScreen} />
       <Tabs.Screen name="Surahs" component={QuranScreen} />
       <Tabs.Screen name="Tasbeeh" component={TasbeehScreen} />
+      <Tabs.Screen name="Duas" component={DuasScreen} />
       <Tabs.Screen name="Mothers" component={MothersScreen} />
     </Tabs.Navigator>
   );
@@ -38,6 +43,9 @@ export default function AppNavigator() {
         <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom" }} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="Adhkar" component={AdhkarScreen} />
+        <Stack.Screen name="Names" component={NamesScreen} />
+        <Stack.Screen name="Prayer" component={PrayerScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

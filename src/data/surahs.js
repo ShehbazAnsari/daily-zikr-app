@@ -131,3 +131,49 @@ export const MOTHER_IDS = ["fatiha", "luqman", "maryam", "yusuf", "inshiqaq"];
 export const ALL_IDS = [...DAILY_IDS, ...MOTHER_IDS];
 
 export const isSurahId = (id) => Object.prototype.hasOwnProperty.call(SURAHS, id);
+
+// Short facts shown while a surah opens.
+export const SURAH_INFO = {
+  yaseen: {
+    meaning: "Ya Sin (two Arabic letters)",
+    ayahs: 83,
+    place: "Makki",
+    about: "Opens with the letters Ya-Sin. It speaks of the Prophet's ﷺ message, the people of a town who rejected their messengers, Allah's signs in nature, and life after death.",
+  },
+  mulk: {
+    meaning: "The Sovereignty",
+    ayahs: 30,
+    place: "Makki",
+    about: "All power belongs to Allah, who created death and life to test who does best. The Prophet ﷺ said a surah of thirty verses will intercede for its reader until he is forgiven (Abu Dawud, Tirmidhi).",
+  },
+  fatiha: {
+    meaning: "The Opening",
+    ayahs: 7,
+    place: "Makki",
+    about: "The first surah of the Quran and recited in every rak'ah of prayer: praise of Allah, asking Him alone for help, and a prayer for the straight path.",
+  },
+  luqman: {
+    meaning: "Luqman the Wise",
+    ayahs: 34,
+    place: "Makki",
+    about: "Named after Luqman, a wise man. It holds his gentle advice to his son: worship Allah alone, honour your parents, pray, be patient and walk humbly.",
+  },
+  maryam: {
+    meaning: "Maryam (Mary)",
+    ayahs: 98,
+    place: "Makki",
+    about: "Named after Maryam, mother of Prophet Isa (Jesus). It tells of the birth of Yahya to Zakariyya in old age and the birth of Isa to Maryam, and of Allah's mercy.",
+  },
+  yusuf: {
+    meaning: "Yusuf (Joseph)",
+    ayahs: 111,
+    place: "Makki",
+    about: "The whole story of Prophet Yusuf, which the Quran calls the best of stories (12:3): his dream, his brothers, patience in hardship, and forgiveness in the end.",
+  },
+  inshiqaq: {
+    meaning: "The Splitting Open",
+    ayahs: 25,
+    place: "Makki",
+    about: "Describes the sky splitting open on the Last Day, and how each person will receive their record: in the right hand with joy, or from behind the back.",
+  },
+};

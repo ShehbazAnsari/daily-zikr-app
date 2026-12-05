@@ -76,3 +76,59 @@ export const StarMark = ({ size = 56, color }) => (
     <Circle cx={12} cy={12} r={2.5} fill={color} />
   </Svg>
 );
+
+export const MoonStarIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color)}>
+    <Path d="M15.5 4.5a8 8 0 1 0 4 12.5 6.5 6.5 0 1 1-4-12.5z" />
+    <Path d="M18 3l.6 1.6L20 5l-1.4.5L18 7l-.6-1.5L16 5l1.4-.4z" />
+  </Svg>
+);
+export const SunriseIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M4 18h16M7 18a5 5 0 0110 0M12 4v4M5.6 9.6l1.5 1.5M18.4 9.6l-1.5 1.5M2 14h2M20 14h2" />
+  </Svg>
+);
+export const SunsetIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M4 18h16M7 18a5 5 0 0110 0M12 9V5M10 7l2 2 2-2M2 14h2M20 14h2" />
+  </Svg>
+);
+export const BedIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5M7 12a2 2 0 100-4 2 2 0 000 4z" />
+  </Svg>
+);
+export const NamesIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Rect x={5} y={5} width={14} height={14} />
+    <Rect x={5} y={5} width={14} height={14} transform="rotate(45 12 12)" />
+    <Circle cx={12} cy={12} r={2.2} />
+  </Svg>
+);
+export const ChildIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Circle cx={12} cy={6} r={3} />
+    <Path d="M6 21v-3a6 6 0 0112 0v3M9 13l-3 3M15 13l3 3" />
+  </Svg>
+);
+export const CompassIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Circle cx={12} cy={12} r={9} />
+    <Path d="M15.5 8.5l-2 5-5 2 2-5z" />
+  </Svg>
+);
+export const ClockIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Circle cx={12} cy={12} r={9} />
+    <Path d="M12 7v5l3 2" />
+  </Svg>
+);
+export const PinIcon = ({ size = 18, color }) => (
+  <Svg {...base(size, color, 1.8)}>
+    <Path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" />
+    <Circle cx={12} cy={10} r={2.5} />
+  </Svg>
+);
+export const CheckIcon = ({ size = 16, color }) => (
+  <Svg {...base(size, color, 2.4)}><Path d="M5 12l5 5 9-10" /></Svg>
+);

@@ -2,12 +2,12 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PressableScale from "./PressableScale";
-import { BeadsIcon, BookIcon, HeartIcon, HomeIcon } from "./Icons";
+import { BeadsIcon, BookIcon, HeartIcon, HomeIcon, MoonStarIcon } from "./Icons";
 import { useApp } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 
-const ICONS = { Home: HomeIcon, Surahs: BookIcon, Tasbeeh: BeadsIcon, Mothers: HeartIcon };
+const ICONS = { Home: HomeIcon, Surahs: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
 
 // Floating tab bar whose colour follows the section you are in.
 export default function TabBar({ state, navigation }) {
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 10,
   },
-  item: { minWidth: 64, height: 56, alignItems: "center", justifyContent: "center", gap: 3 },
+  item: { flex: 1, minWidth: 52, height: 56, alignItems: "center", justifyContent: "center", gap: 3 },
   label: { fontSize: 11 },
 });
 

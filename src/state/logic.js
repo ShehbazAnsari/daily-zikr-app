@@ -27,7 +27,23 @@ export const initialState = (today = localDate()) => ({
   reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
+  adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
+  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi" },
 });
+
+export const PRAYER_METHODS = {
+  Karachi: "Karachi (India, Pakistan, Bangladesh)",
+  MuslimWorldLeague: "Muslim World League",
+  UmmAlQura: "Umm al-Qura (Saudi Arabia)",
+  Egyptian: "Egyptian",
+  Dubai: "Dubai (UAE)",
+  Qatar: "Qatar",
+  Kuwait: "Kuwait",
+  NorthAmerica: "ISNA (North America)",
+  MoonsightingCommittee: "Moonsighting Committee",
+  Singapore: "Singapore, Malaysia",
+  Turkey: "Turkey",
+};
 
 // Saved data comes from the phone's storage. Never trust its shape: keep only
 // known keys with values of the right type and range, and fall back to defaults.
@@ -98,6 +114,26 @@ export function sanitize(raw, today = localDate()) {
   const s = raw.streak || {};
   out.streak = { count: int(s.count, 0, 100_000, 0), lastDate: isDate(s.lastDate) ? s.lastDate : null };
 
+  const a = raw.adhkar || {};
+  const counts = {};
+  if (isDate(a.date) && a.date === today && a.counts && typeof a.counts === "object") {
+    for (const [k, n] of Object.entries(a.counts)) {
+      if (/^[a-z]{3,10}:[a-z0-9-]{2,30}$/.test(k)) counts[k] = int(n, 0, 1000, 0);
+    }
+  }
+  out.adhkar = { date: today, counts };
+
+  const pr = raw.prayer || {};
+  const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
+  const lon = typeof pr.lon === "number" && pr.lon >= -180 && pr.lon <= 180 ? pr.lon : null;
+  out.prayer = {
+    lat: lat !== null && lon !== null ? lat : null,
+    lon: lat !== null && lon !== null ? lon : null,
+    place: lat !== null && lon !== null ? text(pr.place, 40) : "",
+    method: Object.prototype.hasOwnProperty.call(PRAYER_METHODS, pr.method) ? pr.method : "Karachi",
+    asr: pr.asr === "Shafi" ? "Shafi" : "Hanafi",
+  };
+
   const r = raw.reminders || {};
   out.reminders = {
     yaseen: bool(r.yaseen, true),
@@ -111,7 +147,7 @@ export function sanitize(raw, today = localDate()) {
 // A new day starts: today's counters reset, the streak survives.
 export function rollDay(state, today = localDate()) {
   if (state.today.date === today) return state;
-  return { ...state, today: { date: today, rounds: 0, read: false } };
+  return { ...state, today: { date: today, rounds: 0, read: false }, adhkar: { date: today, counts: {} } };
 }
 
 // Reading or a finished tasbeeh round keeps the streak alive.
@@ -209,4 +245,21 @@ export function removeCustom(state, id) {
   delete totals[id];
   const zikr = state.tasbeeh.zikr === id ? ZIKRS[0].id : state.tasbeeh.zikr;
   return { ...state, customZikrs, totals, tasbeeh: { ...state.tasbeeh, zikr, freeCount: zikr === state.tasbeeh.zikr ? state.tasbeeh.freeCount : 0 } };
+}
+
+// One tap on a dua card: counts up to the number of times it should be said.
+export function countDua(state, set, id, max, today = localDate()) {
+  let s = rollDay(state, today);
+  const key = `${set}:${id}`;
+  const n = s.adhkar.counts[key] || 0;
+  if (n >= max) return s;
+  s = { ...s, adhkar: { date: today, counts: { ...s.adhkar.counts, [key]: n + 1 } } };
+  return n + 1 === max ? markActive(s, today) : s;
+}
+
+// Location is kept only to about 1 km, and only on the phone.
+export function setPrayerPlace(state, lat, lon, place = "") {
+  const r = (v) => Math.round(v * 100) / 100;
+  if (typeof lat !== "number" || typeof lon !== "number" || Math.abs(lat) > 90 || Math.abs(lon) > 180) return state;
+  return { ...state, prayer: { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40) } };
 }

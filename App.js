@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -50,7 +50,16 @@ function Root() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: "#FFF2D5" }} />;
+  if (!ready) {
+    // Shown for a moment while fonts and saved progress load (system font on purpose).
+    return (
+      <View style={{ flex: 1, backgroundColor: "#FFF2D5", alignItems: "center", justifyContent: "center", gap: 12 }}>
+        <ActivityIndicator size="large" color="#A56C43" />
+        <Text style={{ fontSize: 22, fontWeight: "600", color: "#0F3D33" }}>Barakah</Text>
+        <Text style={{ fontSize: 14, color: "#5C5A4F" }}>Preparing your Quran and zikr…</Text>
+      </View>
+    );
+  }
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <StatusBar style="light" />

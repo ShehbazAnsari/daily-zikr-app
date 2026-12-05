@@ -1,0 +1,41 @@
+import React from "react";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HeaderBand } from "./Pattern";
+import PressableScale from "./PressableScale";
+import { BackIcon } from "./Icons";
+import { fonts } from "../theme/fonts";
+import { gold } from "../theme/colors";
+
+// Emerald header band with a title, its Arabic, and an optional back button.
+export default function ScreenHeader({ title, arabic, sub, onBack, color, height = 128 }) {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const h = height + insets.top;
+  return (
+    <View style={{ width, height: h }}>
+      <HeaderBand width={width} height={h} color={color} />
+      <View style={[styles.row, { paddingTop: insets.top + 12, maxWidth: 560, alignSelf: "center", width: "100%" }]}>
+        {onBack ? (
+          <PressableScale onPress={onBack} accessibilityLabel="Back" style={styles.back}>
+            <BackIcon color={gold.soft} />
+          </PressableScale>
+        ) : null}
+        <View style={styles.flex}>
+          <Text style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
+          {sub ? <Text style={styles.sub} numberOfLines={1}>{sub}</Text> : null}
+        </View>
+        {arabic ? <Text style={styles.arabic} numberOfLines={1}>{arabic}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20 },
+  back: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", alignItems: "center", justifyContent: "center" },
+  title: { fontFamily: fonts.display, fontSize: 30, color: "#F7F3E8" },
+  sub: { fontFamily: fonts.body, fontSize: 12.5, color: "#CFE0D8", marginTop: 1 },
+  arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.base, maxWidth: "45%" },
+});

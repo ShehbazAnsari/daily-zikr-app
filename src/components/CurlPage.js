@@ -39,7 +39,7 @@ function about(px, py, w, h, inner) {
   return [{ translateX: ox }, { translateY: oy }, ...inner, { translateX: -ox }, { translateY: -oy }];
 }
 
-export default function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#FFFDF5", back = "#EFE6CF", z }) {
+export default function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#FFFDF5", back = "#EFE6CF", z, onReady }) {
   const S = 3 * Math.max(W, H);
 
   const root = useAnimatedStyle(() => {
@@ -82,7 +82,16 @@ export default function CurlPage({ index, source, pos, width: W, height: H, acce
       {/* the page itself, cut at the fold */}
       <Animated.View style={[styles.box, { width: S, height: S }, keepBox]}>
         <Animated.View style={[styles.page, styles.edge, { width: W, height: H, backgroundColor: paper, borderColor: accent }, keepPage]}>
-          <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" transition={0} cachePolicy="memory" draggable={false} />
+          <Image
+            source={source}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+            transition={0}
+            cachePolicy="memory"
+            draggable={false}
+            onLoad={() => onReady && onReady(index)}
+            onError={() => onReady && onReady(index)}
+          />
         </Animated.View>
         {/* shadow of the flap falling onto the flat part */}
         <Animated.View style={[styles.flapShadow, { height: S }, flapShade]}>

@@ -59,7 +59,14 @@ eas build --profile production --platform android  # AAB for Google Play
 eas build --profile production --platform ios      # needs an Apple Developer account
 ```
 
+## Sections
+
+- **Home**, **Surahs** (7 selected surahs with page-curl reader), **Tasbeeh** (Fatima tasbeeh and zikr counter), **Mothers**.
+- **Duas**: morning and evening adhkar, before-sleep duas, the 99 Names of Allah, duas for kids, prayer times and Qibla (worked out on the phone with the `adhan` library; location optional).
+
 ## Security notes
+
+- Location: foreground only, used once, rounded to ~1 km and kept on the phone. Background location is blocked in `app.json`.
 
 - The app makes no network requests and has no backend, keys or accounts, so there is nothing on a server to break into.
 - Saved data is checked field by field when it is loaded; anything unexpected is replaced with safe defaults.

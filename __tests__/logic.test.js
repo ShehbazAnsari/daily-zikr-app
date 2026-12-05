@@ -168,3 +168,25 @@ describe("zikr counter: goals, beads and totals", () => {
     expect(s.totals).toEqual({ c_ok1234: 0 });
   });
 });
+
+import { countDua, setPrayerPlace } from "../src/state/logic";
+
+describe("duas and prayer settings", () => {
+  it("counts a dua up to its number and resets the next day", () => {
+    let s = initialState(D1);
+    for (let i = 0; i < 5; i++) s = countDua(s, "morning", "ikhlas", 3, D1);
+    expect(s.adhkar.counts["morning:ikhlas"]).toBe(3);
+    expect(visibleStreak(s, D1)).toBe(1);
+    s = countDua(s, "morning", "ikhlas", 3, D2);
+    expect(s.adhkar.counts["morning:ikhlas"]).toBe(1);
+  });
+
+  it("stores location rounded to about 1 km and rejects nonsense", () => {
+    let s = setPrayerPlace(initialState(D1), 19.07612, 72.87765);
+    expect(s.prayer).toMatchObject({ lat: 19.08, lon: 72.88 });
+    expect(setPrayerPlace(s, 500, 1).prayer.lat).toBe(19.08);
+    const bad = sanitize({ ...initialState(D1), prayer: { lat: "x", lon: 2, method: "evil", asr: 3 }, adhkar: { date: D1, counts: { "<script>": 4, "kids:k-eat": 2 } } }, D1);
+    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi" });
+    expect(bad.adhkar.counts).toEqual({ "kids:k-eat": 2 });
+  });
+});

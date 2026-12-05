@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -13,7 +13,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
 import { openPage } from "../state/logic";
-import { SURAHS, isSurahId } from "../data/surahs";
+import { SURAH_INFO, SURAHS, isSurahId } from "../data/surahs";
+import { SurahLoader } from "../components/Loader";
 import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -36,6 +37,25 @@ export default function ReaderScreen({ route, navigation }) {
 
   const [cur, setCur] = useState(() => Math.min(state.pages[surahId] || 0, total - 1));
   const pos = useSharedValue(cur);
+
+  // Keep a card with facts about the surah on screen until its page has
+  // loaded (at least a moment, so it can be read), instead of a blank page.
+  const loadedPages = useRef(new Set());
+  const [ready, setReady] = useState(false);
+  const [minShown, setMinShown] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setMinShown(true), 900);
+    return () => clearTimeout(id);
+  }, []);
+  const onReady = useCallback((i) => {
+    loadedPages.current.add(i);
+    if (i === curRef.current) setReady(true);
+  }, []);
+  const curRef = useRef(cur);
+  useEffect(() => {
+    curRef.current = cur;
+    if (loadedPages.current.has(cur)) setReady(true);
+  }, [cur]);
   const start = useSharedValue(cur);
   const zoom = useSharedValue(1);
   const panX = useSharedValue(0);
@@ -196,11 +216,14 @@ export default function ReaderScreen({ route, navigation }) {
                 height={pageH}
                 accent={sc.accent}
                 back={night ? "#D9CFB8" : "#EFE6CF"}
+                onReady={onReady}
               />
             ))}
           </Animated.View>
         </GestureDetector>
       </View>
+
+      {!(ready && minShown) ? <SurahLoader surah={surah} info={SURAH_INFO[surahId]} colors={sc} night={night} /> : null}
 
       <View style={[styles.progress, { width: Math.min(sw - 32, 720), marginBottom: insets.bottom + 12, backgroundColor: night ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.85)", borderColor: sc.accent + "66" }]}>
         <View style={styles.progressTop}>
@@ -230,7 +253,7 @@ export default function ReaderScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 60 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   titleBox: { alignItems: "center", flex: 1 },
   titleAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 36 },
