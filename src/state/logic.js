@@ -1,6 +1,6 @@
 // Pure state logic: no React, no storage. Easy to test.
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
-import { FATIMA_PHASES, FREE_TARGET, ROUND_SIZES, ZIKRS, isZikrId } from "../data/zikr";
+import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
 
 export const STATE_VERSION = 1;
 
@@ -25,6 +25,8 @@ export const initialState = (today = localDate()) => ({
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null },
   reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true },
+  customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
+  totals: {}, // all-time count per zikr id
 });
 
 // Saved data comes from the phone's storage. Never trust its shape: keep only
@@ -33,6 +35,16 @@ const int = (v, min, max, fallback) =>
   Number.isInteger(v) && v >= min && v <= max ? v : fallback;
 const bool = (v, fallback) => (typeof v === "boolean" ? v : fallback);
 const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const text = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+export const CUSTOM_ID = /^c_[a-z0-9]{4,24}$/;
+
+// A personal dua typed by the user. Only plain, length-limited text is kept.
+export function cleanCustom(z) {
+  if (!z || typeof z !== "object" || !CUSTOM_ID.test(z.id)) return null;
+  const title = text(z.title, 60);
+  if (!title) return null;
+  return { id: z.id, title, label: text(z.label, 80) || "Your dua", arabic: text(z.arabic, 300), meaning: text(z.meaning, 300), custom: true };
+}
 
 export function sanitize(raw, today = localDate()) {
   const base = initialState(today);
@@ -54,15 +66,27 @@ export function sanitize(raw, today = localDate()) {
       ? { surah: lr.surah, page: int(lr.page, 0, SURAHS[lr.surah].pages.length - 1, 0) }
       : base.lastRead;
 
+  const custom = Array.isArray(raw.customZikrs) ? raw.customZikrs.map(cleanCustom).filter(Boolean).slice(0, MAX_CUSTOM) : [];
+  out.customZikrs = custom.filter((z, i) => custom.findIndex((y) => y.id === z.id) === i);
+  const known = (id) => isZikrId(id) || out.customZikrs.some((z) => z.id === id);
+
+  const totals = {};
+  if (raw.totals && typeof raw.totals === "object") {
+    for (const [id, n] of Object.entries(raw.totals)) {
+      if (known(id)) totals[id] = int(n, 0, 100_000_000, 0);
+    }
+  }
+  out.totals = totals;
+
   const t = raw.tasbeeh || {};
   const phase = int(t.phase, 0, FATIMA_PHASES.length - 1, 0);
   out.tasbeeh = {
     mode: t.mode === "free" ? "free" : "fatima",
     phase,
     count: int(t.count, 0, FATIMA_PHASES[phase].limit - 1, 0),
-    zikr: isZikrId(t.zikr) ? t.zikr : ZIKRS[0].id,
-    freeCount: int(t.freeCount, 0, 1_000_000, 0),
-    target: ROUND_SIZES.includes(t.target) ? t.target : FREE_TARGET,
+    zikr: known(t.zikr) ? t.zikr : ZIKRS[0].id,
+    freeCount: int(t.freeCount, 0, 100_000_000, 0),
+    target: int(t.target, 0, MAX_GOAL, FREE_TARGET),
   };
 
   const d = raw.today || {};
@@ -125,8 +149,8 @@ export function tap(state, today = localDate()) {
   const t = s.tasbeeh;
   if (t.mode === "free") {
     const freeCount = t.freeCount + 1;
-    s = { ...s, tasbeeh: { ...t, freeCount } };
-    if (freeCount % t.target === 0) {
+    s = { ...s, tasbeeh: { ...t, freeCount }, totals: { ...s.totals, [t.zikr]: (s.totals[t.zikr] || 0) + 1 } };
+    if (t.target > 0 && freeCount % t.target === 0) {
       s = markActive({ ...s, today: { ...s.today, rounds: s.today.rounds + 1 } }, today);
       return { state: s, event: "round" };
     }
@@ -158,4 +182,31 @@ export function isNight(theme, date = new Date()) {
   if (theme === "day") return false;
   const h = date.getHours();
   return h >= NIGHT_FROM || h < DAY_FROM;
+}
+
+// Where the counter stands in its goal, and on the 33-bead loop.
+// count: shown number, beads: lit beads (0..33), loop / loops: which pass
+// around the beads, progress: 0..1 towards the goal.
+export function freeProgress(freeCount, target, beads = 33) {
+  const inGoal = target > 0 ? (freeCount % target === 0 && freeCount > 0 ? target : freeCount % target) : freeCount;
+  const lit = inGoal === 0 ? 0 : ((inGoal - 1) % beads) + 1;
+  const loop = inGoal === 0 ? 1 : Math.floor((inGoal - 1) / beads) + 1;
+  const loops = target > 0 ? Math.ceil(target / beads) : null;
+  const progress = target > 0 ? inGoal / target : lit / beads;
+  return { count: inGoal, beads: lit, loop, loops, progress };
+}
+
+export function addCustom(state, { title, arabic, meaning }, idSeed = Math.random().toString(36).slice(2, 10)) {
+  if (state.customZikrs.length >= MAX_CUSTOM) return state;
+  const z = cleanCustom({ id: `c_${idSeed.replace(/[^a-z0-9]/g, "").slice(0, 20) || "dua0"}`, title, label: "Your dua", arabic, meaning });
+  if (!z || state.customZikrs.some((y) => y.id === z.id)) return state;
+  return { ...state, customZikrs: [z, ...state.customZikrs], tasbeeh: { ...state.tasbeeh, mode: "free", zikr: z.id, freeCount: 0 } };
+}
+
+export function removeCustom(state, id) {
+  const customZikrs = state.customZikrs.filter((z) => z.id !== id);
+  const totals = { ...state.totals };
+  delete totals[id];
+  const zikr = state.tasbeeh.zikr === id ? ZIKRS[0].id : state.tasbeeh.zikr;
+  return { ...state, customZikrs, totals, tasbeeh: { ...state.tasbeeh, zikr, freeCount: zikr === state.tasbeeh.zikr ? state.tasbeeh.freeCount : 0 } };
 }

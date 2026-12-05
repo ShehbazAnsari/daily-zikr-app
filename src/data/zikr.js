@@ -19,8 +19,12 @@ export const FATIMA_PHASES = [
 ];
 
 // Zikr counter: the user picks a zikr and a round size.
-export const ROUND_SIZES = [33, 100];
-export const FREE_TARGET = 100; // default round size
+// Goal choices; 0 means "no limit". Any custom number up to MAX_GOAL is also allowed.
+export const GOALS = [33, 100, 200, 500, 1000, 0];
+export const MAX_GOAL = 100000;
+export const FREE_TARGET = 100; // default goal
+export const BEADS = 33; // beads on one loop of the tasbeeh
+export const MAX_CUSTOM = 30; // personal duas a user can add
 
 // `title` is a short plain-English name shown in the list,
 // `label` how it is said, `meaning` the full translation.
@@ -44,3 +48,7 @@ export const ZIKRS = [
 ];
 
 export const isZikrId = (id) => ZIKRS.some((z) => z.id === id);
+
+// Built-in list plus the user's own duas.
+export const allZikrs = (custom = []) => [...custom, ...ZIKRS];
+export const findZikr = (id, custom = []) => allZikrs(custom).find((z) => z.id === id) || ZIKRS[0];

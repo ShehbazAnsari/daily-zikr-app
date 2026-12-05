@@ -1,0 +1,101 @@
+import React, { useEffect, useState } from "react";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
+import { fonts } from "../theme/fonts";
+import { gold } from "../theme/colors";
+import { StarMark } from "./Icons";
+
+// A bottom sheet that slides up, and closes when you drag it down by its
+// top, tap outside it, or press back.
+export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86 }) {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const [mounted, setMounted] = useState(visible);
+  const y = useSharedValue(height);
+  const fade = useSharedValue(0);
+
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      y.value = height;
+      y.value = withSpring(0, { damping: 22, stiffness: 210 });
+      fade.value = withTiming(1, { duration: 220 });
+    } else if (mounted) {
+      fade.value = withTiming(0, { duration: 180 });
+      y.value = withTiming(height, { duration: 220 }, (done) => done && runOnJS(setMounted)(false));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
+  const drag = Gesture.Pan()
+    .activeOffsetY(6)
+    .onUpdate((e) => {
+      y.value = Math.max(0, e.translationY);
+    })
+    .onEnd((e) => {
+      if (e.translationY > 90 || e.velocityY > 800) runOnJS(onClose)();
+      else y.value = withSpring(0, { damping: 22, stiffness: 210 });
+    });
+
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
+
+  if (!mounted) return null;
+  return (
+    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <GestureHandlerRootView style={styles.flex}>
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
+          </Animated.View>
+          <View style={styles.bottom} pointerEvents="box-none">
+            <Animated.View style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14 }, sheetStyle]}>
+              <LinearGradient colors={["#183F58", "#0F2C3E", "#0B2231"]} style={StyleSheet.absoluteFill} />
+              <GestureDetector gesture={drag}>
+                <View style={styles.head} accessibilityHint="Drag down to close">
+                  <View style={styles.handle} />
+                  <View style={styles.titleRow}>
+                    <StarMark size={26} color={gold.bright} />
+                    <View style={styles.flex}>
+                      <Text style={styles.title}>{title}</Text>
+                      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+                    </View>
+                  </View>
+                  <View style={styles.rule} />
+                </View>
+              </GestureDetector>
+              {children}
+            </Animated.View>
+          </View>
+        </KeyboardAvoidingView>
+      </GestureHandlerRootView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  backdrop: { backgroundColor: "rgba(3,10,16,0.66)" },
+  bottom: { flex: 1, justifyContent: "flex-end" },
+  sheet: {
+    width: "100%",
+    maxWidth: 620,
+    alignSelf: "center",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    borderWidth: 1.5,
+    borderBottomWidth: 0,
+    borderColor: gold.base,
+    overflow: "hidden",
+    paddingHorizontal: 18,
+  },
+  head: { paddingTop: 10, paddingBottom: 6 },
+  handle: { width: 52, height: 5, borderRadius: 3, backgroundColor: gold.soft, opacity: 0.7, alignSelf: "center", marginBottom: 14 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
+  subtitle: { fontFamily: fonts.body, fontSize: 12.5, color: "#B9CBD3", marginTop: 1 },
+  rule: { height: 1, backgroundColor: "rgba(201,162,77,0.35)", marginTop: 12, marginBottom: 10 },
+});

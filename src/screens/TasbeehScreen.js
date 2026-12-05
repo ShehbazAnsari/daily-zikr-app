@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Modal, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
@@ -15,13 +15,14 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { resetCounter, tap as tapLogic, visibleStreak } from "../state/logic";
-import { FATIMA_PHASES, MASHAALLAH, ROUND_SIZES, ZIKRS } from "../data/zikr";
+import { addCustom, freeProgress, removeCustom, resetCounter, tap as tapLogic, visibleStreak } from "../state/logic";
+import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { NightPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
+import Sheet from "../components/Sheet";
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
@@ -33,20 +34,26 @@ export default function TasbeehScreen() {
   const t = state.tasbeeh;
   const fatima = t.mode === "fatima";
   const phase = FATIMA_PHASES[t.phase];
-  const zikr = ZIKRS.find((z) => z.id === t.zikr) || ZIKRS[0];
+  const zikr = findZikr(t.zikr, state.customZikrs);
 
   const [flash, setFlash] = useState(null); // shows "33" for a moment before the next phase
   const [done, setDone] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [picker, setPicker] = useState(false);
-  const target = t.target || 100;
+  const [goalSheet, setGoalSheet] = useState(false);
+  const target = t.target;
+  const fp = freeProgress(t.freeCount, target, LOOP);
   const flashTimer = useRef(null);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
-  const count = flash ?? (fatima ? t.count : t.freeCount % target === 0 && t.freeCount > 0 ? target : t.freeCount % target);
+  // Tasbeeh-e-Fatima fills the ring once per phase. The zikr counter works
+  // like a real 33-bead tasbeeh: one bead lights per tap, and after 33 a new
+  // loop starts; the gold ring shows progress towards the goal.
+  const count = flash ?? (fatima ? t.count : fp.count);
   const limit = fatima ? flash ?? phase.limit : target;
-  const frac = Math.min(1, count / limit);
-  const lit = Math.round(frac * BEADS);
+  const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
+  const lit = fatima ? Math.round(frac * BEADS) : fp.beads;
+  const zikrTotal = state.totals[zikr.id] || 0;
 
   // Ring geometry adapts to the screen.
   // The counter ring takes whatever height is left, so the whole screen
@@ -99,7 +106,8 @@ export default function TasbeehScreen() {
   }, [t.phase, t.mode, state.today.rounds, fatima]);
 
   const streak = visibleStreak(state);
-  const arabic = fatima ? phase.arabic : zikr.arabic;
+  const noArabic = !fatima && !zikr.arabic; // a personal dua typed without Arabic
+  const arabic = fatima ? phase.arabic : zikr.arabic || zikr.title;
   const meaning = fatima ? phase.meaning : zikr.meaning;
   const longText = arabic.length > 30;
 
@@ -153,33 +161,27 @@ export default function TasbeehScreen() {
             <View style={styles.targetRow}>
               <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`Choose zikr. Now: ${zikr.title}`} style={[styles.pickerBtn, styles.flex]}>
                 <View style={styles.flex}>
-                  <Text style={styles.pickerOver}>Your zikr · tap to change</Text>
+                  <Text style={styles.pickerOver}>{zikr.custom ? "Your dua" : "Your zikr"}</Text>
                   <Text style={styles.pickerTitle} numberOfLines={1}>{zikr.title}</Text>
                   <Text style={styles.pickerLabel} numberOfLines={1}>{zikr.label}</Text>
                 </View>
-                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={20} /></View>
+                <View style={styles.changePill}>
+                  <Text style={styles.changeText}>Change</Text>
+                  <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#0B2230" size={14} /></View>
+                </View>
               </PressableScale>
-              <View style={styles.targetSwitch} accessibilityRole="radiogroup">
-                {ROUND_SIZES.map((n) => (
-                  <PressableScale
-                    key={n}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: target === n }}
-                    accessibilityLabel={`Round of ${n}`}
-                    onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, target: n, freeCount: 0 } }))}
-                    style={[styles.targetBtn, target === n && styles.targetOn]}
-                  >
-                    <Text style={[styles.targetText, { color: target === n ? "#0B2230" : "#D7E2E7" }]}>{n}</Text>
-                  </PressableScale>
-                ))}
-              </View>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`Goal: ${target > 0 ? target : "no limit"}. Tap to change`} style={styles.goalBtn}>
+                <Text style={styles.pickerOver}>Goal</Text>
+                <Text style={styles.goalValue}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
+                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={14} /></View>
+              </PressableScale>
             </View>
-            {tall ? <Text style={styles.howTo}>Choose a zikr, then tap the circle once each time you say it.</Text> : null}
+            {tall ? <Text style={styles.howTo}>Tap the circle each time you say it. Every 33 taps the beads start a new loop.</Text> : null}
           </View>
         )}
 
         <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 128 }]}>
-          <Text style={[styles.arabic, longText && styles.arabicLong]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
+          <Text style={[styles.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
           </Text>
           <Text style={styles.meaning} numberOfLines={2}>{meaning}</Text>
@@ -233,7 +235,10 @@ export default function TasbeehScreen() {
             style={[styles.tapBtn, { width: ring * 0.6, height: ring * 0.6, borderRadius: ring * 0.3, left: ring * 0.2, top: ring * 0.2, backgroundColor: tc.button }]}
           >
             <Animated.Text style={[styles.count, { fontSize: ring * 0.23 }, countStyle]}>{count}</Animated.Text>
-            <Text style={styles.of}>of {limit} · tap</Text>
+            <Text style={styles.of}>{fatima ? `of ${limit} · tap` : target > 0 ? `of ${target.toLocaleString()}` : "no limit"}</Text>
+            {!fatima && (target === 0 || target > LOOP) ? (
+              <Text style={styles.loop}>{fp.loops ? `loop ${fp.loop} of ${fp.loops}` : `loop ${fp.loop}`}</Text>
+            ) : null}
           </PressableScale>
         </View>
 
@@ -244,6 +249,7 @@ export default function TasbeehScreen() {
           </PressableScale>
           <View style={styles.stats}>
             <Text style={styles.statText}>Today <Text style={styles.statNum}>{state.today.rounds}</Text></Text>
+            {!fatima ? <Text style={styles.statText}>All time <Text style={styles.statNum}>{zikrTotal.toLocaleString()}</Text></Text> : null}
             <Text style={styles.statText}>Streak <Text style={styles.statNum}>{streak} {streak === 1 ? "day" : "days"}</Text></Text>
           </View>
         </View>
@@ -254,7 +260,7 @@ export default function TasbeehScreen() {
           <Animated.View entering={ZoomIn.springify().damping(14)} style={styles.card}>
             <StarMark color={gold.bright} />
             <Text style={styles.mashaallah}>{MASHAALLAH}</Text>
-            <Text style={styles.cardTitle}>{fatima ? "Tasbeeh complete" : `${target} × ${zikr.label.split(",")[0]} complete`}</Text>
+            <Text style={styles.cardTitle}>{fatima ? "Tasbeeh complete" : `${target.toLocaleString()} × ${zikr.title}`}</Text>
             <Text style={styles.cardText}>
               Round {state.today.rounds} done today. Your streak is {streak} {streak === 1 ? "day" : "days"}.
             </Text>
@@ -265,37 +271,14 @@ export default function TasbeehScreen() {
         </View>
       </Modal>
 
-      <Modal transparent visible={picker} animationType="slide" onRequestClose={() => setPicker(false)}>
-        <View style={styles.sheetBackdrop}>
-          <PressableScale haptic={false} scaleTo={1} accessibilityLabel="Close list" style={StyleSheet.absoluteFill} onPress={() => setPicker(false)} />
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 16, maxHeight: sh * 0.8 }]}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Choose a zikr</Text>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
-              {ZIKRS.map((z) => {
-                const on = z.id === t.zikr;
-                return (
-                  <PressableScale
-                    key={z.id}
-                    accessibilityState={{ selected: on }}
-                    accessibilityLabel={`${z.title}. ${z.label}. ${z.meaning}`}
-                    onPress={() => {
-                      update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, zikr: z.id, freeCount: 0 } }));
-                      setPicker(false);
-                    }}
-                    style={[styles.zRow, on && styles.zRowOn]}
-                  >
-                    <Text style={[styles.zArabic, on && { color: gold.bright }]}>{z.arabic}</Text>
-                    <Text style={styles.zTitle}>{z.title}</Text>
-                    <Text style={styles.zLabel}>{z.label}</Text>
-                    <Text style={styles.zMeaning}>{z.meaning}</Text>
-                  </PressableScale>
-                );
-              })}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      <ZikrSheet
+        visible={picker}
+        onClose={() => setPicker(false)}
+        state={state}
+        update={update}
+        onPicked={() => setPicker(false)}
+      />
+      <GoalSheet visible={goalSheet} onClose={() => setGoalSheet(false)} target={target} update={update} />
 
       <Modal transparent visible={confirmReset} animationType="fade" onRequestClose={() => setConfirmReset(false)}>
         <View style={styles.overlay}>
@@ -320,6 +303,212 @@ export default function TasbeehScreen() {
         </View>
       </Modal>
     </View>
+  );
+}
+
+// The list of zikr and duas, with the user's own duas on top.
+function ZikrSheet({ visible, onClose, state, update, onPicked }) {
+  const [adding, setAdding] = useState(false);
+  const [form, setForm] = useState({ title: "", arabic: "", meaning: "" });
+  const [error, setError] = useState("");
+  const [confirmId, setConfirmId] = useState(null);
+  const { height } = useWindowDimensions();
+  const t = state.tasbeeh;
+
+  useEffect(() => {
+    if (!visible) {
+      setAdding(false);
+      setError("");
+      setConfirmId(null);
+    }
+  }, [visible]);
+
+  const pick = (id) => {
+    update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "free", zikr: id, freeCount: 0 } }));
+    onPicked();
+  };
+  const save = () => {
+    if (!form.title.trim()) {
+      setError("Give your dua a name first.");
+      return;
+    }
+    update((s) => addCustom(s, form));
+    setForm({ title: "", arabic: "", meaning: "" });
+    setAdding(false);
+    onPicked();
+  };
+
+  const row = (z) => {
+    const on = z.id === t.zikr;
+    const total = state.totals[z.id] || 0;
+    return (
+      <PressableScale
+        key={z.id}
+        scaleTo={0.98}
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={`${z.title}. ${z.label}. ${z.meaning}${on ? ". Selected" : ""}`}
+        onPress={() => pick(z.id)}
+        style={[sheetStyles.row, on && sheetStyles.rowOn]}
+      >
+        <View style={sheetStyles.rowTop}>
+          <View style={[sheetStyles.check, on && sheetStyles.checkOn]}>{on ? <Text style={sheetStyles.checkMark}>✓</Text> : null}</View>
+          <View style={styles.flex}>
+            <Text style={[sheetStyles.title, on && { color: gold.bright }]}>{z.title}</Text>
+            <Text style={sheetStyles.label}>{z.label}</Text>
+          </View>
+          {total > 0 ? <Text style={sheetStyles.total}>{total.toLocaleString()} said</Text> : null}
+        </View>
+        {z.arabic ? <Text style={[sheetStyles.arabic, on && { color: gold.bright }]}>{z.arabic}</Text> : null}
+        {z.meaning ? <Text style={sheetStyles.meaning}>{z.meaning}</Text> : null}
+        {z.custom ? (
+          <PressableScale
+            haptic={false}
+            accessibilityLabel={confirmId === z.id ? `Tap again to remove ${z.title}` : `Remove ${z.title}`}
+            onPress={() => {
+              if (confirmId === z.id) update((s) => removeCustom(s, z.id));
+              else setConfirmId(z.id);
+            }}
+            style={sheetStyles.remove}
+          >
+            <Text style={sheetStyles.removeText}>{confirmId === z.id ? "Tap again to remove" : "Remove"}</Text>
+          </PressableScale>
+        ) : null}
+      </PressableScale>
+    );
+  };
+
+  return (
+    <Sheet
+      visible={visible}
+      onClose={onClose}
+      title={adding ? "Add your own dua" : "Choose a zikr"}
+      subtitle={adding ? "It stays on your phone only" : "Drag down or tap outside to close"}
+    >
+      {adding ? (
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingBottom: 8 }}>
+          <Text style={sheetStyles.fieldLabel}>Name</Text>
+          <TextInput
+            value={form.title}
+            onChangeText={(v) => {
+              setForm((f) => ({ ...f, title: v }));
+              if (error) setError("");
+            }}
+            placeholder="Dua for my parents"
+            placeholderTextColor="#6F8C9A"
+            maxLength={60}
+            style={[sheetStyles.input, error ? { borderColor: "#E58A8A" } : null]}
+          />
+          {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
+          <Text style={sheetStyles.fieldLabel}>Arabic (optional)</Text>
+          <TextInput
+            value={form.arabic}
+            onChangeText={(v) => setForm((f) => ({ ...f, arabic: v }))}
+            placeholder="رَبِّ ٱرْحَمْهُمَا"
+            placeholderTextColor="#6F8C9A"
+            maxLength={300}
+            multiline
+            style={[sheetStyles.input, sheetStyles.inputArabic]}
+          />
+          <Text style={sheetStyles.fieldLabel}>Meaning or note (optional)</Text>
+          <TextInput
+            value={form.meaning}
+            onChangeText={(v) => setForm((f) => ({ ...f, meaning: v }))}
+            placeholder="My Lord, have mercy on them"
+            placeholderTextColor="#6F8C9A"
+            maxLength={300}
+            multiline
+            style={[sheetStyles.input, { minHeight: 64 }]}
+          />
+          <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
+            <PressableScale onPress={() => setAdding(false)} style={[sheetStyles.btn, sheetStyles.btnGhost]}>
+              <Text style={[sheetStyles.btnText, { color: "#F7F3E8" }]}>Back</Text>
+            </PressableScale>
+            <PressableScale onPress={save} style={[sheetStyles.btn, styles.flex]}>
+              <Text style={sheetStyles.btnText}>Save and start counting</Text>
+            </PressableScale>
+          </View>
+        </ScrollView>
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 8 }} style={{ maxHeight: height * 0.66 }}>
+          <PressableScale onPress={() => setAdding(true)} style={sheetStyles.add} accessibilityLabel="Add your own dua">
+            <Text style={sheetStyles.addPlus}>+</Text>
+            <View style={styles.flex}>
+              <Text style={sheetStyles.addTitle}>Add your own dua</Text>
+              <Text style={sheetStyles.addSub}>Count any personal dua or zikr</Text>
+            </View>
+          </PressableScale>
+          {state.customZikrs.length ? <Text style={sheetStyles.section}>Your duas</Text> : null}
+          {state.customZikrs.map(row)}
+          <Text style={sheetStyles.section}>Zikr and duas</Text>
+          {ZIKR_LIST.map(row)}
+        </ScrollView>
+      )}
+    </Sheet>
+  );
+}
+
+// Choose how many counts make one round, or count with no limit.
+function GoalSheet({ visible, onClose, target, update }) {
+  const [custom, setCustom] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (!visible) {
+      setCustom("");
+      setError("");
+    }
+  }, [visible]);
+  const choose = (n) => {
+    update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, target: n, freeCount: 0 } }));
+    onClose();
+  };
+  const setOwn = () => {
+    const n = parseInt(custom, 10);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_GOAL) {
+      setError(`Enter a number from 1 to ${MAX_GOAL.toLocaleString()}.`);
+      return;
+    }
+    choose(n);
+  };
+  return (
+    <Sheet visible={visible} onClose={onClose} title="Set your goal" subtitle="How many times you want to say it">
+      <View style={sheetStyles.goalGrid}>
+        {GOALS.map((n) => {
+          const on = n === target;
+          return (
+            <PressableScale
+              key={n}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              accessibilityLabel={n > 0 ? `${n} times` : "No limit"}
+              onPress={() => choose(n)}
+              style={[sheetStyles.goal, on && sheetStyles.goalOn]}
+            >
+              <Text style={[sheetStyles.goalNum, on && { color: "#0B2230" }]}>{n > 0 ? n.toLocaleString() : "∞"}</Text>
+              <Text style={[sheetStyles.goalSub, on && { color: "#0B2230" }]}>{n > 0 ? `${Math.ceil(n / LOOP)} ${Math.ceil(n / LOOP) === 1 ? "loop" : "loops"}` : "no limit"}</Text>
+            </PressableScale>
+          );
+        })}
+      </View>
+      <Text style={sheetStyles.fieldLabel}>Or your own number</Text>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <TextInput
+          value={custom}
+          onChangeText={(v) => {
+            setCustom(v.replace(/[^0-9]/g, "").slice(0, 6));
+            if (error) setError("");
+          }}
+          keyboardType="number-pad"
+          placeholder="e.g. 313"
+          placeholderTextColor="#6F8C9A"
+          style={[sheetStyles.input, styles.flex, error ? { borderColor: "#E58A8A" } : null]}
+        />
+        <PressableScale onPress={setOwn} style={sheetStyles.btn}>
+          <Text style={sheetStyles.btnText}>Set</Text>
+        </PressableScale>
+      </View>
+      {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
+      <Text style={sheetStyles.note}>The 33 beads light up one by one and start again for each loop. The gold ring fills up to your goal, and the counter keeps a total for every zikr.</Text>
+    </Sheet>
   );
 }
 
@@ -367,9 +556,14 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   chipSub: { fontFamily: fonts.body, fontSize: 11 },
   freeBox: { alignSelf: "stretch", maxWidth: 520, width: "100%", paddingHorizontal: 24, marginTop: 14, gap: 8 },
-  pickerBtn: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 16, paddingVertical: 10 },
+  pickerBtn: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, borderWidth: 1.5, borderColor: gold.base, backgroundColor: "rgba(201,162,77,0.14)", paddingHorizontal: 14, paddingVertical: 10, shadowColor: gold.base, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
+  changePill: { flexDirection: "row", alignItems: "center", gap: 1, backgroundColor: gold.base, borderRadius: 12, paddingLeft: 8, paddingRight: 4, height: 24 },
+  changeText: { fontFamily: fonts.bodyBold, fontSize: 11, color: "#0B2230" },
+  goalBtn: { width: 70, alignSelf: "stretch", borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center", paddingVertical: 6 },
+  goalValue: { fontFamily: fonts.display, fontSize: 22, color: "#F7F3E8", lineHeight: 26 },
+  loop: { fontFamily: fonts.bodySemi, fontSize: 11, color: gold.soft, marginTop: 4, backgroundColor: "rgba(201,162,77,0.15)", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   pickerOver: { fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
-  pickerTitle: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8", marginTop: 1 },
+  pickerTitle: { fontFamily: fonts.display, fontSize: 17, color: "#F7F3E8", marginTop: 1 },
   pickerLabel: { fontFamily: fonts.body, fontSize: 12, color: "#B9CBD3" },
   targetRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   howTo: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#B9CBD3", textAlign: "center" },
@@ -390,6 +584,7 @@ const styles = StyleSheet.create({
   arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 10, height: 104, justifyContent: "center" },
   arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 76, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
   arabicLong: { fontSize: 27, lineHeight: 56 },
+  plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#B9CBD3", textAlign: "center" },
   tapBtn: { position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   count: { fontFamily: fonts.display, color: "#F7F3E8" },
@@ -408,4 +603,38 @@ const styles = StyleSheet.create({
   cardBtn: { height: 46, paddingHorizontal: 26, borderRadius: 14, backgroundColor: gold.base, alignItems: "center", justifyContent: "center" },
   cardBtnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)" },
   cardBtnText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#0B2230" },
+});
+
+const sheetStyles = StyleSheet.create({
+  section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft, marginTop: 6 },
+  row: { borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.22)", backgroundColor: "rgba(255,255,255,0.045)", padding: 14, gap: 6 },
+  rowOn: { borderColor: gold.bright, borderWidth: 1.5, backgroundColor: "rgba(201,162,77,0.16)" },
+  rowTop: { flexDirection: "row", alignItems: "center", gap: 10 },
+  check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: "rgba(231,211,161,0.5)", alignItems: "center", justifyContent: "center" },
+  checkOn: { backgroundColor: gold.bright, borderColor: gold.bright },
+  checkMark: { color: "#0B2230", fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16 },
+  title: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#D7E2E7" },
+  total: { fontFamily: fonts.bodySemi, fontSize: 11, color: gold.soft, backgroundColor: "rgba(201,162,77,0.15)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: "hidden" },
+  arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
+  meaning: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: "#A9BFCA" },
+  remove: { alignSelf: "flex-start", paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: "rgba(229,138,138,0.6)" },
+  removeText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#F0A8A8" },
+  add: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderWidth: 1.5, borderStyle: "dashed", borderColor: gold.base, padding: 14 },
+  addPlus: { width: 36, height: 36, borderRadius: 18, backgroundColor: gold.base, color: "#0B2230", textAlign: "center", lineHeight: 36, fontFamily: fonts.bodyBold, fontSize: 22, overflow: "hidden" },
+  addTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8" },
+  addSub: { fontFamily: fonts.body, fontSize: 12, color: "#A9BFCA" },
+  fieldLabel: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft, marginTop: 4 },
+  input: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", color: "#F7F3E8", paddingHorizontal: 14, paddingVertical: 10, fontFamily: fonts.body, fontSize: 16 },
+  inputArabic: { fontFamily: fonts.quran, fontSize: 20, textAlign: "right", writingDirection: "rtl", minHeight: 56 },
+  error: { fontFamily: fonts.body, fontSize: 13, color: "#F0A8A8" },
+  btn: { height: 48, paddingHorizontal: 20, borderRadius: 14, backgroundColor: gold.base, alignItems: "center", justifyContent: "center" },
+  btnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)" },
+  btnText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#0B2230" },
+  goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
+  goal: { width: "31%", flexGrow: 1, height: 70, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" },
+  goalOn: { backgroundColor: gold.bright, borderColor: gold.bright },
+  goalNum: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
+  goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#A9BFCA" },
+  note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#A9BFCA", marginTop: 12, marginBottom: 4 },
 });

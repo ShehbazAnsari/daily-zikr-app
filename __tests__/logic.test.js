@@ -118,3 +118,53 @@ describe("auto theme", () => {
     expect(isNight("night", at(12))).toBe(true);
   });
 });
+
+import { addCustom, freeProgress, removeCustom } from "../src/state/logic";
+
+describe("zikr counter: goals, beads and totals", () => {
+  it("lights one bead per tap and loops every 33", () => {
+    expect(freeProgress(0, 100)).toMatchObject({ count: 0, beads: 0, loop: 1, loops: 4 });
+    expect(freeProgress(1, 100)).toMatchObject({ count: 1, beads: 1, loop: 1 });
+    expect(freeProgress(33, 100)).toMatchObject({ beads: 33, loop: 1 });
+    expect(freeProgress(34, 100)).toMatchObject({ beads: 1, loop: 2 });
+    expect(freeProgress(100, 100)).toMatchObject({ count: 100, beads: 1, loop: 4, progress: 1 });
+    expect(freeProgress(101, 100)).toMatchObject({ count: 1, beads: 1, loop: 1 });
+  });
+
+  it("no limit keeps counting and never ends a round", () => {
+    let s = { ...initialState(D1), tasbeeh: { ...initialState(D1).tasbeeh, mode: "free", target: 0 } };
+    for (let i = 0; i < 1234; i++) s = tap(s, D1).state;
+    expect(s.today.rounds).toBe(0);
+    expect(freeProgress(s.tasbeeh.freeCount, 0)).toMatchObject({ count: 1234, loops: null });
+    expect(s.totals.astaghfirullah).toBe(1234);
+  });
+
+  it("custom goals like 500 count a round at 500", () => {
+    let s = { ...initialState(D1), tasbeeh: { ...initialState(D1).tasbeeh, mode: "free", target: 500 } };
+    for (let i = 0; i < 1000; i++) s = tap(s, D1).state;
+    expect(s.today.rounds).toBe(2);
+  });
+
+  it("adds, counts and removes a personal dua", () => {
+    let s = addCustom(initialState(D1), { title: "  Dua for my mother  ", arabic: "", meaning: "Health and ease" }, "abc123");
+    expect(s.customZikrs[0]).toMatchObject({ id: "c_abc123", title: "Dua for my mother", meaning: "Health and ease" });
+    expect(s.tasbeeh.zikr).toBe("c_abc123");
+    for (let i = 0; i < 5; i++) s = tap(s, D1).state;
+    expect(s.totals.c_abc123).toBe(5);
+    const reloaded = sanitize(JSON.parse(JSON.stringify(s)), D1);
+    expect(reloaded.customZikrs).toHaveLength(1);
+    expect(reloaded.totals.c_abc123).toBe(5);
+    s = removeCustom(s, "c_abc123");
+    expect(s.customZikrs).toHaveLength(0);
+    expect(s.totals.c_abc123).toBeUndefined();
+    expect(s.tasbeeh.zikr).toBe("astaghfirullah");
+  });
+
+  it("rejects empty or tampered personal duas", () => {
+    expect(addCustom(initialState(D1), { title: "   " }, "x1y2z3").customZikrs).toHaveLength(0);
+    const s = sanitize({ ...initialState(D1), customZikrs: [{ id: "../hack", title: "x" }, { id: "c_ok1234", title: "a".repeat(500) }], totals: { nope: 5, c_ok1234: -2 } }, D1);
+    expect(s.customZikrs).toHaveLength(1);
+    expect(s.customZikrs[0].title).toHaveLength(60);
+    expect(s.totals).toEqual({ c_ok1234: 0 });
+  });
+});
