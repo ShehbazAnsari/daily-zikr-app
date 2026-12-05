@@ -1,0 +1,92 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AppState as RNAppState } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
+import { motherPalettes, palettes, tasbeehPalettes } from "../theme/colors";
+
+const KEY = "dailyzikr:state:v1";
+const Ctx = createContext(null);
+
+export function AppStateProvider({ children }) {
+  const [state, setState] = useState(() => initialState());
+  const [loaded, setLoaded] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const saveTimer = useRef(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const loadedRef = useRef(false);
+  loadedRef.current = loaded;
+
+  // Load once. Anything unreadable or out of range is replaced by defaults.
+  useEffect(() => {
+    let alive = true;
+    AsyncStorage.getItem(KEY)
+      .then((raw) => {
+        let parsed = null;
+        try {
+          parsed = raw ? JSON.parse(raw) : null;
+        } catch {
+          parsed = null;
+        }
+        if (alive) setState(rollDay(sanitize(parsed)));
+      })
+      .catch(() => {})
+      .finally(() => alive && setLoaded(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Save shortly after each change (batched so fast tasbeeh taps stay smooth).
+  useEffect(() => {
+    if (!loaded) return;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
+    }, 400);
+    return () => clearTimeout(saveTimer.current);
+  }, [state, loaded]);
+
+  // Keep the clock fresh for auto theme and day roll-over.
+  useEffect(() => {
+    const tick = () => {
+      setNow(new Date());
+      setState((s) => rollDay(s, localDate()));
+    };
+    const id = setInterval(tick, 60_000);
+    const sub = RNAppState.addEventListener("change", (st) => {
+      if (st === "active") tick();
+      if (st === "background" && loadedRef.current) AsyncStorage.setItem(KEY, JSON.stringify(stateRef.current)).catch(() => {});
+    });
+    return () => {
+      clearInterval(id);
+      sub.remove();
+    };
+  }, []);
+
+  const update = useCallback((fn) => setState((s) => fn(s)), []);
+
+  const value = useMemo(() => {
+    const night = isNight(state.theme, now);
+    const motherNight = state.mothersNight === null ? night : state.mothersNight;
+    return {
+      state,
+      loaded,
+      update,
+      night,
+      colors: night ? palettes.night : palettes.day,
+      mother: motherNight ? motherPalettes.night : motherPalettes.day,
+      motherNight,
+      tasbeehColors: night ? tasbeehPalettes.night : tasbeehPalettes.day,
+      now,
+    };
+  }, [state, loaded, update, now]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useApp() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useApp must be used inside AppStateProvider");
+  return v;
+}

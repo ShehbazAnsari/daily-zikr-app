@@ -1,0 +1,107 @@
+// Free, offline reminders. Everything is scheduled on the phone itself:
+// no server, no account, no internet needed.
+import { Platform } from "react-native";
+import * as Notifications from "expo-notifications";
+import { visibleStreak } from "./state/logic";
+
+const CHANNEL = "reminders";
+export const REMINDERS = [
+  { key: "yaseen", title: "Surah Yaseen in the morning", when: "Every day · 7:00 AM", hour: 7, minute: 0,
+    body: "Start your day with Surah Yaseen. Your page is saved where you left it." },
+  { key: "mulk", title: "Surah Mulk before sleep", when: "Every night · 10:00 PM", hour: 22, minute: 0,
+    body: "Surah Mulk before sleep — only 4 pages." },
+  { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:00 PM", hour: 21, minute: 0,
+    body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34." },
+];
+export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
+
+let configured = false;
+function configure() {
+  if (configured || Platform.OS === "web") return;
+  configured = true;
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
+async function ensureChannel() {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync(CHANNEL, {
+    name: "Reminders",
+    importance: Notifications.AndroidImportance.DEFAULT,
+    vibrationPattern: [0, 200],
+    lightColor: "#C9A24D",
+  });
+}
+
+export async function hasPermission() {
+  if (Platform.OS === "web") return false;
+  const { status } = await Notifications.getPermissionsAsync();
+  return status === "granted";
+}
+
+export async function askPermission() {
+  if (Platform.OS === "web") return false;
+  configure();
+  await ensureChannel();
+  const current = await Notifications.getPermissionsAsync();
+  if (current.status === "granted") return true;
+  if (!current.canAskAgain) return false;
+  const { status } = await Notifications.requestPermissionsAsync();
+  return status === "granted";
+}
+
+// Rebuild the whole schedule from the current settings. Cheap and always correct.
+export async function syncReminders(state) {
+  if (Platform.OS === "web") return;
+  configure();
+  if (!(await hasPermission())) return;
+  await ensureChannel();
+  await Notifications.cancelAllScheduledNotificationsAsync();
+
+  for (const r of REMINDERS) {
+    if (!state.reminders[r.key]) continue;
+    await Notifications.scheduleNotificationAsync({
+      content: { title: r.title, body: r.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
+    });
+  }
+
+  // The nudge fires once: today at 8 PM if nothing has been read yet,
+  // otherwise tomorrow at 8 PM. Opening any surah reschedules it.
+  if (state.reminders.nudge) {
+    const at = new Date();
+    at.setHours(NUDGE.hour, NUDGE.minute, 0, 0);
+    if (state.today.read || at <= new Date()) at.setDate(at.getDate() + 1);
+    const streak = visibleStreak(state);
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: "You haven't read today",
+        body: streak > 0
+          ? `Two minutes for Surah Mulk? Keep your ${streak}-day streak going.`
+          : "Two minutes for Surah Mulk before sleep?",
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+    });
+  }
+}
+
+// "Preview a reminder" in Settings: a real notification a few seconds later.
+export async function previewReminder(state) {
+  if (Platform.OS === "web") return false;
+  if (!(await askPermission())) return false;
+  const streak = visibleStreak(state);
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "You haven't read Surah Mulk tonight",
+      body: streak > 0 ? `Two minutes before sleep? Your ${streak}-day streak is waiting.` : "Two minutes before sleep?",
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL },
+  });
+  return true;
+}

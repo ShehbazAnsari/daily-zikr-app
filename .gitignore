@@ -35,3 +35,11 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# build output
+dist-web/
+coverage/
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
