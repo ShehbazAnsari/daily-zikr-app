@@ -50,13 +50,12 @@ export const palettes = {
     nav: "#12302A",
     navIdle: "#8FB0A5",
     statusBar: "light",
-    // At night every tile stays in the emerald family so nothing clashes
-    // with the green background; each keeps its own accent.
+    // At night the tiles keep their day colours, one step darker.
     tiles: {
-      yaseen: { bg: "#123A31", border: "#2F6656", title: "#F3ECD9", sub: "#A9C7BC", art: "#C9A24D" },
-      mulk: { bg: "#0F3430", border: "#2E5C55", title: "#F3ECD9", sub: "#9FC3BC", art: "#C9A24D" },
-      tasbeeh: { bg: "#16352E", border: "#3A6457", title: "#F3ECD9", sub: "#B3C8BF", art: "#E9C877", number: "#E9C877" },
-      mothers: { bg: "#1A3029", border: "#5C4248", title: "#F3E3E0", sub: "#D7B3B8", art: "#D99AA4", number: "#E7B1BA" },
+      yaseen: { bg: "#0C3029", border: "#2A5C4E", title: "#F3ECD9", sub: "#9FBFB3", art: "#C9A24D" },
+      mulk: { bg: "#13323C", border: "#2E5562", title: "#F3ECD9", sub: "#9DB9C2", art: "#C9A24D" },
+      tasbeeh: { bg: "#0A1D29", border: "#274558", title: "#F3ECD9", sub: "#A9BEC9", art: "#C9A24D", number: "#E7D3A1" },
+      mothers: { bg: "#C9A6A6", border: "#DDB9B8", title: "#3E2A25", sub: "#5E4043", art: "#8E4F5A", number: "#6E3B44" },
     },
   },
 };

@@ -7,7 +7,7 @@ import { useApp } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 
-const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Mothers: HeartIcon };
+const ICONS = { Home: HomeIcon, Surahs: BookIcon, Tasbeeh: BeadsIcon, Mothers: HeartIcon };
 
 // Floating tab bar whose colour follows the section you are in.
 export default function TabBar({ state, navigation }) {

@@ -16,12 +16,12 @@ import Animated, {
 import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { resetCounter, tap as tapLogic, visibleStreak } from "../state/logic";
-import { FATIMA_PHASES, FREE_TARGET, MASHAALLAH, ZIKRS } from "../data/zikr";
+import { FATIMA_PHASES, MASHAALLAH, ROUND_SIZES, ZIKRS } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { NightPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { ResetIcon, StarMark } from "../components/Icons";
+import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 
 const ACircle = Animated.createAnimatedComponent(Circle);
@@ -39,11 +39,13 @@ export default function TasbeehScreen() {
   const [flash, setFlash] = useState(null); // shows "33" for a moment before the next phase
   const [done, setDone] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const target = t.target || 100;
   const flashTimer = useRef(null);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
-  const count = flash ?? (fatima ? t.count : t.freeCount % FREE_TARGET === 0 && t.freeCount > 0 ? FREE_TARGET : t.freeCount % FREE_TARGET);
-  const limit = fatima ? flash ?? phase.limit : FREE_TARGET;
+  const count = flash ?? (fatima ? t.count : t.freeCount % target === 0 && t.freeCount > 0 ? target : t.freeCount % target);
+  const limit = fatima ? flash ?? phase.limit : target;
   const frac = Math.min(1, count / limit);
   const lit = Math.round(frac * BEADS);
 
@@ -114,7 +116,7 @@ export default function TasbeehScreen() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <Text style={styles.title} accessibilityRole="header">Tasbeeh</Text>
         <View style={styles.modeSwitch} accessibilityRole="tablist">
-          {[["fatima", "Tasbeeh-e-Fatima"], ["free", "Free counter"]].map(([m, label]) => (
+          {[["fatima", "Tasbeeh-e-Fatima"], ["free", "Zikr counter"]].map(([m, label]) => (
             <PressableScale
               key={m}
               accessibilityRole="tab"
@@ -142,21 +144,33 @@ export default function TasbeehScreen() {
             })}
           </View>
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.zikrRow} style={{ alignSelf: "stretch" }}>
-            {ZIKRS.map((z) => {
-              const on = z.id === t.zikr;
-              return (
-                <PressableScale
-                  key={z.id}
-                  accessibilityState={{ selected: on }}
-                  onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, zikr: z.id, freeCount: 0 } }))}
-                  style={[styles.zikrChip, on ? styles.zikrChipOn : null]}
-                >
-                  <Text style={[styles.zikrText, { color: on ? "#0B2230" : "#D7E2E7" }]}>{z.label}</Text>
-                </PressableScale>
-              );
-            })}
-          </ScrollView>
+          <View style={styles.freeBox}>
+            <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`Choose zikr. Now: ${zikr.title}`} style={styles.pickerBtn}>
+              <View style={styles.flex}>
+                <Text style={styles.pickerOver}>Your zikr · tap to change</Text>
+                <Text style={styles.pickerTitle} numberOfLines={1}>{zikr.title}</Text>
+                <Text style={styles.pickerLabel} numberOfLines={1}>{zikr.label}</Text>
+              </View>
+              <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={20} /></View>
+            </PressableScale>
+            <View style={styles.targetRow}>
+              <Text style={styles.howTo}>Tap the circle once each time you say it.</Text>
+              <View style={styles.targetSwitch} accessibilityRole="radiogroup">
+                {ROUND_SIZES.map((n) => (
+                  <PressableScale
+                    key={n}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: target === n }}
+                    accessibilityLabel={`Round of ${n}`}
+                    onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, target: n, freeCount: 0 } }))}
+                    style={[styles.targetBtn, target === n && styles.targetOn]}
+                  >
+                    <Text style={[styles.targetText, { color: target === n ? "#0B2230" : "#D7E2E7" }]}>{n}</Text>
+                  </PressableScale>
+                ))}
+              </View>
+            </View>
+          </View>
         )}
 
         <Animated.View key={arabic} entering={FadeIn.duration(300)} style={styles.arabicBox}>
@@ -235,7 +249,7 @@ export default function TasbeehScreen() {
           <Animated.View entering={ZoomIn.springify().damping(14)} style={styles.card}>
             <StarMark color={gold.bright} />
             <Text style={styles.mashaallah}>{MASHAALLAH}</Text>
-            <Text style={styles.cardTitle}>{fatima ? "Tasbeeh complete" : `${FREE_TARGET} counts complete`}</Text>
+            <Text style={styles.cardTitle}>{fatima ? "Tasbeeh complete" : `${target} × ${zikr.label.split(",")[0]} complete`}</Text>
             <Text style={styles.cardText}>
               Round {state.today.rounds} done today. Your streak is {streak} {streak === 1 ? "day" : "days"}.
             </Text>
@@ -243,6 +257,38 @@ export default function TasbeehScreen() {
               <Text style={styles.cardBtnText}>Alhamdulillah</Text>
             </PressableScale>
           </Animated.View>
+        </View>
+      </Modal>
+
+      <Modal transparent visible={picker} animationType="slide" onRequestClose={() => setPicker(false)}>
+        <View style={styles.sheetBackdrop}>
+          <PressableScale haptic={false} scaleTo={1} accessibilityLabel="Close list" style={StyleSheet.absoluteFill} onPress={() => setPicker(false)} />
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + 16, maxHeight: sh * 0.8 }]}>
+            <View style={styles.sheetHandle} />
+            <Text style={styles.sheetTitle}>Choose a zikr</Text>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
+              {ZIKRS.map((z) => {
+                const on = z.id === t.zikr;
+                return (
+                  <PressableScale
+                    key={z.id}
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={`${z.title}. ${z.label}. ${z.meaning}`}
+                    onPress={() => {
+                      update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, zikr: z.id, freeCount: 0 } }));
+                      setPicker(false);
+                    }}
+                    style={[styles.zRow, on && styles.zRowOn]}
+                  >
+                    <Text style={[styles.zArabic, on && { color: gold.bright }]}>{z.arabic}</Text>
+                    <Text style={styles.zTitle}>{z.title}</Text>
+                    <Text style={styles.zLabel}>{z.label}</Text>
+                    <Text style={styles.zMeaning}>{z.meaning}</Text>
+                  </PressableScale>
+                );
+              })}
+            </ScrollView>
+          </View>
         </View>
       </Modal>
 
@@ -315,10 +361,27 @@ const styles = StyleSheet.create({
   chipNext: { backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   chipSub: { fontFamily: fonts.body, fontSize: 11 },
-  zikrRow: { gap: 8, paddingHorizontal: 24, marginTop: 16 },
-  zikrChip: { height: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: "center", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
-  zikrChipOn: { backgroundColor: gold.base, borderColor: gold.base },
-  zikrText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  freeBox: { alignSelf: "stretch", maxWidth: 520, width: "100%", paddingHorizontal: 24, marginTop: 16, gap: 10 },
+  pickerBtn: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 16, paddingVertical: 10 },
+  pickerOver: { fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
+  pickerTitle: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8", marginTop: 1 },
+  pickerLabel: { fontFamily: fonts.body, fontSize: 12, color: "#B9CBD3" },
+  targetRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  howTo: { flex: 1, fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#B9CBD3" },
+  targetSwitch: { flexDirection: "row", padding: 3, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
+  targetBtn: { height: 32, minWidth: 48, paddingHorizontal: 10, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  targetOn: { backgroundColor: gold.base },
+  targetText: { fontFamily: fonts.bodyBold, fontSize: 13 },
+  sheetBackdrop: { flex: 1, backgroundColor: "rgba(4,14,20,0.6)", justifyContent: "flex-end" },
+  sheet: { backgroundColor: "#0F2C3E", borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", paddingHorizontal: 18, paddingTop: 10, width: "100%", maxWidth: 620, alignSelf: "center" },
+  sheetHandle: { width: 44, height: 5, borderRadius: 3, backgroundColor: "rgba(231,211,161,0.5)", alignSelf: "center", marginBottom: 10 },
+  sheetTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8", marginBottom: 10 },
+  zRow: { borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.25)", backgroundColor: "rgba(255,255,255,0.04)", padding: 14, gap: 2 },
+  zRowOn: { borderColor: gold.base, backgroundColor: "rgba(201,162,77,0.14)" },
+  zArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
+  zTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8" },
+  zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#D7E2E7" },
+  zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#9FB6C2" },
   arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 14, minHeight: 100, justifyContent: "center" },
   arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 76, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
   arabicLong: { fontSize: 27, lineHeight: 56 },

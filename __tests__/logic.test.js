@@ -32,7 +32,7 @@ describe("saved data is checked before use", () => {
     expect(s.pages.mulk).toBe(0);
     expect(s.pages.evil).toBeUndefined();
     expect(s.lastRead).toEqual({ surah: "yaseen", page: 0 });
-    expect(s.tasbeeh).toEqual({ mode: "fatima", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0 });
+    expect(s.tasbeeh).toEqual({ mode: "fatima", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0, target: 100 });
     expect(s.today).toEqual({ date: D1, rounds: 0, read: false });
     expect(s.streak).toEqual({ count: 0, lastDate: null });
     expect(s.reminders.yaseen).toBe(true);
@@ -62,6 +62,12 @@ describe("Tasbeeh-e-Fatima", () => {
     expect(s.today.rounds).toBe(1);
     expect(s.tasbeeh.phase).toBe(0);
     expect(visibleStreak(s, D1)).toBe(1);
+  });
+
+  it("zikr counter uses the chosen round size", () => {
+    let s = { ...initialState(D1), tasbeeh: { ...initialState(D1).tasbeeh, mode: "free", target: 33 } };
+    for (let i = 0; i < 99; i++) s = tap(s, D1).state;
+    expect(s.today.rounds).toBe(3);
   });
 
   it("free counter counts a round every 100", () => {

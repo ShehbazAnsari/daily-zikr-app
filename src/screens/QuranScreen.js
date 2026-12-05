@@ -52,8 +52,8 @@ export default function QuranScreen({ navigation }) {
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} />
           <View style={[styles.header, { paddingTop: insets.top + 18, width: w, alignSelf: "center" }]}>
-            <Text style={styles.title} accessibilityRole="header">Quran</Text>
-            <Text style={styles.titleAr}>ٱلْقُرْءَانُ ٱلْكَرِيمُ</Text>
+            <Text style={styles.title} accessibilityRole="header">Surahs</Text>
+            <Text style={styles.titleAr}>سُوَرٌ مُخْتَارَةٌ</Text>
           </View>
         </View>
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 8 }}>

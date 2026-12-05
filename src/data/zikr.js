@@ -18,32 +18,29 @@ export const FATIMA_PHASES = [
   { id: "allahuakbar", label: "Allahu Akbar", arabic: "ٱللَّهُ أَكْبَرُ", meaning: "Allah is the Greatest", limit: 34 },
 ];
 
-// Free counter: one round is 100 counts
-export const FREE_TARGET = 100;
+// Zikr counter: the user picks a zikr and a round size.
+export const ROUND_SIZES = [33, 100];
+export const FREE_TARGET = 100; // default round size
 
+// `title` is a short plain-English name shown in the list,
+// `label` how it is said, `meaning` the full translation.
 export const ZIKRS = [
-  { id: "astaghfirullah", label: "Astaghfirullah", arabic: "أَسْتَغْفِرُ ٱللَّهَ", meaning: "I seek forgiveness from Allah" },
-  { id: "subhanallah", label: "SubhanAllah", arabic: "سُبْحَانَ ٱللَّهِ", meaning: "Glory be to Allah" },
-  { id: "alhamdulillah", label: "Alhamdulillah", arabic: "ٱلْحَمْدُ لِلَّهِ", meaning: "All praise is for Allah" },
-  { id: "allahuakbar", label: "Allahu Akbar", arabic: "ٱللَّهُ أَكْبَرُ", meaning: "Allah is the Greatest" },
-  { id: "tahlil", label: "La ilaha illallah", arabic: "لَآ إِلَٰهَ إِلَّا ٱللَّهُ", meaning: "There is no god but Allah" },
-  { id: "bihamdihi", label: "SubhanAllahi wa bihamdihi", arabic: "سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِۦ", meaning: "Glory and praise be to Allah" },
-  {
-    id: "yunus",
-    label: "La ilaha illa Anta Subhanaka",
-    arabic: "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ",
-    meaning: "There is no god but You; glory be to You. I have been among the wrongdoers. (Al-Anbiya 21:87)",
-  },
-  { id: "hasbunallah", label: "Hasbunallahu wa ni'mal wakeel", arabic: "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ", meaning: "Allah is enough for us, and He is the best Guardian. (Al-Imran 3:173)" },
-  { id: "hawqala", label: "La hawla wa la quwwata illa billah", arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ", meaning: "There is no power and no strength except with Allah" },
-  {
-    id: "faqir",
-    label: "Rabbi inni lima anzalta",
-    arabic: "رَبِّ إِنِّى لِمَآ أَنزَلْتَ إِلَىَّ مِنْ خَيْرٍ فَقِيرٌ",
-    meaning: "My Lord, I am in need of whatever good You send down to me. (Al-Qasas 28:24)",
-  },
-  { id: "ilm", label: "Rabbi zidni ilma", arabic: "رَّبِّ زِدْنِى عِلْمًا", meaning: "My Lord, increase me in knowledge. (Ta-Ha 20:114)" },
-  { id: "salawat", label: "Salawat", arabic: "ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", meaning: "O Allah, send blessings upon Muhammad" },
+  { id: "astaghfirullah", title: "Ask for forgiveness", label: "Astaghfirullah wa atubu ilayh", arabic: "أَسْتَغْفِرُ ٱللَّهَ وَأَتُوبُ إِلَيْهِ", meaning: "I ask Allah to forgive me and I turn back to Him." },
+  { id: "subhanallah", title: "Glorify Allah", label: "SubhanAllah", arabic: "سُبْحَانَ ٱللَّهِ", meaning: "Glory be to Allah." },
+  { id: "alhamdulillah", title: "Thank Allah", label: "Alhamdulillah", arabic: "ٱلْحَمْدُ لِلَّهِ", meaning: "All praise and thanks are for Allah." },
+  { id: "allahuakbar", title: "Allah is the Greatest", label: "Allahu Akbar", arabic: "ٱللَّهُ أَكْبَرُ", meaning: "Allah is the Greatest." },
+  { id: "tahlil", title: "Declare one God", label: "La ilaha illallah", arabic: "لَآ إِلَٰهَ إِلَّا ٱللَّهُ", meaning: "There is no god but Allah." },
+  { id: "bihamdihi", title: "Glory and praise", label: "SubhanAllahi wa bihamdihi, SubhanAllahil Azim", arabic: "سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِۦ سُبْحَانَ ٱللَّهِ ٱلْعَظِيمِ", meaning: "Glory and praise be to Allah; glory be to Allah, the Most Great." },
+  { id: "baqiyat", title: "The four best words", label: "SubhanAllah, Alhamdulillah, La ilaha illallah, Allahu Akbar", arabic: "سُبْحَانَ ٱللَّهِ وَٱلْحَمْدُ لِلَّهِ وَلَآ إِلَٰهَ إِلَّا ٱللَّهُ وَٱللَّهُ أَكْبَرُ", meaning: "Glory be to Allah, all praise is for Allah, there is no god but Allah, and Allah is the Greatest." },
+  { id: "salawat", title: "Send blessings on the Prophet ﷺ", label: "Allahumma salli ala Muhammad", arabic: "ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", meaning: "O Allah, send Your blessings upon Muhammad." },
+  { id: "hawqala", title: "Strength comes from Allah", label: "La hawla wa la quwwata illa billah", arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ", meaning: "There is no power and no strength except with Allah." },
+  { id: "hasbunallah", title: "Trust in Allah", label: "Hasbunallahu wa ni'mal wakeel", arabic: "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ", meaning: "Allah is enough for us, and He is the best to rely on. (Al-Imran 3:173)" },
+  { id: "yunus", title: "Dua of Prophet Yunus (in hardship)", label: "La ilaha illa Anta, Subhanaka, inni kuntu minaz-zalimeen", arabic: "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ", meaning: "There is no god but You; glory be to You. I have done wrong. (Al-Anbiya 21:87)" },
+  { id: "hayyu", title: "Calling Allah for help", label: "Ya Hayyu Ya Qayyum, bi rahmatika astagheeth", arabic: "يَا حَىُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ", meaning: "O Ever-Living, O Sustainer of all, I call for help through Your mercy." },
+  { id: "atina", title: "Good in this life and the next", label: "Rabbana atina fid-dunya hasanah", arabic: "رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةً وَفِى ٱلْءَاخِرَةِ حَسَنَةً وَقِنَا عَذَابَ ٱلنَّارِ", meaning: "Our Lord, give us good in this world and good in the Hereafter, and save us from the Fire. (Al-Baqarah 2:201)" },
+  { id: "faqir", title: "Asking Allah for any good", label: "Rabbi inni lima anzalta ilayya min khayrin faqir", arabic: "رَبِّ إِنِّى لِمَآ أَنزَلْتَ إِلَىَّ مِنْ خَيْرٍ فَقِيرٌ", meaning: "My Lord, I truly need whatever good You send down to me. (Al-Qasas 28:24)" },
+  { id: "ilm", title: "For knowledge", label: "Rabbi zidni ilma", arabic: "رَّبِّ زِدْنِى عِلْمًا", meaning: "My Lord, increase me in knowledge. (Ta-Ha 20:114)" },
+  { id: "ighfirli", title: "Short dua for forgiveness", label: "Rabbighfir li", arabic: "رَبِّ ٱغْفِرْ لِى", meaning: "My Lord, forgive me." },
 ];
 
 export const isZikrId = (id) => ZIKRS.some((z) => z.id === id);

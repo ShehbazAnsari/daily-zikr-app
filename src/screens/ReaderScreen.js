@@ -2,12 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-  Extrapolation,
-  interpolate,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -21,40 +18,11 @@ import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { BackIcon, MoonIcon, SunIcon } from "../components/Icons";
+import { BackIcon } from "../components/Icons";
+import CurlPage from "../components/CurlPage";
 
 const PAGE_RATIO = 1400 / 1873; // width / height of the mushaf scans
 const TURN_MS = 460;
-
-// One mushaf page. Its turn angle depends only on the shared position `pos`
-// and its own index, so pages never flicker when the current page changes.
-// Pages turn like an Arabic mushaf: the spine is on the right, and the next
-// page is revealed by lifting the current one from the left.
-function Page({ index, source, pos, width, height, night, accent }) {
-  const style = useAnimatedStyle(() => {
-    const t = Math.min(1, Math.max(0, pos.value - index)); // 0 flat … 1 turned over
-    const angle = t * 180;
-    return {
-      opacity: angle >= 90 ? 0 : 1,
-      transform: [{ perspective: 1800 }, { rotateY: `${angle}deg` }],
-    };
-  });
-  const shade = useAnimatedStyle(() => {
-    const t = Math.min(1, Math.max(0, pos.value - index));
-    return { opacity: interpolate(t, [0, 0.5], [0, 0.45], Extrapolation.CLAMP) };
-  });
-  return (
-    <Animated.View
-      style={[styles.page, { width, height, zIndex: 1000 - index, borderColor: accent, transformOrigin: "right center" }, style]}
-    >
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Image source={source} style={StyleSheet.absoluteFill} contentFit="contain" transition={0} cachePolicy="memory" draggable={false} />
-      </View>
-      {night ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightVeil]} /> : null}
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, shade]} />
-    </Animated.View>
-  );
-}
 
 export default function ReaderScreen({ route, navigation }) {
   const { state, update, night } = useApp();
@@ -65,7 +33,6 @@ export default function ReaderScreen({ route, navigation }) {
   const surah = SURAHS[surahId];
   const total = surah.pages.length;
   const sc = surahColors[surahId][night ? "night" : "day"];
-  const readerNight = state.readerNight === null ? night : state.readerNight;
 
   const [cur, setCur] = useState(() => Math.min(state.pages[surahId] || 0, total - 1));
   const pos = useSharedValue(cur);
@@ -101,16 +68,25 @@ export default function ReaderScreen({ route, navigation }) {
     [total, pos, settle, tick]
   );
 
+  const panStartX = useSharedValue(0);
+  const panStartY = useSharedValue(0);
+  const zoomStart = useSharedValue(1);
+
   const pan = Gesture.Pan()
     .activeOffsetX([-12, 12])
     .failOffsetY([-24, 24])
     .onBegin(() => {
       start.value = pos.value;
+      panStartX.value = panX.value;
+      panStartY.value = panY.value;
     })
     .onUpdate((e) => {
-      if (zoom.value > 1) {
-        panX.value = e.translationX;
-        panY.value = e.translationY;
+      if (zoom.value > 1.01) {
+        // Zoomed in: move the page around instead of turning it.
+        const maxX = (pageW * (zoom.value - 1)) / 2;
+        const maxY = (pageH * (zoom.value - 1)) / 2;
+        panX.value = Math.max(-maxX, Math.min(maxX, panStartX.value + e.translationX));
+        panY.value = Math.max(-maxY, Math.min(maxY, panStartY.value + e.translationY));
         return;
       }
       // Dragging to the right turns forward (right-to-left book).
@@ -122,7 +98,7 @@ export default function ReaderScreen({ route, navigation }) {
       pos.value = p;
     })
     .onEnd((e) => {
-      if (zoom.value > 1) return;
+      if (zoom.value > 1.01) return;
       const base = Math.round(start.value);
       let target = base;
       const moved = pos.value - base;
@@ -135,20 +111,33 @@ export default function ReaderScreen({ route, navigation }) {
       if (target !== base) runOnJS(tick)();
     });
 
-  const singleTap = Gesture.Tap().onEnd((e) => {
-    if (zoom.value > 1) return;
-    if (e.x < pageW * 0.33) runOnJS(goTo)(Math.round(pos.value) + 1);
-    else if (e.x > pageW * 0.67) runOnJS(goTo)(Math.round(pos.value) - 1);
-  });
-  const doubleTap = Gesture.Tap()
-    .numberOfTaps(2)
-    .onEnd(() => {
-      const z = zoom.value > 1 ? 1 : 2;
-      zoom.value = withTiming(z, { duration: 220 });
-      panX.value = withTiming(0, { duration: 220 });
-      panY.value = withTiming(0, { duration: 220 });
+  // A tap on the left third turns forward, on the right third back.
+  // It fires at once (no waiting for a double tap), and never after a swipe.
+  const tapTurn = Gesture.Tap()
+    .maxDistance(10)
+    .onEnd((e) => {
+      if (zoom.value > 1.01) return;
+      if (e.x < pageW * 0.33) runOnJS(goTo)(Math.round(pos.value) + 1);
+      else if (e.x > pageW * 0.67) runOnJS(goTo)(Math.round(pos.value) - 1);
     });
-  const gestures = Gesture.Simultaneous(pan, Gesture.Exclusive(doubleTap, singleTap));
+
+  // Two fingers to zoom in on the text; let go near 1x to snap back.
+  const pinch = Gesture.Pinch()
+    .onBegin(() => {
+      zoomStart.value = zoom.value;
+    })
+    .onUpdate((e) => {
+      zoom.value = Math.max(1, Math.min(3, zoomStart.value * e.scale));
+    })
+    .onEnd(() => {
+      if (zoom.value < 1.15) {
+        zoom.value = withTiming(1, { duration: 200 });
+        panX.value = withTiming(0, { duration: 200 });
+        panY.value = withTiming(0, { duration: 200 });
+      }
+    });
+
+  const gestures = Gesture.Simultaneous(pinch, Gesture.Exclusive(pan, tapTurn));
 
   const zoomStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: panX.value }, { translateY: panY.value }, { scale: zoom.value }],
@@ -178,11 +167,12 @@ export default function ReaderScreen({ route, navigation }) {
           <Text style={[styles.title, { color: ink }]} accessibilityRole="header">{surah.name}</Text>
         </View>
         <PressableScale
-          onPress={() => update((s) => ({ ...s, readerNight: !readerNight }))}
-          accessibilityLabel={readerNight ? "Turn off night reading" : "Night reading"}
-          style={[styles.round, { borderColor: sc.accent, backgroundColor: readerNight ? sc.accent + "33" : "transparent" }]}
+          onPress={() => goTo(0)}
+          disabled={cur === 0}
+          accessibilityLabel="Go to the first page"
+          style={[styles.firstBtn, { borderColor: sc.accent, opacity: cur === 0 ? 0.45 : 1 }]}
         >
-          {readerNight ? <SunIcon color={sc.accent} /> : <MoonIcon color={sc.accent} />}
+          <Text style={[styles.firstText, { color: sc.accent }]}>Page 1</Text>
         </PressableScale>
       </View>
 
@@ -196,7 +186,17 @@ export default function ReaderScreen({ route, navigation }) {
             <View style={[styles.stack, { width: pageW, height: pageH, left: 8, top: 8, backgroundColor: sc.tint, borderColor: sc.accent + "55" }]} />
             <View style={[styles.stack, { width: pageW, height: pageH, left: 4, top: 4, backgroundColor: sc.tint, borderColor: sc.accent + "77" }]} />
             {window.map((i) => (
-              <Page key={i} index={i} source={surah.pages[i]} pos={pos} width={pageW} height={pageH} night={readerNight} accent={sc.accent} />
+              <CurlPage
+                key={i}
+                index={i}
+                z={1000 - i}
+                source={surah.pages[i]}
+                pos={pos}
+                width={pageW}
+                height={pageH}
+                accent={sc.accent}
+                back={night ? "#D9CFB8" : "#EFE6CF"}
+              />
             ))}
           </Animated.View>
         </GestureDetector>
@@ -205,7 +205,7 @@ export default function ReaderScreen({ route, navigation }) {
       <View style={[styles.progress, { width: Math.min(sw - 32, 720), marginBottom: insets.bottom + 12, backgroundColor: night ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.85)", borderColor: sc.accent + "66" }]}>
         <View style={styles.progressTop}>
           <Text style={[styles.hint, { color: night ? "#C9D6D0" : "#5C5A4F" }]}>
-            {total === 1 ? "Double-tap to zoom" : "Swipe right or tap left for next page"}
+            {total === 1 ? "Pinch with two fingers to zoom" : "Swipe right or tap left for next page"}
           </Text>
           <Text style={[styles.count, { color: sc.accent }]}>
             {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>of {total}</Text>
@@ -237,9 +237,8 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22 },
   stage: { flex: 1, alignItems: "center", justifyContent: "center" },
   stack: { position: "absolute", borderRadius: 8, borderWidth: 1 },
-  page: { position: "absolute", left: 0, top: 0, borderRadius: 8, borderWidth: 1, overflow: "hidden", backgroundColor: "#FFFDF5" },
-  nightVeil: { backgroundColor: "#1B1408", opacity: 0.32 },
-  shade: { backgroundColor: "#000" },
+  firstBtn: { height: 40, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  firstText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   progress: { borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, gap: 10, alignSelf: "center" },
   progressTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   hint: { fontFamily: fonts.body, fontSize: 12, flex: 1, marginRight: 8 },

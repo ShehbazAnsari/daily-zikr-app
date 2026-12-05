@@ -1,6 +1,6 @@
 // Pure state logic: no React, no storage. Easy to test.
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
-import { FATIMA_PHASES, FREE_TARGET, ZIKRS, isZikrId } from "../data/zikr";
+import { FATIMA_PHASES, FREE_TARGET, ROUND_SIZES, ZIKRS, isZikrId } from "../data/zikr";
 
 export const STATE_VERSION = 1;
 
@@ -21,7 +21,7 @@ export const initialState = (today = localDate()) => ({
   readerNight: null,
   lastRead: { surah: "yaseen", page: 0 },
   pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])),
-  tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0 },
+  tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null },
   reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true },
@@ -62,6 +62,7 @@ export function sanitize(raw, today = localDate()) {
     count: int(t.count, 0, FATIMA_PHASES[phase].limit - 1, 0),
     zikr: isZikrId(t.zikr) ? t.zikr : ZIKRS[0].id,
     freeCount: int(t.freeCount, 0, 1_000_000, 0),
+    target: ROUND_SIZES.includes(t.target) ? t.target : FREE_TARGET,
   };
 
   const d = raw.today || {};
@@ -125,7 +126,7 @@ export function tap(state, today = localDate()) {
   if (t.mode === "free") {
     const freeCount = t.freeCount + 1;
     s = { ...s, tasbeeh: { ...t, freeCount } };
-    if (freeCount % FREE_TARGET === 0) {
+    if (freeCount % t.target === 0) {
       s = markActive({ ...s, today: { ...s.today, rounds: s.today.rounds + 1 } }, today);
       return { state: s, event: "round" };
     }

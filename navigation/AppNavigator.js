@@ -21,7 +21,7 @@ function MainTabs() {
       screenOptions={{ headerShown: false, animation: "fade", lazy: true }}
     >
       <Tabs.Screen name="Home" component={HomeScreen} />
-      <Tabs.Screen name="Quran" component={QuranScreen} />
+      <Tabs.Screen name="Surahs" component={QuranScreen} />
       <Tabs.Screen name="Tasbeeh" component={TasbeehScreen} />
       <Tabs.Screen name="Mothers" component={MothersScreen} />
     </Tabs.Navigator>

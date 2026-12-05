@@ -19,9 +19,19 @@ const MAX_W = 560;
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night } = useApp();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
-  const bandH = 250 + insets.top;
+  // Everything fits one screen: the header and tiles shrink a little on
+  // shorter phones instead of making the page scroll.
+  const compact = height - insets.top - insets.bottom < 760;
+  const bandH = (compact ? 212 : 236) + insets.top;
+  const overlap = 40;
+  const cardH = compact ? 84 : 92;
+  const rowH = compact ? 50 : 58;
+  const tabSpace = TAB_BAR_SPACE + insets.bottom;
+  const free = height - (bandH - overlap) - cardH - rowH - tabSpace - 12;
+  const tileH = Math.max(112, Math.min(160, Math.floor((free - 12) / 2)));
+  const fits = free >= 2 * 112 + 12;
 
   const last = state.lastRead;
   const lastSurah = SURAHS[last.surah];
@@ -38,7 +48,7 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
-      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView scrollEnabled={!fits} bounces={!fits} contentContainerStyle={{ paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} />
           <View style={[styles.headerInner, { paddingTop: insets.top + 12, width: w, alignSelf: "center" }]}>
@@ -53,16 +63,16 @@ export default function HomeScreen({ navigation }) {
             </View>
             <Text style={styles.bismillah}>{BISMILLAH}</Text>
             <Text style={styles.title} accessibilityRole="header">Barakah</Text>
-            <Text style={styles.greeting}>{night ? "A peaceful night to you" : "Assalamu alaikum, have a blessed day"}</Text>
+            <Text style={styles.greeting}>{night ? "Assalamu alaikum · a peaceful night to you" : "Assalamu alaikum · have a blessed day"}</Text>
           </View>
         </View>
 
-        <View style={{ width: w, paddingHorizontal: 20, marginTop: -40 }}>
+        <View style={{ width: w, paddingHorizontal: 20, marginTop: -overlap }}>
           <Animated.View entering={FadeInDown.duration(380)}>
             <PressableScale
               onPress={() => open(last.surah)}
               accessibilityLabel={`Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
-              style={[styles.continue, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+              style={[styles.continue, { height: cardH, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
             >
               <View style={styles.continueIcon}><BookIcon color={gold.base} size={26} width={1.6} /></View>
               <View style={styles.flex}>
@@ -78,7 +88,7 @@ export default function HomeScreen({ navigation }) {
             </PressableScale>
           </Animated.View>
 
-          <View style={styles.sectionRow}>
+          <View style={[styles.sectionRow, { height: rowH, marginTop: 0, marginBottom: 0 }]}>
             <Text style={[styles.h2, { color: colors.ink }]}>Your sections</Text>
             <View style={[styles.rule, { backgroundColor: colors.rule }]} />
             <View style={styles.streak}>
@@ -88,16 +98,16 @@ export default function HomeScreen({ navigation }) {
           </View>
 
           <View style={styles.grid}>
-            <Tile delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
+            <Tile h={tileH} delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
               top={<Text style={[styles.tileArabic, { color: t.yaseen.art }]}>يسٓ</Text>}
               art={<ArchArt color={t.yaseen.art} />} title="Surah Yaseen" sub="Morning recitation · 8 pages" />
-            <Tile delay={120} c={t.mulk} onPress={() => open("mulk")} label="Surah Mulk, 4 pages"
+            <Tile h={tileH} delay={120} c={t.mulk} onPress={() => open("mulk")} label="Surah Mulk, 4 pages"
               top={<Text style={[styles.tileArabic, { color: t.mulk.art }]}>الملك</Text>}
               art={<MoonArt color={t.mulk.art} />} title="Surah Mulk" sub="Before sleep · 4 pages" />
-            <Tile delay={180} c={t.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`Tasbeeh, ${state.today.rounds} rounds today`}
+            <Tile h={tileH} delay={180} c={t.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`Tasbeeh, ${state.today.rounds} rounds today`}
               top={<Text style={[styles.rounds, { color: t.tasbeeh.number }]}>{state.today.rounds}<Text style={[styles.roundsSmall, { color: t.tasbeeh.sub }]}>  rounds today</Text></Text>}
-              art={<BeadsArt color={t.tasbeeh.art} />} title="Tasbeeh" sub="Fatima · free counter" />
-            <Tile delay={240} c={t.mothers} onPress={() => navigation.navigate("Mothers")} label="For expecting mothers, 5 surahs"
+              art={<BeadsArt color={t.tasbeeh.art} />} title="Tasbeeh" sub="Fatima · zikr counter" />
+            <Tile h={tileH} delay={240} c={t.mothers} onPress={() => navigation.navigate("Mothers")} label="For expecting mothers, 5 surahs"
               top={<Text style={[styles.overline, { color: t.mothers.number }]}>5 surahs</Text>}
               art={<HeartArt color={t.mothers.art} />} title="Expecting mothers" sub="Duas for a blessed journey" />
           </View>
@@ -107,10 +117,10 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function Tile({ c, top, art, title, sub, onPress, label, delay }) {
+function Tile({ c, top, art, title, sub, onPress, label, delay, h }) {
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { backgroundColor: c.bg, borderColor: c.border }]}>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, backgroundColor: c.bg, borderColor: c.border }]}>
         <View style={styles.tileArt} pointerEvents="none">{art}</View>
         {top}
         <View>
@@ -153,10 +163,10 @@ const styles = StyleSheet.create({
   chip: { height: 40, paddingLeft: 10, paddingRight: 14, borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", flexDirection: "row", alignItems: "center", gap: 8 },
   chipText: { color: "#F2E3B8", fontSize: 12, fontFamily: fonts.bodySemi },
   roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  bismillah: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
+  bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
   title: { fontFamily: fonts.displaySemi, fontSize: 38, lineHeight: 42, color: "#F7F3E8" },
   greeting: { fontFamily: fonts.body, fontSize: 13, color: "#CFE0D8", marginTop: 2 },
-  continue: { borderRadius: 22, borderWidth: 1, paddingVertical: 16, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  continue: { borderRadius: 22, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   continueIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: "#0F3D33", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
   overline: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   continueTitle: { fontFamily: fonts.display, fontSize: 20, marginTop: 4 },
@@ -169,7 +179,7 @@ const styles = StyleSheet.create({
   streakText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   tileWrap: { width: "48.3%" },
-  tile: { height: 152, borderRadius: 22, borderWidth: 1, padding: 16, justifyContent: "space-between", overflow: "hidden" },
+  tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
   tileArt: { position: "absolute", right: -10, top: -10 },
   tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 40, textAlign: "left" },
   tileTitle: { fontFamily: fonts.display, fontSize: 20 },
