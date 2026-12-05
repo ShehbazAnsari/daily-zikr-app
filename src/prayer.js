@@ -1,6 +1,6 @@
-// Prayer times and Qibla, worked out on the phone (no internet) with the
+// Prayer times, worked out on the phone (no internet) with the
 // open-source `adhan` library, from the saved location and settings.
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla } from "adhan";
+import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes } from "adhan";
 
 export const PRAYERS = [
   { key: "fajr", label: "Fajr", arabic: "ٱلْفَجْر" },
@@ -11,17 +11,23 @@ export const PRAYERS = [
   { key: "isha", label: "Isha", arabic: "ٱلْعِشَاء" },
 ];
 
-function params(method, asr) {
-  const make = CalculationMethod[method] || CalculationMethod.Karachi;
+function params(method, asr, coords) {
+  const make = CalculationMethod[method] || CalculationMethod.MuslimWorldLeague;
   const p = make();
   p.madhab = asr === "Shafi" ? Madhab.Shafi : Madhab.Hanafi;
+  // Far north or south (UK, Scandinavia, Canada in summer) the sky never gets
+  // fully dark, so Fajr and Isha need the recommended high-latitude rule, and
+  // inside the polar circles the nearest place with a normal day is used.
+  p.highLatitudeRule = HighLatitudeRule.recommended(coords);
+  p.polarCircleResolution = PolarCircleResolution.AqrabBalad;
   return p;
 }
 
 export function prayerDay(prayer, date = new Date()) {
   if (prayer.lat === null || prayer.lon === null) return null;
   const coords = new Coordinates(prayer.lat, prayer.lon);
-  const day = new PrayerTimes(coords, date, params(prayer.method, prayer.asr));
+  const day = new PrayerTimes(coords, date, params(prayer.method, prayer.asr, coords));
+  if (PRAYERS.some((p) => !(day[p.key] instanceof Date) || Number.isNaN(day[p.key].getTime()))) return null;
   return PRAYERS.map((p) => ({ ...p, time: day[p.key] }));
 }
 
@@ -32,15 +38,14 @@ export function prayerStatus(prayer, now = new Date()) {
   let next = today.find((p) => !p.notPrayer && p.time > now);
   if (!next) {
     const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
-    next = prayerDay(prayer, tomorrow)[0];
+    const t = prayerDay(prayer, tomorrow);
+    if (!t) return null;
+    next = t[0];
   }
   const current = [...today].reverse().find((p) => !p.notPrayer && p.time <= now) || null;
   const mins = Math.max(0, Math.round((next.time - now) / 60000));
   return { today, next, current, minutesLeft: mins };
 }
-
-export const qiblaBearing = (prayer) =>
-  prayer.lat === null || prayer.lon === null ? null : Qibla(new Coordinates(prayer.lat, prayer.lon));
 
 export const fmtTime = (d) => {
   const h = d.getHours();
@@ -53,5 +58,3 @@ export const fmtLeft = (mins) => {
   const m = mins % 60;
   return h > 0 ? `${h} hr ${m} min` : `${m} min`;
 };
-
-export const compassName = (deg) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(deg / 45) % 8];

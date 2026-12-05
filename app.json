@@ -99,7 +99,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Barakah uses your location once to work out prayer times and the Qibla direction on your phone. It is never sent anywhere.",
+          "locationWhenInUsePermission": "Barakah uses your location once to work out prayer times on your phone. It is never sent anywhere.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }

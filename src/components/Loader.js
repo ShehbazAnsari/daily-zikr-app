@@ -1,21 +1,83 @@
 import React, { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Svg, { Circle } from "react-native-svg";
 import { StarMark } from "./Icons";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 
-// A turning eight-point star: used wherever something is loading.
-export function Spinner({ size = 44, color = gold.base }) {
-  const r = useSharedValue(0);
+// The loader: a glowing, breathing eight-point star inside a turning gold
+// arc, with a ring of beads where one bright bead runs round like a tasbeeh.
+// Everything turns on the UI thread. Small sizes (inside buttons) get just the star.
+export function Spinner({ size = 76, color = gold.base }) {
+  const spin = useSharedValue(0);
+  const slow = useSharedValue(0);
+  const breathe = useSharedValue(0);
   useEffect(() => {
-    r.value = withRepeat(withTiming(360, { duration: 2400, easing: Easing.linear }), -1, false);
-  }, [r]);
-  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
+    spin.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.linear }), -1, false);
+    slow.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.linear }), -1, false);
+    breathe.value = withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [spin, slow, breathe]);
+
+  const arc = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value * 360}deg` }] }));
+  const bead = useAnimatedStyle(() => ({ transform: [{ rotate: `${slow.value * 360 * 4}deg` }] }));
+  const ring = useAnimatedStyle(() => ({ transform: [{ rotate: `${-slow.value * 360}deg` }] }));
+  const star = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${-slow.value * 360 * 1.5}deg` }, { scale: 0.9 + breathe.value * 0.12 }],
+  }));
+  const glow = useAnimatedStyle(() => ({ opacity: 0.18 + breathe.value * 0.3, transform: [{ scale: 0.8 + breathe.value * 0.25 }] }));
+
+  if (size < 40) {
+    return (
+      <Animated.View style={arc} accessibilityRole="progressbar" accessibilityLabel="Loading">
+        <StarMark size={size} color={color} />
+      </Animated.View>
+    );
+  }
+
+  const c = size / 2;
+  const rArc = c - 3;
+  const rBeads = c - 12;
+  const circ = 2 * Math.PI * rArc;
+  const beads = 16;
+  const layer = { position: "absolute", left: 0, top: 0, width: size, height: size };
   return (
-    <Animated.View style={style} accessibilityRole="progressbar" accessibilityLabel="Loading">
-      <StarMark size={size} color={color} />
-    </Animated.View>
+    <View style={{ width: size, height: size }} accessibilityRole="progressbar" accessibilityLabel="Loading">
+      <Animated.View style={[layer, { borderRadius: c, backgroundColor: color }, glow]} />
+      <Animated.View style={[layer, ring]}>
+        <Svg width={size} height={size}>
+          {Array.from({ length: beads }).map((_, i) => {
+            const a = (i / beads) * Math.PI * 2;
+            return <Circle key={i} cx={c + rBeads * Math.cos(a)} cy={c + rBeads * Math.sin(a)} r={1.6} fill={color} opacity={0.45} />;
+          })}
+        </Svg>
+      </Animated.View>
+      <Animated.View style={[layer, bead]}>
+        <Svg width={size} height={size}>
+          <Circle cx={c} cy={c - rBeads} r={3.6} fill={gold.bright} />
+          <Circle cx={c - 6} cy={c - rBeads + 0.9} r={2.6} fill={gold.bright} opacity={0.55} />
+          <Circle cx={c - 11.5} cy={c - rBeads + 3.4} r={1.9} fill={gold.bright} opacity={0.3} />
+        </Svg>
+      </Animated.View>
+      <Animated.View style={[layer, arc]}>
+        <Svg width={size} height={size}>
+          <Circle cx={c} cy={c} r={rArc} stroke={color} strokeOpacity={0.18} strokeWidth={2} fill="none" />
+          <Circle
+            cx={c}
+            cy={c}
+            r={rArc}
+            stroke={gold.bright}
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={`${circ * 0.28} ${circ}`}
+          />
+        </Svg>
+      </Animated.View>
+      <Animated.View style={[layer, styles.center, { padding: 0, gap: 0 }, star]}>
+        <StarMark size={size * 0.46} color={color} />
+      </Animated.View>
+    </View>
   );
 }
 
@@ -32,7 +94,7 @@ export default function Loader({ message = "Loading…", sub, color = gold.base,
 
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", padding: 32, gap: 14, zIndex: 50 },
-  message: { fontFamily: fonts.display, fontSize: 22, textAlign: "center" },
+  message: { fontFamily: fonts.display, fontSize: 22, textAlign: "center", marginTop: 6 },
   sub: { fontSize: 14, textAlign: "center", opacity: 0.75, maxWidth: 320, lineHeight: 20 },
 });
 
@@ -43,7 +105,7 @@ export function SurahLoader({ surah, info, colors, night }) {
   return (
     <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(320)} style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: colors.soft }]}>
       <View style={[cardStyles.card, { backgroundColor: night ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.9)", borderColor: colors.accent + "88" }]}>
-        <Spinner color={colors.accent} size={40} />
+        <Spinner color={colors.accent} size={78} />
         <Text style={[cardStyles.arabic, { color: colors.accent }]}>{`سُورَةُ ${surah.arabic}`}</Text>
         <Text style={[cardStyles.name, { color: ink }]}>{surah.name}</Text>
         <Text style={[cardStyles.meaning, { color: sub }]}>“{info.meaning}”</Text>

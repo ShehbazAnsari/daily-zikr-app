@@ -14,7 +14,7 @@ Nothing. The app does not collect, send or share any personal data.
 
 ## Location
 
-Location is optional and is used only for prayer times and the Qibla direction. If you tap "Use my location", the app asks your phone for your position once, rounds it to about 1 km, and saves it only on your phone. It is never sent anywhere, and the app never tracks you in the background. You can pick a city from a list instead and never share your location at all.
+Location is optional and is used only for prayer times. The nearest city in the app's own list is used to choose the usual calculation method for your country, also on the phone. If you tap "Use my location", the app asks your phone for your position once, rounds it to about 1 km, and saves it only on your phone. It is never sent anywhere, and the app never tracks you in the background. You can pick a city from a list instead and never share your location at all.
 
 ## Notifications
 

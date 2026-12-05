@@ -28,7 +28,7 @@ export const initialState = (today = localDate()) => ({
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
-  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi" },
+  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true },
 });
 
 export const PRAYER_METHODS = {
@@ -43,6 +43,7 @@ export const PRAYER_METHODS = {
   MoonsightingCommittee: "Moonsighting Committee",
   Singapore: "Singapore, Malaysia",
   Turkey: "Turkey",
+  Tehran: "Tehran (Iran)",
 };
 
 // Saved data comes from the phone's storage. Never trust its shape: keep only
@@ -132,6 +133,7 @@ export function sanitize(raw, today = localDate()) {
     place: lat !== null && lon !== null ? text(pr.place, 40) : "",
     method: Object.prototype.hasOwnProperty.call(PRAYER_METHODS, pr.method) ? pr.method : "Karachi",
     asr: pr.asr === "Shafi" ? "Shafi" : "Hanafi",
+    auto: bool(pr.auto, true),
   };
 
   const r = raw.reminders || {};
@@ -258,8 +260,29 @@ export function countDua(state, set, id, max, today = localDate()) {
 }
 
 // Location is kept only to about 1 km, and only on the phone.
-export function setPrayerPlace(state, lat, lon, place = "") {
+// Save a place (rounded to about 1 km). While the method is on "auto", the
+// calculation method and Asr follow what is usual in that country.
+export function setPrayerPlace(state, lat, lon, place = "", defaults = null) {
   const r = (v) => Math.round(v * 100) / 100;
-  if (typeof lat !== "number" || typeof lon !== "number" || Math.abs(lat) > 90 || Math.abs(lon) > 180) return state;
-  return { ...state, prayer: { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40) } };
+  if (typeof lat !== "number" || typeof lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return state;
+  const next = { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40) };
+  if (state.prayer.auto && defaults && PRAYER_METHODS[defaults.method]) {
+    next.method = defaults.method;
+    next.asr = defaults.asr === "Shafi" ? "Shafi" : "Hanafi";
+  }
+  return { ...state, prayer: next };
+}
+
+// Choosing a method or Asr by hand turns "auto" off; resetting turns it back on.
+export function setPrayerMethod(state, method, asr) {
+  const pr = state.prayer;
+  return {
+    ...state,
+    prayer: {
+      ...pr,
+      method: PRAYER_METHODS[method] ? method : pr.method,
+      asr: asr === "Shafi" || asr === "Hanafi" ? asr : pr.asr,
+      auto: false,
+    },
+  };
 }

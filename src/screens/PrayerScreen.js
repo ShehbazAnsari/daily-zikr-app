@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useState } from "react";
+import { ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { PRAYER_METHODS, setPrayerPlace } from "../state/logic";
-import { CITIES } from "../data/cities";
-import { compassName, fmtLeft, fmtTime, prayerStatus, qiblaBearing } from "../prayer";
+import { PRAYER_METHODS, setPrayerMethod, setPrayerPlace } from "../state/logic";
+import { CITIES, nearestCity, regionDefaults } from "../data/cities";
+import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -24,34 +23,14 @@ export default function PrayerScreen({ navigation }) {
   const w = Math.min(width, 600);
   const p = state.prayer;
   const status = prayerStatus(p, now);
-  const qibla = qiblaBearing(p);
 
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [cities, setCities] = useState(false);
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const shown = q ? CITIES.filter((c) => c.name.toLowerCase().includes(q)) : CITIES;
   const [methods, setMethods] = useState(false);
-  const [heading, setHeading] = useState(null);
-
-  // Live compass on phones that have one.
-  useEffect(() => {
-    if (Platform.OS === "web" || qibla === null) return undefined;
-    let sub = null;
-    let alive = true;
-    Location.getForegroundPermissionsAsync()
-      .then(({ status: st }) => {
-        if (st !== "granted" || !alive) return;
-        return Location.watchHeadingAsync((h) => setHeading(h.trueHeading >= 0 ? h.trueHeading : h.magHeading));
-      })
-      .then((s) => {
-        sub = s || null;
-        if (!alive && sub) sub.remove();
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-      if (sub) sub.remove();
-    };
-  }, [qibla]);
 
   const useMyLocation = async () => {
     setMsg("");
@@ -63,7 +42,13 @@ export default function PrayerScreen({ navigation }) {
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      update((s) => setPrayerPlace(s, pos.coords.latitude, pos.coords.longitude, "My location"));
+      const { latitude: lat, longitude: lon } = pos.coords;
+      // Name the place and find its country from the nearest listed city.
+      // Done on the phone, so the location is never sent anywhere.
+      const near = nearestCity(lat, lon, 800);
+      const name = near ? `Near ${near.name}` : "";
+      const country = near ? near.country : "";
+      update((s) => setPrayerPlace(s, lat, lon, name || "My location", country ? regionDefaults(country) : regionDefaults("")));
     } catch {
       setMsg("Couldn't get your location. Pick your city instead.");
     } finally {
@@ -78,13 +63,13 @@ export default function PrayerScreen({ navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Prayer times" sub={placeLabel || "Set your location"} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title="Prayer times" sub={placeLabel || "Set your place"} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <Text style={[styles.h, { color: colors.ink }]}>Where are you?</Text>
               <Text style={[styles.body, { color: colors.sub }]}>
-                Prayer times and the Qibla are worked out on your phone from your location. Nothing is sent anywhere.
+                Prayer times are worked out on your phone for anywhere in the world. Your location is never sent anywhere.
               </Text>
               <PressableScale onPress={useMyLocation} disabled={busy} style={styles.primary} accessibilityLabel="Use my location">
                 {busy ? <Spinner size={22} color="#0B2230" /> : <PinIcon color="#0B2230" />}
@@ -125,23 +110,10 @@ export default function PrayerScreen({ navigation }) {
                 })}
               </View>
 
-              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, alignItems: "center" }]}>
-                <Text style={[styles.h, { color: colors.ink, alignSelf: "flex-start" }]}>Qibla</Text>
-                <Compass bearing={qibla} heading={heading} night={night} ink={colors.ink} face={colors.tile} ring={colors.rule} />
-                <Text style={[styles.qiblaDeg, { color: colors.ink }]}>
-                  {Math.round(qibla)}° from North ({compassName(qibla)})
-                </Text>
-                <Text style={[styles.body, { color: colors.sub, textAlign: "center" }]}>
-                  {heading === null
-                    ? "Hold your phone flat. Face North, then turn until you face the Kaaba mark."
-                    : "Hold your phone flat and turn until the Kaaba is at the top. Keep away from metal and magnets."}
-                </Text>
-              </View>
-
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>Settings</Text>
                 <SettingRow label="Location" value={placeLabel} colors={colors} onPress={() => setCities(true)} />
-                <SettingRow label="Calculation" value={PRAYER_METHODS[p.method]} colors={colors} onPress={() => setMethods(true)} />
+                <SettingRow label="Calculation" value={`${PRAYER_METHODS[p.method]}${p.auto ? " · auto" : ""}`} colors={colors} onPress={() => setMethods(true)} />
                 <Text style={[styles.label, { color: colors.goldText }]}>Asr time</Text>
                 <View style={[styles.segment, { backgroundColor: colors.track }]}>
                   {[["Hanafi", "Hanafi (later)"], ["Shafi", "Shafi, Maliki, Hanbali"]].map(([k, label]) => (
@@ -149,7 +121,7 @@ export default function PrayerScreen({ navigation }) {
                       key={k}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: p.asr === k }}
-                      onPress={() => update((s) => ({ ...s, prayer: { ...s.prayer, asr: k } }))}
+                      onPress={() => update((s) => setPrayerMethod(s, s.prayer.method, k))}
                       style={[styles.segBtn, p.asr === k && { backgroundColor: colors.accent }]}
                     >
                       <Text style={[styles.segText, { color: p.asr === k ? "#F2E3B8" : colors.sub }]}>{label}</Text>
@@ -160,7 +132,19 @@ export default function PrayerScreen({ navigation }) {
                   <Text style={[styles.secondaryText, { color: colors.ink }]}>{busy ? "Finding your location…" : "Update to my current location"}</Text>
                 </PressableScale>
                 {msg ? <Text style={styles.msg}>{msg}</Text> : null}
-                <Text style={[styles.small, { color: colors.sub }]}>Times can differ by a few minutes from your local masjid. Follow your masjid's timetable where it differs.</Text>
+                {!p.auto ? (
+                  <PressableScale
+                    onPress={() => {
+                      const near = nearestCity(p.lat, p.lon);
+                      const city = CITIES.find((c) => c.name === p.place) || near;
+                      update((s) => setPrayerPlace({ ...s, prayer: { ...s.prayer, auto: true } }, s.prayer.lat, s.prayer.lon, s.prayer.place, regionDefaults(city ? city.country : "")));
+                    }}
+                    style={[styles.secondary, { borderColor: gold.base }]}
+                  >
+                    <Text style={[styles.secondaryText, { color: colors.ink }]}>Use the usual method for this place</Text>
+                  </PressableScale>
+                ) : null}
+                <Text style={[styles.small, { color: colors.sub }]}>Times are shown in your phone's time zone, so they are right for where your phone is. Times can differ by a few minutes from your local masjid. Follow your masjid's timetable where it differs.</Text>
               </View>
             </>
           )}
@@ -168,13 +152,27 @@ export default function PrayerScreen({ navigation }) {
       </ScrollView>
 
       <Sheet visible={cities} onClose={() => setCities(false)} title="Pick your city" subtitle="Times are shown in your phone's time zone">
-        <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={styles.cityGrid}>
-          {CITIES.map((c) => (
+        <View style={styles.searchWrap}>
+          <TextInput
+          value={query}
+          onChangeText={(t) => setQuery(t.slice(0, 40))}
+          placeholder="Search your city"
+          placeholderTextColor="#8FA3AE"
+          style={styles.search}
+          autoCorrect={false}
+          maxLength={40}
+          accessibilityLabel="Search your city"
+          />
+        </View>
+        <ScrollView style={{ maxHeight: 380, flexShrink: 1 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled">
+          {shown.length === 0 ? <Text style={styles.empty}>Not in the list? Close this and tap “Use my location”.</Text> : null}
+          {shown.map((c) => (
             <PressableScale
               key={c.name}
               onPress={() => {
-                update((s) => setPrayerPlace(s, c.lat, c.lon, c.name));
+                update((s) => setPrayerPlace(s, c.lat, c.lon, c.name, regionDefaults(c.country)));
                 setCities(false);
+                setQuery("");
                 setMsg("");
               }}
               style={[styles.city, p.place === c.name && styles.cityOn]}
@@ -185,13 +183,13 @@ export default function PrayerScreen({ navigation }) {
         </ScrollView>
       </Sheet>
 
-      <Sheet visible={methods} onClose={() => setMethods(false)} title="Calculation method" subtitle="Karachi is used across India, Pakistan and Bangladesh">
+      <Sheet visible={methods} onClose={() => setMethods(false)} title="Calculation method" subtitle="Chosen for your country automatically. Change it only if your masjid uses another.">
         <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {Object.entries(PRAYER_METHODS).map(([k, label]) => (
             <PressableScale
               key={k}
               onPress={() => {
-                update((s) => ({ ...s, prayer: { ...s.prayer, method: k } }));
+                update((s) => setPrayerMethod(s, k, s.prayer.asr));
                 setMethods(false);
               }}
               style={[styles.method, p.method === k && styles.cityOn]}
@@ -212,52 +210,6 @@ function SettingRow({ label, value, colors, onPress }) {
       <Text style={[styles.settingValue, { color: colors.ink }]} numberOfLines={1}>{value}</Text>
       <Text style={[styles.change, { color: colors.goldText }]}>Change</Text>
     </PressableScale>
-  );
-}
-
-// Compass dial. With a live heading the dial turns so that North points
-// north; without one, North is drawn at the top.
-function Compass({ bearing, heading, night, ink, face, ring }) {
-  const size = 220;
-  const c = size / 2;
-  const rot = heading === null ? 0 : -heading;
-  const rad = ((bearing - 90) * Math.PI) / 180;
-  const kx = c + (c - 30) * Math.cos(rad);
-  const ky = c + (c - 30) * Math.sin(rad);
-  return (
-    <View style={{ width: size, height: size, marginVertical: 8 }} accessible accessibilityLabel={`Qibla is ${Math.round(bearing)} degrees from North`}>
-      <Svg width={size} height={size}>
-        <G rotation={rot} origin={`${c}, ${c}`}>
-          <Circle cx={c} cy={c} r={c - 4} fill={face} stroke={ring} strokeWidth={2} />
-          {Array.from({ length: 36 }).map((_, i) => {
-            const a = ((i * 10 - 90) * Math.PI) / 180;
-            const long = i % 9 === 0;
-            return (
-              <Line
-                key={i}
-                x1={c + (c - 10) * Math.cos(a)}
-                y1={c + (c - 10) * Math.sin(a)}
-                x2={c + (c - (long ? 22 : 16)) * Math.cos(a)}
-                y2={c + (c - (long ? 22 : 16)) * Math.sin(a)}
-                stroke={ring}
-                strokeWidth={long ? 2 : 1}
-              />
-            );
-          })}
-          <SvgText x={c} y={38} fill="#C0392B" fontSize={16} fontWeight="bold" textAnchor="middle">N</SvgText>
-          <SvgText x={c} y={size - 26} fill={ink} fontSize={13} textAnchor="middle">S</SvgText>
-          <SvgText x={size - 30} y={c + 5} fill={ink} fontSize={13} textAnchor="middle">E</SvgText>
-          <SvgText x={30} y={c + 5} fill={ink} fontSize={13} textAnchor="middle">W</SvgText>
-          <Line x1={c} y1={c} x2={kx} y2={ky} stroke={gold.base} strokeWidth={3} strokeLinecap="round" />
-          <G x={kx - 12} y={ky - 12}>
-            <Rect width={24} height={24} rx={3} fill="#1F1F1F" stroke={gold.base} strokeWidth={2} />
-            <Rect y={6} width={24} height={4} fill={gold.base} />
-          </G>
-        </G>
-        <Path d={`M${c} 6 l-8 14 h16 z`} fill={gold.base} />
-        <Circle cx={c} cy={c} r={6} fill={gold.base} />
-      </Svg>
-    </View>
   );
 }
 
@@ -284,7 +236,6 @@ const styles = StyleSheet.create({
   nowTag: { fontFamily: fonts.bodySemi, fontSize: 12 },
   rowAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 34 },
   rowTime: { fontFamily: fonts.bodyBold, fontSize: 15, minWidth: 82, textAlign: "right" },
-  qiblaDeg: { fontFamily: fonts.display, fontSize: 22 },
   label: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   setting: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1 },
   settingValue: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14 },
@@ -292,6 +243,9 @@ const styles = StyleSheet.create({
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, minHeight: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   segText: { fontFamily: fonts.bodySemi, fontSize: 12.5, textAlign: "center" },
+  searchWrap: { flexShrink: 0, marginBottom: 10 },
+  search: { height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 14, color: "#F7F3E8", fontFamily: fonts.bodyMedium, fontSize: 14, backgroundColor: "rgba(255,255,255,0.06)" },
+  empty: { fontFamily: fonts.body, fontSize: 13, color: "#B9CBD3", paddingVertical: 8 },
   cityGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 6 },
   city: { paddingHorizontal: 14, height: 42, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center" },
   cityOn: { backgroundColor: gold.bright, borderColor: gold.bright },

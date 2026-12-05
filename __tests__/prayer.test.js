@@ -1,4 +1,5 @@
-import { compassName, prayerStatus, qiblaBearing } from "../src/prayer";
+import { prayerDay, prayerStatus } from "../src/prayer";
+import { CITIES, nearestCity, regionDefaults } from "../src/data/cities";
 
 const mumbai = { lat: 19.08, lon: 72.88, method: "Karachi", asr: "Hanafi" };
 
@@ -24,10 +25,42 @@ describe("prayer times", () => {
     expect(prayerStatus({ lat: null, lon: null, method: "Karachi", asr: "Hanafi" })).toBeNull();
   });
 
-  it("Qibla from Mumbai is west-north-west", () => {
-    const q = qiblaBearing(mumbai);
-    expect(q).toBeGreaterThan(275);
-    expect(q).toBeLessThan(285);
-    expect(compassName(q)).toBe("W");
+
+  it("works in every listed city, summer and winter", () => {
+    for (const c of CITIES) {
+      const d = regionDefaults(c.country);
+      for (const date of [new Date(2026, 5, 21, 12), new Date(2026, 11, 21, 12)]) {
+        const day = prayerDay({ lat: c.lat, lon: c.lon, method: d.method, asr: d.asr }, date);
+        expect(day).not.toBeNull();
+        const t = day.map((p) => p.time.getTime());
+        expect(t.every(Number.isFinite)).toBe(true);
+        expect([...t].sort((a, b) => a - b)).toEqual(t);
+        expect((t[5] - t[0]) / 3600000).toBeLessThan(24);
+      }
+    }
+  });
+
+  it("gives Fajr and Isha far north in midsummer (Oslo, Reykjavik, Tromso)", () => {
+    for (const [lat, lon] of [[59.91, 10.75], [64.15, -21.94], [69.65, 18.96]]) {
+      const day = prayerDay({ lat, lon, method: "MuslimWorldLeague", asr: "Shafi" }, new Date(2026, 5, 21, 12));
+      expect(day).not.toBeNull();
+      expect(day.every((p) => Number.isFinite(p.time.getTime()))).toBe(true);
+    }
+  });
+});
+
+describe("place defaults", () => {
+  it("picks the usual method per country", () => {
+    expect(regionDefaults("IN")).toEqual({ method: "Karachi", asr: "Hanafi" });
+    expect(regionDefaults("SA")).toEqual({ method: "UmmAlQura", asr: "Shafi" });
+    expect(regionDefaults("us")).toEqual({ method: "NorthAmerica", asr: "Shafi" });
+    expect(regionDefaults("TR").asr).toBe("Hanafi");
+    expect(regionDefaults("ZZ")).toEqual({ method: "MuslimWorldLeague", asr: "Shafi" });
+    expect(regionDefaults(undefined).method).toBe("MuslimWorldLeague");
+  });
+
+  it("finds the nearest city only when close", () => {
+    expect(nearestCity(19.1, 72.9).name).toBe("Mumbai");
+    expect(nearestCity(0, -140)).toBeNull();
   });
 });

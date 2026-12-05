@@ -186,7 +186,28 @@ describe("duas and prayer settings", () => {
     expect(s.prayer).toMatchObject({ lat: 19.08, lon: 72.88 });
     expect(setPrayerPlace(s, 500, 1).prayer.lat).toBe(19.08);
     const bad = sanitize({ ...initialState(D1), prayer: { lat: "x", lon: 2, method: "evil", asr: 3 }, adhkar: { date: D1, counts: { "<script>": 4, "kids:k-eat": 2 } } }, D1);
-    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi" });
+    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true });
     expect(bad.adhkar.counts).toEqual({ "kids:k-eat": 2 });
+  });
+});
+
+import { setPrayerMethod } from "../src/state/logic";
+
+describe("prayer place and method", () => {
+  it("follows the country while on auto, keeps a hand-picked method", () => {
+    let s = initialState("2026-12-06");
+    s = setPrayerPlace(s, 21.42, 39.83, "Makkah", { method: "UmmAlQura", asr: "Shafi" });
+    expect(s.prayer).toMatchObject({ method: "UmmAlQura", asr: "Shafi", auto: true, place: "Makkah" });
+    s = setPrayerMethod(s, "MuslimWorldLeague", "Hanafi");
+    expect(s.prayer.auto).toBe(false);
+    s = setPrayerPlace(s, 40.71, -74.01, "New York", { method: "NorthAmerica", asr: "Shafi" });
+    expect(s.prayer).toMatchObject({ method: "MuslimWorldLeague", asr: "Hanafi", place: "New York" });
+  });
+
+  it("ignores bad coordinates and unknown methods", () => {
+    const s = initialState("2026-12-06");
+    expect(setPrayerPlace(s, NaN, 10)).toBe(s);
+    expect(setPrayerPlace(s, 95, 10)).toBe(s);
+    expect(setPrayerMethod(s, "Hacked", "x").prayer).toMatchObject({ method: s.prayer.method, asr: s.prayer.asr });
   });
 });

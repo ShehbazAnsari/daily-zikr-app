@@ -11,7 +11,7 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
-import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, CompassIcon, NamesIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, NamesIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 
 export default function DuasScreen({ navigation }) {
@@ -36,7 +36,6 @@ export default function DuasScreen({ navigation }) {
     { key: "sleep", icon: BedIcon, title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
     { key: "names", icon: NamesIcon, title: "99 Names of Allah", sub: `Today: ${name.name}`, go: () => navigation.navigate("Names") },
     { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: `${ADHKAR.kids.length} short duas`, go: () => navigation.navigate("Adhkar", { set: "kids" }) },
-    { key: "qibla", icon: CompassIcon, title: "Qibla direction", sub: status ? "Find the Kaaba's direction" : "Needs your location once", go: () => navigation.navigate("Prayer", { focus: "qibla" }) },
   ];
   if (eveningFirst) [sections[0], sections[1]] = [sections[1], sections[0]];
 
@@ -44,7 +43,7 @@ export default function DuasScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Duas" sub="Prayer, adhkar and the 99 Names" arabic="أَدْعِيَة" color={colors.band} />
+        <ScreenHeader title="Duas" sub="Prayer times, adhkar and the 99 Names" arabic="أَدْعِيَة" color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -24 }}>
           <Animated.View entering={FadeInDown.duration(340)}>
             <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `Next prayer ${status.next.label} at ${fmtTime(status.next.time)}` : "Set up prayer times"} style={[styles.prayer, { backgroundColor: colors.hero }]}>
@@ -73,7 +72,7 @@ export default function DuasScreen({ navigation }) {
               ) : (
                 <>
                   <Text style={styles.nextName}>Set up in one tap</Text>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>Times for your city and the Qibla, worked out on your phone. No internet needed.</Text>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>Correct times for any city in the world, worked out on your phone. No internet needed.</Text>
                 </>
               )}
             </PressableScale>
@@ -83,7 +82,7 @@ export default function DuasScreen({ navigation }) {
             {sections.map((s, i) => {
               const Icon = s.icon;
               return (
-                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={styles.cell}>
+                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === sections.length - 1 && sections.length % 2 === 1 && styles.cellWide]}>
                   <PressableScale onPress={s.go} accessibilityLabel={`${s.title}. ${s.sub}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                     <View style={[styles.iconWrap, { backgroundColor: colors.iconBg }]}>
                       <Icon color={colors.iconInk} />
@@ -118,6 +117,7 @@ const styles = StyleSheet.create({
   miniTime: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#F7F3E8" },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.3%" },
+  cellWide: { width: "100%" },
   card: { borderRadius: 22, borderWidth: 1, padding: 14, height: 156, gap: 6 },
   iconWrap: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 2 },
   cardTitle: { fontFamily: fonts.display, fontSize: 18.5, lineHeight: 21 },

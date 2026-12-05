@@ -62,7 +62,7 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 ## Sections
 
 - **Home**, **Surahs** (7 selected surahs with page-curl reader), **Tasbeeh** (Fatima tasbeeh and zikr counter), **Mothers**.
-- **Duas**: morning and evening adhkar, before-sleep duas, the 99 Names of Allah, duas for kids, prayer times and Qibla (worked out on the phone with the `adhan` library; location optional).
+- **Duas**: morning and evening adhkar, before-sleep duas, the 99 Names of Allah, duas for kids, prayer times for anywhere in the world (worked out on the phone with the `adhan` library: method and Asr chosen per country, high-latitude rule for the far north and south; location optional, or pick from ~95 cities).
 
 ## Security notes
 

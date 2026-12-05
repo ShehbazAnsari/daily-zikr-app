@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -9,6 +9,7 @@ import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
 import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond";
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import AppNavigator from "./navigation/AppNavigator";
+import { Spinner } from "./src/components/Loader";
 import { AppStateProvider, useApp } from "./src/state/AppState";
 import { askPermission, syncReminders } from "./src/notifications";
 
@@ -54,7 +55,7 @@ function Root() {
     // Shown for a moment while fonts and saved progress load (system font on purpose).
     return (
       <View style={{ flex: 1, backgroundColor: "#FFF2D5", alignItems: "center", justifyContent: "center", gap: 12 }}>
-        <ActivityIndicator size="large" color="#A56C43" />
+        <Spinner size={84} color="#B8892F" />
         <Text style={{ fontSize: 22, fontWeight: "600", color: "#0F3D33" }}>Barakah</Text>
         <Text style={{ fontSize: 14, color: "#5C5A4F" }}>Preparing your Quran and zikr…</Text>
       </View>
