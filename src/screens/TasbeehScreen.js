@@ -22,7 +22,6 @@ import { gold } from "../theme/colors";
 import { NightPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
-import { TAB_BAR_SPACE } from "../components/TabBar";
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
@@ -50,7 +49,13 @@ export default function TasbeehScreen() {
   const lit = Math.round(frac * BEADS);
 
   // Ring geometry adapts to the screen.
-  const ring = Math.floor(Math.min(320, sw - 70, (sh - insets.top - insets.bottom) * 0.4));
+  // The counter ring takes whatever height is left, so the whole screen
+  // fits without scrolling on any phone.
+  const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
+  const tall = sh - insets.top - insets.bottom >= 760;
+  const fixed = fatima ? 392 : tall ? 446 : 404; // title, switch, chips or picker, Arabic, buttons
+  const ring = Math.floor(Math.max(140, Math.min(320, sw - 70, sh - insets.top - tabSpace - fixed)));
+  const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
   const R = ring * 0.37;
   const C = 2 * Math.PI * R;
   const beadR = ring * 0.46;
@@ -113,7 +118,7 @@ export default function TasbeehScreen() {
       <NightPattern />
       <Decor width={sw} top={insets.top} />
 
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView scrollEnabled={!fitsScreen} bounces={!fitsScreen} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <Text style={styles.title} accessibilityRole="header">Tasbeeh</Text>
         <View style={styles.modeSwitch} accessibilityRole="tablist">
           {[["fatima", "Tasbeeh-e-Fatima"], ["free", "Zikr counter"]].map(([m, label]) => (
@@ -145,16 +150,15 @@ export default function TasbeehScreen() {
           </View>
         ) : (
           <View style={styles.freeBox}>
-            <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`Choose zikr. Now: ${zikr.title}`} style={styles.pickerBtn}>
-              <View style={styles.flex}>
-                <Text style={styles.pickerOver}>Your zikr · tap to change</Text>
-                <Text style={styles.pickerTitle} numberOfLines={1}>{zikr.title}</Text>
-                <Text style={styles.pickerLabel} numberOfLines={1}>{zikr.label}</Text>
-              </View>
-              <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={20} /></View>
-            </PressableScale>
             <View style={styles.targetRow}>
-              <Text style={styles.howTo}>Tap the circle once each time you say it.</Text>
+              <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`Choose zikr. Now: ${zikr.title}`} style={[styles.pickerBtn, styles.flex]}>
+                <View style={styles.flex}>
+                  <Text style={styles.pickerOver}>Your zikr · tap to change</Text>
+                  <Text style={styles.pickerTitle} numberOfLines={1}>{zikr.title}</Text>
+                  <Text style={styles.pickerLabel} numberOfLines={1}>{zikr.label}</Text>
+                </View>
+                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={20} /></View>
+              </PressableScale>
               <View style={styles.targetSwitch} accessibilityRole="radiogroup">
                 {ROUND_SIZES.map((n) => (
                   <PressableScale
@@ -170,14 +174,15 @@ export default function TasbeehScreen() {
                 ))}
               </View>
             </View>
+            {tall ? <Text style={styles.howTo}>Choose a zikr, then tap the circle once each time you say it.</Text> : null}
           </View>
         )}
 
-        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={styles.arabicBox}>
-          <Text style={[styles.arabic, longText && styles.arabicLong]} adjustsFontSizeToFit numberOfLines={longText ? 3 : 1}>
+        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 128 }]}>
+          <Text style={[styles.arabic, longText && styles.arabicLong]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
           </Text>
-          <Text style={styles.meaning}>{meaning}</Text>
+          <Text style={styles.meaning} numberOfLines={2}>{meaning}</Text>
         </Animated.View>
 
         <View style={{ width: ring, height: ring, marginTop: 8 }}>
@@ -361,15 +366,15 @@ const styles = StyleSheet.create({
   chipNext: { backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   chipSub: { fontFamily: fonts.body, fontSize: 11 },
-  freeBox: { alignSelf: "stretch", maxWidth: 520, width: "100%", paddingHorizontal: 24, marginTop: 16, gap: 10 },
+  freeBox: { alignSelf: "stretch", maxWidth: 520, width: "100%", paddingHorizontal: 24, marginTop: 14, gap: 8 },
   pickerBtn: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.06)", paddingHorizontal: 16, paddingVertical: 10 },
   pickerOver: { fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
   pickerTitle: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8", marginTop: 1 },
   pickerLabel: { fontFamily: fonts.body, fontSize: 12, color: "#B9CBD3" },
   targetRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  howTo: { flex: 1, fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#B9CBD3" },
-  targetSwitch: { flexDirection: "row", padding: 3, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
-  targetBtn: { height: 32, minWidth: 48, paddingHorizontal: 10, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  howTo: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#B9CBD3", textAlign: "center" },
+  targetSwitch: { flexDirection: "column", gap: 4, padding: 3, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
+  targetBtn: { height: 28, minWidth: 48, paddingHorizontal: 10, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   targetOn: { backgroundColor: gold.base },
   targetText: { fontFamily: fonts.bodyBold, fontSize: 13 },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(4,14,20,0.6)", justifyContent: "flex-end" },
@@ -382,7 +387,7 @@ const styles = StyleSheet.create({
   zTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8" },
   zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#D7E2E7" },
   zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#9FB6C2" },
-  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 14, minHeight: 100, justifyContent: "center" },
+  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 10, height: 104, justifyContent: "center" },
   arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 76, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
   arabicLong: { fontSize: 27, lineHeight: 56 },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#B9CBD3", textAlign: "center" },

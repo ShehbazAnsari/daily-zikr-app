@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
+import { homeLayout } from "./homeLayout";
 import { visibleStreak } from "../state/logic";
 import { SURAHS } from "../data/surahs";
 import { BISMILLAH } from "../data/zikr";
@@ -12,26 +13,19 @@ import { gold } from "../theme/colors";
 import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BellIcon, BookIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
-import { TAB_BAR_SPACE } from "../components/TabBar";
 
 const MAX_W = 560;
-
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
-  // Everything fits one screen: the header and tiles shrink a little on
-  // shorter phones instead of making the page scroll.
-  const compact = height - insets.top - insets.bottom < 760;
-  const bandH = (compact ? 212 : 236) + insets.top;
-  const overlap = 40;
-  const cardH = compact ? 84 : 92;
-  const rowH = compact ? 50 : 58;
-  const tabSpace = TAB_BAR_SPACE + insets.bottom;
-  const free = height - (bandH - overlap) - cardH - rowH - tabSpace - 12;
-  const tileH = Math.max(112, Math.min(160, Math.floor((free - 12) / 2)));
-  const fits = free >= 2 * 112 + 12;
+  // Home always fits one screen on every phone, small or tall: each part
+  // takes a share of the height that is left after the status bar and the
+  // tab bar, and fonts scale with it.
+  const L = homeLayout(height, insets);
+  const { f } = L;
+  const bandH = L.bandH;
 
   const last = state.lastRead;
   const lastSurah = SURAHS[last.surah];
@@ -48,10 +42,10 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
-      <ScrollView scrollEnabled={!fits} bounces={!fits} contentContainerStyle={{ paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <ScrollView scrollEnabled={!L.fits} bounces={!L.fits} contentContainerStyle={{ paddingBottom: L.tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} />
-          <View style={[styles.headerInner, { paddingTop: insets.top + 12, width: w, alignSelf: "center" }]}>
+          <View style={[styles.headerInner, { paddingTop: insets.top + Math.round(10 * f), width: w, alignSelf: "center" }]}>
             <View style={styles.topRow}>
               <PressableScale onPress={cycleTheme} accessibilityLabel={`Theme: ${themeLabel}. Tap to change`} style={styles.chip}>
                 {night ? <MoonIcon color={gold.soft} /> : <SunIcon color={gold.soft} />}
@@ -61,23 +55,23 @@ export default function HomeScreen({ navigation }) {
                 <BellIcon color={gold.soft} />
               </PressableScale>
             </View>
-            <Text style={styles.bismillah}>{BISMILLAH}</Text>
-            <Text style={styles.title} accessibilityRole="header">Barakah</Text>
+            <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
+            <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
             <Text style={styles.greeting}>{night ? "Assalamu alaikum · a peaceful night to you" : "Assalamu alaikum · have a blessed day"}</Text>
           </View>
         </View>
 
-        <View style={{ width: w, paddingHorizontal: 20, marginTop: -overlap }}>
+        <View style={{ width: w, paddingHorizontal: 20, marginTop: -L.overlap }}>
           <Animated.View entering={FadeInDown.duration(380)}>
             <PressableScale
               onPress={() => open(last.surah)}
               accessibilityLabel={`Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
-              style={[styles.continue, { height: cardH, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+              style={[styles.continue, { height: L.cardH, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
             >
-              <View style={styles.continueIcon}><BookIcon color={gold.base} size={26} width={1.6} /></View>
+              <View style={[styles.continueIcon, { width: 52 * f, height: 52 * f, borderRadius: 16 * f }]}><BookIcon color={gold.base} size={26 * f} width={1.6} /></View>
               <View style={styles.flex}>
                 <Text style={[styles.overline, { color: colors.goldText }]}>Continue reading</Text>
-                <Text style={[styles.continueTitle, { color: colors.ink }]} numberOfLines={1}>
+                <Text style={[styles.continueTitle, { color: colors.ink, fontSize: 19 * Math.min(f, 1), marginTop: 2 * f }]} numberOfLines={1}>
                   {lastSurah.name} · Page {last.page + 1} of {lastSurah.pages.length}
                 </Text>
                 <View style={[styles.track, { backgroundColor: colors.track }]}>
@@ -88,8 +82,8 @@ export default function HomeScreen({ navigation }) {
             </PressableScale>
           </Animated.View>
 
-          <View style={[styles.sectionRow, { height: rowH, marginTop: 0, marginBottom: 0 }]}>
-            <Text style={[styles.h2, { color: colors.ink }]}>Your sections</Text>
+          <View style={[styles.sectionRow, { height: L.rowH, marginTop: 0, marginBottom: 0 }]}>
+            <Text style={[styles.h2, { color: colors.ink, fontSize: 22 * f }]}>Your sections</Text>
             <View style={[styles.rule, { backgroundColor: colors.rule }]} />
             <View style={styles.streak}>
               <FlameIcon color={gold.base} />
@@ -98,16 +92,16 @@ export default function HomeScreen({ navigation }) {
           </View>
 
           <View style={styles.grid}>
-            <Tile h={tileH} delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
+            <Tile h={L.tileH} f={L.tf} delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
               top={<Text style={[styles.tileArabic, { color: t.yaseen.art }]}>يسٓ</Text>}
               art={<ArchArt color={t.yaseen.art} />} title="Surah Yaseen" sub="Morning recitation · 8 pages" />
-            <Tile h={tileH} delay={120} c={t.mulk} onPress={() => open("mulk")} label="Surah Mulk, 4 pages"
+            <Tile h={L.tileH} f={L.tf} delay={120} c={t.mulk} onPress={() => open("mulk")} label="Surah Mulk, 4 pages"
               top={<Text style={[styles.tileArabic, { color: t.mulk.art }]}>الملك</Text>}
               art={<MoonArt color={t.mulk.art} />} title="Surah Mulk" sub="Before sleep · 4 pages" />
-            <Tile h={tileH} delay={180} c={t.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`Tasbeeh, ${state.today.rounds} rounds today`}
+            <Tile h={L.tileH} f={L.tf} delay={180} c={t.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`Tasbeeh, ${state.today.rounds} rounds today`}
               top={<Text style={[styles.rounds, { color: t.tasbeeh.number }]}>{state.today.rounds}<Text style={[styles.roundsSmall, { color: t.tasbeeh.sub }]}>  rounds today</Text></Text>}
               art={<BeadsArt color={t.tasbeeh.art} />} title="Tasbeeh" sub="Fatima · zikr counter" />
-            <Tile h={tileH} delay={240} c={t.mothers} onPress={() => navigation.navigate("Mothers")} label="For expecting mothers, 5 surahs"
+            <Tile h={L.tileH} f={L.tf} delay={240} c={t.mothers} onPress={() => navigation.navigate("Mothers")} label="For expecting mothers, 5 surahs"
               top={<Text style={[styles.overline, { color: t.mothers.number }]}>5 surahs</Text>}
               art={<HeartArt color={t.mothers.art} />} title="Expecting mothers" sub="Duas for a blessed journey" />
           </View>
@@ -117,15 +111,15 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function Tile({ c, top, art, title, sub, onPress, label, delay, h }) {
+function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, backgroundColor: c.bg, borderColor: c.border }]}>
-        <View style={styles.tileArt} pointerEvents="none">{art}</View>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }]}>
+        <View style={[styles.tileArt, { transform: [{ scale: f }] }]} pointerEvents="none">{art}</View>
         {top}
         <View>
-          <Text style={[styles.tileTitle, { color: c.title }]}>{title}</Text>
-          <Text style={[styles.tileSub, { color: c.sub }]}>{sub}</Text>
+          <Text style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{title}</Text>
+          <Text style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 ? 1 : 2}>{sub}</Text>
         </View>
       </PressableScale>
     </Animated.View>
