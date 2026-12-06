@@ -116,8 +116,8 @@ export const duasPalettes = {
 
 // Tasbeeh: always a night-sky theme; night mode only deepens it
 export const tasbeehPalettes = {
-  day: { skyTop: "#14344A", skyBottom: "#081822", button: "#12324A", nav: "#0F2C3E" },
-  night: { skyTop: "#0D2433", skyBottom: "#050F16", button: "#0F2A3D", nav: "#0B2231" },
+  day: { skyTop: "#1E2A5C", skyBottom: "#0A0F2B", button: "#1C2756", nav: "#161F48" },
+  night: { skyTop: "#161F48", skyBottom: "#06091D", button: "#18214C", nav: "#11183A" },
 };
 
 // Every surah gets its own shade, taken from the colour of its mushaf pages

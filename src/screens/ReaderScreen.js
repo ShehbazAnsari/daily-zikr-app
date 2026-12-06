@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
-import { PAGE_HASANAT, addReading, openPage } from "../state/logic";
+import { PAGE_HASANAT, addReading, openPage, resumePage } from "../state/logic";
 import { AppState as RNAppState } from "react-native";
 import { SURAH_INFO, SURAHS, isSurahId } from "../data/surahs";
 import { SurahLoader } from "../components/Loader";
@@ -36,7 +36,7 @@ export default function ReaderScreen({ route, navigation }) {
   const total = surah.pages.length;
   const sc = surahColors[surahId][night ? "night" : "day"];
 
-  const [cur, setCur] = useState(() => Math.min(state.pages[surahId] || 0, total - 1));
+  const [cur, setCur] = useState(() => resumePage(state, surahId));
   const pos = useSharedValue(cur);
 
   // Keep a card with facts about the surah on screen until its page has

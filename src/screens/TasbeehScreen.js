@@ -137,7 +137,7 @@ export default function TasbeehScreen() {
               onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
               style={[styles.modeBtn, t.mode === m && styles.modeBtnOn]}
             >
-              <Text style={[styles.modeText, { color: t.mode === m ? "#0B2230" : "#B9CBD3" }]}>{label}</Text>
+              <Text style={[styles.modeText, { color: t.mode === m ? "#141A3A" : "#CAC6E2" }]}>{label}</Text>
             </PressableScale>
           ))}
         </View>
@@ -148,8 +148,8 @@ export default function TasbeehScreen() {
               const state_ = i < t.phase ? "done" : i === t.phase ? "now" : "next";
               return (
                 <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? styles.chipDone : styles.chipNext]}>
-                  <Text style={[styles.chipText, { color: state_ === "now" ? "#0B2230" : state_ === "done" ? gold.soft : "#B9CBD3" }]}>{p.label}</Text>
-                  <Text style={[styles.chipSub, { color: state_ === "now" ? "#0B2230" : state_ === "done" ? gold.soft : "#B9CBD3" }]}>
+                  <Text style={[styles.chipText, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? gold.soft : "#CAC6E2" }]}>{p.label}</Text>
+                  <Text style={[styles.chipSub, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? gold.soft : "#CAC6E2" }]}>
                     {state_ === "done" ? "Done" : `${p.limit}x`}
                   </Text>
                 </View>
@@ -167,7 +167,7 @@ export default function TasbeehScreen() {
                 </View>
                 <View style={styles.changePill}>
                   <Text style={styles.changeText}>Change</Text>
-                  <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#0B2230" size={14} /></View>
+                  <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#141A3A" size={14} /></View>
                 </View>
               </PressableScale>
               <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`Goal: ${target > 0 ? target : "no limit"}. Tap to change`} style={styles.goalBtn}>
@@ -378,7 +378,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
   };
 
   return (
-    <Sheet
+    <Sheet tone="tasbeeh"
       visible={visible}
       onClose={onClose}
       title={adding ? "Add your own dua" : "Choose a zikr"}
@@ -394,7 +394,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
               if (error) setError("");
             }}
             placeholder="Dua for my parents"
-            placeholderTextColor="#6F8C9A"
+            placeholderTextColor="#8A84B3"
             maxLength={60}
             style={[sheetStyles.input, error ? { borderColor: "#E58A8A" } : null]}
           />
@@ -404,7 +404,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
             value={form.arabic}
             onChangeText={(v) => setForm((f) => ({ ...f, arabic: v }))}
             placeholder="رَبِّ ٱرْحَمْهُمَا"
-            placeholderTextColor="#6F8C9A"
+            placeholderTextColor="#8A84B3"
             maxLength={300}
             multiline
             style={[sheetStyles.input, sheetStyles.inputArabic]}
@@ -414,7 +414,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
             value={form.meaning}
             onChangeText={(v) => setForm((f) => ({ ...f, meaning: v }))}
             placeholder="My Lord, have mercy on them"
-            placeholderTextColor="#6F8C9A"
+            placeholderTextColor="#8A84B3"
             maxLength={300}
             multiline
             style={[sheetStyles.input, { minHeight: 64 }]}
@@ -470,7 +470,7 @@ function GoalSheet({ visible, onClose, target, update }) {
     choose(n);
   };
   return (
-    <Sheet visible={visible} onClose={onClose} title="Set your goal" subtitle="How many times you want to say it">
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title="Set your goal" subtitle="How many times you want to say it">
       <View style={sheetStyles.goalGrid}>
         {GOALS.map((n) => {
           const on = n === target;
@@ -483,8 +483,8 @@ function GoalSheet({ visible, onClose, target, update }) {
               onPress={() => choose(n)}
               style={[sheetStyles.goal, on && sheetStyles.goalOn]}
             >
-              <Text style={[sheetStyles.goalNum, on && { color: "#0B2230" }]}>{n > 0 ? n.toLocaleString() : "∞"}</Text>
-              <Text style={[sheetStyles.goalSub, on && { color: "#0B2230" }]}>{n > 0 ? `${Math.ceil(n / LOOP)} ${Math.ceil(n / LOOP) === 1 ? "loop" : "loops"}` : "no limit"}</Text>
+              <Text style={[sheetStyles.goalNum, on && { color: "#141A3A" }]}>{n > 0 ? n.toLocaleString() : "∞"}</Text>
+              <Text style={[sheetStyles.goalSub, on && { color: "#141A3A" }]}>{n > 0 ? `${Math.ceil(n / LOOP)} ${Math.ceil(n / LOOP) === 1 ? "loop" : "loops"}` : "no limit"}</Text>
             </PressableScale>
           );
         })}
@@ -499,7 +499,7 @@ function GoalSheet({ visible, onClose, target, update }) {
           }}
           keyboardType="number-pad"
           placeholder="e.g. 313"
-          placeholderTextColor="#6F8C9A"
+          placeholderTextColor="#8A84B3"
           style={[sheetStyles.input, styles.flex, error ? { borderColor: "#E58A8A" } : null]}
         />
         <PressableScale onPress={setOwn} style={sheetStyles.btn}>
@@ -558,51 +558,51 @@ const styles = StyleSheet.create({
   freeBox: { alignSelf: "stretch", maxWidth: 520, width: "100%", paddingHorizontal: 24, marginTop: 14, gap: 8 },
   pickerBtn: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 18, borderWidth: 1.5, borderColor: gold.base, backgroundColor: "rgba(201,162,77,0.14)", paddingHorizontal: 14, paddingVertical: 10, shadowColor: gold.base, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
   changePill: { flexDirection: "row", alignItems: "center", gap: 1, backgroundColor: gold.base, borderRadius: 12, paddingLeft: 8, paddingRight: 4, height: 24 },
-  changeText: { fontFamily: fonts.bodyBold, fontSize: 11, color: "#0B2230" },
+  changeText: { fontFamily: fonts.bodyBold, fontSize: 11, color: "#141A3A" },
   goalBtn: { width: 70, alignSelf: "stretch", borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center", paddingVertical: 6 },
   goalValue: { fontFamily: fonts.display, fontSize: 22, color: "#F7F3E8", lineHeight: 26 },
   loop: { fontFamily: fonts.bodySemi, fontSize: 11, color: gold.soft, marginTop: 4, backgroundColor: "rgba(201,162,77,0.15)", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },
   pickerOver: { fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
   pickerTitle: { fontFamily: fonts.display, fontSize: 17, color: "#F7F3E8", marginTop: 1 },
-  pickerLabel: { fontFamily: fonts.body, fontSize: 12, color: "#B9CBD3" },
+  pickerLabel: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2" },
   targetRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  howTo: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#B9CBD3", textAlign: "center" },
+  howTo: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#CAC6E2", textAlign: "center" },
   targetSwitch: { flexDirection: "column", gap: 4, padding: 3, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
   targetBtn: { height: 28, minWidth: 48, paddingHorizontal: 10, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   targetOn: { backgroundColor: gold.base },
   targetText: { fontFamily: fonts.bodyBold, fontSize: 13 },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(4,14,20,0.6)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: "#0F2C3E", borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", paddingHorizontal: 18, paddingTop: 10, width: "100%", maxWidth: 620, alignSelf: "center" },
+  sheet: { backgroundColor: "#18214C", borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", paddingHorizontal: 18, paddingTop: 10, width: "100%", maxWidth: 620, alignSelf: "center" },
   sheetHandle: { width: 44, height: 5, borderRadius: 3, backgroundColor: "rgba(231,211,161,0.5)", alignSelf: "center", marginBottom: 10 },
   sheetTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8", marginBottom: 10 },
   zRow: { borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.25)", backgroundColor: "rgba(255,255,255,0.04)", padding: 14, gap: 2 },
   zRowOn: { borderColor: gold.base, backgroundColor: "rgba(201,162,77,0.14)" },
   zArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
   zTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8" },
-  zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#D7E2E7" },
-  zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#9FB6C2" },
+  zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
+  zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#ADA8D2" },
   arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 10, height: 104, justifyContent: "center" },
   arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 76, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
   arabicLong: { fontSize: 27, lineHeight: 56 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
-  meaning: { fontFamily: fonts.body, fontSize: 13, color: "#B9CBD3", textAlign: "center" },
+  meaning: { fontFamily: fonts.body, fontSize: 13, color: "#CAC6E2", textAlign: "center" },
   tapBtn: { position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   count: { fontFamily: fonts.display, color: "#F7F3E8" },
-  of: { fontFamily: fonts.body, fontSize: 12, color: "#B9CBD3", marginTop: 2 },
+  of: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2", marginTop: 2 },
   bottomRow: { flexDirection: "row", gap: 10, paddingHorizontal: 24, marginTop: 18, alignSelf: "stretch", maxWidth: 520, width: "100%" },
   resetBtn: { flex: 1, height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   resetText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#F7F3E8" },
   stats: { flex: 2, height: 46, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(201,162,77,0.3)", flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  statText: { fontFamily: fonts.body, fontSize: 12, color: "#B9CBD3" },
+  statText: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2" },
   statNum: { fontFamily: fonts.bodyBold, fontSize: 15, color: gold.bright },
   overlay: { flex: 1, backgroundColor: "rgba(4,14,20,0.7)", alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { width: "100%", maxWidth: 320, borderRadius: 28, backgroundColor: "#0F2C3E", borderWidth: 1.5, borderColor: gold.base, padding: 24, alignItems: "center", gap: 8 },
+  card: { width: "100%", maxWidth: 320, borderRadius: 28, backgroundColor: "#18214C", borderWidth: 1.5, borderColor: gold.base, padding: 24, alignItems: "center", gap: 8 },
   mashaallah: { fontFamily: fonts.quran, fontSize: 30, lineHeight: 60, color: gold.bright },
   cardTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8", textAlign: "center" },
-  cardText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: "#B9CBD3", textAlign: "center", marginBottom: 6 },
+  cardText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: "#CAC6E2", textAlign: "center", marginBottom: 6 },
   cardBtn: { height: 46, paddingHorizontal: 26, borderRadius: 14, backgroundColor: gold.base, alignItems: "center", justifyContent: "center" },
   cardBtnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)" },
-  cardBtnText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#0B2230" },
+  cardBtnText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#141A3A" },
 });
 
 const sheetStyles = StyleSheet.create({
@@ -612,29 +612,29 @@ const sheetStyles = StyleSheet.create({
   rowTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   check: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: "rgba(231,211,161,0.5)", alignItems: "center", justifyContent: "center" },
   checkOn: { backgroundColor: gold.bright, borderColor: gold.bright },
-  checkMark: { color: "#0B2230", fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16 },
+  checkMark: { color: "#141A3A", fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16 },
   title: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
-  label: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#D7E2E7" },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
   total: { fontFamily: fonts.bodySemi, fontSize: 11, color: gold.soft, backgroundColor: "rgba(201,162,77,0.15)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: "hidden" },
   arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
-  meaning: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: "#A9BFCA" },
+  meaning: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: "#B8B3D6" },
   remove: { alignSelf: "flex-start", paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: "rgba(229,138,138,0.6)" },
   removeText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#F0A8A8" },
   add: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 20, borderWidth: 1.5, borderStyle: "dashed", borderColor: gold.base, padding: 14 },
-  addPlus: { width: 36, height: 36, borderRadius: 18, backgroundColor: gold.base, color: "#0B2230", textAlign: "center", lineHeight: 36, fontFamily: fonts.bodyBold, fontSize: 22, overflow: "hidden" },
+  addPlus: { width: 36, height: 36, borderRadius: 18, backgroundColor: gold.base, color: "#141A3A", textAlign: "center", lineHeight: 36, fontFamily: fonts.bodyBold, fontSize: 22, overflow: "hidden" },
   addTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8" },
-  addSub: { fontFamily: fonts.body, fontSize: 12, color: "#A9BFCA" },
+  addSub: { fontFamily: fonts.body, fontSize: 12, color: "#B8B3D6" },
   fieldLabel: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft, marginTop: 4 },
   input: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", color: "#F7F3E8", paddingHorizontal: 14, paddingVertical: 10, fontFamily: fonts.body, fontSize: 16 },
   inputArabic: { fontFamily: fonts.quran, fontSize: 20, textAlign: "right", writingDirection: "rtl", minHeight: 56 },
   error: { fontFamily: fonts.body, fontSize: 13, color: "#F0A8A8" },
   btn: { height: 48, paddingHorizontal: 20, borderRadius: 14, backgroundColor: gold.base, alignItems: "center", justifyContent: "center" },
   btnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)" },
-  btnText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#0B2230" },
+  btnText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#141A3A" },
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
   goal: { width: "31%", flexGrow: 1, height: 70, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" },
   goalOn: { backgroundColor: gold.bright, borderColor: gold.bright },
   goalNum: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
-  goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#A9BFCA" },
-  note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#A9BFCA", marginTop: 12, marginBottom: 4 },
+  goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#B8B3D6" },
+  note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#B8B3D6", marginTop: 12, marginBottom: 4 },
 });

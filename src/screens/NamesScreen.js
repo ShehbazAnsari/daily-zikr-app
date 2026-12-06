@@ -62,7 +62,7 @@ export default function NamesScreen({ navigation }) {
         </View>
       </ScrollView>
 
-      <Sheet visible={!!open} onClose={() => setOpen(null)} title={open ? open.name : ""} subtitle={open ? `Name ${open.n} of 99` : ""} maxHeight={0.7}>
+      <Sheet tone="duas" visible={!!open} onClose={() => setOpen(null)} title={open ? open.name : ""} subtitle={open ? `Name ${open.n} of 99` : ""} maxHeight={0.7}>
         {open ? (
           <View style={styles.detail}>
             <Text style={styles.detailAr}>{open.arabic}</Text>
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   detail: { alignItems: "center", gap: 8, paddingBottom: 6 },
   detailAr: { fontFamily: fonts.quran, fontSize: 52, lineHeight: 104, color: gold.bright },
   detailMeaning: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8", textAlign: "center" },
-  detailCall: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: "#B9CBD3", textAlign: "center" },
+  detailCall: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20, color: "#CDBEDC", textAlign: "center" },
   navRow: { flexDirection: "row", gap: 10, alignSelf: "stretch", marginTop: 10 },
   navBtn: { flex: 1, height: 48, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
   navNext: { backgroundColor: gold.base, borderColor: gold.base },

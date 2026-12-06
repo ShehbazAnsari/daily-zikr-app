@@ -21,13 +21,14 @@ export const initialState = (today = localDate()) => ({
   readerNight: null,
   lastRead: { kind: "surah", surah: "yaseen", page: 0 },
   pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])), // page within each selected surah
+  finished: {}, // surah id -> the day its last page was reached
   quran: { page: 0, mark: null, bookmarks: [], khatams: 0 }, // full Quran (pages added later)
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   prayed: { date: today, done: [false, false, false, false, false] },
   prayStreak: { count: 0, lastDate: null },
   hijriOffset: 0,
-  mothers: { due: null, practices: { date: today, done: {} }, kicks: [], contractions: [], bag: null, names: [] },
+  mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
@@ -96,6 +97,11 @@ export function sanitize(raw, today = localDate()) {
     pages[id] = int(raw.pages && raw.pages[id], 0, SURAHS[id].pages.length - 1, 0);
   }
   out.pages = pages;
+  const fin = {};
+  if (raw.finished && typeof raw.finished === "object") {
+    for (const id of ALL_IDS) if (isDate(raw.finished[id])) fin[id] = raw.finished[id];
+  }
+  out.finished = fin;
 
   const lr = raw.lastRead || {};
   if (lr.kind === "quran") out.lastRead = { kind: "quran", surah: null, page: int(lr.page, 0, QURAN_MAX_PAGE, 0) };
@@ -243,9 +249,20 @@ export function openPage(state, surah, page, today = localDate()) {
     ...next,
     lastRead: { kind: "surah", surah, page: p },
     pages: { ...next.pages, [surah]: p },
+    finished: p === surahPages(surah) - 1 ? { ...next.finished, [surah]: today } : next.finished,
     today: { ...next.today, read: true },
   };
   return markActive(next, today);
+}
+
+// Where a surah opens: the saved page, except that a surah finished on an
+// earlier day starts again from its first page (a new recitation).
+export function resumePage(state, surah, today = localDate()) {
+  if (!isSurahId(surah)) return 0;
+  const saved = state.pages[surah] || 0;
+  const last = surahPages(surah) - 1;
+  if (saved >= last && state.finished[surah] && state.finished[surah] !== today) return 0;
+  return Math.min(saved, last);
 }
 
 // Reading the full Quran: one place to continue from, separate from the selected surahs.
@@ -441,9 +458,10 @@ export function setPrayerMethod(state, method, asr) {
 
 // ---- Mothers -------------------------------------------------------------
 
-export const MAX_KICK_SESSIONS = 20;
-export const MAX_CONTRACTIONS = 60;
+export const MAX_LETTERS = 100;
+export const LETTER_MAX = 1000;
 const okTime = (v) => Number.isFinite(v) && v > 1_500_000_000_000 && v < 4_000_000_000_000;
+const longText = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
 export function cleanMothers(raw, today = localDate()) {
   const m = raw && typeof raw === "object" ? raw : {};
@@ -452,14 +470,10 @@ export function cleanMothers(raw, today = localDate()) {
   if (isDate(pr.date) && pr.date === today && pr.done && typeof pr.done === "object") {
     for (const [k, v] of Object.entries(pr.done)) if (/^[a-z0-9-]{2,30}$/.test(k) && v === true) done[k] = true;
   }
-  const kicks = (Array.isArray(m.kicks) ? m.kicks : [])
-    .filter((k) => k && okTime(k.start) && (k.end === null || okTime(k.end)) && Number.isInteger(k.count) && k.count >= 0 && k.count <= 500)
-    .map((k) => ({ start: k.start, end: k.end, count: k.count }))
-    .slice(0, MAX_KICK_SESSIONS);
-  const contractions = (Array.isArray(m.contractions) ? m.contractions : [])
-    .filter((c) => c && okTime(c.start) && (c.end === null || (okTime(c.end) && c.end >= c.start)))
-    .map((c) => ({ start: c.start, end: c.end }))
-    .slice(-MAX_CONTRACTIONS);
+  const letters = (Array.isArray(m.letters) ? m.letters : [])
+    .filter((l) => l && okTime(l.at) && longText(l.text, LETTER_MAX))
+    .map((l) => ({ at: l.at, text: longText(l.text, LETTER_MAX) }))
+    .slice(0, MAX_LETTERS);
   const bag = Array.isArray(m.bag)
     ? m.bag
         .filter((b) => b && /^[a-z0-9-]{2,30}$/.test(b.id) && text(b.text, 60))
@@ -470,10 +484,9 @@ export function cleanMothers(raw, today = localDate()) {
   return {
     due: isDate(m.due) ? m.due : null,
     practices: { date: today, done },
-    kicks,
-    contractions,
     bag,
     names: [...new Set(names)],
+    letters,
   };
 }
 
@@ -488,34 +501,14 @@ export function togglePractice(state, id, today = localDate()) {
   return { ...s, mothers: { ...s.mothers, practices: { date: today, done } } };
 }
 
-// Kick counting: a session starts with the first kick and ends when stopped.
-export function kick(state, now = Date.now()) {
-  const m = state.mothers;
-  const open = m.kicks[0] && m.kicks[0].end === null ? m.kicks[0] : null;
-  const kicks = open
-    ? [{ ...open, count: Math.min(500, open.count + 1) }, ...m.kicks.slice(1)]
-    : [{ start: now, end: null, count: 1 }, ...m.kicks].slice(0, MAX_KICK_SESSIONS);
-  return { ...state, mothers: { ...m, kicks } };
+// Letters and duas written for the baby, newest first.
+export function addLetter(state, text, now = Date.now()) {
+  const t = longText(text, LETTER_MAX);
+  if (!t) return state;
+  return { ...state, mothers: { ...state.mothers, letters: [{ at: now, text: t }, ...state.mothers.letters].slice(0, MAX_LETTERS) } };
 }
 
-export function stopKicks(state, now = Date.now()) {
-  const m = state.mothers;
-  if (!m.kicks[0] || m.kicks[0].end !== null) return state;
-  return { ...state, mothers: { ...m, kicks: [{ ...m.kicks[0], end: now }, ...m.kicks.slice(1)] } };
-}
-
-// Contractions: tap when one starts and again when it ends.
-export function toggleContraction(state, now = Date.now()) {
-  const m = state.mothers;
-  const last = m.contractions[m.contractions.length - 1];
-  const contractions =
-    last && last.end === null
-      ? [...m.contractions.slice(0, -1), { ...last, end: Math.max(now, last.start) }]
-      : [...m.contractions, { start: now, end: null }].slice(-MAX_CONTRACTIONS);
-  return { ...state, mothers: { ...m, contractions } };
-}
-
-export const clearContractions = (state) => ({ ...state, mothers: { ...state.mothers, contractions: [] } });
+export const removeLetter = (state, at) => ({ ...state, mothers: { ...state.mothers, letters: state.mothers.letters.filter((l) => l.at !== at) } });
 
 export function toggleName(state, name) {
   if (typeof name !== "string" || !/^[A-Za-z' -]{2,30}$/.test(name)) return state;
@@ -531,4 +524,25 @@ export function setPrayerNotify(state, index, on) {
   if (!Number.isInteger(index) || index < 0 || index > 4) return state;
   const notify = state.prayer.notify.map((v, i) => (i === index ? on === true : v));
   return { ...state, prayer: { ...state.prayer, notify } };
+}
+
+// ---- Backup ---------------------------------------------------------------
+// Everything lives on the phone (no account, no server). A backup is the saved
+// data as text the user can keep (e.g. send to themselves) and paste back on a
+// new phone. Restoring runs the same checks as loading from storage.
+const BACKUP_TAG = "BARAKAH-BACKUP-1:";
+
+export const makeBackup = (state) => BACKUP_TAG + JSON.stringify(state);
+
+export function readBackup(text, today = localDate()) {
+  if (typeof text !== "string" || text.length > 500_000) return null;
+  const at = text.indexOf(BACKUP_TAG);
+  if (at < 0) return null;
+  try {
+    const raw = JSON.parse(text.slice(at + BACKUP_TAG.length).trim());
+    if (!raw || raw.v !== STATE_VERSION) return null;
+    return rollDay(sanitize(raw, today), today);
+  } catch {
+    return null;
+  }
 }

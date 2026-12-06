@@ -35,7 +35,7 @@ export default function TabBar({ state, navigation }) {
   let active = gold.bright;
   if (current === "Tasbeeh") {
     bg = tasbeehColors.nav;
-    idle = "#9FB6C2";
+    idle = "#ADA8D2";
   } else if (current === "Duas") {
     bg = duas.nav;
     idle = duas.navIdle;

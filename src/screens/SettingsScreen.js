@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Linking, Platform, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from "react-native";
+import { Linking, Platform, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
-import { NIGHT_FROM, DAY_FROM, setHijriOffset, setPrayerNotify } from "../state/logic";
+import { NIGHT_FROM, DAY_FROM, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
+import Sheet from "../components/Sheet";
 import { formatHijri, toHijri } from "../hijri";
 import { PRAYERS } from "../prayer";
 import { askPermission, hasPermission, previewReminder, NUDGE, REMINDERS } from "../notifications";
@@ -22,6 +23,9 @@ export default function SettingsScreen({ navigation }) {
   const w = Math.min(width, 560);
   const [allowed, setAllowed] = useState(true);
   const [note, setNote] = useState("");
+  const [restoring, setRestoring] = useState(false);
+  const [paste, setPaste] = useState("");
+  const [backupNote, setBackupNote] = useState("");
 
   useEffect(() => {
     hasPermission().then(setAllowed).catch(() => setAllowed(false));
@@ -166,6 +170,31 @@ export default function SettingsScreen({ navigation }) {
             </Text>
           </View>
 
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.overline, { color: colors.goldText }]}>Backup</Text>
+            <Text style={[styles.small, { color: colors.sub }]}>
+              Your progress is saved on this phone only. Before changing phones, share a backup to yourself (WhatsApp, email, notes) and paste it back on the new phone.
+            </Text>
+            <PressableScale
+              accessibilityLabel="Share a backup"
+              onPress={async () => {
+                try {
+                  await Share.share({ message: makeBackup(state), title: "Barakah backup" });
+                  setBackupNote("");
+                } catch {
+                  setBackupNote("Couldn't open sharing on this device.");
+                }
+              }}
+              style={[styles.preview, { borderColor: gold.base }]}
+            >
+              <Text style={[styles.previewText, { color: colors.ink }]}>Share a backup</Text>
+            </PressableScale>
+            <PressableScale accessibilityLabel="Restore from a backup" onPress={() => setRestoring(true)} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
+              <Text style={[styles.previewText, { color: colors.ink }]}>Restore from a backup</Text>
+            </PressableScale>
+            {backupNote ? <Text style={[styles.small, { color: colors.sub, textAlign: "center" }]}>{backupNote}</Text> : null}
+          </View>
+
           <View style={[styles.card, styles.privacy, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <ShieldIcon color={gold.base} />
             <View style={styles.flex}>
@@ -177,12 +206,47 @@ export default function SettingsScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
+      <Sheet tone="quran" visible={restoring} onClose={() => setRestoring(false)} title="Restore a backup" subtitle="Paste the whole backup message">
+        <TextInput
+          value={paste}
+          onChangeText={setPaste}
+          placeholder="BARAKAH-BACKUP-1:…"
+          placeholderTextColor="#8FB3A7"
+          multiline
+          textAlignVertical="top"
+          style={styles.paste}
+          accessibilityLabel="Backup text"
+        />
+        <Text style={styles.sheetNote}>This replaces the progress on this phone.</Text>
+        <PressableScale
+          accessibilityLabel="Restore"
+          disabled={!paste.trim()}
+          onPress={() => {
+            const next = readBackup(paste);
+            if (!next) {
+              setBackupNote("That doesn't look like a Barakah backup. Nothing was changed.");
+            } else {
+              update(() => next);
+              setBackupNote("Backup restored.");
+              setPaste("");
+            }
+            setRestoring(false);
+          }}
+          style={[styles.restoreBtn, !paste.trim() && { opacity: 0.5 }]}
+        >
+          <Text style={styles.restoreText}>Restore</Text>
+        </PressableScale>
+      </Sheet>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  paste: { minHeight: 120, maxHeight: 220, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", padding: 12, color: "#F7F3E8", fontFamily: fonts.body, fontSize: 12.5, backgroundColor: "rgba(255,255,255,0.06)" },
+  sheetNote: { fontFamily: fonts.body, fontSize: 12.5, color: "#B7CFC6", marginVertical: 10, textAlign: "center" },
+  restoreBtn: { height: 50, borderRadius: 16, backgroundColor: gold.base, alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  restoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 28 },

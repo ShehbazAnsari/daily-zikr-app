@@ -167,3 +167,68 @@ export const GIRL_NAMES = [
   ["Barakah", "Blessing"], ["Habibah", "Beloved"], ["Raheema", "Merciful, kind"], ["Muna", "Wishes, hopes"], ["Rania", "Gazing, queenly"],
   ["Lubna", "A fragrant tree"],
 ];
+
+// Calm words for the last weeks and for labour: names of Allah, ayahs and a
+// Prophetic dua. Read them slowly, one at a time.
+export const AFFIRMATIONS = [
+  {
+    arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+    meaning: "So surely with hardship comes ease. Surely with hardship comes ease.",
+    ref: "Ash-Sharh 94:5–6",
+  },
+  {
+    arabic: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
+    meaning: "Allah does not burden a soul beyond what it can bear.",
+    ref: "Al-Baqarah 2:286",
+  },
+  {
+    arabic: "اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا",
+    meaning: "O Allah, nothing is easy except what You make easy, and You make the difficult easy if You will.",
+    ref: "Ibn Hibban 974",
+  },
+  {
+    arabic: "أَلَّا تَحْزَنِي قَدْ جَعَلَ رَبُّكِ تَحْتَكِ سَرِيًّا",
+    meaning: "Do not grieve. Your Lord has placed a stream beneath you. (Said to Maryam in her labour.)",
+    ref: "Maryam 19:24",
+  },
+  {
+    arabic: "سَيَجْعَلُ اللَّهُ بَعْدَ عُسْرٍ يُسْرًا",
+    meaning: "Allah will bring about ease after hardship.",
+    ref: "At-Talaq 65:7",
+  },
+  {
+    arabic: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+    meaning: "Allah is enough for us, and He is the best to rely on.",
+    ref: "Al-Imran 3:173",
+  },
+  {
+    arabic: "لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
+    meaning: "There is no god but You, glory be to You; I have been among the wrongdoers. (The dua of Yunus in his distress.)",
+    ref: "Al-Anbiya 21:87",
+  },
+  {
+    arabic: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+    meaning: "Truly, in the remembrance of Allah hearts find rest.",
+    ref: "Ar-Ra'd 13:28",
+  },
+  {
+    arabic: "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",
+    meaning: "Indeed, Allah is with those who are patient.",
+    ref: "Al-Baqarah 2:153",
+  },
+  {
+    arabic: "يَا لَطِيفُ",
+    meaning: "Al-Latif: the Most Gentle, who brings ease in ways you do not see.",
+    ref: "Name of Allah (Al-Mulk 67:14)",
+  },
+  {
+    arabic: "يَا قَوِيُّ",
+    meaning: "Al-Qawiyy: the All-Strong. Ask Him for strength.",
+    ref: "Name of Allah (Hud 11:66)",
+  },
+  {
+    arabic: "يَا سَلَامُ",
+    meaning: "As-Salam: the Source of Peace. Ask Him to bring you and your baby through safely.",
+    ref: "Name of Allah (Al-Hashr 59:23)",
+  },
+];

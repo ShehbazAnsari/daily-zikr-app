@@ -162,7 +162,7 @@ export default function QuranScreen({ navigation }) {
           )}
         </View>
       </ScrollView>
-      <Sheet visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
+      <Sheet tone="quran" visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
         <Text style={styles.sheetText}>
           The full Quran pages are being added in the same script as the selected surahs. This will open here soon, in sha Allah.
         </Text>
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   numText: { fontFamily: fonts.bodyBold, fontSize: 13, transform: [{ rotate: "-45deg" }] },
   qName: { fontFamily: fonts.display, fontSize: 18 },
   qArabic: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 38 },
-  sheetText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: "#DCE7EC", marginBottom: 14 },
+  sheetText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: "#DCEBE5", marginBottom: 14 },
   sheetBtn: { height: 48, borderRadius: 16, backgroundColor: gold.base, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   sheetBtnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
 });

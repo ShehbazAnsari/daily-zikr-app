@@ -1,6 +1,7 @@
 import { dueFromPeriod, pregnancyInfo } from "../src/pregnancy";
 import { BAG_DEFAULTS, BOY_NAMES, GIRL_NAMES, PRACTICES } from "../src/data/mothers";
-import { cleanMothers, clearContractions, initialState, kick, sanitize, setBag, setDue, stopKicks, toggleContraction, toggleName, togglePractice } from "../src/state/logic";
+import { addLetter, cleanMothers, initialState, removeLetter, resumePage, openPage, surahPages, sanitize, setBag, setDue, toggleName, togglePractice } from "../src/state/logic";
+import { AFFIRMATIONS } from "../src/data/mothers";
 
 const D1 = "2026-12-06";
 const T = 1_796_500_000_000;
@@ -20,17 +21,14 @@ describe("pregnancy weeks", () => {
 });
 
 describe("mothers tools state", () => {
-  it("counts kicks in sessions and times contractions", () => {
-    let s = kick(initialState(D1), T);
-    s = kick(s, T + 1000);
-    expect(s.mothers.kicks[0]).toEqual({ start: T, end: null, count: 2 });
-    s = stopKicks(s, T + 60_000);
-    s = kick(s, T + 120_000);
-    expect(s.mothers.kicks.map((k) => k.count)).toEqual([1, 2]);
-    s = toggleContraction(s, T);
-    s = toggleContraction(s, T + 45_000);
-    expect(s.mothers.contractions).toEqual([{ start: T, end: T + 45_000 }]);
-    expect(clearContractions(s).mothers.contractions).toEqual([]);
+  it("keeps letters to the baby, newest first", () => {
+    let s = addLetter(initialState(D1), "  Dear little one  ", T);
+    s = addLetter(s, "Second", T + 1000);
+    expect(s.mothers.letters.map((l) => l.text)).toEqual(["Second", "Dear little one"]);
+    expect(addLetter(s, "   ")).toBe(s);
+    s = removeLetter(s, T);
+    expect(s.mothers.letters).toHaveLength(1);
+    expect(addLetter(s, "x".repeat(5000), T + 2).mothers.letters[0].text).toHaveLength(1000);
   });
 
   it("keeps practices for today, names and the bag", () => {
@@ -49,16 +47,30 @@ describe("mothers tools state", () => {
   });
 
   it("checks saved mothers data", () => {
-    const m = cleanMothers({ due: "x", kicks: [{ start: 1, end: null, count: 2 }, { start: T, end: null, count: 3 }], contractions: "no", bag: [{ id: "<", text: "a" }], names: ["Ali", "<b>"] }, D1);
-    expect(m).toEqual({ due: null, practices: { date: D1, done: {} }, kicks: [{ start: T, end: null, count: 3 }], contractions: [], bag: [], names: ["Ali"] });
+    const m = cleanMothers({ due: "x", letters: [{ at: 1, text: "old" }, { at: T, text: "hi" }, { at: T, text: "" }], bag: [{ id: "<", text: "a" }], names: ["Ali", "<b>"] }, D1);
+    expect(m).toEqual({ due: null, practices: { date: D1, done: {} }, bag: [], names: ["Ali"], letters: [{ at: T, text: "hi" }] });
     expect(sanitize({ ...initialState(D1), mothers: null }, D1).mothers).toEqual(initialState(D1).mothers);
   });
 
   it("has content for every tool", () => {
     expect(PRACTICES.length).toBeGreaterThan(5);
+    expect(AFFIRMATIONS.length).toBeGreaterThan(8);
     expect(new Set(PRACTICES.map((p) => p.id)).size).toBe(PRACTICES.length);
     expect(BOY_NAMES.length).toBeGreaterThan(40);
     expect(GIRL_NAMES.length).toBeGreaterThan(40);
     for (const [n] of [...BOY_NAMES, ...GIRL_NAMES]) expect(n).toMatch(/^[A-Za-z' -]{2,30}$/);
+  });
+});
+
+describe("where a surah opens", () => {
+  it("continues on the saved page, but starts a finished surah again the next day", () => {
+    const last = surahPages("yusuf") - 1;
+    let s = openPage(initialState(D1), "yusuf", 4, D1);
+    expect(resumePage(s, "yusuf", D1)).toBe(4);
+    s = openPage(s, "yusuf", last, D1);
+    expect(s.finished.yusuf).toBe(D1);
+    expect(resumePage(s, "yusuf", D1)).toBe(last);
+    expect(resumePage(s, "yusuf", "2026-12-07")).toBe(0);
+    expect(sanitize({ ...s, finished: { yusuf: "bad", evil: D1 } }, D1).finished).toEqual({});
   });
 });
