@@ -4,6 +4,7 @@
 export const SURAHS = {
   yaseen: {
     id: "yaseen",
+    no: 36,
     name: "Surah Yaseen",
     arabic: "يسٓ",
     number: "٣٦",
@@ -22,6 +23,7 @@ export const SURAHS = {
   },
   mulk: {
     id: "mulk",
+    no: 67,
     name: "Surah Mulk",
     arabic: "الملك",
     number: "٦٧",
@@ -36,6 +38,7 @@ export const SURAHS = {
   },
   fatiha: {
     id: "fatiha",
+    no: 1,
     name: "Surah Al-Fatiha",
     arabic: "الفاتحة",
     number: "١",
@@ -47,6 +50,7 @@ export const SURAHS = {
   },
   luqman: {
     id: "luqman",
+    no: 31,
     name: "Surah Luqman",
     arabic: "لقمان",
     number: "٣١",
@@ -64,6 +68,7 @@ export const SURAHS = {
   },
   maryam: {
     id: "maryam",
+    no: 19,
     name: "Surah Maryam",
     arabic: "مريم",
     number: "١٩",
@@ -85,6 +90,7 @@ export const SURAHS = {
   },
   yusuf: {
     id: "yusuf",
+    no: 12,
     name: "Surah Yusuf",
     arabic: "يوسف",
     number: "١٢",
@@ -114,6 +120,7 @@ export const SURAHS = {
   },
   inshiqaq: {
     id: "inshiqaq",
+    no: 84,
     name: "Surah Al-Inshiqaq",
     arabic: "الانشقاق",
     number: "٨٤",

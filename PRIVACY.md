@@ -10,7 +10,7 @@ Nothing. The app does not collect, send or share any personal data.
 
 - No account or sign-in.
 - No internet connection is used. The app has no analytics, ads or tracking.
-- Your reading progress, adhkar counts, prayer-time settings (last page of each surah), tasbeeh counts, streak and settings are saved only on your own phone. They are deleted when you uninstall the app.
+- Your reading progress, adhkar counts, prayer-time settings, and pregnancy tools (due date, kick and contraction logs, saved names, hospital bag) (last page of each surah), tasbeeh counts, streak and settings are saved only on your own phone. They are deleted when you uninstall the app.
 
 ## Location
 

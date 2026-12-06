@@ -3,7 +3,9 @@ import { Linking, Platform, ScrollView, StyleSheet, Switch, Text, View, useWindo
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
-import { NIGHT_FROM, DAY_FROM } from "../state/logic";
+import { NIGHT_FROM, DAY_FROM, setHijriOffset, setPrayerNotify } from "../state/logic";
+import { formatHijri, toHijri } from "../hijri";
+import { PRAYERS } from "../prayer";
 import { askPermission, hasPermission, previewReminder, NUDGE, REMINDERS } from "../notifications";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -14,7 +16,7 @@ import { BackIcon, ShieldIcon } from "../components/Icons";
 const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 
 export default function SettingsScreen({ navigation }) {
-  const { state, update, colors, night } = useApp();
+  const { state, update, colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
@@ -106,6 +108,62 @@ export default function SettingsScreen({ navigation }) {
               <Text style={[styles.previewText, { color: colors.ink }]}>Preview a reminder</Text>
             </PressableScale>
             {note ? <Text style={[styles.small, { color: colors.sub, marginBottom: 8, textAlign: "center" }]}>{note}</Text> : null}
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 8 }]}>
+            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>Azan at prayer times</Text>
+            {state.prayer.lat === null ? (
+              <PressableScale onPress={() => navigation.navigate("Prayer")} style={[styles.warn, { borderColor: gold.base }]}>
+                <Text style={[styles.small, { color: colors.ink }]}>Set your city first (Duas → Prayer times). Then each prayer can notify you on time.</Text>
+              </PressableScale>
+            ) : null}
+            {PRAYERS.filter((p) => !p.notPrayer).map((p, i, all) => (
+              <View key={p.key} style={[styles.row, i < all.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }]}>
+                <View style={styles.flex}>
+                  <Text style={[styles.rowTitle, { color: colors.ink }]}>{p.label}</Text>
+                </View>
+                <Switch
+                  accessibilityLabel={`${p.label} notification`}
+                  value={state.prayer.notify[i]}
+                  disabled={state.prayer.lat === null}
+                  onValueChange={async (v) => {
+                    if (v && !(await askPermission())) {
+                      setAllowed(false);
+                      return;
+                    }
+                    update((s) => setPrayerNotify(s, i, v));
+                  }}
+                  trackColor={{ false: colors.track, true: night ? "#3E7A68" : "#0F3D33" }}
+                  thumbColor={state.prayer.notify[i] ? gold.base : "#FFFFFF"}
+                  ios_backgroundColor={colors.track}
+                />
+              </View>
+            ))}
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.overline, { color: colors.goldText }]}>Hijri date</Text>
+            <Text style={[styles.rowTitle, { color: colors.ink, textAlign: "center", fontSize: 17 }]}>{formatHijri(toHijri(now, state.hijriOffset))}</Text>
+            <View style={[styles.segment, { backgroundColor: colors.track }]}>
+              {[-2, -1, 0, 1, 2].map((n) => {
+                const on = state.hijriOffset === n;
+                return (
+                  <PressableScale
+                    key={n}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={n === 0 ? "No change" : `${n > 0 ? "Plus" : "Minus"} ${Math.abs(n)} day`}
+                    onPress={() => update((s) => setHijriOffset(s, n))}
+                    style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+                  >
+                    <Text style={[styles.segText, { color: on ? "#F2E3B8" : colors.sub }]}>{n === 0 ? "0" : n > 0 ? `+${n}` : `${n}`}</Text>
+                  </PressableScale>
+                );
+              })}
+            </View>
+            <Text style={[styles.small, { color: colors.sub }]}>
+              Worked out by calculation. If your masjid's moon sighting is a day ahead or behind, move it here.
+            </Text>
           </View>
 
           <View style={[styles.card, styles.privacy, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>

@@ -6,6 +6,8 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
 import { visibleStreak } from "../state/logic";
+import { formatHijri, isRamadan, toHijri } from "../hijri";
+import { fmtLeft, prayerStatus } from "../prayer";
 import { SURAHS } from "../data/surahs";
 import { BISMILLAH } from "../data/zikr";
 import { fonts } from "../theme/fonts";
@@ -16,7 +18,7 @@ import { BellIcon, BookIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from ".
 
 const MAX_W = 560;
 export default function HomeScreen({ navigation }) {
-  const { state, update, colors, night } = useApp();
+  const { state, update, colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
@@ -31,6 +33,19 @@ export default function HomeScreen({ navigation }) {
   const lastSurah = SURAHS[last.surah];
   const pct = (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
+
+  // Hijri date under the title. In Ramadan, the time to iftar (or until
+  // sehri ends) replaces it once prayer times are set up.
+  const hijri = toHijri(now, state.hijriOffset);
+  let dateLine = formatHijri(hijri);
+  if (isRamadan(hijri)) {
+    const ps = prayerStatus(state.prayer, now);
+    const fajr = ps && ps.today.find((t) => t.key === "fajr");
+    const maghrib = ps && ps.today.find((t) => t.key === "maghrib");
+    if (fajr && now < fajr.time) dateLine = `Ramadan ${hijri.day} · Sehri ends in ${fmtLeft(Math.ceil((fajr.time - now) / 60000))}`;
+    else if (maghrib && now < maghrib.time) dateLine = `Ramadan ${hijri.day} · Iftar in ${fmtLeft(Math.ceil((maghrib.time - now) / 60000))}`;
+    else dateLine = `Ramadan Mubarak · ${hijri.day} Ramadan ${hijri.year}`;
+  }
 
   const themeLabel = state.theme === "auto" ? (night ? "Auto · night" : "Auto · day") : night ? "Night" : "Day";
   const cycleTheme = () =>
@@ -57,7 +72,7 @@ export default function HomeScreen({ navigation }) {
             </View>
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
             <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
-            <Text style={styles.greeting}>{night ? "Assalamu alaikum · a peaceful night to you" : "Assalamu alaikum · have a blessed day"}</Text>
+            <Text style={styles.greeting} numberOfLines={1}>{`Assalamu alaikum · ${dateLine}`}</Text>
           </View>
         </View>
 

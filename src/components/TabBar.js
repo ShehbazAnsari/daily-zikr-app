@@ -15,7 +15,7 @@ import { useApp } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 
-const ICONS = { Home: HomeIcon, Surahs: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
+const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 
 // Floating tab bar whose colour follows the section you are in.

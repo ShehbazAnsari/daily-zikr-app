@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -13,6 +13,10 @@ import { PetalPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { HeartIcon, MoonIcon, SunIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
+import Sheet from "../components/Sheet";
+import { TOOLS } from "./MotherToolScreen";
+import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
+import { setDue } from "../state/logic";
 
 const MAX_W = 560;
 
@@ -23,6 +27,8 @@ export default function MothersScreen({ navigation }) {
   const w = Math.min(width, MAX_W);
   const archW = w - 80;
   const archH = 230;
+  const preg = pregnancyInfo(state.mothers.due);
+  const [editing, setEditing] = useState(false);
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
@@ -54,6 +60,54 @@ export default function MothersScreen({ navigation }) {
         </View>
 
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 16 }}>
+          <PressableScale
+            onPress={() => setEditing(true)}
+            accessibilityLabel={preg ? `Week ${preg.week}, ${preg.trimester.name}, ${preg.left} days to go. Tap to change the due date` : "Add your due date"}
+            style={[styles.preg, { backgroundColor: m.card, borderColor: m.rose + "88" }]}
+          >
+            {preg ? (
+              <>
+                <View style={styles.pregTop}>
+                  <View>
+                    <Text style={[styles.over, { color: m.rose }]}>{preg.trimester.name}</Text>
+                    <Text style={[styles.pregWeek, { color: m.ink }]}>Week {preg.week}<Text style={[styles.pregDays, { color: m.sub }]}>{preg.days ? `  +${preg.days} ${preg.days === 1 ? "day" : "days"}` : ""}</Text></Text>
+                  </View>
+                  <View style={{ alignItems: "flex-end" }}>
+                    <Text style={[styles.pregLeft, { color: m.rose }]}>{preg.overdue ? "Due date passed" : `${preg.left}`}</Text>
+                    {!preg.overdue ? <Text style={[styles.sub, { color: m.sub }]}>days to go</Text> : null}
+                  </View>
+                </View>
+                <View style={[styles.pregBar, { backgroundColor: m.badge }]}>
+                  <View style={[styles.pregFill, { width: `${Math.round(preg.progress * 100)}%`, backgroundColor: m.rose }]} />
+                </View>
+                <Text style={[styles.sub, { color: m.sub, lineHeight: 18 }]}>{preg.overdue ? "May Allah make it easy for you and keep you both safe. Stay in touch with your doctor." : preg.trimester.note}</Text>
+              </>
+            ) : (
+              <>
+                <Text style={[styles.over, { color: m.rose }]}>Your pregnancy</Text>
+                <Text style={[styles.name, { color: m.ink }]}>Add your due date</Text>
+                <Text style={[styles.sub, { color: m.sub }]}>See your week and trimester, with a gentle note for each stage. Saved only on this phone.</Text>
+              </>
+            )}
+          </PressableScale>
+
+          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>Tools</Text>
+          <View style={styles.tools}>
+            {Object.entries(TOOLS).map(([k, t], i) => (
+              <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
+                <PressableScale onPress={() => navigation.navigate("MotherTool", { tool: k })} accessibilityLabel={`${t.title}. ${t.sub}`}
+                  style={[styles.tool, { backgroundColor: m.card, borderColor: m.border }]}>
+                  <Text style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{t.arabic}</Text>
+                  <View>
+                    <Text style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t.title}</Text>
+                    <Text style={[styles.sub, { color: m.sub }]} numberOfLines={2}>{t.sub}</Text>
+                  </View>
+                </PressableScale>
+              </Animated.View>
+            ))}
+          </View>
+
+          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>Surahs to read</Text>
           {MOTHER_IDS.map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
@@ -81,12 +135,92 @@ export default function MothersScreen({ navigation }) {
           })}
         </View>
       </ScrollView>
+      <DueSheet visible={editing} onClose={() => setEditing(false)} due={state.mothers.due} onSave={(d) => update((s) => setDue(s, d))} />
     </View>
   );
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+
+// Pick a date with + and − buttons (no extra date-picker library needed).
+function DueSheet({ visible, onClose, due, onSave }) {
+  const [mode, setMode] = useState("due");
+  const today = new Date();
+  const [date, setDate] = useState(() => (due ? new Date(`${due}T12:00:00`) : addDays(today, 140)));
+  const result = mode === "due" ? isoDate(date) : dueFromPeriod(isoDate(date));
+  const info = pregnancyInfo(result);
+  const step = (unit, n) => {
+    if (unit === "d") setDate((d) => addDays(d, n));
+    else if (unit === "m") setDate((d) => new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), 28), 12));
+    else setDate((d) => new Date(d.getFullYear() + n, d.getMonth(), Math.min(d.getDate(), 28), 12));
+  };
+  const parts = [["d", String(date.getDate())], ["m", MONTHS[date.getMonth()]], ["y", String(date.getFullYear())]];
+  return (
+    <Sheet visible={visible} onClose={onClose} title="Your due date" subtitle="Or the first day of your last period">
+      <View style={sheet.segment}>
+        {[["due", "Due date"], ["period", "Last period"]].map(([k, label]) => (
+          <PressableScale key={k} onPress={() => { setMode(k); setDate(k === "due" ? addDays(today, 140) : addDays(today, -140)); }} style={[sheet.segBtn, mode === k && sheet.segOn]}>
+            <Text style={[sheet.segText, mode === k && { color: "#0B2230" }]}>{label}</Text>
+          </PressableScale>
+        ))}
+      </View>
+      <View style={sheet.pick}>
+        {parts.map(([u, v]) => (
+          <View key={u} style={sheet.col}>
+            <PressableScale onPress={() => step(u, 1)} accessibilityLabel={`Increase ${u === "d" ? "day" : u === "m" ? "month" : "year"}`} style={sheet.stepBtn}><Text style={sheet.stepText}>+</Text></PressableScale>
+            <Text style={sheet.value}>{v}</Text>
+            <PressableScale onPress={() => step(u, -1)} accessibilityLabel={`Decrease ${u === "d" ? "day" : u === "m" ? "month" : "year"}`} style={sheet.stepBtn}><Text style={sheet.stepText}>−</Text></PressableScale>
+          </View>
+        ))}
+      </View>
+      <Text style={sheet.info}>
+        {info ? `Due ${new Date(`${result}T12:00:00`).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })} · week ${info.week} now` : "This date doesn't fit a pregnancy of up to 40 weeks."}
+      </Text>
+      <PressableScale disabled={!info} accessibilityLabel="Save due date" onPress={() => { onSave(result); onClose(); }} style={[sheet.save, !info && { opacity: 0.5 }]}>
+        <Text style={sheet.saveText}>Save</Text>
+      </PressableScale>
+      {due ? (
+        <PressableScale onPress={() => { onSave(null); onClose(); }} style={sheet.clear}>
+          <Text style={sheet.clearText}>Remove due date</Text>
+        </PressableScale>
+      ) : null}
+    </Sheet>
+  );
+}
+
+const sheet = StyleSheet.create({
+  segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4, backgroundColor: "rgba(255,255,255,0.08)" },
+  segBtn: { flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  segOn: { backgroundColor: "#E9C877" },
+  segText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#DCE7EC" },
+  pick: { flexDirection: "row", justifyContent: "center", gap: 14, marginVertical: 14 },
+  col: { alignItems: "center", gap: 6, minWidth: 78 },
+  stepBtn: { width: 48, height: 40, borderRadius: 12, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
+  stepText: { fontFamily: fonts.bodyBold, fontSize: 20, color: "#F7F3E8" },
+  value: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
+  info: { fontFamily: fonts.body, fontSize: 13, color: "#C9D6DC", textAlign: "center", marginBottom: 12 },
+  save: { height: 50, borderRadius: 16, backgroundColor: "#C9A24D", alignItems: "center", justifyContent: "center" },
+  saveText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
+  clear: { height: 44, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  clearText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#E6A9B3" },
+});
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
+  preg: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 8 },
+  pregTop: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  pregWeek: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
+  pregDays: { fontFamily: fonts.body, fontSize: 13 },
+  pregLeft: { fontFamily: fonts.display, fontSize: 26 },
+  pregBar: { height: 8, borderRadius: 4, overflow: "hidden" },
+  pregFill: { height: "100%", borderRadius: 4 },
+  tools: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
+  toolWrap: { width: "48.4%" },
+  tool: { height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
+  toolAr: { fontFamily: fonts.quran, fontSize: 16, lineHeight: 32, textAlign: "right" },
+  toolTitle: { fontFamily: fonts.display, fontSize: 19 },
   toggle: { height: 40, paddingLeft: 10, paddingRight: 14, borderRadius: 20, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   toggleText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },

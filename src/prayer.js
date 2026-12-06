@@ -58,3 +58,29 @@ export const fmtLeft = (mins) => {
   const m = mins % 60;
   return h > 0 ? `${h} hr ${m} min` : `${m} min`;
 };
+
+// iOS keeps at most 64 pending notifications, so one week is scheduled at a time.
+export const PRAYER_DAYS = 7;
+
+// Prayer times change every day, so the next week is scheduled one by one.
+// Opening the app moves the window forward.
+export function prayerAlerts(state, from = new Date()) {
+  const p = state.prayer;
+  if (p.lat === null || p.lon === null || !p.notify.some(Boolean)) return [];
+  const prayers = PRAYERS.filter((x) => !x.notPrayer);
+  const out = [];
+  for (let d = 0; d < PRAYER_DAYS; d++) {
+    const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, 12);
+    const day = prayerDay(p, date);
+    if (!day) continue;
+    day
+      .filter((t) => !t.notPrayer)
+      .forEach((t) => {
+        const i = prayers.findIndex((x) => x.key === t.key);
+        if (p.notify[i] && t.time > from) {
+          out.push({ at: t.time, title: `${t.label} · ${t.arabic}`, body: `It's time for ${t.label}${p.place ? ` in ${p.place}` : ""}. Allahu Akbar.` });
+        }
+      });
+  }
+  return out;
+}
