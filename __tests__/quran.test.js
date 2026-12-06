@@ -1,0 +1,96 @@
+import { JUZ, SURAH_LIST } from "../src/data/quran";
+import {
+  addReading,
+  countKhatam,
+  initialState,
+  isBookmarked,
+  markActive,
+  openQuranPage,
+  sanitize,
+  setMark,
+  setPrayed,
+  streakFreezesLeft,
+  toggleBookmark,
+  visiblePrayStreak,
+  visibleStreak,
+} from "../src/state/logic";
+import { toHijri } from "../src/hijri";
+
+const D1 = "2026-12-06";
+
+describe("Quran index", () => {
+  it("lists every surah and juz", () => {
+    expect(SURAH_LIST).toHaveLength(114);
+    expect(SURAH_LIST.reduce((n, s) => n + s.ayahs, 0)).toBe(6236);
+    expect(JUZ).toHaveLength(30);
+    expect(JUZ[29]).toMatchObject({ surah: 78, ayah: 1 });
+  });
+});
+
+describe("full Quran reading", () => {
+  it("keeps its own place, marks and bookmarks", () => {
+    let s = openQuranPage(initialState(D1), 300, 610, D1);
+    expect(s.lastRead).toEqual({ kind: "quran", surah: null, page: 300 });
+    expect(s.quran.page).toBe(300);
+    expect(s.pages.yaseen).toBe(0);
+    s = setMark(s, 2, 255);
+    expect(s.quran.mark).toEqual({ surah: 2, ayah: 255 });
+    expect(setMark(s, 999, 1)).toBe(s);
+    s = toggleBookmark(s, 2, 255, 41);
+    expect(isBookmarked(s, 2, 255)).toBe(true);
+    expect(s.quran.bookmarks[0].page).toBe(41);
+    s = toggleBookmark(s, 2, 255);
+    expect(isBookmarked(s, 2, 255)).toBe(false);
+    s = countKhatam(s);
+    expect(s.quran).toMatchObject({ khatams: 1, page: 0 });
+  });
+
+  it("checks saved Quran data", () => {
+    const s = sanitize({ ...initialState(D1), quran: { page: 99999, mark: { surah: 0, ayah: 1 }, bookmarks: [{ surah: 2, ayah: 5, page: 3 }, { surah: "a" }, { surah: 2, ayah: 5 }], khatams: -1 } }, D1);
+    expect(s.quran).toEqual({ page: 0, mark: null, bookmarks: [{ surah: 2, ayah: 5, page: 3 }], khatams: 0 });
+  });
+});
+
+describe("habits", () => {
+  it("adds reading time and hasanat once per page a day", () => {
+    let s = addReading(initialState(D1), 30, 5, 2000, D1);
+    s = addReading(s, 30, 5, 2000, D1);
+    expect(s.habit).toMatchObject({ seconds: 60, hasanat: 2000, pages: [5] });
+    expect(s.hasanatTotal).toBe(2000);
+    s = addReading(s, 10, null, 0, "2026-12-07");
+    expect(s.habit).toMatchObject({ date: "2026-12-07", seconds: 10, hasanat: 0 });
+    expect(s.hasanatTotal).toBe(2000);
+  });
+
+  it("forgives two missed days a month", () => {
+    let s = markActive(initialState(D1), "2026-12-01");
+    s = markActive(s, "2026-12-03");
+    s = markActive(s, "2026-12-05");
+    expect(s.streak.count).toBe(3);
+    expect(streakFreezesLeft(s, "2026-12-05")).toBe(0);
+    expect(visibleStreak(s, "2026-12-07")).toBe(0);
+    s = markActive(s, "2026-12-07");
+    expect(s.streak.count).toBe(1);
+  });
+
+  it("tracks the five prayers and the prayer streak", () => {
+    let s = initialState(D1);
+    for (let i = 0; i < 5; i++) s = setPrayed(s, i, true, D1);
+    expect(s.prayStreak).toEqual({ count: 1, lastDate: D1 });
+    s = setPrayed(s, 2, false, D1);
+    expect(visiblePrayStreak(s, D1)).toBe(0);
+    expect(setPrayed(s, 9, true, D1)).toBe(s);
+  });
+});
+
+describe("hijri date", () => {
+  it("matches known dates within a day", () => {
+    const r = toHijri(new Date(2026, 1, 19)); // 1 Ramadan 1447 in Saudi Arabia was 18 Feb 2026
+    expect(r.year).toBe(1447);
+    expect(r.month === 9 ? r.day : 0).toBeGreaterThanOrEqual(1);
+    expect(r.month === 9 ? r.day : 99).toBeLessThanOrEqual(2);
+    const e = toHijri(new Date(2026, 2, 20)); // Eid al-Fitr 1447: 20 Mar 2026
+    expect([e.month, e.day <= 2]).toEqual([10, true]);
+    expect(toHijri(new Date(2026, 1, 19), 1).day).toBe(r.day + 1);
+  });
+});

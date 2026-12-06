@@ -19,16 +19,23 @@ export const initialState = (today = localDate()) => ({
   theme: "auto",
   mothersNight: null,
   readerNight: null,
-  lastRead: { surah: "yaseen", page: 0 },
-  pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])),
+  lastRead: { kind: "surah", surah: "yaseen", page: 0 },
+  pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])), // page within each selected surah
+  quran: { page: 0, mark: null, bookmarks: [], khatams: 0 }, // full Quran (pages added later)
+  habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
+  hasanatTotal: 0,
+  prayed: { date: today, done: [false, false, false, false, false] },
+  prayStreak: { count: 0, lastDate: null },
+  hijriOffset: 0,
+  mothers: { due: null, practices: { date: today, done: {} }, kicks: [], contractions: [], bag: null, names: [] },
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
-  streak: { count: 0, lastDate: null },
+  streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
   reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
-  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true },
+  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
 
 export const PRAYER_METHODS = {
@@ -71,17 +78,51 @@ export function sanitize(raw, today = localDate()) {
   out.mothersNight = raw.mothersNight === null || typeof raw.mothersNight === "boolean" ? raw.mothersNight : null;
   out.readerNight = raw.readerNight === null || typeof raw.readerNight === "boolean" ? raw.readerNight : null;
 
+  const q = raw.quran || {};
+  const okAyah = (v) => v && Number.isInteger(v.surah) && v.surah >= 1 && v.surah <= 114 && Number.isInteger(v.ayah) && v.ayah >= 1 && v.ayah <= 286;
+  const marks = Array.isArray(q.bookmarks) ? q.bookmarks.filter(okAyah) : [];
+  out.quran = {
+    page: int(q.page, 0, QURAN_MAX_PAGE, 0),
+    mark: okAyah(q.mark) ? { surah: q.mark.surah, ayah: q.mark.ayah } : null,
+    bookmarks: marks
+      .map((m) => ({ surah: m.surah, ayah: m.ayah, page: int(m.page, 0, QURAN_MAX_PAGE, 0) }))
+      .filter((m, i, all) => all.findIndex((c) => c.surah === m.surah && c.ayah === m.ayah) === i)
+      .slice(0, MAX_BOOKMARKS),
+    khatams: int(q.khatams, 0, 10_000, 0),
+  };
+
   const pages = {};
   for (const id of ALL_IDS) {
     pages[id] = int(raw.pages && raw.pages[id], 0, SURAHS[id].pages.length - 1, 0);
   }
   out.pages = pages;
 
-  const lr = raw.lastRead;
-  out.lastRead =
-    lr && isSurahId(lr.surah)
-      ? { surah: lr.surah, page: int(lr.page, 0, SURAHS[lr.surah].pages.length - 1, 0) }
-      : base.lastRead;
+  const lr = raw.lastRead || {};
+  if (lr.kind === "quran") out.lastRead = { kind: "quran", surah: null, page: int(lr.page, 0, QURAN_MAX_PAGE, 0) };
+  else if (isSurahId(lr.surah)) out.lastRead = { kind: "surah", surah: lr.surah, page: int(lr.page, 0, SURAHS[lr.surah].pages.length - 1, 0) };
+  else out.lastRead = base.lastRead;
+
+  const h = raw.habit || {};
+  out.habit =
+    isDate(h.date) && h.date === today
+      ? {
+          date: today,
+          seconds: int(h.seconds, 0, 86_400, 0),
+          hasanat: int(h.hasanat, 0, 100_000_000, 0),
+          pages: Array.isArray(h.pages) ? h.pages.filter((n) => Number.isInteger(n) && n >= 0 && n < 200_000).slice(0, 700) : [],
+        }
+      : base.habit;
+  out.hasanatTotal = int(raw.hasanatTotal, 0, 1_000_000_000_000, 0);
+
+  const pd = raw.prayed || {};
+  out.prayed =
+    isDate(pd.date) && pd.date === today && Array.isArray(pd.done) && pd.done.length === 5
+      ? { date: today, done: pd.done.map((v) => v === true) }
+      : base.prayed;
+  const ps = raw.prayStreak || {};
+  out.prayStreak = { count: int(ps.count, 0, 100_000, 0), lastDate: isDate(ps.lastDate) ? ps.lastDate : null };
+  out.hijriOffset = int(raw.hijriOffset, -2, 2, 0);
+  out.mothers = cleanMothers(raw.mothers, today);
 
   const custom = Array.isArray(raw.customZikrs) ? raw.customZikrs.map(cleanCustom).filter(Boolean).slice(0, MAX_CUSTOM) : [];
   out.customZikrs = custom.filter((z, i) => custom.findIndex((y) => y.id === z.id) === i);
@@ -113,7 +154,12 @@ export function sanitize(raw, today = localDate()) {
       : base.today;
 
   const s = raw.streak || {};
-  out.streak = { count: int(s.count, 0, 100_000, 0), lastDate: isDate(s.lastDate) ? s.lastDate : null };
+  out.streak = {
+    count: int(s.count, 0, 100_000, 0),
+    lastDate: isDate(s.lastDate) ? s.lastDate : null,
+    freezeMonth: typeof s.freezeMonth === "string" && /^\d{4}-\d{2}$/.test(s.freezeMonth) ? s.freezeMonth : null,
+    freezesUsed: int(s.freezesUsed, 0, FREEZES, 0),
+  };
 
   const a = raw.adhkar || {};
   const counts = {};
@@ -134,6 +180,7 @@ export function sanitize(raw, today = localDate()) {
     method: Object.prototype.hasOwnProperty.call(PRAYER_METHODS, pr.method) ? pr.method : "Karachi",
     asr: pr.asr === "Shafi" ? "Shafi" : "Hanafi",
     auto: bool(pr.auto, true),
+    notify: Array.isArray(pr.notify) && pr.notify.length === 5 ? pr.notify.map((v) => v !== false) : [true, true, true, true, true],
   };
 
   const r = raw.reminders || {};
@@ -149,35 +196,140 @@ export function sanitize(raw, today = localDate()) {
 // A new day starts: today's counters reset, the streak survives.
 export function rollDay(state, today = localDate()) {
   if (state.today.date === today) return state;
-  return { ...state, today: { date: today, rounds: 0, read: false }, adhkar: { date: today, counts: {} } };
+  return {
+    ...state,
+    today: { date: today, rounds: 0, read: false },
+    adhkar: { date: today, counts: {} },
+    habit: { date: today, seconds: 0, hasanat: 0, pages: [] },
+    prayed: { date: today, done: [false, false, false, false, false] },
+    mothers: { ...state.mothers, practices: { date: today, done: {} } },
+  };
 }
+
+// Two missed days a month are forgiven ("streak freeze"), for illness or travel.
+export const FREEZES = 2;
+const freezesLeft = (streak, today) => (streak.freezeMonth === today.slice(0, 7) ? FREEZES - streak.freezesUsed : FREEZES);
 
 // Reading or a finished tasbeeh round keeps the streak alive.
 export function markActive(state, today = localDate()) {
-  const { lastDate, count } = state.streak;
-  if (lastDate === today) return state;
-  const next = lastDate === dayBefore(today) ? count + 1 : 1;
-  return { ...state, streak: { count: next, lastDate: today } };
+  const st = state.streak;
+  if (st.lastDate === today) return state;
+  if (st.lastDate === dayBefore(today)) return { ...state, streak: { ...st, count: st.count + 1, lastDate: today } };
+  if (st.lastDate === dayBefore(dayBefore(today)) && st.count > 0 && freezesLeft(st, today) > 0) {
+    const month = today.slice(0, 7);
+    const used = st.freezeMonth === month ? st.freezesUsed + 1 : 1;
+    return { ...state, streak: { count: st.count + 1, lastDate: today, freezeMonth: month, freezesUsed: used } };
+  }
+  return { ...state, streak: { ...st, count: 1, lastDate: today } };
 }
 
 // The streak shown on screen: it is broken if neither today nor yesterday was active.
 export function visibleStreak(state, today = localDate()) {
-  const { lastDate, count } = state.streak;
-  if (lastDate === today || lastDate === dayBefore(today)) return count;
+  const st = state.streak;
+  if (st.lastDate === today || st.lastDate === dayBefore(today)) return st.count;
+  if (st.lastDate === dayBefore(dayBefore(today)) && freezesLeft(st, today) > 0) return st.count;
   return 0;
 }
 
+export const streakFreezesLeft = (state, today = localDate()) => freezesLeft(state.streak, today);
+
+export const surahPages = (id) => SURAHS[id].pages.length;
+
 export function openPage(state, surah, page, today = localDate()) {
   if (!isSurahId(surah)) return state;
-  const p = Math.max(0, Math.min(SURAHS[surah].pages.length - 1, page | 0));
+  const p = Math.max(0, Math.min(surahPages(surah) - 1, page | 0));
   let next = rollDay(state, today);
   next = {
     ...next,
-    lastRead: { surah, page: p },
+    lastRead: { kind: "surah", surah, page: p },
     pages: { ...next.pages, [surah]: p },
     today: { ...next.today, read: true },
   };
   return markActive(next, today);
+}
+
+// Reading the full Quran: one place to continue from, separate from the selected surahs.
+export const QURAN_MAX_PAGE = 1000;
+
+export function openQuranPage(state, page, total = QURAN_MAX_PAGE + 1, today = localDate()) {
+  const p = Math.max(0, Math.min(Math.min(total, QURAN_MAX_PAGE + 1) - 1, page | 0));
+  let next = rollDay(state, today);
+  next = {
+    ...next,
+    lastRead: { kind: "quran", surah: null, page: p },
+    quran: { ...next.quran, page: p },
+    today: { ...next.today, read: true },
+  };
+  return markActive(next, today);
+}
+
+const validAyah = (surah, ayah) => Number.isInteger(surah) && surah >= 1 && surah <= 114 && Number.isInteger(ayah) && ayah >= 1 && ayah <= 286;
+
+// The ayah the reader tapped: "I stopped here".
+export function setMark(state, surah, ayah) {
+  if (!validAyah(surah, ayah)) return state;
+  return { ...state, quran: { ...state.quran, mark: { surah, ayah } } };
+}
+
+export const MAX_BOOKMARKS = 200;
+export const isBookmarked = (state, surah, ayah) => state.quran.bookmarks.some((b) => b.surah === surah && b.ayah === ayah);
+
+export function toggleBookmark(state, surah, ayah, page = 0) {
+  if (!validAyah(surah, ayah)) return state;
+  const q = state.quran;
+  if (isBookmarked(state, surah, ayah)) {
+    return { ...state, quran: { ...q, bookmarks: q.bookmarks.filter((b) => !(b.surah === surah && b.ayah === ayah)) } };
+  }
+  return { ...state, quran: { ...q, bookmarks: [{ surah, ayah, page: Math.max(0, Math.min(QURAN_MAX_PAGE, page | 0)) }, ...q.bookmarks].slice(0, MAX_BOOKMARKS) } };
+}
+
+export function countKhatam(state) {
+  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0 }, lastRead: { kind: "quran", surah: null, page: 0 } };
+}
+
+// Hasanat are ten for every letter recited (Tirmidhi 2910). A mushaf page holds
+// about 535 letters on average, so a page read is counted as an estimate.
+export const PAGE_HASANAT = 5350;
+
+// Time spent reading, and hasanat for each page read for a while (once a day per page).
+export function addReading(state, seconds, page = null, hasanat = 0, today = localDate()) {
+  let s = rollDay(state, today);
+  const h = s.habit;
+  const secs = Math.max(0, Math.min(3600, seconds | 0));
+  const fresh = page !== null && Number.isInteger(page) && !h.pages.includes(page);
+  const gain = fresh ? Math.max(0, hasanat | 0) : 0;
+  s = {
+    ...s,
+    habit: {
+      ...h,
+      seconds: Math.min(86_400, h.seconds + secs),
+      hasanat: h.hasanat + gain,
+      pages: fresh ? [...h.pages, page].slice(-700) : h.pages,
+    },
+    hasanatTotal: s.hasanatTotal + gain,
+  };
+  return s;
+}
+
+// Five daily prayers ticked off; a day with all five keeps the prayer streak.
+export function setPrayed(state, index, value, today = localDate()) {
+  if (!Number.isInteger(index) || index < 0 || index > 4) return state;
+  let s = rollDay(state, today);
+  const done = s.prayed.done.map((v, i) => (i === index ? value === true : v));
+  s = { ...s, prayed: { date: today, done } };
+  const all = done.every(Boolean);
+  const ps = s.prayStreak;
+  if (all && ps.lastDate !== today) {
+    s = { ...s, prayStreak: { count: ps.lastDate === dayBefore(today) ? ps.count + 1 : 1, lastDate: today } };
+  } else if (!all && ps.lastDate === today) {
+    s = { ...s, prayStreak: { count: Math.max(0, ps.count - 1), lastDate: ps.count > 1 ? dayBefore(today) : null } };
+  }
+  return s;
+}
+
+export function visiblePrayStreak(state, today = localDate()) {
+  const { lastDate, count } = state.prayStreak;
+  return lastDate === today || lastDate === dayBefore(today) ? count : 0;
 }
 
 // One tap on the counter. Returns the new state and what happened, so the
@@ -285,4 +437,98 @@ export function setPrayerMethod(state, method, asr) {
       auto: false,
     },
   };
+}
+
+// ---- Mothers -------------------------------------------------------------
+
+export const MAX_KICK_SESSIONS = 20;
+export const MAX_CONTRACTIONS = 60;
+const okTime = (v) => Number.isFinite(v) && v > 1_500_000_000_000 && v < 4_000_000_000_000;
+
+export function cleanMothers(raw, today = localDate()) {
+  const m = raw && typeof raw === "object" ? raw : {};
+  const pr = m.practices || {};
+  const done = {};
+  if (isDate(pr.date) && pr.date === today && pr.done && typeof pr.done === "object") {
+    for (const [k, v] of Object.entries(pr.done)) if (/^[a-z0-9-]{2,30}$/.test(k) && v === true) done[k] = true;
+  }
+  const kicks = (Array.isArray(m.kicks) ? m.kicks : [])
+    .filter((k) => k && okTime(k.start) && (k.end === null || okTime(k.end)) && Number.isInteger(k.count) && k.count >= 0 && k.count <= 500)
+    .map((k) => ({ start: k.start, end: k.end, count: k.count }))
+    .slice(0, MAX_KICK_SESSIONS);
+  const contractions = (Array.isArray(m.contractions) ? m.contractions : [])
+    .filter((c) => c && okTime(c.start) && (c.end === null || (okTime(c.end) && c.end >= c.start)))
+    .map((c) => ({ start: c.start, end: c.end }))
+    .slice(-MAX_CONTRACTIONS);
+  const bag = Array.isArray(m.bag)
+    ? m.bag
+        .filter((b) => b && /^[a-z0-9-]{2,30}$/.test(b.id) && text(b.text, 60))
+        .map((b) => ({ id: b.id, text: text(b.text, 60), group: text(b.group, 20) || "Mother", done: b.done === true, custom: b.custom === true }))
+        .slice(0, 120)
+    : null;
+  const names = Array.isArray(m.names) ? m.names.filter((n) => typeof n === "string" && /^[A-Za-z' -]{2,30}$/.test(n)).slice(0, 100) : [];
+  return {
+    due: isDate(m.due) ? m.due : null,
+    practices: { date: today, done },
+    kicks,
+    contractions,
+    bag,
+    names: [...new Set(names)],
+  };
+}
+
+export const setDue = (state, due) => ({ ...state, mothers: { ...state.mothers, due: isDate(due) ? due : null } });
+
+export function togglePractice(state, id, today = localDate()) {
+  if (!/^[a-z0-9-]{2,30}$/.test(id)) return state;
+  const s = rollDay(state, today);
+  const done = { ...s.mothers.practices.done };
+  if (done[id]) delete done[id];
+  else done[id] = true;
+  return { ...s, mothers: { ...s.mothers, practices: { date: today, done } } };
+}
+
+// Kick counting: a session starts with the first kick and ends when stopped.
+export function kick(state, now = Date.now()) {
+  const m = state.mothers;
+  const open = m.kicks[0] && m.kicks[0].end === null ? m.kicks[0] : null;
+  const kicks = open
+    ? [{ ...open, count: Math.min(500, open.count + 1) }, ...m.kicks.slice(1)]
+    : [{ start: now, end: null, count: 1 }, ...m.kicks].slice(0, MAX_KICK_SESSIONS);
+  return { ...state, mothers: { ...m, kicks } };
+}
+
+export function stopKicks(state, now = Date.now()) {
+  const m = state.mothers;
+  if (!m.kicks[0] || m.kicks[0].end !== null) return state;
+  return { ...state, mothers: { ...m, kicks: [{ ...m.kicks[0], end: now }, ...m.kicks.slice(1)] } };
+}
+
+// Contractions: tap when one starts and again when it ends.
+export function toggleContraction(state, now = Date.now()) {
+  const m = state.mothers;
+  const last = m.contractions[m.contractions.length - 1];
+  const contractions =
+    last && last.end === null
+      ? [...m.contractions.slice(0, -1), { ...last, end: Math.max(now, last.start) }]
+      : [...m.contractions, { start: now, end: null }].slice(-MAX_CONTRACTIONS);
+  return { ...state, mothers: { ...m, contractions } };
+}
+
+export const clearContractions = (state) => ({ ...state, mothers: { ...state.mothers, contractions: [] } });
+
+export function toggleName(state, name) {
+  if (typeof name !== "string" || !/^[A-Za-z' -]{2,30}$/.test(name)) return state;
+  const names = state.mothers.names.includes(name) ? state.mothers.names.filter((n) => n !== name) : [name, ...state.mothers.names].slice(0, 100);
+  return { ...state, mothers: { ...state.mothers, names } };
+}
+
+export const setBag = (state, bag) => ({ ...state, mothers: cleanMothers({ ...state.mothers, bag }, state.today.date) });
+
+export const setHijriOffset = (state, n) => ({ ...state, hijriOffset: Math.max(-2, Math.min(2, n | 0)) });
+
+export function setPrayerNotify(state, index, on) {
+  if (!Number.isInteger(index) || index < 0 || index > 4) return state;
+  const notify = state.prayer.notify.map((v, i) => (i === index ? on === true : v));
+  return { ...state, prayer: { ...state.prayer, notify } };
 }

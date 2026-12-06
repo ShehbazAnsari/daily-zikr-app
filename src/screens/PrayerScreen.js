@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import { useApp } from "../state/AppState";
-import { PRAYER_METHODS, setPrayerMethod, setPrayerPlace } from "../state/logic";
+import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, visiblePrayStreak } from "../state/logic";
 import { CITIES, nearestCity, regionDefaults } from "../data/cities";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
@@ -14,7 +14,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
 import { Spinner } from "../components/Loader";
-import { PinIcon } from "../components/Icons";
+import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
 
 export default function PrayerScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -56,6 +56,8 @@ export default function PrayerScreen({ navigation }) {
     }
   };
 
+  const prayedCount = state.prayed.date === state.today.date ? state.prayed.done.filter(Boolean).length : 0;
+  const prayStreak = visiblePrayStreak(state);
   const placeLabel = p.place || (p.lat !== null ? `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? "N" : "S"}, ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? "E" : "W"}` : "");
 
   return (
@@ -89,14 +91,40 @@ export default function PrayerScreen({ navigation }) {
                   <Text style={styles.nextAr}>{status.next.arabic}</Text>
                 </View>
                 <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · in {fmtLeft(status.minutesLeft)}</Text>
+                <View style={styles.prayedRow}>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{prayedCount}/5 prayed today</Text>
+                  {prayStreak > 0 ? (
+                    <View style={styles.prayedStreak}>
+                      <FlameIcon color={gold.base} />
+                      <Text style={styles.prayedStreakText}>{prayStreak}-day all five</Text>
+                    </View>
+                  ) : null}
+                </View>
               </View>
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 6 }]}>
+                <Text style={[styles.small, { color: colors.sub, paddingHorizontal: 4, paddingTop: 6 }]}>Tap the circle when you have prayed.</Text>
                 {status.today.map((t, i) => {
+                  const pi = PRAYER_INDEX[t.key];
+                  const prayed = pi !== undefined && state.prayed.done[pi];
                   const isNext = t.key === status.next.key && t.time.getDate() === status.next.time.getDate();
                   const isNow = status.current && t.key === status.current.key;
                   return (
                     <View key={t.key} style={[styles.row, i < status.today.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }, isNext && styles.rowNext]}>
+                      {pi !== undefined ? (
+                        <PressableScale
+                          onPress={() => update((s) => setPrayed(s, pi, !prayed))}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: prayed }}
+                          accessibilityLabel={`${t.label} prayed`}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          style={[styles.tick, { borderColor: prayed ? gold.base : colors.cardBorder, backgroundColor: prayed ? gold.base : "transparent" }]}
+                        >
+                          {prayed ? <CheckIcon color="#0B2230" size={14} /> : null}
+                        </PressableScale>
+                      ) : (
+                        <View style={styles.tickSpace} />
+                      )}
                       <View style={styles.flex}>
                         <Text style={[styles.rowName, { color: t.notPrayer ? colors.sub : colors.ink }]}>
                           {t.label}
@@ -213,7 +241,14 @@ function SettingRow({ label, value, colors, onPress }) {
   );
 }
 
+const PRAYER_INDEX = { fajr: 0, dhuhr: 1, asr: 2, maghrib: 3, isha: 4 };
+
 const styles = StyleSheet.create({
+  prayedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)" },
+  prayedStreak: { flexDirection: "row", alignItems: "center", gap: 5 },
+  prayedStreakText: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft },
+  tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  tickSpace: { width: 26 },
   flex: { flex: 1 },
   card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
   h: { fontFamily: fonts.display, fontSize: 22 },

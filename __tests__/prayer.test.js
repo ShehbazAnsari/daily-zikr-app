@@ -64,3 +64,19 @@ describe("place defaults", () => {
     expect(nearestCity(0, -140)).toBeNull();
   });
 });
+
+import { prayerAlerts, PRAYER_DAYS } from "../src/prayer";
+
+describe("prayer notifications", () => {
+  it("schedules only chosen prayers, in the future, for one week", () => {
+    const p = { lat: 19.08, lon: 72.88, place: "Mumbai", method: "Karachi", asr: "Hanafi", notify: [true, false, true, true, true] };
+    const from = new Date(2026, 11, 6, 9, 0);
+    const a = prayerAlerts({ prayer: p }, from);
+    expect(a.length).toBeGreaterThanOrEqual(4 * PRAYER_DAYS - 4);
+    expect(a.length).toBeLessThanOrEqual(4 * PRAYER_DAYS);
+    expect(a.every((x) => x.at > from)).toBe(true);
+    expect(a.some((x) => x.title.startsWith("Dhuhr"))).toBe(false);
+    expect(prayerAlerts({ prayer: { ...p, lat: null } }, from)).toEqual([]);
+    expect(prayerAlerts({ prayer: { ...p, notify: [false, false, false, false, false] } }, from)).toEqual([]);
+  });
+});

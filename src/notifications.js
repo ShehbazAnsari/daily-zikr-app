@@ -3,8 +3,10 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import { visibleStreak } from "./state/logic";
+import { prayerAlerts } from "./prayer";
 
 const CHANNEL = "reminders";
+const PRAYER_CHANNEL = "prayers";
 export const REMINDERS = [
   { key: "yaseen", title: "Surah Yaseen in the morning", when: "Every day · 7:00 AM", hour: 7, minute: 0,
     body: "Start your day with Surah Yaseen. Your page is saved where you left it." },
@@ -23,7 +25,7 @@ function configure() {
     handleNotification: async () => ({
       shouldShowBanner: true,
       shouldShowList: true,
-      shouldPlaySound: false,
+      shouldPlaySound: true,
       shouldSetBadge: false,
     }),
   });
@@ -37,7 +39,15 @@ async function ensureChannel() {
     vibrationPattern: [0, 200],
     lightColor: "#C9A24D",
   });
+  await Notifications.setNotificationChannelAsync(PRAYER_CHANNEL, {
+    name: "Prayer times",
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: "default",
+    vibrationPattern: [0, 300, 150, 300],
+    lightColor: "#C9A24D",
+  });
 }
+
 
 export async function hasPermission() {
   if (Platform.OS === "web") return false;
@@ -69,6 +79,13 @@ export async function syncReminders(state) {
     await Notifications.scheduleNotificationAsync({
       content: { title: r.title, body: r.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
+    });
+  }
+
+  for (const a of prayerAlerts(state)) {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: a.title, body: a.body, sound: "default" },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: a.at, channelId: PRAYER_CHANNEL },
     });
   }
 

@@ -1,5 +1,4 @@
-import { initialState, isNight, markActive, openPage, rollDay, sanitize, tap, visibleStreak } from "../src/state/logic";
-import { SURAHS } from "../src/data/surahs";
+import { initialState, isNight, markActive, openPage, rollDay, sanitize, surahPages, tap, visibleStreak } from "../src/state/logic";
 
 const D1 = "2026-12-06";
 const D2 = "2026-12-07";
@@ -31,10 +30,10 @@ describe("saved data is checked before use", () => {
     expect(s.pages.yaseen).toBe(0);
     expect(s.pages.mulk).toBe(0);
     expect(s.pages.evil).toBeUndefined();
-    expect(s.lastRead).toEqual({ surah: "yaseen", page: 0 });
+    expect(s.lastRead).toEqual({ kind: "surah", surah: "yaseen", page: 0 });
     expect(s.tasbeeh).toEqual({ mode: "fatima", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0, target: 100 });
     expect(s.today).toEqual({ date: D1, rounds: 0, read: false });
-    expect(s.streak).toEqual({ count: 0, lastDate: null });
+    expect(s.streak).toEqual({ count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 });
     expect(s.reminders.yaseen).toBe(true);
     expect(s.injected).toBeUndefined();
   });
@@ -86,18 +85,20 @@ describe("streak and reading progress", () => {
     expect(s.streak.count).toBe(1);
     s = markActive(s, D2);
     expect(s.streak.count).toBe(2);
-    expect(visibleStreak(s, D4)).toBe(0);
-    s = markActive(s, D4);
+    // One missed day is forgiven (streak freeze), two are not.
+    expect(visibleStreak(s, D4)).toBe(2);
+    expect(visibleStreak(s, "2026-12-10")).toBe(0);
+    s = markActive(s, "2026-12-10");
     expect(s.streak.count).toBe(1);
   });
 
   it("remembers the page per surah and marks today as read", () => {
     let s = openPage(initialState(D1), "maryam", 5, D1);
-    expect(s.lastRead).toEqual({ surah: "maryam", page: 5 });
+    expect(s.lastRead).toEqual({ kind: "surah", surah: "maryam", page: 5 });
     expect(s.pages.maryam).toBe(5);
     expect(s.today.read).toBe(true);
     s = openPage(s, "maryam", 500, D1);
-    expect(s.pages.maryam).toBe(SURAHS.maryam.pages.length - 1);
+    expect(s.pages.maryam).toBe(surahPages("maryam") - 1);
     expect(openPage(s, "not-a-surah", 1, D1)).toBe(s);
   });
 
@@ -186,7 +187,7 @@ describe("duas and prayer settings", () => {
     expect(s.prayer).toMatchObject({ lat: 19.08, lon: 72.88 });
     expect(setPrayerPlace(s, 500, 1).prayer.lat).toBe(19.08);
     const bad = sanitize({ ...initialState(D1), prayer: { lat: "x", lon: 2, method: "evil", asr: 3 }, adhkar: { date: D1, counts: { "<script>": 4, "kids:k-eat": 2 } } }, D1);
-    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true });
+    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] });
     expect(bad.adhkar.counts).toEqual({ "kids:k-eat": 2 });
   });
 });
