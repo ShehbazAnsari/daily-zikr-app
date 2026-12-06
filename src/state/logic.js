@@ -25,6 +25,8 @@ export const initialState = (today = localDate()) => ({
   quran: { page: 0, mark: null, bookmarks: [], khatams: 0 }, // full Quran (pages added later)
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
+  readGoal: 10, // minutes of Quran a day
+  readLog: {}, // date -> seconds read that day (last 14 days)
   prayed: { date: today, done: [false, false, false, false, false] },
   prayStreak: { count: 0, lastDate: null },
   hijriOffset: 0,
@@ -123,6 +125,12 @@ export function sanitize(raw, today = localDate()) {
         }
       : base.habit;
   out.hasanatTotal = int(raw.hasanatTotal, 0, 1_000_000_000_000, 0);
+  out.readGoal = READ_GOALS.includes(raw.readGoal) ? raw.readGoal : 10;
+  const log = {};
+  if (raw.readLog && typeof raw.readLog === "object") {
+    for (const [d, n] of Object.entries(raw.readLog)) if (isDate(d) && d <= today) log[d] = int(n, 0, 86_400, 0);
+  }
+  out.readLog = trimLog(log);
 
   const pd = raw.prayed || {};
   out.prayed =
@@ -343,8 +351,26 @@ export function addReading(state, seconds, page = null, hasanat = 0, today = loc
       pages: fresh ? [...h.pages, page].slice(-700) : h.pages,
     },
     hasanatTotal: s.hasanatTotal + gain,
+    readLog: secs > 0 ? trimLog({ ...s.readLog, [today]: Math.min(86_400, (s.readLog[today] || 0) + secs) }) : s.readLog,
   };
   return s;
+}
+
+// ---- Daily reading goal ------------------------------------------------------
+export const READ_GOALS = [5, 10, 15, 20, 30, 60];
+const trimLog = (log) => Object.fromEntries(Object.entries(log).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-14));
+export const setReadGoal = (state, m) => (READ_GOALS.includes(m) ? { ...state, readGoal: m } : state);
+
+// The last seven days, oldest first, with minutes read and whether the goal was met.
+export function readingWeek(state, today = localDate()) {
+  const days = [];
+  let d = today;
+  for (let i = 0; i < 7; i++) {
+    const secs = state.readLog[d] || 0;
+    days.unshift({ date: d, minutes: Math.floor(secs / 60), met: secs >= state.readGoal * 60 });
+    d = dayBefore(d);
+  }
+  return days;
 }
 
 // Five daily prayers ticked off; a day with all five keeps the prayer streak.

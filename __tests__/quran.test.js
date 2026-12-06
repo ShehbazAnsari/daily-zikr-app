@@ -135,3 +135,21 @@ describe("daily content", () => {
     expect(setTextScale(initialState(D1), 9).textScale).toBe(1);
   });
 });
+
+import { readingWeek, setReadGoal } from "../src/state/logic";
+
+describe("daily reading goal", () => {
+  it("logs minutes per day and shows the last week against the goal", () => {
+    let s = setReadGoal(initialState("2026-12-01"), 5);
+    expect(setReadGoal(s, 7)).toBe(s);
+    s = addReading(s, 360, null, 0, "2026-12-01");
+    s = addReading(s, 60, null, 0, "2026-12-03");
+    const w = readingWeek(s, "2026-12-03");
+    expect(w).toHaveLength(7);
+    expect(w[6]).toEqual({ date: "2026-12-03", minutes: 1, met: false });
+    expect(w[4]).toEqual({ date: "2026-12-01", minutes: 6, met: true });
+    for (let i = 0; i < 20; i++) s = addReading(s, 60, null, 0, `2026-12-${String(4 + i).padStart(2, "0")}`);
+    expect(Object.keys(s.readLog)).toHaveLength(14);
+    expect(sanitize({ ...s, readGoal: 3, readLog: { bad: 5, "2099-01-01": 9 } }, "2026-12-23")).toMatchObject({ readGoal: 10, readLog: {} });
+  });
+});
