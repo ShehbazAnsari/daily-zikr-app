@@ -14,7 +14,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { BellIcon, BookIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
+import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 
 const MAX_W = 560;
 export default function HomeScreen({ navigation }) {
@@ -67,8 +67,8 @@ export default function HomeScreen({ navigation }) {
                 {night ? <MoonIcon color={gold.soft} /> : <SunIcon color={gold.soft} />}
                 <Text style={styles.chipText}>{themeLabel}</Text>
               </PressableScale>
-              <PressableScale onPress={() => navigation.navigate("Settings")} accessibilityLabel="Reminders and settings" style={styles.roundBtn}>
-                <BellIcon color={gold.soft} />
+              <PressableScale onPress={() => navigation.navigate("Settings")} accessibilityLabel="Settings" style={styles.roundBtn}>
+                <GearIcon color={gold.soft} />
               </PressableScale>
             </View>
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
