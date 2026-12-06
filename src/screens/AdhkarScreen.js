@@ -70,6 +70,7 @@ export default function AdhkarScreen({ route, navigation }) {
               n={counts[`${set}:${d.id}`] || 0}
               colors={colors}
               night={night}
+              ts={state.textScale}
               onCount={() => update((s) => countDua(s, set, d.id, d.count))}
               onOpen={
                 d.open
@@ -84,7 +85,7 @@ export default function AdhkarScreen({ route, navigation }) {
   );
 }
 
-function DuaCard({ d, i, n, colors, night, onCount, onOpen }) {
+function DuaCard({ d, i, n, colors, night, onCount, onOpen, ts = 1 }) {
   const done = n >= d.count;
   const pop = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -101,9 +102,9 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen }) {
           <Text style={[styles.title, { color: colors.ink }]}>{d.title}</Text>
           <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
         </View>
-        <Text style={[styles.arabic, { color: colors.arabic }]}>{d.arabic}</Text>
-        <Text style={[styles.translit, { color: colors.goldText }]}>{d.translit}</Text>
-        <Text style={[styles.meaning, { color: colors.sub }]}>{d.meaning}</Text>
+        {d.arabic ? <Text style={[styles.arabic, { color: colors.arabic, fontSize: 24 * ts, lineHeight: 52 * ts }]}>{d.arabic}</Text> : null}
+        {d.translit ? <Text style={[styles.translit, { color: colors.goldText, fontSize: 13 * ts, lineHeight: 19 * ts }]}>{d.translit}</Text> : null}
+        <Text style={[styles.meaning, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{d.meaning}</Text>
         {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{d.note}</Text> : null}
         <View style={styles.actions}>
           {onOpen ? (

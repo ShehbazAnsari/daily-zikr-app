@@ -94,3 +94,44 @@ describe("hijri date", () => {
     expect(toHijri(new Date(2026, 1, 19), 1).day).toBe(r.day + 1);
   });
 });
+
+import { addOwedFasts, makeUpFast, setFast, setTextScale, toggleJuz } from "../src/state/logic";
+import { DAILY, dailyItem } from "../src/data/daily";
+import { ADHKAR, ADHKAR_SETS } from "../src/data/adhkar";
+
+describe("Ramadan", () => {
+  it("marks fasts and counts what is owed", () => {
+    let s = setFast(initialState(D1), 1448, 1, "f");
+    s = setFast(s, 1448, 2, "m");
+    s = setFast(s, 1448, 3, "e");
+    expect(s.fasts[1448].slice(0, 4)).toEqual(["f", "m", "e", ""]);
+    expect(s.qaza.owed).toBe(2);
+    s = setFast(s, 1448, 2, "");
+    expect(s.qaza.owed).toBe(1);
+    s = makeUpFast(s, 5);
+    expect(s.qaza.done).toBe(1);
+    s = addOwedFasts(s, -5);
+    expect(s.qaza.owed).toBe(1);
+    expect(setFast(s, 1448, 31, "f")).toBe(s);
+    s = toggleJuz(s, 1448, 30);
+    expect(s.khatam[1448][29]).toBe(true);
+    const back = sanitize({ ...s, fasts: { ...s.fasts, 99: ["f"], "1447": Array(30).fill("x") } }, D1);
+    expect(back.fasts["1447"].every((v) => v === "")).toBe(true);
+    expect(back.fasts[99]).toBeUndefined();
+  });
+});
+
+describe("daily content", () => {
+  it("rotates an ayah each day and has the new sets", () => {
+    expect(DAILY.length).toBeGreaterThan(25);
+    expect(dailyItem(new Date(2026, 11, 6))).not.toEqual(dailyItem(new Date(2026, 11, 7)));
+    expect(dailyItem(new Date(2026, 11, 6))).toEqual(dailyItem(new Date(2026, 11, 6, 23)));
+    for (const set of ["family", "friday"]) {
+      expect(ADHKAR_SETS[set]).toBeTruthy();
+      expect(ADHKAR[set].length).toBeGreaterThan(3);
+      for (const d of ADHKAR[set]) expect(`${set}:${d.id}`).toMatch(/^[a-z]{3,10}:[a-z0-9-]{2,30}$/);
+    }
+    expect(setTextScale(initialState(D1), 1.3).textScale).toBe(1.3);
+    expect(setTextScale(initialState(D1), 9).textScale).toBe(1);
+  });
+});

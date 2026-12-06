@@ -252,9 +252,117 @@ export const ADHKAR = {
   ],
 };
 
+// Duas for parents, spouse and children, from the Quran.
+ADHKAR.family = [
+  {
+    id: "parents-mercy",
+    title: "Mercy for your parents",
+    arabic: "رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+    translit: "Rabbir-hamhuma kama rabbayani saghira.",
+    meaning: "My Lord, have mercy on them both, as they raised me when I was small.",
+    count: 3,
+    source: "Al-Isra 17:24",
+  },
+  {
+    id: "parents-forgive",
+    title: "Forgiveness for your parents",
+    arabic: "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
+    translit: "Rabbanagh-fir li wa li-walidayya wa lil-mu'minina yawma yaqumul-hisab.",
+    meaning: "Our Lord, forgive me, my parents and the believers on the Day the account is taken.",
+    count: 1,
+    source: "Ibrahim 14:41",
+  },
+  {
+    id: "home-forgive",
+    title: "For everyone in your home",
+    arabic: "رَّبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَن دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ",
+    translit: "Rabbigh-fir li wa li-walidayya wa liman dakhala baytiya mu'minan wa lil-mu'minina wal-mu'minat.",
+    meaning: "My Lord, forgive me, my parents, whoever enters my home as a believer, and all believing men and women.",
+    count: 1,
+    source: "Nuh 71:28",
+  },
+  {
+    id: "grateful-children",
+    title: "Gratitude, and good children",
+    arabic: "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَصْلِحْ لِي فِي ذُرِّيَّتِي ۖ إِنِّي تُبْتُ إِلَيْكَ وَإِنِّي مِنَ الْمُسْلِمِينَ",
+    translit: "Rabbi awzi'ni an ashkura ni'matakal-lati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardahu wa aslih li fi dhurriyyati, inni tubtu ilayka wa inni minal-muslimin.",
+    meaning: "My Lord, help me thank You for the blessings You gave me and my parents, and to do good that pleases You. Make my children righteous. I turn to You, and I am of those who submit.",
+    count: 1,
+    source: "Al-Ahqaf 46:15",
+  },
+  {
+    id: "family-comfort",
+    title: "Comfort of our eyes",
+    arabic: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+    translit: "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama.",
+    meaning: "Our Lord, give us joy in our spouses and children, and make us an example for the righteous.",
+    count: 1,
+    source: "Al-Furqan 25:74",
+  },
+  {
+    id: "family-prayer",
+    title: "A family that prays",
+    arabic: "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَاءِ",
+    translit: "Rabbij-'alni muqimas-salati wa min dhurriyyati, Rabbana wa taqabbal du'a.",
+    meaning: "My Lord, make me one who keeps up the prayer, and my children too. Our Lord, accept my prayer.",
+    count: 1,
+    source: "Ibrahim 14:40",
+  },
+  {
+    id: "righteous-child",
+    title: "For a righteous child",
+    arabic: "رَبِّ هَبْ لِي مِنَ الصَّالِحِينَ",
+    translit: "Rabbi hab li minas-salihin.",
+    meaning: "My Lord, grant me a child from among the righteous.",
+    count: 1,
+    source: "As-Saffat 37:100",
+  },
+];
+
 export const ADHKAR_SETS = {
   morning: { title: "Morning adhkar", sub: "After Fajr until the sun is high", arabic: "أَذْكَارُ ٱلصَّبَاحِ" },
   evening: { title: "Evening adhkar", sub: "After Asr until night", arabic: "أَذْكَارُ ٱلْمَسَاءِ" },
   sleep: { title: "Before sleep", sub: "Sunnah of the Prophet ﷺ at bedtime", arabic: "أَذْكَارُ ٱلنَّوْمِ" },
   kids: { title: "Duas for kids", sub: "Short duas for every day", arabic: "أَدْعِيَةٌ لِلْأَطْفَالِ" },
+  family: { title: "Parents & family", sub: "Duas for parents, spouse and children", arabic: "أَدْعِيَةٌ لِلْأُسْرَةِ" },
+  friday: { title: "Jumu'ah", sub: "Sunnah of Friday", arabic: "يَوْمُ ٱلْجُمُعَةِ" },
 };
+
+// Friday (Jumu'ah).
+ADHKAR.friday = [
+  {
+    id: "kahf",
+    title: "Surah Al-Kahf",
+    arabic: "ٱلْحَمْدُ لِلَّهِ ٱلَّذِىٓ أَنزَلَ عَلَىٰ عَبْدِهِ ٱلْكِتَٰبَ وَلَمْ يَجْعَل لَّهُۥ عِوَجَا",
+    translit: "Alhamdu lillahil-ladhi anzala 'ala 'abdihil-kitaba wa lam yaj'al lahu 'iwaja…",
+    meaning: "Whoever reads Surah Al-Kahf on Friday, a light will shine for him between the two Fridays. Read it from your mushaf today.",
+    count: 1,
+    source: "Al-Kahf 18:1 · Hakim, Bayhaqi",
+  },
+  {
+    id: "salawat",
+    title: "Send blessings on the Prophet ﷺ",
+    arabic: "ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰٓ آلِ مُحَمَّدٍ",
+    translit: "Allahumma salli 'ala Muhammadin wa 'ala ali Muhammad.",
+    meaning: "“Send many blessings on me on Friday, for your blessings are shown to me.” Use the Tasbeeh tab to count.",
+    count: 100,
+    source: "Abu Dawud 1047",
+    open: { tab: "Tasbeeh" },
+  },
+  {
+    id: "friday-hour",
+    title: "The hour of acceptance",
+    arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    translit: "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar.",
+    meaning: "There is an hour on Friday when Allah gives whatever a Muslim asks. Many look for it in the last hour before Maghrib. Make dua.",
+    count: 1,
+    source: "Bukhari 935 · Abu Dawud 1048",
+  },
+  {
+    id: "ghusl",
+    title: "Ghusl, best clothes, early to the masjid",
+    meaning: "Bathe, wear clean clothes and perfume (for men), and go early for Jumu'ah prayer.",
+    count: 1,
+    source: "Bukhari 883",
+  },
+];

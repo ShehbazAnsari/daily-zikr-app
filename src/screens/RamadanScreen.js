@@ -1,0 +1,213 @@
+import React, { useMemo } from "react";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { useApp } from "../state/AppState";
+import { addOwedFasts, makeUpFast, setFast, toggleJuz } from "../state/logic";
+import { toHijri } from "../hijri";
+import { JUZ, SURAH_LIST } from "../data/quran";
+import { fmtTime, prayerDay } from "../prayer";
+import { fonts } from "../theme/fonts";
+import { gold } from "../theme/colors";
+import { StarPattern } from "../components/Pattern";
+import ScreenHeader from "../components/ScreenHeader";
+import PressableScale from "../components/PressableScale";
+
+const NEXT = { "": "f", f: "m", m: "e", e: "" };
+const MARK = {
+  f: { label: "Fasted", short: "✓" },
+  m: { label: "Missed", short: "✕" },
+  e: { label: "Excused", short: "E" },
+};
+
+// Days from today until 1 Ramadan (by the same Hijri calculation as the app).
+function untilRamadan(now, offset) {
+  for (let i = 0; i < 400; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
+    const h = toHijri(d, offset);
+    if (h.month === 9 && h.day === 1) return { days: i, year: h.year, date: d };
+  }
+  return null;
+}
+
+export default function RamadanScreen({ navigation }) {
+  const { state, update, duas: colors, night, now } = useApp();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const w = Math.min(width, 560);
+  const h = toHijri(now, state.hijriOffset);
+  const inRamadan = h.month === 9;
+  const next = useMemo(() => (inRamadan ? null : untilRamadan(now, state.hijriOffset)), [inRamadan, now, state.hijriOffset]);
+  // During and after Ramadan show this year's; before it, the coming one.
+  const year = inRamadan || h.month > 9 ? h.year : next ? next.year : h.year;
+  const fasts = state.fasts[year] || Array.from({ length: 30 }, () => "");
+  const juzDone = state.khatam[year] || Array.from({ length: 30 }, () => false);
+  const today = inRamadan ? h.day : null;
+  const fasted = fasts.filter((f) => f === "f").length;
+  const readJuz = juzDone.filter(Boolean).length;
+  const left = Math.max(0, state.qaza.owed - state.qaza.done);
+  const times = prayerDay(state.prayer, now);
+  const sehri = times && times.find((t) => t.key === "fajr");
+  const iftar = times && times.find((t) => t.key === "maghrib");
+  const cell = Math.floor((w - 40 - 5 * 8) / 6);
+
+  return (
+    <View style={[styles.flex, { backgroundColor: colors.bg }]}>
+      <StatusBar style="light" />
+      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+        <ScreenHeader title={`Ramadan ${year}`} sub={inRamadan ? `Day ${h.day} · Ramadan Mubarak` : next ? `Begins in about ${next.days} days` : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} />
+        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -22 }}>
+          <View style={[styles.hero, { backgroundColor: colors.hero }]}>
+            {inRamadan && sehri && iftar ? (
+              <View style={styles.heroRow}>
+                <View style={styles.heroCell}>
+                  <Text style={styles.heroOver}>Sehri ends</Text>
+                  <Text style={styles.heroBig}>{fmtTime(sehri.time)}</Text>
+                </View>
+                <View style={styles.heroRule} />
+                <View style={styles.heroCell}>
+                  <Text style={styles.heroOver}>Iftar</Text>
+                  <Text style={styles.heroBig}>{fmtTime(iftar.time)}</Text>
+                </View>
+              </View>
+            ) : (
+              <>
+                <Text style={styles.heroOver}>{inRamadan ? "Ramadan Mubarak" : "Get ready"}</Text>
+                <Text style={styles.heroTitle}>
+                  {inRamadan ? "Set your city for sehri and iftar times" : next ? `About ${next.days} days to Ramadan` : "Ramadan"}
+                </Text>
+                <Text style={[styles.heroSub, { color: colors.heroSub }]}>
+                  {inRamadan ? "Duas → Prayer times. Sehri ends at Fajr and iftar is at Maghrib." : "Make up any missed fasts before it begins, and plan to read one juz a day."}
+                </Text>
+              </>
+            )}
+            <View style={styles.statsRow}>
+              <Text style={[styles.heroSub, { color: colors.heroSub }]}>{fasted}/30 fasts</Text>
+              <Text style={[styles.heroSub, { color: colors.heroSub }]}>{readJuz}/30 juz read</Text>
+              <Text style={[styles.heroSub, { color: colors.heroSub }]}>{left} to make up</Text>
+            </View>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.h, { color: colors.ink }]}>Fasts</Text>
+            <Text style={[styles.small, { color: colors.sub }]}>Tap a day: fasted, then missed, then excused (travel, illness, pregnancy, nursing). Missed and excused days are added to fasts to make up.</Text>
+            <View style={styles.grid}>
+              {fasts.map((f, i) => {
+                const isToday = today === i + 1;
+                const bg = f === "f" ? gold.base : f === "m" ? "#B8566A" : f === "e" ? "#6E5A8E" : colors.track;
+                return (
+                  <PressableScale
+                    key={i}
+                    onPress={() => update((s) => setFast(s, year, i + 1, NEXT[f]))}
+                    accessibilityLabel={`Day ${i + 1}: ${f ? MARK[f].label : "not marked"}. Tap to change`}
+                    style={[styles.day, { width: cell, height: cell, backgroundColor: bg, borderColor: isToday ? gold.bright : "transparent" }]}
+                  >
+                    <Text style={[styles.dayNum, { color: f ? "#FFFFFF" : colors.sub }, f === "f" && { color: "#1D1031" }]}>{i + 1}</Text>
+                    {f ? <Text style={[styles.dayMark, f === "f" && { color: "#1D1031" }]}>{MARK[f].short}</Text> : null}
+                  </PressableScale>
+                );
+              })}
+            </View>
+            <View style={styles.legend}>
+              {[["f", gold.base], ["m", "#B8566A"], ["e", "#6E5A8E"]].map(([k, c]) => (
+                <View key={k} style={styles.legendItem}>
+                  <View style={[styles.legendDot, { backgroundColor: c }]} />
+                  <Text style={[styles.small, { color: colors.sub }]}>{MARK[k].label}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.h, { color: colors.ink }]}>Fasts to make up (qaza)</Text>
+            <View style={styles.qazaRow}>
+              <Counter label="Owed" value={state.qaza.owed} colors={colors} onMinus={() => update((s) => addOwedFasts(s, -1))} onPlus={() => update((s) => addOwedFasts(s, 1))} />
+              <Counter label="Made up" value={state.qaza.done} colors={colors} onMinus={() => update((s) => makeUpFast(s, -1))} onPlus={() => update((s) => makeUpFast(s, 1))} />
+            </View>
+            <Text style={[styles.big, { color: left ? colors.ink : colors.goldText }]}>{left ? `${left} left` : "All made up, alhamdulillah"}</Text>
+            <Text style={[styles.small, { color: colors.sub }]}>Add fasts missed in earlier years with “Owed”. Ask a scholar about fidya if you cannot fast.</Text>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.h, { color: colors.ink }]}>Quran in 30 days</Text>
+            <Text style={[styles.small, { color: colors.sub }]}>One juz a day finishes the Quran in Ramadan. Tick each juz when you read it.</Text>
+            {JUZ.map((j) => {
+              const on = juzDone[j.n - 1];
+              const isToday = today === j.n;
+              return (
+                <PressableScale
+                  key={j.n}
+                  onPress={() => update((s) => toggleJuz(s, year, j.n))}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`Juz ${j.n}, ${j.name}${isToday ? ", today" : ""}`}
+                  style={[styles.juz, { borderColor: isToday ? gold.base : colors.rule }, isToday && { backgroundColor: night ? "rgba(233,200,119,0.08)" : "rgba(201,162,77,0.10)" }]}
+                >
+                  <View style={[styles.tick, { borderColor: on ? gold.base : colors.cardBorder, backgroundColor: on ? gold.base : "transparent" }]}>
+                    {on ? <Text style={styles.tickMark}>✓</Text> : null}
+                  </View>
+                  <View style={styles.flex}>
+                    <Text style={[styles.juzName, { color: colors.ink }]}>Juz {j.n} · {j.name}{isToday ? "  · today" : ""}</Text>
+                    <Text style={[styles.small, { color: colors.sub }]}>From {SURAH_LIST[j.surah - 1].name} {j.surah}:{j.ayah}</Text>
+                  </View>
+                </PressableScale>
+              );
+            })}
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function Counter({ label, value, onMinus, onPlus, colors }) {
+  return (
+    <View style={[styles.counter, { borderColor: colors.cardBorder }]}>
+      <Text style={[styles.small, { color: colors.sub }]}>{label}</Text>
+      <View style={styles.counterRow}>
+        <PressableScale onPress={onMinus} accessibilityLabel={`${label} minus one`} style={[styles.stepBtn, { borderColor: gold.base }]}>
+          <Text style={[styles.stepText, { color: colors.ink }]}>−</Text>
+        </PressableScale>
+        <Text style={[styles.counterValue, { color: colors.ink }]}>{value}</Text>
+        <PressableScale onPress={onPlus} accessibilityLabel={`${label} plus one`} style={[styles.stepBtn, { borderColor: gold.base }]}>
+          <Text style={[styles.stepText, { color: colors.ink }]}>+</Text>
+        </PressableScale>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  hero: { borderRadius: 24, padding: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 6 },
+  heroRow: { flexDirection: "row", alignItems: "center" },
+  heroCell: { flex: 1, alignItems: "center" },
+  heroRule: { width: 1, height: 44, backgroundColor: "rgba(255,255,255,0.18)" },
+  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
+  heroBig: { fontFamily: fonts.display, fontSize: 30, color: "#F7F3E8" },
+  heroTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8" },
+  heroSub: { fontFamily: fonts.bodyMedium, fontSize: 13 },
+  statsRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)" },
+  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
+  h: { fontFamily: fonts.display, fontSize: 22 },
+  big: { fontFamily: fonts.display, fontSize: 22, textAlign: "center" },
+  small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18 },
+  grid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+  day: { borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 2 },
+  dayNum: { fontFamily: fonts.bodyBold, fontSize: 14 },
+  dayMark: { fontFamily: fonts.bodyBold, fontSize: 11, color: "#FFFFFF" },
+  legend: { flexDirection: "row", gap: 16, justifyContent: "center" },
+  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  qazaRow: { flexDirection: "row", gap: 10 },
+  counter: { flex: 1, borderRadius: 16, borderWidth: 1, padding: 10, alignItems: "center", gap: 6 },
+  counterRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  counterValue: { fontFamily: fonts.display, fontSize: 26, minWidth: 34, textAlign: "center" },
+  stepBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  stepText: { fontFamily: fonts.bodyBold, fontSize: 18 },
+  juz: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: 1, borderRadius: 10 },
+  juzName: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
+  tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  tickMark: { fontFamily: fonts.bodyBold, fontSize: 13, color: "#1D1031" },
+});

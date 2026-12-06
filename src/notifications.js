@@ -15,6 +15,8 @@ export const REMINDERS = [
   { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:00 PM", hour: 21, minute: 0,
     body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34." },
 ];
+export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM", weekday: 6, hour: 9, minute: 0,
+  body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
 export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
 
 let configured = false;
@@ -79,6 +81,13 @@ export async function syncReminders(state) {
     await Notifications.scheduleNotificationAsync({
       content: { title: r.title, body: r.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
+    });
+  }
+
+  if (state.reminders.friday) {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: FRIDAY.title, body: FRIDAY.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FRIDAY.weekday, hour: FRIDAY.hour, minute: FRIDAY.minute, channelId: CHANNEL },
     });
   }
 

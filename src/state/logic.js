@@ -28,11 +28,15 @@ export const initialState = (today = localDate()) => ({
   prayed: { date: today, done: [false, false, false, false, false] },
   prayStreak: { count: 0, lastDate: null },
   hijriOffset: 0,
+  textScale: 1, // reading text size: 1, 1.15 or 1.3
+  fasts: {}, // Hijri year -> 30 marks: "" | "f" (fasted) | "m" (missed) | "e" (excused)
+  qaza: { owed: 0, done: 0 }, // fasts to make up
+  khatam: {}, // Hijri year -> juz read in Ramadan (30 booleans)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true },
+  reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true, friday: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
@@ -128,6 +132,20 @@ export function sanitize(raw, today = localDate()) {
   const ps = raw.prayStreak || {};
   out.prayStreak = { count: int(ps.count, 0, 100_000, 0), lastDate: isDate(ps.lastDate) ? ps.lastDate : null };
   out.hijriOffset = int(raw.hijriOffset, -2, 2, 0);
+  out.textScale = TEXT_SCALES.includes(raw.textScale) ? raw.textScale : 1;
+  const years = (obj, ok) => {
+    const res = {};
+    if (obj && typeof obj === "object") {
+      for (const [y, arr] of Object.entries(obj).slice(-10)) {
+        if (/^1[4-5]\d{2}$/.test(y) && Array.isArray(arr) && arr.length === 30) res[y] = arr.map(ok);
+      }
+    }
+    return res;
+  };
+  out.fasts = years(raw.fasts, (v) => (["f", "m", "e"].includes(v) ? v : ""));
+  out.khatam = years(raw.khatam, (v) => v === true);
+  const qz = raw.qaza || {};
+  out.qaza = { owed: int(qz.owed, 0, 10_000, 0), done: int(qz.done, 0, 10_000, 0) };
   out.mothers = cleanMothers(raw.mothers, today);
 
   const custom = Array.isArray(raw.customZikrs) ? raw.customZikrs.map(cleanCustom).filter(Boolean).slice(0, MAX_CUSTOM) : [];
@@ -195,6 +213,7 @@ export function sanitize(raw, today = localDate()) {
     mulk: bool(r.mulk, true),
     tasbeeh: bool(r.tasbeeh, true),
     nudge: bool(r.nudge, true),
+    friday: bool(r.friday, true),
   };
   return out;
 }
@@ -545,4 +564,42 @@ export function readBackup(text, today = localDate()) {
   } catch {
     return null;
   }
+}
+
+// ---- Reading text size -----------------------------------------------------
+export const TEXT_SCALES = [1, 1.15, 1.3];
+export const setTextScale = (state, v) => (TEXT_SCALES.includes(v) ? { ...state, textScale: v } : state);
+
+// ---- Ramadan ---------------------------------------------------------------
+const blank30 = (v) => Array.from({ length: 30 }, () => v);
+const okYear = (y) => Number.isInteger(y) && y >= 1400 && y <= 1599;
+
+// Mark a day of Ramadan: fasted, missed (adds a fast to make up) or excused
+// (travel, illness, pregnancy or nursing: also to be made up, or fidya as a scholar advises).
+export function setFast(state, year, day, mark) {
+  if (!okYear(year) || !Number.isInteger(day) || day < 1 || day > 30 || !["", "f", "m", "e"].includes(mark)) return state;
+  const arr = [...(state.fasts[year] || blank30(""))];
+  const was = arr[day - 1];
+  arr[day - 1] = mark;
+  const owes = (m) => (m === "m" || m === "e" ? 1 : 0);
+  const owed = Math.max(0, state.qaza.owed + owes(mark) - owes(was));
+  return { ...state, fasts: { ...state.fasts, [year]: arr }, qaza: { ...state.qaza, owed } };
+}
+
+export function makeUpFast(state, delta) {
+  const done = Math.max(0, Math.min(state.qaza.owed, state.qaza.done + (delta | 0)));
+  return { ...state, qaza: { ...state.qaza, done } };
+}
+
+export function addOwedFasts(state, delta) {
+  const owed = Math.max(state.qaza.done, Math.min(10_000, state.qaza.owed + (delta | 0)));
+  return { ...state, qaza: { ...state.qaza, owed } };
+}
+
+// One juz a day: the Quran in Ramadan.
+export function toggleJuz(state, year, juz) {
+  if (!okYear(year) || !Number.isInteger(juz) || juz < 1 || juz > 30) return state;
+  const arr = [...(state.khatam[year] || blank30(false))];
+  arr[juz - 1] = !arr[juz - 1];
+  return { ...state, khatam: { ...state.khatam, [year]: arr } };
 }
