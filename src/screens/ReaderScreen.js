@@ -45,7 +45,7 @@ export default function ReaderScreen({ route, navigation }) {
   const [ready, setReady] = useState(false);
   const [minShown, setMinShown] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setMinShown(true), 900);
+    const id = setTimeout(() => setMinShown(true), 1500);
     return () => clearTimeout(id);
   }, []);
   const onReady = useCallback((i) => {

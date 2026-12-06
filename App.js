@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
@@ -53,12 +53,19 @@ function Root() {
     Manrope_700Bold,
   });
   const ready = loaded && (fontsLoaded || fontError);
+  // The welcome loader stays at least 1.5 seconds so it can be seen and read,
+  // and until everything has loaded, whichever is later.
+  const [minShown, setMinShown] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setMinShown(true), 1500);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
 
-  if (!ready) {
+  if (!ready || !minShown) {
     // Shown for a moment while fonts and saved progress load (system font on purpose).
     return (
       <View style={{ flex: 1, backgroundColor: "#FFF2D5", alignItems: "center", justifyContent: "center", gap: 12 }}>

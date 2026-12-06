@@ -16,6 +16,16 @@ import NamesScreen from "../src/screens/NamesScreen";
 import PrayerScreen from "../src/screens/PrayerScreen";
 import MotherToolScreen from "../src/screens/MotherToolScreen";
 import RamadanScreen from "../src/screens/RamadanScreen";
+import withSwipeBack from "../src/components/SwipeBack";
+
+// Every inner page goes back with a left-to-right swipe (the reader keeps
+// its own swipes for turning pages).
+const Settings = withSwipeBack(SettingsScreen);
+const Adhkar = withSwipeBack(AdhkarScreen);
+const Names = withSwipeBack(NamesScreen);
+const Prayer = withSwipeBack(PrayerScreen);
+const MotherTool = withSwipeBack(MotherToolScreen);
+const Ramadan = withSwipeBack(RamadanScreen);
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -41,15 +51,24 @@ export default function AppNavigator() {
   const theme = { ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } };
   return (
     <NavigationContainer theme={theme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: "slide_from_right", animationDuration: 280, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animation: "slide_from_right",
+          animationDuration: 280,
+          gestureEnabled: true,
+          fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom" }} />
-        <Stack.Screen name="Settings" component={SettingsScreen} />
-        <Stack.Screen name="Adhkar" component={AdhkarScreen} />
-        <Stack.Screen name="Names" component={NamesScreen} />
-        <Stack.Screen name="Prayer" component={PrayerScreen} />
-        <Stack.Screen name="MotherTool" component={MotherToolScreen} />
-        <Stack.Screen name="Ramadan" component={RamadanScreen} />
+        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="Settings" component={Settings} />
+        <Stack.Screen name="Adhkar" component={Adhkar} />
+        <Stack.Screen name="Names" component={Names} />
+        <Stack.Screen name="Prayer" component={Prayer} />
+        <Stack.Screen name="MotherTool" component={MotherTool} />
+        <Stack.Screen name="Ramadan" component={Ramadan} />
       </Stack.Navigator>
     </NavigationContainer>
   );
