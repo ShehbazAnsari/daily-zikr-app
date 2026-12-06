@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
-import { PAGE_HASANAT, addReading, openPage, resumePage } from "../state/logic";
+import { addReading, openPage, resumePage } from "../state/logic";
 import { AppState as RNAppState } from "react-native";
 import { SURAH_INFO, SURAHS, isSurahId } from "../data/surahs";
 import { SurahLoader } from "../components/Loader";
@@ -67,8 +67,7 @@ export default function ReaderScreen({ route, navigation }) {
     update((s) => openPage(s, surahId, cur));
   }, [cur, surahId, update]);
 
-  // Reading time (counted while the app is open on this screen) and, once a
-  // page has been on screen for 20 seconds, its hasanat (once a day per page).
+  // Reading time, counted while the app is open on this screen.
   useEffect(() => {
     let active = RNAppState.currentState === "active";
     let pending = 0;
@@ -90,11 +89,6 @@ export default function ReaderScreen({ route, navigation }) {
       if (pending > 0) update((s) => addReading(s, pending));
     };
   }, [update]);
-  useEffect(() => {
-    const key = surah.no * 1000 + cur;
-    const id = setTimeout(() => update((s) => addReading(s, 0, key, PAGE_HASANAT)), 20000);
-    return () => clearTimeout(id);
-  }, [cur, surah.no, update]);
 
   // Biggest page that fits: header (64) + progress box (~96) + gaps.
   const availH = sh - insets.top - insets.bottom - 64 - 96 - 36;

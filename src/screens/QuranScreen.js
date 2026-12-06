@@ -11,11 +11,12 @@ import PressableScale from "../components/PressableScale";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
+import { READ_GOALS, readingWeek, setReadGoal } from "../state/logic";
 
 const MAX_W = 560;
 
 export default function QuranScreen({ navigation }) {
-  const { state, colors, night } = useApp();
+  const { state, update, colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
@@ -33,7 +34,11 @@ export default function QuranScreen({ navigation }) {
 
   const today = state.habit.date === state.today.date;
   const mins = today ? Math.floor(state.habit.seconds / 60) : 0;
-  const todayH = today ? state.habit.hasanat : 0;
+  const goal = state.readGoal;
+  const week = readingWeek(state);
+  const metDays = week.filter((d) => d.met).length;
+  const goalPct = Math.min(1, mins / goal);
+  const [goalSheet, setGoalSheet] = useState(false);
 
   const row = (id, i) => {
     const s = SURAHS[id];
@@ -79,12 +84,46 @@ export default function QuranScreen({ navigation }) {
           </View>
         </View>
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 8 }}>
-          <View style={[styles.stats, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} accessible accessibilityLabel={`Today: ${mins} minutes read, about ${fmtNum(todayH)} hasanat. ${fmtNum(state.hasanatTotal)} in all.`}>
-            <Stat value={`${mins}m`} label="read today" colors={colors} />
-            <View style={[styles.statRule, { backgroundColor: colors.rule }]} />
-            <Stat value={`≈${fmtNum(todayH)}`} label="hasanat today" colors={colors} />
-            <View style={[styles.statRule, { backgroundColor: colors.rule }]} />
-            <Stat value={fmtNum(state.hasanatTotal)} label="in all" colors={colors} />
+          <View
+            style={[styles.goalCard, { backgroundColor: colors.card, borderColor: goalPct >= 1 ? gold.base : colors.cardBorder }]}
+            accessible
+            accessibilityLabel={`Today ${mins} of ${goal} minutes read. Goal met on ${metDays} of the last 7 days.`}
+          >
+            <View style={styles.goalTop}>
+              <View style={styles.flex}>
+                <Text style={[styles.group, { color: colors.goldText }]}>Today's reading</Text>
+                <Text style={[styles.goalBig, { color: colors.ink }]}>
+                  {mins}<Text style={[styles.goalOf, { color: colors.sub }]}> of {goal} min</Text>
+                </Text>
+              </View>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`Daily goal ${goal} minutes. Tap to change`} style={[styles.goalBtn, { borderColor: gold.base }]}>
+                <Text style={[styles.goalBtnText, { color: colors.ink }]}>Goal: {goal} min</Text>
+              </PressableScale>
+            </View>
+            <View style={[styles.goalTrack, { backgroundColor: colors.track }]}>
+              <View style={[styles.goalFill, { width: `${Math.round(goalPct * 100)}%` }]} />
+            </View>
+            <Text style={[styles.meta, { color: colors.sub }]}>
+              {goalPct >= 1 ? "Goal done for today, MashaAllah." : `${goal - mins} more ${goal - mins === 1 ? "minute" : "minutes"} to reach today's goal.`} Time counts while a surah is open.
+            </Text>
+            <View style={styles.week}>
+              {week.map((d) => {
+                const h = Math.max(4, Math.min(1, d.minutes / goal) * 34);
+                const label = ["S", "M", "T", "W", "T", "F", "S"][new Date(`${d.date}T12:00:00`).getDay()];
+                return (
+                  <View key={d.date} style={styles.weekDay}>
+                    <View style={[styles.weekBarBox]}>
+                      <View style={[styles.weekBar, { height: h, backgroundColor: d.met ? gold.base : colors.track }]} />
+                    </View>
+                    <Text style={[styles.weekLabel, { color: colors.sub }]}>{label}</Text>
+                  </View>
+                );
+              })}
+              <View style={styles.weekSum}>
+                <Text style={[styles.goalBtnText, { color: colors.ink }]}>{metDays}/7</Text>
+                <Text style={[styles.weekLabel, { color: colors.sub }]}>days met</Text>
+              </View>
+            </View>
           </View>
           <Segment
             value={part}
@@ -162,6 +201,27 @@ export default function QuranScreen({ navigation }) {
           )}
         </View>
       </ScrollView>
+      <Sheet tone="quran" visible={goalSheet} onClose={() => setGoalSheet(false)} title="Daily reading goal" subtitle="How many minutes of Quran a day?">
+        <View style={styles.goalGrid}>
+          {READ_GOALS.map((m) => (
+            <PressableScale
+              key={m}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: goal === m }}
+              accessibilityLabel={`${m} minutes`}
+              onPress={() => {
+                update((st) => setReadGoal(st, m));
+                setGoalSheet(false);
+              }}
+              style={[styles.goalChip, goal === m && styles.goalChipOn]}
+            >
+              <Text style={[styles.goalChipNum, goal === m && { color: "#0B2230" }]}>{m}</Text>
+              <Text style={[styles.goalChipUnit, goal === m && { color: "#0B2230" }]}>min</Text>
+            </PressableScale>
+          ))}
+        </View>
+        <Text style={styles.sheetText}>Start small and keep it every day. “The most beloved deeds to Allah are the most consistent, even if small.” (Bukhari 6464)</Text>
+      </Sheet>
       <Sheet tone="quran" visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
         <Text style={styles.sheetText}>
           The full Quran pages are being added in the same script as the selected surahs. This will open here soon, in sha Allah.
@@ -170,17 +230,6 @@ export default function QuranScreen({ navigation }) {
           <Text style={styles.sheetBtnText}>OK</Text>
         </PressableScale>
       </Sheet>
-    </View>
-  );
-}
-
-const fmtNum = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : n.toLocaleString("en-US"));
-
-function Stat({ value, label, colors }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={[styles.statValue, { color: colors.ink }]}>{value}</Text>
-      <Text style={[styles.statLabel, { color: colors.sub }]}>{label}</Text>
     </View>
   );
 }
@@ -215,11 +264,25 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.display, fontSize: 19 },
   meta: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
   arabic: { fontFamily: fonts.quran, fontSize: 21, lineHeight: 40 },
-  stats: { flexDirection: "row", alignItems: "center", borderRadius: 20, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 8 },
-  stat: { flex: 1, alignItems: "center" },
-  statValue: { fontFamily: fonts.display, fontSize: 22 },
-  statLabel: { fontFamily: fonts.body, fontSize: 11 },
-  statRule: { width: 1, height: 30 },
+  goalCard: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 10 },
+  goalTop: { flexDirection: "row", alignItems: "center", gap: 10 },
+  goalBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
+  goalOf: { fontFamily: fonts.display, fontSize: 18 },
+  goalBtn: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, justifyContent: "center" },
+  goalBtnText: { fontFamily: fonts.bodySemi, fontSize: 12.5 },
+  goalTrack: { height: 8, borderRadius: 4, overflow: "hidden" },
+  goalFill: { height: "100%", borderRadius: 4, backgroundColor: gold.base },
+  week: { flexDirection: "row", alignItems: "flex-end", gap: 6, marginTop: 2 },
+  weekDay: { flex: 1, alignItems: "center", gap: 4 },
+  weekBarBox: { height: 34, justifyContent: "flex-end", width: "100%", alignItems: "center" },
+  weekBar: { width: 14, borderRadius: 4 },
+  weekLabel: { fontFamily: fonts.body, fontSize: 10.5 },
+  weekSum: { alignItems: "center", paddingLeft: 6 },
+  goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center", marginBottom: 14 },
+  goalChip: { width: 92, height: 74, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
+  goalChipOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },
+  goalChipNum: { fontFamily: fonts.display, fontSize: 28, color: "#F7F3E8" },
+  goalChipUnit: { fontFamily: fonts.bodySemi, fontSize: 11, color: "#DCEBE5" },
   progRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
   prog: { flex: 1, height: 5, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
   progFill: { height: "100%", borderRadius: 3 },
