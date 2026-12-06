@@ -179,13 +179,13 @@ export default function PrayerScreen({ navigation }) {
         </View>
       </ScrollView>
 
-      <Sheet visible={cities} onClose={() => setCities(false)} title="Pick your city" subtitle="Times are shown in your phone's time zone">
+      <Sheet tone="duas" visible={cities} onClose={() => setCities(false)} title="Pick your city" subtitle="Times are shown in your phone's time zone">
         <View style={styles.searchWrap}>
           <TextInput
           value={query}
           onChangeText={(t) => setQuery(t.slice(0, 40))}
           placeholder="Search your city"
-          placeholderTextColor="#8FA3AE"
+          placeholderTextColor="#B9A9C9"
           style={styles.search}
           autoCorrect={false}
           maxLength={40}
@@ -211,7 +211,7 @@ export default function PrayerScreen({ navigation }) {
         </ScrollView>
       </Sheet>
 
-      <Sheet visible={methods} onClose={() => setMethods(false)} title="Calculation method" subtitle="Chosen for your country automatically. Change it only if your masjid uses another.">
+      <Sheet tone="duas" visible={methods} onClose={() => setMethods(false)} title="Calculation method" subtitle="Chosen for your country automatically. Change it only if your masjid uses another.">
         <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {Object.entries(PRAYER_METHODS).map(([k, label]) => (
             <PressableScale
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   segText: { fontFamily: fonts.bodySemi, fontSize: 12.5, textAlign: "center" },
   searchWrap: { flexShrink: 0, marginBottom: 10 },
   search: { height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 14, color: "#F7F3E8", fontFamily: fonts.bodyMedium, fontSize: 14, backgroundColor: "rgba(255,255,255,0.06)" },
-  empty: { fontFamily: fonts.body, fontSize: 13, color: "#B9CBD3", paddingVertical: 8 },
+  empty: { fontFamily: fonts.body, fontSize: 13, color: "#CDBEDC", paddingVertical: 8 },
   cityGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 6 },
   city: { paddingHorizontal: 14, height: 42, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center" },
   cityOn: { backgroundColor: gold.bright, borderColor: gold.bright },

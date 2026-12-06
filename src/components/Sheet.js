@@ -2,15 +2,29 @@ import React, { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarMark } from "./Icons";
 
+// Each part of the app has its own sheet colours.
+const TONES = {
+  quran: { bg: ["#17473C", "#0F3329", "#0A241D"], sub: "#B7CFC6", border: "#C9A24D" },
+  tasbeeh: { bg: ["#232C5E", "#161D44", "#0D122E"], sub: "#C3C0E0", border: "#C9A24D" },
+  duas: { bg: ["#43275E", "#2E1B45", "#1D1031"], sub: "#CDBEDC", border: "#C9A24D" },
+  mothers: { bg: ["#6A3D4B", "#4A2935", "#311A23"], sub: "#EBC9CF", border: "#E0B3BB" },
+};
+
+// Smooth, calm motion: a quick ease-out to open, a softer ease-in to close,
+// no bounce.
+const OPEN = { duration: 360, easing: Easing.bezier(0.22, 1, 0.36, 1) };
+const CLOSE = { duration: 240, easing: Easing.bezier(0.4, 0, 1, 1) };
+
 // A bottom sheet that slides up, and closes when you drag it down by its
 // top, tap outside it, or press back.
-export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86 }) {
+export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran" }) {
+  const t = TONES[tone] || TONES.quran;
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
@@ -21,11 +35,11 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
     if (visible) {
       setMounted(true);
       y.value = height;
-      y.value = withSpring(0, { damping: 22, stiffness: 210 });
-      fade.value = withTiming(1, { duration: 220 });
+      y.value = withTiming(0, OPEN);
+      fade.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) });
     } else if (mounted) {
-      fade.value = withTiming(0, { duration: 180 });
-      y.value = withTiming(height, { duration: 220 }, (done) => done && runOnJS(setMounted)(false));
+      fade.value = withTiming(0, CLOSE);
+      y.value = withTiming(height, CLOSE, (done) => done && runOnJS(setMounted)(false));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
@@ -37,10 +51,14 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
     })
     .onEnd((e) => {
       if (e.translationY > 90 || e.velocityY > 800) runOnJS(onClose)();
-      else y.value = withSpring(0, { damping: 22, stiffness: 210 });
+      else y.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
     });
 
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: y.value }],
+    opacity: interpolate(y.value, [0, height * 0.6], [1, 0.85], "clamp"),
+  }));
+  const contentStyle = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ translateY: (1 - fade.value) * 10 }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   if (!mounted) return null;
@@ -52,8 +70,8 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
             <Pressable accessibilityRole="button" accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
           </Animated.View>
           <View style={styles.bottom} pointerEvents="box-none">
-            <Animated.View style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14 }, sheetStyle]}>
-              <LinearGradient colors={["#183F58", "#0F2C3E", "#0B2231"]} style={StyleSheet.absoluteFill} />
+            <Animated.View style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14, borderColor: t.border }, sheetStyle]}>
+              <LinearGradient colors={t.bg} style={StyleSheet.absoluteFill} />
               <GestureDetector gesture={drag}>
                 <View style={styles.head} accessibilityHint="Drag down to close">
                   <View style={styles.handle} />
@@ -61,13 +79,13 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
                     <StarMark size={26} color={gold.bright} />
                     <View style={styles.flex}>
                       <Text style={styles.title}>{title}</Text>
-                      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+                      {subtitle ? <Text style={[styles.subtitle, { color: t.sub }]}>{subtitle}</Text> : null}
                     </View>
                   </View>
                   <View style={styles.rule} />
                 </View>
               </GestureDetector>
-              {children}
+              <Animated.View style={[styles.content, contentStyle]}>{children}</Animated.View>
             </Animated.View>
           </View>
         </KeyboardAvoidingView>
@@ -92,6 +110,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: 18,
   },
+  content: { flexShrink: 1 },
   head: { paddingTop: 10, paddingBottom: 6 },
   handle: { width: 52, height: 5, borderRadius: 3, backgroundColor: gold.soft, opacity: 0.7, alignSelf: "center", marginBottom: 14 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },

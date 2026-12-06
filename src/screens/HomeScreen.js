@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { visibleStreak } from "../state/logic";
+import { resumePage, visibleStreak } from "../state/logic";
 import { formatHijri, isRamadan, toHijri } from "../hijri";
 import { fmtLeft, prayerStatus } from "../prayer";
 import { SURAHS } from "../data/surahs";
@@ -31,7 +31,8 @@ export default function HomeScreen({ navigation }) {
 
   const last = state.lastRead;
   const lastSurah = SURAHS[last.surah];
-  const pct = (last.page + 1) / lastSurah.pages.length;
+  const startAgain = last.page === lastSurah.pages.length - 1 && resumePage(state, last.surah) === 0;
+  const pct = startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
 
   // Hijri date under the title. In Ramadan, the time to iftar (or until
@@ -80,14 +81,14 @@ export default function HomeScreen({ navigation }) {
           <Animated.View entering={FadeInDown.duration(380)}>
             <PressableScale
               onPress={() => open(last.surah)}
-              accessibilityLabel={`Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
+              accessibilityLabel={startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
               style={[styles.continue, { height: L.cardH, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
             >
               <View style={[styles.continueIcon, { width: 52 * f, height: 52 * f, borderRadius: 16 * f }]}><BookIcon color={gold.base} size={26 * f} width={1.6} /></View>
               <View style={styles.flex}>
-                <Text style={[styles.overline, { color: colors.goldText }]}>Continue reading</Text>
+                <Text style={[styles.overline, { color: colors.goldText }]}>{startAgain ? "Finished · MashaAllah" : "Continue reading"}</Text>
                 <Text style={[styles.continueTitle, { color: colors.ink, fontSize: 19 * Math.min(f, 1), marginTop: 2 * f }]} numberOfLines={1}>
-                  {lastSurah.name} · Page {last.page + 1} of {lastSurah.pages.length}
+                  {startAgain ? `${lastSurah.name} · Read again` : `${lastSurah.name} · Page ${last.page + 1} of ${lastSurah.pages.length}`}
                 </Text>
                 <View style={[styles.track, { backgroundColor: colors.track }]}>
                   <View style={[styles.fill, { width: `${Math.round(pct * 100)}%` }]} />

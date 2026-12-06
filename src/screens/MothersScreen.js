@@ -157,7 +157,7 @@ function DueSheet({ visible, onClose, due, onSave }) {
   };
   const parts = [["d", String(date.getDate())], ["m", MONTHS[date.getMonth()]], ["y", String(date.getFullYear())]];
   return (
-    <Sheet visible={visible} onClose={onClose} title="Your due date" subtitle="Or the first day of your last period">
+    <Sheet tone="mothers" visible={visible} onClose={onClose} title="Your due date" subtitle="Or the first day of your last period">
       <View style={sheet.segment}>
         {[["due", "Due date"], ["period", "Last period"]].map(([k, label]) => (
           <PressableScale key={k} onPress={() => { setMode(k); setDate(k === "due" ? addDays(today, 140) : addDays(today, -140)); }} style={[sheet.segBtn, mode === k && sheet.segOn]}>
@@ -190,16 +190,16 @@ function DueSheet({ visible, onClose, due, onSave }) {
 }
 
 const sheet = StyleSheet.create({
-  segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4, backgroundColor: "rgba(255,255,255,0.08)" },
+  segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4, backgroundColor: "rgba(255,255,255,0.10)" },
   segBtn: { flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   segOn: { backgroundColor: "#E9C877" },
-  segText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#DCE7EC" },
+  segText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#F3E3E6" },
   pick: { flexDirection: "row", justifyContent: "center", gap: 14, marginVertical: 14 },
   col: { alignItems: "center", gap: 6, minWidth: 78 },
   stepBtn: { width: 48, height: 40, borderRadius: 12, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
   stepText: { fontFamily: fonts.bodyBold, fontSize: 20, color: "#F7F3E8" },
   value: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
-  info: { fontFamily: fonts.body, fontSize: 13, color: "#C9D6DC", textAlign: "center", marginBottom: 12 },
+  info: { fontFamily: fonts.body, fontSize: 13, color: "#EBD3D7", textAlign: "center", marginBottom: 12 },
   save: { height: 50, borderRadius: 16, backgroundColor: "#C9A24D", alignItems: "center", justifyContent: "center" },
   saveText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
   clear: { height: 44, alignItems: "center", justifyContent: "center", marginTop: 4 },

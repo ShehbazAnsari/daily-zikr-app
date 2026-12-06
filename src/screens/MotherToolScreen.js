@@ -1,12 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import * as Haptics from "expo-haptics";
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
-import { clearContractions, kick, setBag, stopKicks, toggleContraction, toggleName, togglePractice } from "../state/logic";
-import { AFTER_BIRTH, BAG_DEFAULTS, BOY_NAMES, FASTING_NOTE, GIRL_NAMES, PRACTICES } from "../data/mothers";
+import { LETTER_MAX, addLetter, removeLetter, setBag, toggleName, togglePractice } from "../state/logic";
+import { AFFIRMATIONS, AFTER_BIRTH, BAG_DEFAULTS, BOY_NAMES, FASTING_NOTE, GIRL_NAMES, PRACTICES } from "../data/mothers";
 import { fonts } from "../theme/fonts";
 import { PetalPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
@@ -14,21 +13,13 @@ import { BackIcon, CheckIcon, HeartIcon } from "../components/Icons";
 
 export const TOOLS = {
   practices: { title: "Daily practices", arabic: "اَعْمَالٌ يَوْمِيَّةٌ", sub: "Duas and good deeds, ticked off each day" },
-  kicks: { title: "Kick counter", arabic: "حَرَكَاتُ الْجَنِيْنِ", sub: "Count your baby's movements" },
-  contractions: { title: "Contraction timer", arabic: "تَوْقِيْتُ الطَّلْقِ", sub: "How long, and how far apart" },
+  calm: { title: "Labour duas", arabic: "سَكِيْنَةٌ", sub: "Ayahs and names of Allah to hold on to" },
+  letters: { title: "Letters to baby", arabic: "رَسَائِلُ", sub: "Write your duas and hopes" },
   names: { title: "Baby names", arabic: "اَسْمَاءٌ حَسَنَةٌ", sub: "Names with beautiful meanings" },
   bag: { title: "Hospital bag", arabic: "حَقِيْبَةُ الْوِلَادَةِ", sub: "Pack ahead, tick as you go" },
   after: { title: "After the birth", arabic: "سُنَنُ الْمَوْلُوْدِ", sub: "Sunnah for the newborn" },
 };
 
-const now = () => Date.now();
-const mmss = (ms) => {
-  const s = Math.max(0, Math.round(ms / 1000));
-  const m = Math.floor(s / 60);
-  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}:${String(s % 60).padStart(2, "0")}`;
-};
-const clock = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-const dayLabel = (t) => new Date(t).toLocaleDateString([], { day: "numeric", month: "short" });
 
 export default function MotherToolScreen({ route, navigation }) {
   const { mother: m } = useApp();
@@ -37,7 +28,7 @@ export default function MotherToolScreen({ route, navigation }) {
   const w = Math.min(width, 560);
   const tool = TOOLS[route.params?.tool] ? route.params.tool : "practices";
   const t = TOOLS[tool];
-  const Body = { practices: Practices, kicks: Kicks, contractions: Contractions, names: Names, bag: Bag, after: AfterBirth }[tool];
+  const Body = { practices: Practices, calm: Calm, letters: Letters, names: Names, bag: Bag, after: AfterBirth }[tool];
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
@@ -117,122 +108,93 @@ function Practices({ m }) {
   );
 }
 
-// ---- Kick counter -----------------------------------------------------
+// ---- Strength for labour ---------------------------------------------
 
-function useTicker(active) {
-  const [, setT] = useState(0);
-  useEffect(() => {
-    if (!active) return undefined;
-    const id = setInterval(() => setT((x) => x + 1), 1000);
-    return () => clearInterval(id);
-  }, [active]);
-}
-
-function BigButton({ m, label, sub, onPress, active }) {
-  const s = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
-  return (
-    <Animated.View style={[{ alignSelf: "center" }, style]}>
-      <PressableScale
-        haptic={false}
-        onPress={() => {
-          s.value = withSequence(withSpring(0.92, { damping: 8, stiffness: 400 }), withSpring(1));
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-          onPress();
-        }}
-        accessibilityLabel={label}
-        style={[styles.bigBtn, { backgroundColor: active ? m.rose : m.card, borderColor: m.rose }]}
-      >
-        <HeartIcon color={active ? "#FFFFFF" : m.rose} size={34} inner />
-        <Text style={[styles.bigBtnText, { color: active ? "#FFFFFF" : m.ink }]}>{label}</Text>
-        {sub ? <Text style={[styles.small, { color: active ? "#FFF2F4" : m.sub, textAlign: "center" }]}>{sub}</Text> : null}
-      </PressableScale>
-    </Animated.View>
-  );
-}
-
-function Kicks({ m }) {
-  const { state, update } = useApp();
-  const list = state.mothers.kicks;
-  const open = list[0] && list[0].end === null ? list[0] : null;
-  useTicker(!!open);
+function Calm({ m }) {
+  const [i, setI] = useState(0);
+  const a = AFFIRMATIONS[i];
+  const go = (d) => setI((x) => (x + d + AFFIRMATIONS.length) % AFFIRMATIONS.length);
   return (
     <>
-      <Card m={m} style={{ alignItems: "center", gap: 6 }}>
-        <Text style={[styles.over, { color: m.rose }]}>{open ? "Counting" : "Ready"}</Text>
-        <Text style={[styles.huge, { color: m.ink }]}>{open ? open.count : 0}</Text>
-        <Text style={[styles.small, { color: m.sub }]}>{open ? `movements in ${mmss(now() - open.start)}` : "Tap the heart each time you feel a movement"}</Text>
-      </Card>
-      <BigButton m={m} active={!!open} label={open ? "Movement felt" : "Start counting"} sub={open ? "Tap for each kick, roll or swish" : null} onPress={() => update((s) => kick(s))} />
-      {open ? (
-        <PressableScale onPress={() => update((s) => stopKicks(s))} style={[styles.outline, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>Finish this session</Text>
+      <Animated.View key={i} entering={FadeIn.duration(420)} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
+        <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{i + 1} of {AFFIRMATIONS.length}</Text>
+        <Text style={[styles.calmAr, { color: m.arabic }]}>{a.arabic}</Text>
+        <Text style={[styles.calmText, { color: m.ink }]}>{a.meaning}</Text>
+        <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
+      </Animated.View>
+      <View style={styles.calmNav}>
+        <PressableScale onPress={() => go(1)} accessibilityLabel="Next" style={[styles.calmBtn, { borderColor: m.rose }]}>
+          <Text style={[styles.outlineText, { color: m.ink }]}>‹ Next</Text>
         </PressableScale>
-      ) : null}
-      <Note m={m}>
-        Many doctors suggest counting at the same time each day, when your baby is usually active, until you feel 10 movements. If your baby is moving less than usual, contact your doctor or maternity unit straight away. Do not wait.
-      </Note>
-      {list.filter((k) => k.end !== null).length > 0 ? (
-        <Card m={m} style={{ gap: 4 }}>
-          <Text style={[styles.over, { color: m.rose }]}>Past sessions</Text>
-          {list.filter((k) => k.end !== null).slice(0, 10).map((k) => (
-            <View key={k.start} style={[styles.histRow, { borderBottomColor: m.border }]}>
-              <Text style={[styles.histMain, { color: m.ink }]}>{k.count} movements</Text>
-              <Text style={[styles.small, { color: m.sub }]}>{mmss(k.end - k.start)} · {dayLabel(k.start)}, {clock(k.start)}</Text>
-            </View>
+        <View style={styles.dots}>
+          {AFFIRMATIONS.map((_, k) => (
+            <View key={k} style={[styles.dot, { backgroundColor: k === i ? m.rose : m.border }]} />
           ))}
-        </Card>
-      ) : null}
+        </View>
+        <PressableScale onPress={() => go(-1)} accessibilityLabel="Previous" style={[styles.calmBtn, { borderColor: m.rose }]}>
+          <Text style={[styles.outlineText, { color: m.ink }]}>Back ›</Text>
+        </PressableScale>
+      </View>
+      <Note m={m}>Read one, breathe slowly, and repeat it in your heart. Between contractions, short dhikr like “Ya Latif” or “Hasbiyallah” is easy to keep saying.</Note>
     </>
   );
 }
 
-// ---- Contraction timer -----------------------------------------------
+// ---- Letters to baby -----------------------------------------------------
 
-function Contractions({ m }) {
+function Letters({ m }) {
   const { state, update } = useApp();
-  const list = state.mothers.contractions;
-  const last = list[list.length - 1];
-  const running = last && last.end === null;
-  useTicker(true);
-  const rows = list
-    .map((c, i) => ({ ...c, gap: i > 0 ? c.start - list[i - 1].start : null }))
-    .reverse();
-  const recent = rows.filter((r) => r.end !== null).slice(0, 3);
-  const avgLen = recent.length ? recent.reduce((n, r) => n + (r.end - r.start), 0) / recent.length : null;
-  const gaps = recent.filter((r) => r.gap !== null);
-  const avgGap = gaps.length ? gaps.reduce((n, r) => n + r.gap, 0) / gaps.length : null;
+  const [text, setText] = useState("");
+  const [confirm, setConfirm] = useState(null);
+  const letters = state.mothers.letters;
   return (
     <>
-      <Card m={m} style={{ alignItems: "center", gap: 6 }}>
-        <Text style={[styles.over, { color: m.rose }]}>{running ? "Contraction" : last ? "Since the last one started" : "Ready"}</Text>
-        <Text style={[styles.huge, { color: m.ink }]}>{running ? mmss(now() - last.start) : last ? mmss(now() - last.start) : "0:00"}</Text>
-        {avgLen !== null ? (
-          <Text style={[styles.small, { color: m.sub }]}>
-            Last {recent.length}: about {mmss(avgLen)} long{avgGap !== null ? `, every ${mmss(avgGap)}` : ""}
-          </Text>
-        ) : null}
+      <Card m={m} style={{ gap: 10 }}>
+        <Text style={[styles.over, { color: m.rose }]}>Write a letter or a dua</Text>
+        <TextInput
+          value={text}
+          onChangeText={(t) => setText(t.slice(0, LETTER_MAX))}
+          placeholder="Dear little one, today I made dua that…"
+          placeholderTextColor={m.sub}
+          multiline
+          maxLength={LETTER_MAX}
+          textAlignVertical="top"
+          style={[styles.letterInput, { color: m.ink, borderColor: m.border, backgroundColor: m.bg }]}
+          accessibilityLabel="Letter to baby"
+        />
+        <View style={styles.rowBetween}>
+          <Text style={[styles.small, { color: m.sub }]}>{text.length}/{LETTER_MAX}</Text>
+          <PressableScale
+            disabled={!text.trim()}
+            accessibilityLabel="Save letter"
+            onPress={() => {
+              update((s) => addLetter(s, text));
+              setText("");
+            }}
+            style={[styles.fill, styles.saveSmall, { backgroundColor: m.rose, opacity: text.trim() ? 1 : 0.5 }]}
+          >
+            <Text style={styles.fillText}>Save</Text>
+          </PressableScale>
+        </View>
       </Card>
-      <BigButton m={m} active={!!running} label={running ? "Contraction ended" : "Contraction started"} onPress={() => update((s) => toggleContraction(s))} />
-      <Note m={m}>
-        Follow what your doctor or midwife told you about when to come in. Go straight away if your waters break, you are bleeding, the baby moves less, or you are worried. Recite and make dua between contractions: “Hasbiyallahu wa ni'mal wakil”.
-      </Note>
-      {rows.length > 0 ? (
-        <Card m={m} style={{ gap: 4 }}>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.over, { color: m.rose }]}>This session</Text>
-            <PressableScale onPress={() => update((s) => clearContractions(s))} accessibilityLabel="Clear all contractions">
-              <Text style={[styles.link, { color: m.rose }]}>Clear</Text>
-            </PressableScale>
-          </View>
-          {rows.slice(0, 20).map((r) => (
-            <View key={r.start} style={[styles.histRow, { borderBottomColor: m.border }]}>
-              <Text style={[styles.histMain, { color: m.ink }]}>{r.end ? `${mmss(r.end - r.start)} long` : "In progress"}</Text>
-              <Text style={[styles.small, { color: m.sub }]}>{clock(r.start)}{r.gap !== null ? ` · ${mmss(r.gap)} after the one before` : ""}</Text>
+      {letters.map((l) => (
+        <Animated.View key={l.at} entering={FadeIn.duration(300)}>
+          <Card m={m} style={{ gap: 6 }}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>
+              <PressableScale
+                onPress={() => (confirm === l.at ? (update((s) => removeLetter(s, l.at)), setConfirm(null)) : setConfirm(l.at))}
+                accessibilityLabel={confirm === l.at ? "Tap again to delete" : "Delete letter"}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={[styles.link, { color: m.rose }]}>{confirm === l.at ? "Tap again to delete" : "Delete"}</Text>
+              </PressableScale>
             </View>
-          ))}
-        </Card>
-      ) : null}
+            <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
+          </Card>
+        </Animated.View>
+      ))}
+      <Note m={m}>Saved only on this phone. One day you can read them to your child, in sha Allah.</Note>
     </>
   );
 }
@@ -376,7 +338,6 @@ const styles = StyleSheet.create({
   rowCard: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   big: { fontFamily: fonts.display, fontSize: 26 },
-  huge: { fontFamily: fonts.display, fontSize: 56, lineHeight: 62 },
   small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18 },
   body: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
   ref: { fontFamily: fonts.bodySemi, fontSize: 11.5 },
@@ -386,12 +347,16 @@ const styles = StyleSheet.create({
   bar: { height: 8, borderRadius: 4, overflow: "hidden" },
   barFill: { height: "100%", borderRadius: 4 },
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  bigBtn: { width: 200, height: 200, borderRadius: 100, borderWidth: 2, alignItems: "center", justifyContent: "center", gap: 6, padding: 18 },
-  bigBtnText: { fontFamily: fonts.display, fontSize: 22, textAlign: "center" },
-  outline: { height: 48, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  calm: { alignItems: "center", gap: 12, paddingVertical: 28, minHeight: 300, justifyContent: "center" },
+  calmAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 56, textAlign: "center", writingDirection: "rtl" },
+  calmText: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, textAlign: "center" },
+  calmNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  calmBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  dots: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, flex: 1, justifyContent: "center" },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  letterInput: { minHeight: 140, borderRadius: 14, borderWidth: 1, padding: 12, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21 },
+  saveSmall: { height: 42, paddingHorizontal: 22 },
   outlineText: { fontFamily: fonts.bodySemi, fontSize: 14 },
-  histRow: { paddingVertical: 8, borderBottomWidth: 1 },
-  histMain: { fontFamily: fonts.bodySemi, fontSize: 14 },
   rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   link: { fontFamily: fonts.bodySemi, fontSize: 13 },
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },

@@ -212,3 +212,17 @@ describe("prayer place and method", () => {
     expect(setPrayerMethod(s, "Hacked", "x").prayer).toMatchObject({ method: s.prayer.method, asr: s.prayer.asr });
   });
 });
+
+import { makeBackup, readBackup } from "../src/state/logic";
+
+describe("backup", () => {
+  it("round-trips progress and rejects anything else", () => {
+    const s = openPage(initialState(D1), "maryam", 3, D1);
+    const back = readBackup(`Here is my backup ${makeBackup(s)}`, D1);
+    expect(back.pages.maryam).toBe(3);
+    expect(back.streak).toEqual(s.streak);
+    expect(readBackup("hello", D1)).toBeNull();
+    expect(readBackup("BARAKAH-BACKUP-1:{bad json", D1)).toBeNull();
+    expect(readBackup('BARAKAH-BACKUP-1:{"v":1,"theme":"<script>","pages":{"maryam":9999}}', D1).theme).toBe("auto");
+  });
+});
