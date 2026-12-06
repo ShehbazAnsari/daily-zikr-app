@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -11,7 +11,10 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
-import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, NamesIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, FamilyIcon, LanternIcon, NamesIcon, ShareIcon, StarMark, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { dailyItem } from "../data/daily";
+import { shareCard } from "../share";
+import { toHijri } from "../hijri";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 
 export default function DuasScreen({ navigation }) {
@@ -23,6 +26,12 @@ export default function DuasScreen({ navigation }) {
   const name = nameOfTheDay(now);
   const hour = now.getHours();
   const eveningFirst = hour >= 15 || hour < 4;
+
+  const daily = dailyItem(now);
+  const cardRef = useRef(null);
+  const friday = now.getDay() === 5;
+  const hijri = toHijri(now, state.hijriOffset);
+  const ramadanSub = hijri.month === 9 ? `Day ${hijri.day}: fasts and one juz a day` : "Fast tracker, qaza and a 30-day khatam";
 
   const done = (set) => {
     const items = ADHKAR[set];
@@ -36,6 +45,8 @@ export default function DuasScreen({ navigation }) {
     { key: "sleep", icon: BedIcon, title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
     { key: "names", icon: NamesIcon, title: "99 Names of Allah", sub: `Today: ${name.name}`, go: () => navigation.navigate("Names") },
     { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: `${ADHKAR.kids.length} short duas`, go: () => navigation.navigate("Adhkar", { set: "kids" }) },
+    { key: "family", icon: FamilyIcon, title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
+    { key: "ramadan", icon: LanternIcon, title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
   ];
   if (eveningFirst) [sections[0], sections[1]] = [sections[1], sections[0]];
 
@@ -78,6 +89,43 @@ export default function DuasScreen({ navigation }) {
             </PressableScale>
           </Animated.View>
 
+          {friday ? (
+            <Animated.View entering={FadeInDown.delay(40).duration(340)}>
+              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel="Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance"
+                style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
+                <View style={styles.flex}>
+                  <Text style={[styles.dailyOver, { color: colors.goldText }]}>Today is Friday</Text>
+                  <Text style={[styles.fridayTitle, { color: colors.ink }]}>Jumu'ah Mubarak</Text>
+                  <Text style={[styles.cardSub, { color: colors.sub }]}>Surah Al-Kahf, salawat on the Prophet ﷺ and the hour of acceptance</Text>
+                </View>
+                <Text style={[styles.fridayAr, { color: colors.arabic }]}>جُمُعَة</Text>
+              </PressableScale>
+            </Animated.View>
+          ) : null}
+
+          <Animated.View entering={FadeInDown.delay(60).duration(340)} style={[styles.dailyWrap, { borderColor: gold.base + "99" }]}>
+            <View ref={cardRef} collapsable={false} style={[styles.daily, { backgroundColor: colors.hero }]}>
+              <View style={styles.dailyTop}>
+                <StarMark size={20} color={gold.bright} />
+                <Text style={styles.dailyOverLight}>Ayah of the day</Text>
+              </View>
+              <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 52 * state.textScale }]}>{daily.arabic}</Text>
+              <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{daily.meaning}</Text>
+              <View style={styles.dailyFoot}>
+                <Text style={styles.dailyRef}>{daily.ref}</Text>
+                <Text style={styles.brand}>Barakah</Text>
+              </View>
+            </View>
+            <PressableScale
+              onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${daily.meaning}\n— ${daily.ref}\n\nShared from Barakah`)}
+              accessibilityLabel="Share the ayah of the day"
+              style={[styles.shareBtn, { backgroundColor: colors.card }]}
+            >
+              <ShareIcon color={colors.goldText} />
+              <Text style={[styles.shareText, { color: colors.ink }]}>Share</Text>
+            </PressableScale>
+          </Animated.View>
+
           <View style={styles.grid}>
             {sections.map((s, i) => {
               const Icon = s.icon;
@@ -115,6 +163,21 @@ const styles = StyleSheet.create({
   miniOn: { backgroundColor: gold.bright },
   miniLabel: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: "#DCCDE8" },
   miniTime: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#F7F3E8" },
+  friday: { borderRadius: 22, borderWidth: 1.2, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
+  fridayTitle: { fontFamily: fonts.display, fontSize: 24 },
+  fridayAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52 },
+  dailyWrap: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
+  daily: { padding: 18, gap: 8 },
+  dailyTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  dailyOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
+  dailyOverLight: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
+  dailyAr: { fontFamily: fonts.quran, color: gold.bright, textAlign: "center", writingDirection: "rtl", marginTop: 4 },
+  dailyMeaning: { fontFamily: fonts.display, textAlign: "center" },
+  dailyFoot: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 },
+  dailyRef: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft },
+  brand: { fontFamily: fonts.display, fontSize: 15, color: "rgba(247,243,232,0.6)" },
+  shareBtn: { height: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  shareText: { fontFamily: fonts.bodySemi, fontSize: 14 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.3%" },
   cellWide: { width: "100%" },

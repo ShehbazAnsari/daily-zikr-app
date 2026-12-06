@@ -139,3 +139,24 @@ export const PinIcon = ({ size = 18, color }) => (
 export const CheckIcon = ({ size = 16, color }) => (
   <Svg {...base(size, color, 2.4)}><Path d="M5 12l5 5 9-10" /></Svg>
 );
+
+export const FamilyIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Circle cx={7.5} cy={7} r={2.5} />
+    <Circle cx={16.5} cy={7} r={2.5} />
+    <Circle cx={12} cy={13.2} r={1.9} />
+    <Path d="M3.5 19.5v-2.2a4 4 0 014-4h0.6M20.5 19.5v-2.2a4 4 0 00-4-4h-0.6M9 20v-.8a3 3 0 016 0v.8" />
+  </Svg>
+);
+export const LanternIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M12 2v2M9 4h6M8 7h8l1 2v8l-1 2H8l-1-2V9z" />
+    <Path d="M10 21h4M12 9v7M9.5 12.5h5" />
+  </Svg>
+);
+export const ShareIcon = ({ size = 18, color }) => (
+  <Svg {...base(size, color, 1.8)}>
+    <Path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" />
+    <Path d="M5 12v6.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V12" />
+  </Svg>
+);

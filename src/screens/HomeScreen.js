@@ -73,7 +73,7 @@ export default function HomeScreen({ navigation }) {
             </View>
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
             <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
-            <Text style={styles.greeting} numberOfLines={1}>{`Assalamu alaikum · ${dateLine}`}</Text>
+            <Text style={styles.greeting} numberOfLines={1}>{`${now.getDay() === 5 && !isRamadan(hijri) ? "Jumu'ah Mubarak" : "Assalamu alaikum"} · ${dateLine}`}</Text>
           </View>
         </View>
 

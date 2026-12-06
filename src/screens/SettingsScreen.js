@@ -3,11 +3,11 @@ import { Linking, Platform, ScrollView, Share, StyleSheet, Switch, Text, TextInp
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
-import { NIGHT_FROM, DAY_FROM, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
+import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setTextScale, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
 import Sheet from "../components/Sheet";
 import { formatHijri, toHijri } from "../hijri";
 import { PRAYERS } from "../prayer";
-import { askPermission, hasPermission, previewReminder, NUDGE, REMINDERS } from "../notifications";
+import { askPermission, hasPermission, previewReminder, FRIDAY, NUDGE, REMINDERS } from "../notifications";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -41,7 +41,7 @@ export default function SettingsScreen({ navigation }) {
     update((s) => ({ ...s, reminders: { ...s.reminders, [key]: value } }));
   };
 
-  const rows = [...REMINDERS, NUDGE];
+  const rows = [...REMINDERS, FRIDAY, NUDGE];
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -74,6 +74,25 @@ export default function SettingsScreen({ navigation }) {
                 );
               })}
             </View>
+            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>Text size for duas</Text>
+            <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
+              {TEXT_SCALES.map((v, i) => {
+                const on = state.textScale === v;
+                return (
+                  <PressableScale
+                    key={v}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={["Normal text", "Large text", "Extra large text"][i]}
+                    onPress={() => update((s) => setTextScale(s, v))}
+                    style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+                  >
+                    <Text style={[styles.segText, { color: on ? "#F2E3B8" : colors.sub, fontSize: 13 * v }]}>{["Aa", "Aa+", "Aa++"][i]}</Text>
+                  </PressableScale>
+                );
+              })}
+            </View>
+            <Text style={[styles.arabicSample, { color: colors.ink, fontSize: 22 * state.textScale, lineHeight: 46 * state.textScale }]}>سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ</Text>
             <Text style={[styles.small, { color: colors.sub }]}>
               Auto turns night mode on at {fmt(NIGHT_FROM)} and back to day at {fmt(DAY_FROM)}.
             </Text>
@@ -243,6 +262,7 @@ export default function SettingsScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  arabicSample: { fontFamily: fonts.quran, textAlign: "center" },
   paste: { minHeight: 120, maxHeight: 220, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", padding: 12, color: "#F7F3E8", fontFamily: fonts.body, fontSize: 12.5, backgroundColor: "rgba(255,255,255,0.06)" },
   sheetNote: { fontFamily: fonts.body, fontSize: 12.5, color: "#B7CFC6", marginVertical: 10, textAlign: "center" },
   restoreBtn: { height: 50, borderRadius: 16, backgroundColor: gold.base, alignItems: "center", justifyContent: "center", marginBottom: 6 },

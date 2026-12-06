@@ -15,6 +15,7 @@ import AdhkarScreen from "../src/screens/AdhkarScreen";
 import NamesScreen from "../src/screens/NamesScreen";
 import PrayerScreen from "../src/screens/PrayerScreen";
 import MotherToolScreen from "../src/screens/MotherToolScreen";
+import RamadanScreen from "../src/screens/RamadanScreen";
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -48,6 +49,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Names" component={NamesScreen} />
         <Stack.Screen name="Prayer" component={PrayerScreen} />
         <Stack.Screen name="MotherTool" component={MotherToolScreen} />
+        <Stack.Screen name="Ramadan" component={RamadanScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

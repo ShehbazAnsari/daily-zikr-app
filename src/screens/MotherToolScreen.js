@@ -80,6 +80,7 @@ function Note({ m, children }) {
 
 function Practices({ m }) {
   const { state, update } = useApp();
+  const ts = state.textScale;
   const done = state.mothers.practices.date === state.today.date ? state.mothers.practices.done : {};
   const count = PRACTICES.filter((p) => done[p.id]).length;
   return (
@@ -98,7 +99,7 @@ function Practices({ m }) {
           <Tick on={!!done[p.id]} m={m} onPress={() => update((s) => togglePractice(s, p.id))} label={p.title} />
           <View style={styles.flex}>
             <Text style={[styles.itemTitle, { color: m.ink }]}>{p.title}</Text>
-            {p.arabic ? <Text style={[styles.arabic, { color: m.arabic }]}>{p.arabic}</Text> : null}
+            {p.arabic ? <Text style={[styles.arabic, { color: m.arabic, fontSize: 19 * ts, lineHeight: 40 * ts }]}>{p.arabic}</Text> : null}
             <Text style={[styles.small, { color: m.sub }]}>{p.meaning}{p.ref ? ` (${p.ref})` : ""}</Text>
           </View>
         </PressableScale>
@@ -111,6 +112,8 @@ function Practices({ m }) {
 // ---- Strength for labour ---------------------------------------------
 
 function Calm({ m }) {
+  const { state } = useApp();
+  const ts = state.textScale;
   const [i, setI] = useState(0);
   const a = AFFIRMATIONS[i];
   const go = (d) => setI((x) => (x + d + AFFIRMATIONS.length) % AFFIRMATIONS.length);
@@ -118,8 +121,8 @@ function Calm({ m }) {
     <>
       <Animated.View key={i} entering={FadeIn.duration(420)} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{i + 1} of {AFFIRMATIONS.length}</Text>
-        <Text style={[styles.calmAr, { color: m.arabic }]}>{a.arabic}</Text>
-        <Text style={[styles.calmText, { color: m.ink }]}>{a.meaning}</Text>
+        <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 56 * ts }]}>{a.arabic}</Text>
+        <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{a.meaning}</Text>
         <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
       </Animated.View>
       <View style={styles.calmNav}>
