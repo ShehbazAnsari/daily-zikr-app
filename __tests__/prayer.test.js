@@ -80,3 +80,16 @@ describe("prayer notifications", () => {
     expect(prayerAlerts({ prayer: { ...p, notify: [false, false, false, false, false] } }, from)).toEqual([]);
   });
 });
+
+import { widgetProps } from "../src/widgetProps";
+import { initialState } from "../src/state/logic";
+
+describe("home screen widget", () => {
+  it("shows the next prayer when a place is set, a greeting otherwise", () => {
+    const s = initialState("2026-12-06");
+    expect(widgetProps(s).title).toBe("Assalamu alaikum");
+    const p = widgetProps({ ...s, prayer: { ...s.prayer, lat: 19.08, lon: 72.88 } }, new Date(2026, 11, 6, 9));
+    expect(p.over).toBe("NEXT PRAYER");
+    expect(p.title).toMatch(/^Dhuhr /);
+  });
+});

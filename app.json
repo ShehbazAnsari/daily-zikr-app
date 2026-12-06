@@ -41,7 +41,6 @@
         "foregroundImage": "./assets/adaptive-icon1.png",
         "backgroundColor": "#FFF2D5"
       },
-      "edgeToEdgeEnabled": true,
       "allowBackup": false,
       "permissions": [
         "android.permission.VIBRATE",
@@ -102,6 +101,33 @@
           "locationWhenInUsePermission": "Barakah uses your location once to work out prayer times on your phone. It is never sent anywhere.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "displayName": "Barakah today",
+              "description": "Next prayer, today's tasbeeh and your streak",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "minWidth": 160,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "horizontal|vertical"
+              }
+            }
+          ]
         }
       ]
     ],

@@ -12,6 +12,7 @@ import AppNavigator from "./navigation/AppNavigator";
 import { Spinner } from "./src/components/Loader";
 import { AppStateProvider, useApp } from "./src/state/AppState";
 import { askPermission, syncReminders } from "./src/notifications";
+import { syncWidget } from "./src/widgetSync";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -25,6 +26,12 @@ function ReminderSync() {
     // Only re-run when something that changes the schedule changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer]);
+
+  // Home screen widget: next prayer, today's rounds and the streak.
+  useEffect(() => {
+    if (loaded) syncWidget(state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count]);
 
   // First launch: ask once whether reminders may be shown.
   useEffect(() => {
