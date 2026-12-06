@@ -15,12 +15,11 @@ Built with Expo SDK 58 (React Native 0.88), React Navigation, Reanimated and Ges
 
 ## Run it on your computer
 
-1. Install [Node.js LTS](https://nodejs.org) and Git.
+1. Install [Node.js 22 LTS](https://nodejs.org) (22.13 or newer; SDK 58 needs it) and [Git](https://git-scm.com).
 2. Get the code and open it in VS Code:
    ```bash
    git clone https://github.com/ShehbazAnsari/daily-zikr-app
    cd daily-zikr-app
-   git checkout redesign-v2
    npm install
    code .
    ```
@@ -28,11 +27,21 @@ Built with Expo SDK 58 (React Native 0.88), React Navigation, Reanimated and Ges
    ```bash
    npx expo start
    ```
-   - **On your phone:** install **Expo Go** from the Play Store / App Store, then scan the QR code in the terminal (phone and laptop on the same Wi-Fi).
-   - **In the browser:** press `w` (quick preview; notifications and haptics only work on a phone).
-   - **Android emulator:** press `a` (needs Android Studio).
+   - **In the browser:** press `w`. Quick preview; notifications, haptics and location only work on a phone.
+   - **Android phone:** install Expo Go **for SDK 58** from [expo.dev/go](https://expo.dev/go) (the Play Store copy can lag behind), then scan the QR code. Phone and laptop on the same Wi-Fi; if it won't connect, run `npx expo start --tunnel`.
+   - **iPhone:** the App Store's Expo Go does not run SDK 58. Use the web link for now, or with an Apple Developer account run `eas go` (Expo Go for SDK 58 through TestFlight), or build the real app (below).
 
 Run the tests with `npm test`.
+
+## Install the real app on phones (no store needed)
+
+```bash
+npm install -g eas-cli
+eas login                                            # free Expo account
+eas build --profile preview --platform android       # APK link: open on the phone and install
+eas build --profile preview --platform ios           # needs an Apple Developer account; register the iPhone with `eas device:create` first
+```
+Builds run on Expo's servers, so no Mac or Android Studio is needed.
 
 ## Project layout
 
