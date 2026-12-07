@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Defs, Ellipse, G, Path, Pattern as SvgPattern, Rect } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, G, Path, Pattern as SvgPattern, RadialGradient, Rect, Stop } from "react-native-svg";
 
 // Islamic 8-point star (two overlapping squares) — Home, Quran, Settings.
 export function StarPattern({ color = "#C9A24D", opacity = 0.24, size = 56, ring = false }) {
@@ -66,7 +66,7 @@ export function PetalPattern({ color = "#B76E79", opacity = 0.2 }) {
 }
 
 // Curved emerald header band with a gold edge, used on Home and Quran.
-export function HeaderBand({ width, height, color }) {
+export function HeaderBand({ width, height, color, glow = false, glowY = 0.55 }) {
   const curve = Math.round(height * 0.27);
   const d = `M0 0 H${width} V${height - curve} Q${width / 2} ${height + curve * 0.1} 0 ${height - curve} Z`;
   const edge = `M0 ${height - curve} Q${width / 2} ${height + curve * 0.1} ${width} ${height - curve}`;
@@ -83,6 +83,20 @@ export function HeaderBand({ width, height, color }) {
       </Defs>
       <Path d={d} fill={color} />
       <Path d={d} fill="url(#band)" />
+      {glow ? (
+        <>
+          {/* A soft gold light behind the title, and a second fine gold line along the curve. */}
+          <Defs>
+            <RadialGradient id="glow" cx="50%" cy={`${Math.round(glowY * 100)}%`} rx="48%" ry="42%">
+              <Stop offset="0" stopColor="#E9C877" stopOpacity={0.26} />
+              <Stop offset="0.55" stopColor="#C9A24D" stopOpacity={0.08} />
+              <Stop offset="1" stopColor="#C9A24D" stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Path d={d} fill="url(#glow)" />
+          <Path d={`M0 ${height - curve - 6} Q${width / 2} ${height + curve * 0.1 - 6} ${width} ${height - curve - 6}`} fill="none" stroke="#E9C877" strokeWidth={0.8} strokeOpacity={0.45} />
+        </>
+      ) : null}
       <Path d={edge} fill="none" stroke="#C9A24D" strokeWidth={1.5} strokeOpacity={0.7} />
     </Svg>
   );

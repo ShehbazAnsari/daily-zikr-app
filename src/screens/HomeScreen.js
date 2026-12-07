@@ -2,7 +2,8 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
+import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
 import { resumePage, setFast, toggleJuz, visibleStreak } from "../state/logic";
@@ -70,7 +71,7 @@ export default function HomeScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView scrollEnabled={!L.fits} bounces={!L.fits} contentContainerStyle={{ paddingBottom: L.tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} />
+          <HeaderBand width={width} height={bandH} color={colors.band} glow />
           <View style={[styles.headerInner, { paddingTop: insets.top + Math.round(10 * f), width: w, alignSelf: "center" }]}>
             <View style={styles.topRow}>
               <PressableScale onPress={cycleTheme} accessibilityLabel={t("Theme: {name}. Tap to change", { name: themeLabel })} style={styles.chip}>
@@ -82,7 +83,11 @@ export default function HomeScreen({ navigation }) {
               </PressableScale>
             </View>
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
-            <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
+            <View style={styles.titleRow}>
+              <Flourish f={f} />
+              <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
+              <Flourish f={f} flip />
+            </View>
             {R.phase === "pre" ? (
               <PressableScale onPress={() => navigation.navigate("Ramadan")} accessibilityLabel={t("Ramadan in {n} days. Get ready", { n: R.days })} style={[styles.prePill, { marginTop: 4 * f }]}>
                 <Text style={styles.prePillText} numberOfLines={1}>{`🌙  ${R.days === 1 ? t("Ramadan in 1 day") : t("Ramadan in {n} days", { n: R.days })} · ${t("Get ready")} ›`}</Text>
@@ -113,27 +118,34 @@ export default function HomeScreen({ navigation }) {
             <PressableScale
               onPress={() => open(last.surah)}
               accessibilityLabel={continueA11y}
-              style={[styles.continue, { height: L.cardH, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
+              style={[styles.continue, { height: L.cardH, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}
             >
-              <View style={[styles.continueIcon, { width: 52 * f, height: 52 * f, borderRadius: 16 * f }]}><BookIcon color={gold.base} size={26 * f} width={1.6} /></View>
+              <LinearGradient colors={night ? ["#163A32", colors.card] : ["#FFFEF9", "#FBF3E1"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.22)" : "rgba(201,162,77,0.34)" }]} pointerEvents="none" />
+              <ProgressMedal pct={pct} size={Math.round(56 * f)} />
               <View style={styles.flex}>
                 <Text style={[styles.overline, { color: colors.goldText }]}>{reading.over}</Text>
                 <Text style={[styles.continueTitle, { color: colors.ink, fontSize: 19 * Math.min(f, 1), marginTop: 2 * f }]} numberOfLines={1}>
                   {reading.title}
                 </Text>
                 <View style={[styles.track, { backgroundColor: colors.track }]}>
-                  <View style={[styles.fill, { width: `${Math.round(pct * 100)}%` }]} />
+                  <LinearGradient colors={["#E9C877", gold.base, "#A9833A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.fill, { width: `${Math.max(4, Math.round(pct * 100))}%` }]} />
                 </View>
               </View>
-              <ChevronIcon color={colors.ink} />
+              <View style={[styles.goBtn, { borderColor: night ? "rgba(201,162,77,0.5)" : "#E2C98E", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF9EA" }]}>
+                <ChevronIcon color={colors.goldText} />
+              </View>
             </PressableScale>
             )}
           </Animated.View>
 
           <View style={[styles.sectionRow, { height: L.rowH, marginTop: 0, marginBottom: 0 }]}>
             <Text style={[styles.h2, { color: colors.ink, fontSize: 22 * f }]}>{t("Your sections")}</Text>
-            <View style={[styles.rule, { backgroundColor: colors.rule }]} />
-            <View style={styles.streak}>
+            <View style={styles.ruleWrap}>
+              <View style={[styles.rule, { backgroundColor: colors.rule }]} />
+              <View style={[styles.diamond, { backgroundColor: gold.base }]} />
+            </View>
+            <View style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
               <FlameIcon color={gold.base} />
               <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</Text>
             </View>
@@ -165,6 +177,9 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
       <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, short && { justifyContent: "flex-end" }]}>
+        {/* Light falls from the top left; a fine gold frame sits just inside the edge. */}
+        <LinearGradient colors={[shade(c.bg, c.light ? 0.5 : 0.13), c.bg, shade(c.bg, c.light ? -0.05 : -0.18)]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <View style={[styles.tileFrame, { borderColor: c.light ? "rgba(183,110,121,0.28)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
         <View style={[styles.tileArt, { transform: [{ scale: f }] }]} pointerEvents="none">{art}</View>
         {short ? null : top}
         <View>
@@ -175,6 +190,43 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
     </Animated.View>
   );
 }
+
+// Mix a colour toward white (amt > 0) or black (amt < 0).
+export function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const to = amt > 0 ? 255 : 0;
+  const a = Math.abs(amt);
+  const ch = (v) => Math.round(v + (to - v) * a);
+  const r = ch(n >> 16), g = ch((n >> 8) & 255), b = ch(n & 255);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+// A fine gold line ending in a small eight-point star, either side of the title.
+const Flourish = ({ f, flip }) => (
+  <Svg width={46 * f} height={12} viewBox="0 0 46 12" style={flip ? { transform: [{ scaleX: -1 }] } : null}>
+    <Path d="M0 6 H30" stroke="#C9A24D" strokeWidth={1} strokeOpacity={0.75} />
+    <Circle cx={2} cy={6} r={1.2} fill="#C9A24D" fillOpacity={0.6} />
+    <Rect x={34} y={2} width={8} height={8} fill="#E9C877" transform="rotate(45 38 6)" />
+    <Rect x={35.5} y={3.5} width={5} height={5} fill="#C9A24D" />
+  </Svg>
+);
+
+// The book in an emerald medallion, ringed in gold by how far you have read.
+const ProgressMedal = ({ pct, size }) => {
+  const r = size / 2 - 2.5;
+  const len = 2 * Math.PI * r;
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(201,162,77,0.25)" strokeWidth={2.5} fill="#0F3D33" />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke="#D9B45E" strokeWidth={2.5} fill="none" strokeLinecap="round"
+          strokeDasharray={`${len * Math.max(0.03, pct)} ${len}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+        <Circle cx={size / 2} cy={size / 2} r={r - 5} stroke="rgba(233,200,119,0.3)" strokeWidth={0.8} fill="none" />
+      </Svg>
+      <View><BookIcon color={gold.soft} size={Math.round(size * 0.44)} width={1.6} /></View>
+    </View>
+  );
+};
 
 const ArchArt = ({ color }) => (
   <Svg width={90} height={110} viewBox="0 0 90 110" fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.6}>
@@ -212,21 +264,26 @@ const styles = StyleSheet.create({
   greeting: { fontFamily: fonts.body, fontSize: 13, color: "#CFE0D8", marginTop: 2 },
   prePill: { height: 28, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", backgroundColor: "rgba(201,162,77,0.16)", justifyContent: "center" },
   prePillText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F2E3B8" },
-  continue: { borderRadius: 22, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
-  continueIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: "#0F3D33", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  continue: { borderRadius: 22, borderWidth: 1, paddingVertical: 12, paddingLeft: 14, paddingRight: 12, flexDirection: "row", alignItems: "center", gap: 14, overflow: "hidden", shadowColor: "#5B4413", shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  innerFrame: { position: "absolute", top: 4, left: 4, right: 4, bottom: 4, borderRadius: 18, borderWidth: 1 },
+  goBtn: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   overline: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   continueTitle: { fontFamily: fonts.display, fontSize: 20, marginTop: 4 },
   track: { height: 6, borderRadius: 3, overflow: "hidden", marginTop: 8 },
   fill: { height: 6, borderRadius: 3, backgroundColor: gold.base },
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 26, marginBottom: 12 },
   h2: { fontFamily: fonts.display, fontSize: 22 },
+  ruleWrap: { flex: 1, flexDirection: "row", alignItems: "center" },
   rule: { flex: 1, height: 1 },
-  streak: { flexDirection: "row", alignItems: "center", gap: 4 },
+  diamond: { width: 6, height: 6, transform: [{ rotate: "45deg" }], marginLeft: 3 },
+  streak: { flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingLeft: 8, paddingRight: 11, borderRadius: 14, borderWidth: 1 },
   streakText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   tileWrap: { width: "48.3%" },
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
   tileArt: { position: "absolute", right: -10, top: -10 },
+  tileFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
   tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 40, textAlign: "left" },
   tileTitle: { fontFamily: fonts.display, fontSize: 20 },
   tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
