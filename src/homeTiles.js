@@ -1,0 +1,40 @@
+// What the Home tiles show right now. Pure, so it can be tested.
+//
+// Normal days: Surah Yaseen, Surah Mulk (with Tasbeeh-e-Fatima), Namaz
+// (next prayer and today's ticks) and the adhkar of the moment: morning
+// before Asr, evening after it. On Fridays Surah Al-Kahf takes the adhkar
+// tile, and Dhuhr is shown as Jumu'ah.
+// Ramadan: Namaz & Taraweeh, Quran by para, the dua of the moment and
+// Surah Mulk with Tasbeeh-e-Fatima.
+import { prayerDay } from "./prayer";
+
+const at = (now, h, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+// Today's Fajr, Asr and Isha from the city, or plain hours when no city is set.
+function marks(state, now) {
+  const day = prayerDay(state.prayer, now);
+  const get = (k) => day && day.find((p) => p.key === k).time;
+  return {
+    fajr: get("fajr") || at(now, 5),
+    asr: get("asr") || at(now, 15, 30),
+    isha: get("isha") || at(now, 20),
+    hasCity: !!day,
+  };
+}
+
+// "morning" from midnight until Asr, "evening" from Asr.
+export function adhkarNow(state, now = new Date()) {
+  return now < marks(state, now).asr ? "morning" : "evening";
+}
+
+// Ramadan's dua tile: the intention for the fast before Fajr, zikr through
+// the fasting day, the iftar dua from Asr, and after Isha the Laylatul Qadr
+// dua in the last ten nights (the intention for tomorrow on other nights).
+export function ramadanDuaNow(state, now = new Date(), qadrNight = false) {
+  const m = marks(state, now);
+  if (now < m.fajr) return "sehri";
+  if (now < m.asr) return "zikr";
+  if (now < m.isha) return "iftar";
+  return qadrNight ? "qadr" : "sehri";
+}
+
+export const isFriday = (now = new Date()) => now.getDay() === 5;

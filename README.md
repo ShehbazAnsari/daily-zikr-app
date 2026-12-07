@@ -89,6 +89,8 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 - **Tasbeeh sound and vibration**: button beside the mode switch; vibration off/light/strong, sound off/wooden bead/soft tick, chime at a finished round; follows the silent switch (`feel`, `src/feel.js`, sounds in `assets/sounds`).
 - **Share cards**: streak (tap the streak pill on Home), namaz month (share button on the tracker) and Ramadan (share button on the 30-night tracker) as 1080 px pictures.
 
+- **Home tiles** (`src/homeTiles.js`): normal days show Surah Yaseen, Surah Mulk (with a Tasbeeh-e-Fatima pill), Namaz (next prayer and today's ticks) and the adhkar of the moment (morning until Asr, evening after); on Fridays Surah Al-Kahf takes the adhkar tile and Dhuhr is shown as Jumu'ah everywhere. In Ramadan: Namaz & Taraweeh, Quran by para, the dua of the moment (intention before Fajr, zikr in the day, iftar from Asr, Laylatul Qadr in the last ten nights) and Surah Mulk with Tasbeeh-e-Fatima. Tasbeeh and Mothers stay in the tab bar.
+
 ## Security notes
 
 - Location: foreground only, used once, rounded to ~1 km and kept on the phone. Background location is blocked in `app.json`.

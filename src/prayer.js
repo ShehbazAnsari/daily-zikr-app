@@ -29,7 +29,11 @@ export function prayerDay(prayer, date = new Date()) {
   const coords = new Coordinates(prayer.lat, prayer.lon);
   const day = new PrayerTimes(coords, date, params(prayer.method, prayer.asr, coords));
   if (PRAYERS.some((p) => !(day[p.key] instanceof Date) || Number.isNaN(day[p.key].getTime()))) return null;
-  return PRAYERS.map((p) => ({ ...p, label: t(p.label), time: day[p.key] }));
+  // On Fridays the midday prayer is Jumu'ah.
+  const friday = date.getDay() === 5;
+  return PRAYERS.map((p) => (friday && p.key === "dhuhr"
+    ? { ...p, label: t("Jumu'ah"), arabic: "ٱلْجُمُعَة", time: day[p.key] }
+    : { ...p, label: t(p.label), time: day[p.key] }));
 }
 
 // Today's times, which prayer is next (tomorrow's Fajr after Isha), and how long until it.

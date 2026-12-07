@@ -7,11 +7,17 @@ import { LinearGradient } from "expo-linear-gradient";
 import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { fullDaysStreak, resumePage, setFast, visibleStreak } from "../state/logic";
+import { fullDaysStreak, localDate, paraStats, resumePage, setFast, visibleStreak } from "../state/logic";
+import { adhkarNow, isFriday, ramadanDuaNow } from "../homeTiles";
+import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
+import { fridayHourAlert } from "../jumuah";
+import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
+import { JUZ } from "../data/quran";
+import { DaySheet } from "../components/PrayerTracker";
 import ParaSheet from "../components/ParaSheet";
 import { ShareSheet } from "../components/ShareCards";
-import { ramadanHome } from "../ramadan";
-import { EidCard, RamadanCard } from "../components/RamadanCard";
+import { RAMADAN_DUAS, ramadanHome } from "../ramadan";
+import { DuaSheet, EidCard, RamadanCard } from "../components/RamadanCard";
 import { formatHijri } from "../hijri";
 import { SURAHS } from "../data/surahs";
 import { BISMILLAH } from "../data/zikr";
@@ -23,6 +29,7 @@ import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 
 const MAX_W = 560;
+const DUA_TILE = { sehri: "Sehri · intention", zikr: "Zikr while fasting", iftar: "Iftar dua", qadr: "Laylatul Qadr dua" };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
@@ -69,6 +76,46 @@ export default function HomeScreen({ navigation }) {
 
   const open = (id) => navigation.navigate("Reader", { surah: id });
   const tl = colors.tiles;
+
+  // Namaz tile: today's ticks and the next prayer.
+  const today = localDate(now);
+  const prayed = state.prayed.date === today ? state.prayed.done : [false, false, false, false, false];
+  const prayedN = prayed.filter(Boolean).length;
+  const friday = isFriday(now);
+  const ps0 = prayerStatus(state.prayer, now);
+  const namazTitle = prayedN === 5 ? t("All five today") : ps0 ? `${ps0.next.label} · ${fmtTime(ps0.next.time)}` : t("Namaz");
+  const namazSub = prayedN === 5 ? t("MashaAllah") : ps0 ? t("in {time}", { time: fmtLeft(ps0.minutesLeft) }) : t("Set your city for times");
+  // Adhkar tile: morning until Asr, evening after. Fridays: Surah Al-Kahf.
+  const adhkar = adhkarNow(state, now);
+  const adhkarDone = ADHKAR[adhkar].filter((d) => (state.adhkar.counts[`${adhkar}:${d.id}`] || 0) >= d.count).length;
+  const fridayHour = friday ? fridayHourAlert(state, new Date(now.getFullYear(), now.getMonth(), now.getDate())) : null;
+  // Ramadan tiles.
+  const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
+  const ps = R.phase === "ramadan" ? paraStats(state, R.year, R.day) : { done: 0, next: 1, behind: 0 };
+  const duaKind = R.phase === "ramadan" ? ramadanDuaNow(state, now, R.qadrNight) : "iftar";
+  const rDua = RAMADAN_DUAS[duaKind];
+  const clk = R.clock;
+  const duaSub = duaKind === "sehri" ? (clk ? `${t("Sehri ends")} ${fmtTime(clk.sehri)}` : t("Before Fajr"))
+    : duaKind === "iftar" ? (clk ? `${t("Iftar")} ${fmtTime(clk.iftar)}` : t("At Maghrib"))
+    : duaKind === "qadr" ? (R.oddNight ? t("Laylatul Qadr may be tonight") : t("The last ten nights"))
+    : t("Two light words, heavy on the scale");
+  const [dayOpen, setDayOpen] = useState(false);
+  const [duaOpen, setDuaOpen] = useState(false);
+
+  // Surah Mulk at night, with Tasbeeh-e-Fatima beside it.
+  const fatimaDone = state.today.date === today && state.today.rounds > 0;
+  const mulkTile = (
+    <Tile h={L.tileH} f={L.tf} delay={120} c={tl.mulk} onPress={() => open("mulk")} keepTop
+      label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}`}
+      top={
+        <PressableScale onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } })); navigation.navigate("Tasbeeh"); }}
+          accessibilityLabel={`${t("Tasbeeh-e-Fatima")}${fatimaDone ? `, ${t("done")}` : ""}`}
+          style={[styles.fatima, fatimaDone && styles.fatimaOn]}>
+          <Text style={[styles.fatimaText, fatimaDone && { color: "#0B2230" }]} numberOfLines={1}>{fatimaDone ? "✓ " : "+ "}{t("Tasbeeh-e-Fatima")}</Text>
+        </PressableScale>
+      }
+      art={<MoonArt color={tl.mulk.art} />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+  );
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -165,44 +212,102 @@ export default function HomeScreen({ navigation }) {
           </View>
 
           <View style={styles.grid}>
-            <Tile h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
-              top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
-              art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
-            <Tile h={L.tileH} f={L.tf} delay={120} c={tl.mulk} onPress={() => open("mulk")} label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}`}
-              top={<Text style={[styles.tileArabic, { color: tl.mulk.art }]}>الملك</Text>}
-              art={<MoonArt color={tl.mulk.art} />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
-            <Tile h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`${t("Tasbeeh")}, ${state.today.rounds} ${t("rounds today")}`}
-              top={<Text style={[styles.rounds, { color: tl.tasbeeh.number }]}>{state.today.rounds}<Text style={[styles.roundsSmall, { color: tl.tasbeeh.sub }]}>  {t("rounds today")}</Text></Text>}
-              art={<BeadsArt color={tl.tasbeeh.art} />} title={t("Tasbeeh")} sub={t("Fatima · zikr counter")} />
-            <Tile h={L.tileH} f={L.tf} delay={240} c={tl.mothers} onPress={() => navigation.navigate("Mothers")} label={`${t("Expecting mothers")}, ${t("{n} surahs", { n: 5 })}`}
-              top={<Text style={[styles.overline, { color: tl.mothers.number }]}>{t("{n} surahs", { n: 5 })}</Text>}
-              art={<HeartArt color={tl.mothers.art} />} title={t("Expecting mothers")} sub={t("Duas for a blessed journey")} />
+            {big ? (
+              <>
+                <Tile h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)} keepTop
+                  label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
+                  top={<Dots done={prayed} friday={friday} taraweeh={tar} />}
+                  art={null} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
+                <Tile h={L.tileH} f={L.tf} delay={120} c={tl.quran} onPress={() => setParaOpen(true)} keepTop
+                  label={`${t("Quran in Ramadan")}. ${t("Quran · {n}/30 paras", { n: ps.done })}`}
+                  top={<ParaBar done={ps.done} />}
+                  art={<ArchArt color={tl.quran.art} />} title={ps.next ? t("Read Para {n}", { n: ps.next }) : t("Khatam complete")}
+                  sub={ps.next ? `${JUZ[ps.next - 1].name}${ps.behind ? ` · ${t("{n} behind", { n: ps.behind })}` : ""}` : t("Khatam complete. MashaAllah!")} />
+                <Tile h={L.tileH} f={L.tf} delay={180} c={tl.dua} onPress={() => setDuaOpen(true)}
+                  label={t(rDua.title)}
+                  top={<Text style={[styles.tileArabicSm, { color: tl.dua.art }]} numberOfLines={1}>{rDua.arabic.split(" ").slice(0, 3).join(" ")}</Text>}
+                  art={null} title={t(DUA_TILE[duaKind])} sub={duaSub} />
+                {mulkTile}
+              </>
+            ) : (
+              <>
+                <Tile h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                  top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                  art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+                {mulkTile}
+                <Tile h={L.tileH} f={L.tf} delay={180} c={tl.namaz} onPress={() => navigation.navigate("Prayer")} keepTop
+                  label={`${t("Namaz")}. ${namazTitle}. ${namazSub}`}
+                  top={<Dots done={prayed} friday={friday} />}
+                  art={null} title={namazTitle} sub={namazSub} />
+                {friday ? (
+                  <Tile h={L.tileH} f={L.tf} delay={240} c={tl.kahf} onPress={() => navigation.navigate("Adhkar", { set: "friday" })}
+                    label={`${t("Surah Al-Kahf")}. ${t("Jumu'ah Mubarak")}`}
+                    top={<Text style={[styles.tileArabicSm, { color: tl.kahf.art }]}>سُورَةُ ٱلْكَهْف</Text>}
+                    art={<MoonArt color={tl.kahf.art} />} title={t("Surah Al-Kahf")}
+                    sub={fridayHour ? `${t("Salawat")} · ${t("dua hour {time}", { time: fmtTime(fridayHour.at) })}` : `${t("Salawat")} · ${t("the hour of acceptance")}`} />
+                ) : (
+                  <Tile h={L.tileH} f={L.tf} delay={240} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: adhkar })}
+                    label={`${t(ADHKAR_SETS[adhkar].title)}. ${t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })}`}
+                    top={<View><Text style={[styles.tileArabicSm, { color: tl.adhkar.art, textAlign: "right" }]} numberOfLines={1}>{ADHKAR_SETS[adhkar].arabic}</Text><View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.round((adhkarDone / ADHKAR[adhkar].length) * 100)}%` }]} /></View></View>}
+                    art={null} title={t(ADHKAR_SETS[adhkar].title)} sub={t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })} />
+                )}
+              </>
+            )}
           </View>
         </View>
       </ScrollView>
-      {R.phase === "ramadan" ? <ParaSheet visible={paraOpen} onClose={() => setParaOpen(false)} year={R.year} day={R.day} /> : null}
+      {R.phase === "ramadan" ? (
+        <>
+          <ParaSheet visible={paraOpen} onClose={() => setParaOpen(false)} year={R.year} day={R.day} />
+          <DaySheet date={dayOpen ? today : null} ramadan={{ year: R.year, day: R.day }} onClose={() => setDayOpen(false)} />
+          <DuaSheet visible={duaOpen} onClose={() => setDuaOpen(false)} first={duaKind} />
+        </>
+      ) : null}
       <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="streak" data={{ streak, prayFull: fullDaysStreak(state), hijri: R.hijri }} />
     </View>
   );
 }
 
-function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
+function Tile({ c, top, art, title, sub, onPress, label, delay, h, f, keepTop }) {
   // Short tiles (Ramadan on small phones) keep just the title and line.
   const short = h < 100;
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, short && { justifyContent: "flex-end" }]}>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, short && !keepTop && { justifyContent: "flex-end" }]}>
         {/* Light falls from the top left; a fine gold frame sits just inside the edge. */}
         <LinearGradient colors={[shade(c.bg, c.light ? 0.5 : 0.13), c.bg, shade(c.bg, c.light ? -0.05 : -0.18)]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={[styles.tileFrame, { borderColor: c.light ? "rgba(183,110,121,0.28)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
         <View style={[styles.tileArt, { transform: [{ scale: f }] }]} pointerEvents="none">{art}</View>
-        {short ? null : top}
+        {short && !keepTop ? null : top}
         <View>
           <Text style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{title}</Text>
           <Text style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2}>{sub}</Text>
         </View>
       </PressableScale>
     </Animated.View>
+  );
+}
+
+// Today's five prayers as small rings (J for Jumu'ah on Fridays), and in
+// Ramadan a sixth for taraweeh.
+function Dots({ done, friday, taraweeh }) {
+  const letters = ["F", friday ? "J" : "D", "A", "M", "I"];
+  return (
+    <View style={styles.dots}>
+      {letters.map((l, i) => (
+        <View key={l + i} style={[styles.dot, done[i] && styles.dotOn]}><Text style={[styles.dotText, done[i] && { color: "#0B2230" }]}>{l}</Text></View>
+      ))}
+      {taraweeh !== undefined ? <View style={[styles.dot, styles.dotT, taraweeh && styles.dotOn]}><Text style={[styles.dotText, taraweeh && { color: "#0B2230" }]}>T</Text></View> : null}
+    </View>
+  );
+}
+
+function ParaBar({ done }) {
+  return (
+    <View>
+      <Text style={styles.paraN}>{done}<Text style={styles.paraOf}> / 30 {t("paras")}</Text></Text>
+      <View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.max(3, Math.round((done / 30) * 100))}%` }]} /></View>
+    </View>
   );
 }
 
@@ -290,6 +395,19 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
   tileArt: { position: "absolute", right: -10, top: -10 },
   tileFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
+  tileArabicSm: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 34, textAlign: "left" },
+  dots: { flexDirection: "row", gap: 4 },
+  dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
+  dotT: { borderRadius: 6 },
+  dotOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },
+  dotText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: "#E9C877" },
+  miniTrack: { height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.15)", overflow: "hidden", marginTop: 6 },
+  miniFill: { height: 5, borderRadius: 3, backgroundColor: "#E9C877" },
+  paraN: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
+  paraOf: { fontFamily: fonts.body, fontSize: 11.5, color: "#BFD6CC" },
+  fatima: { alignSelf: "flex-start", height: 28, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", backgroundColor: "rgba(233,200,119,0.12)", justifyContent: "center", zIndex: 2 },
+  fatimaOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },
+  fatimaText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#F2E3B8" },
   tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 40, textAlign: "left" },
   tileTitle: { fontFamily: fonts.display, fontSize: 20 },
   tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },

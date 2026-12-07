@@ -32,6 +32,11 @@ export const palettes = {
       mulk: { bg: "#173F4B", border: "#33626F", title: "#F7F3E8", sub: "#A9C3CB", art: "#C9A24D" },
       tasbeeh: { bg: "#0B2230", border: "#2A4A5C", title: "#F7F3E8", sub: "#B9CBD3", art: "#C9A24D", number: "#E7D3A1" },
       mothers: { light: true, bg: "#F6E3E1", border: "#EAC5C4", title: "#5A3E36", sub: "#8C5F62", art: "#B76E79", number: "#93505B" },
+      namaz: { bg: "#0B2230", border: "#2A4A5C", title: "#F7F3E8", sub: "#B9CBD3", art: "#C9A24D" },
+      adhkar: { bg: "#3A2152", border: "#5B3A78", title: "#F7F3E8", sub: "#D6C6E4", art: "#E9C877" },
+      kahf: { bg: "#0F3D33", border: "#C9A24D", title: "#F7F3E8", sub: "#BFD6CC", art: "#E9C877" },
+      quran: { bg: "#0F3D33", border: "#2F6656", title: "#F7F3E8", sub: "#A9C7BC", art: "#C9A24D" },
+      dua: { bg: "#3A2152", border: "#5B3A78", title: "#F7F3E8", sub: "#D6C6E4", art: "#E9C877" },
     },
   },
   night: {
@@ -56,6 +61,11 @@ export const palettes = {
       mulk: { bg: "#13323C", border: "#2E5562", title: "#F3ECD9", sub: "#9DB9C2", art: "#C9A24D" },
       tasbeeh: { bg: "#0A1D29", border: "#274558", title: "#F3ECD9", sub: "#A9BEC9", art: "#C9A24D", number: "#E7D3A1" },
       mothers: { light: true, bg: "#C9A6A6", border: "#DDB9B8", title: "#3E2A25", sub: "#5E4043", art: "#8E4F5A", number: "#6E3B44" },
+      namaz: { bg: "#0A1D29", border: "#274558", title: "#F3ECD9", sub: "#A9BEC9", art: "#C9A24D" },
+      adhkar: { bg: "#2E1A42", border: "#4E3368", title: "#F3ECD9", sub: "#CDBEDC", art: "#E9C877" },
+      kahf: { bg: "#0C3029", border: "#C9A24D", title: "#F3ECD9", sub: "#9FBFB3", art: "#E9C877" },
+      quran: { bg: "#0C3029", border: "#2A5C4E", title: "#F3ECD9", sub: "#9FBFB3", art: "#C9A24D" },
+      dua: { bg: "#2E1A42", border: "#4E3368", title: "#F3ECD9", sub: "#CDBEDC", art: "#E9C877" },
     },
   },
 };
