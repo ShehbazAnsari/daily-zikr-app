@@ -117,3 +117,50 @@ describe("Ramadan Home still fits one screen", () => {
     expect(L.tileH).toBeGreaterThanOrEqual(76);
   });
 });
+
+import { readNextPara, undoPara, togglePara, paraStats, parasOn } from "../src/state/logic";
+import { ramadanTracker as rt2 } from "../src/ramadan";
+describe("Quran in Ramadan, para by para", () => {
+  const D = "2027-02-19";
+  it("reads at your own pace: two on day 1, none on day 2, three on day 3", () => {
+    let s = initialState(D);
+    s = readNextPara(readNextPara(s, 1448, 1), 1448, 1);
+    s = readNextPara(readNextPara(readNextPara(s, 1448, 3), 1448, 3), 1448, 3);
+    expect(paraStats(s, 1448, 3)).toMatchObject({ done: 5, next: 6, today: 3, ahead: 2, behind: 0 });
+    expect(parasOn(s, 1448, 1)).toBe(2);
+    expect(parasOn(s, 1448, 2)).toBe(0);
+    expect(paraStats(s, 1448, 8)).toMatchObject({ behind: 3 });
+  });
+  it("undo removes the last para of that day only", () => {
+    let s = readNextPara(readNextPara(initialState(D), 1448, 1), 1448, 2);
+    s = undoPara(s, 1448, 1);
+    expect(s.khatam[1448].slice(0, 3)).toEqual([false, 2, false]);
+    expect(undoPara(s, 1448, 5)).toBe(s);
+  });
+  it("a para can be ticked out of order; the next is the first one missing", () => {
+    let s = togglePara(initialState(D), 1448, 3, 4);
+    expect(paraStats(s, 1448, 4)).toMatchObject({ done: 1, next: 1, today: 1 });
+    s = togglePara(s, 1448, 3, 4);
+    expect(paraStats(s, 1448, 4).done).toBe(0);
+  });
+  it("stops at 30 and ignores bad input", () => {
+    let s = initialState(D);
+    for (let i = 0; i < 35; i++) s = readNextPara(s, 1448, 10);
+    expect(paraStats(s, 1448, 10)).toMatchObject({ done: 30, next: null, today: 30 });
+    expect(togglePara(s, 1448, 31, 1)).toBe(s);
+    expect(togglePara(s, 1448, "2", 1)).toBe(s);
+  });
+  it("older saves (Juz N ticked as true) keep day N; junk is cleaned", () => {
+    const raw = { ...initialState(D), khatam: { 1448: [true, false, true, ...Array(27).fill(false)], 1447: [5, "x", 99, ...Array(27).fill(false)] } };
+    const s = sanitize(JSON.parse(JSON.stringify(raw)), D);
+    expect(s.khatam[1448].slice(0, 3)).toEqual([1, false, 3]);
+    expect(s.khatam[1447].slice(0, 3)).toEqual([5, false, false]);
+  });
+  it("the 30-night grid shows paras per day and the total", () => {
+    let s = readNextPara(readNextPara(initialState(D), 1448, 12), 1448, 12);
+    const r = rt2(s, 1448, new Date(2027, 1, 19, 16));
+    expect(r.juz).toBe(2);
+    expect(r.days[11].paras).toBe(2);
+    expect(r.days[11].juz).toBe(true);
+  });
+});

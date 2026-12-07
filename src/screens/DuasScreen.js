@@ -39,7 +39,7 @@ export default function DuasScreen({ navigation }) {
   const [ayahOpen, setAyahOpen] = useState(false);
   const friday = now.getDay() === 5;
   const hijri = toHijri(now, state.hijriOffset);
-  const ramadanSub = hijri.month === 9 ? t("Day {n}: fasts and one juz a day", { n: hijri.day }) : t("Fast tracker, qaza and a 30-day khatam");
+  const ramadanSub = hijri.month === 9 ? t("Day {n}: fasts, taraweeh and paras", { n: hijri.day }) : t("Fast tracker, qaza and a 30-day khatam");
 
   const saved = favDuaItems(state).length;
   const zr = zakatCalc(state.zakat);

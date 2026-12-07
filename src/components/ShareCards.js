@@ -27,7 +27,7 @@ const THEMES = {
 export function shareText(kind, d) {
   if (kind === "streak") return `${t("{n}-day streak", { n: d.streak })} 🔥\n${t("Quran, zikr and duas every day with Barakah.")}`;
   if (kind === "month") return `${t("Namaz in {month}: {p}%", { month: `${t(MONTHS[d.m.month - 1])} ${d.m.year}`, p: d.m.percent })} · ${d.m.full === 1 ? t("1 full day") : t("{n} full days", { n: d.m.full })}\n${t("Tracking my prayers with Barakah.")}`;
-  return `${t("Ramadan {year}", { year: d.r.year })} 🌙 ${t("Fasts")} ${d.r.fasts}/${d.r.total} · ${t("Taraweeh")} ${d.r.taraweeh} · ${t("Juz")} ${d.r.juz}/30\n${t("Tracking my fasts, juz and duas with Barakah.")}`;
+  return `${t("Ramadan {year}", { year: d.r.year })} 🌙 ${t("Fasts")} ${d.r.fasts}/${d.r.total} · ${t("Taraweeh")} ${d.r.taraweeh} · ${t("Para")} ${d.r.juz}/30\n${t("Tracking my fasts, paras and duas with Barakah.")}`;
 }
 
 export function ShareSheet({ visible, onClose, kind, data }) {
@@ -121,7 +121,7 @@ function Month({ d, u }) {
 function Ramadan({ d, u }) {
   const r = d.r;
   const cell = 10.4 * u;
-  const stats = [[t("Fasts"), `${r.fasts}/${r.total}`], [t("Taraweeh"), `${r.taraweeh}`], [t("Juz"), `${r.juz}/30`], [t("Prayers"), `${r.prayed}`]];
+  const stats = [[t("Fasts"), `${r.fasts}/${r.total}`], [t("Taraweeh"), `${r.taraweeh}`], [t("Para"), `${r.juz}/30`], [t("Prayers"), `${r.prayed}`]];
   return (
     <View style={{ alignItems: "center", alignSelf: "stretch" }}>
       <Text style={[st.over, { fontSize: 3.2 * u }]}>{t("Ramadan {year}", { year: r.year })}</Text>

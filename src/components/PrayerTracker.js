@@ -6,7 +6,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-n
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { doneOf, localDate, prayerMonth, setFast, setPrayedOn, toggleJuz, toggleTaraweeh, fullDaysStreak } from "../state/logic";
+import { doneOf, localDate, parasOn, prayerMonth, readNextPara, setFast, setPrayedOn, toggleTaraweeh, undoPara, fullDaysStreak } from "../state/logic";
 import { ramadanTracker } from "../ramadan";
 import { PRAYERS } from "../prayer";
 import { fonts } from "../theme/fonts";
@@ -56,9 +56,7 @@ export function DaySheet({ date, ramadan, onClose }) {
   const extra = [];
   if (ramadan) {
     const tar = !!(state.taraweeh[ramadan.year] || [])[ramadan.day - 1];
-    const juz = !!(state.khatam[ramadan.year] || [])[ramadan.day - 1];
     extra.push({ key: "taraweeh", label: t("Taraweeh"), arabic: "تَرَاوِيح", on: tar, toggle: () => update((s) => toggleTaraweeh(s, ramadan.year, ramadan.day)) });
-    extra.push({ key: "juz", label: t("Read Juz {n}", { n: ramadan.day }), arabic: "جُزْء", on: juz, toggle: () => update((s) => toggleJuz(s, ramadan.year, ramadan.day)) });
   }
   const tick = (r) => (
     <PressableScale key={r.key} onPress={r.toggle} accessibilityRole="checkbox" accessibilityState={{ checked: r.on }} accessibilityLabel={r.label}
@@ -95,6 +93,14 @@ export function DaySheet({ date, ramadan, onClose }) {
             <Text style={sheet.note}>{t("Missed and excused fasts are added to the fasts to make up.")}</Text>
             <Text style={sheet.section}>{t("Night and Quran")}</Text>
             {extra.map(tick)}
+            <View style={[sheet.row, { justifyContent: "space-between" }]}>
+              <Text style={[sheet.label, { flex: 0 }]}>{t("Paras read")}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <PressableScale onPress={() => update((s) => undoPara(s, ramadan.year, ramadan.day))} accessibilityLabel={t("One para less")} style={sheet.step}><Text style={sheet.stepT}>−</Text></PressableScale>
+                <Text style={sheet.stepV}>{parasOn(state, ramadan.year, ramadan.day)}</Text>
+                <PressableScale onPress={() => update((s) => readNextPara(s, ramadan.year, ramadan.day))} accessibilityLabel={t("One para more")} style={sheet.step}><Text style={sheet.stepT}>+</Text></PressableScale>
+              </View>
+            </View>
           </>
         ) : null}
       </View>
@@ -196,7 +202,7 @@ export function RamadanTracker({ year, width }) {
     [t("Prayers"), `${r.prayed}/${r.possible || 0}`],
     [t("Fasts"), `${r.fasts}/${r.total}`],
     [t("Taraweeh"), `${r.taraweeh}/${r.total}`],
-    [t("Juz"), `${r.juz}/30`],
+    [t("Para"), `${r.juz}/30`],
   ];
   return (
     <View style={s.rCard}>
@@ -236,7 +242,7 @@ export function RamadanTracker({ year, width }) {
         <Text style={s.legendText}>{t("Ring: five prayers")}</Text>
         <View style={s.legendItem}><Moon on /><Text style={s.legendText}>{t("Fasted")}</Text></View>
         <View style={s.legendItem}><View style={[s.dot, s.dotOn]} /><Text style={s.legendText}>{t("Taraweeh")}</Text></View>
-        <View style={s.legendItem}><View style={[s.dia, s.dotOn]} /><Text style={s.legendText}>{t("Juz")}</Text></View>
+        <View style={s.legendItem}><View style={[s.dia, s.dotOn]} /><Text style={s.legendText}>{t("Para")}</Text></View>
       </View>
       <DaySheet date={open ? open.date : null} ramadan={open ? { year, day: open.day } : null} onClose={() => setOpen(null)} />
       <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="ramadan" data={{ r, hijri: toHijri(now, state.hijriOffset) }} />
@@ -296,6 +302,9 @@ const sheet = StyleSheet.create({
   box: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
   boxOn: { backgroundColor: "#F7F3E8", borderColor: "#F7F3E8" },
   label: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: "#F7F3E8" },
+  step: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
+  stepT: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
+  stepV: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8", minWidth: 20, textAlign: "center" },
   section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.soft, marginTop: 6 },
   fastRow: { flexDirection: "row", gap: 8 },
   fastOpt: { flex: 1, height: 50, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },

@@ -9,7 +9,6 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { fmtTime, fmtLeft } from "../prayer";
-import { JUZ } from "../data/quran";
 import { RAMADAN_DUAS } from "../ramadan";
 import { shareCard } from "../share";
 import PressableScale from "./PressableScale";
@@ -99,7 +98,6 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
   const ref = useRef(null);
   const [dua, setDua] = useState(false);
   const c = r.clock;
-  const juz = JUZ[r.day - 1];
   const compact = h < 180;
   const qadr = r.qadrNight;
 
@@ -112,7 +110,7 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
     sub = c.stage === "night" ? `${t("Sehri ends")} ${fmtTime(c.sehri)}` : `${t("Sehri")} ${fmtTime(c.sehri)} · ${t("Iftar")} ${fmtTime(c.iftar)}`;
   }
   const share = () =>
-    shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.juzRead ? ` ${t("Read Juz {n} today.", { n: r.day })}` : ""}\n\n${t("Tracking my fasts, juz and duas with Barakah.")}`);
+    shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.paras ? ` ${t("{n}/30 paras read.", { n: r.paras })}` : ""}\n\n${t("Tracking my fasts, paras and duas with Barakah.")}`);
 
   return (
     <>
@@ -136,7 +134,7 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
           </View>
           <View style={styles.pills}>
             <Pill h={compact ? 30 : 34} on={r.fasting} label={t("Fasting today")} onPress={onFast} a11y={t("I'm fasting today")} />
-            <Pill h={compact ? 30 : 34} on={r.juzRead} label={r.juzRead ? t("Juz {n} read", { n: r.day }) : t("Read Juz {n}", { n: r.day })} onPress={onJuz} a11y={`${t("Juz {n}", { n: r.day })}${juz ? `, ${juz.name}` : ""}: ${t("read today")}`} />
+            <Pill h={compact ? 30 : 34} on={r.parasToday > 0} label={t("Quran · {n}/30 paras", { n: r.paras })} onPress={onJuz} a11y={`${t("Quran in Ramadan")}: ${t("Quran · {n}/30 paras", { n: r.paras })}`} />
           </View>
           <Reading reading={reading} h={compact ? 42 : 48} />
         </View>

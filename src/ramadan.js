@@ -92,7 +92,9 @@ export function ramadanHome(state, now = new Date()) {
     qadrNight,
     oddNight: qadrNight && nightNo % 2 === 1,
     fasting: fasts[p.day - 1] === "f",
-    juzRead: !!juz[p.day - 1],
+    juzRead: !!juz[p.day - 1], // older name, kept: is para N ticked
+    paras: juz.filter(Boolean).length, // paras read so far (of 30)
+    parasToday: juz.filter((v) => v === p.day).length,
     fasted: fasts.filter((f) => f === "f").length,
     clock,
   };
@@ -164,7 +166,8 @@ export function ramadanTracker(state, year, now = new Date()) {
       ? state.prayed.done.reduce((m, v, i) => (v ? m | (1 << i) : m), 0)
       : state.prayLog[date] || 0;
     const count = [0, 1, 2, 3, 4].filter((i) => mask & (1 << i)).length;
-    return { day, date, mask, count, future, isToday: date === today, fast: fasts[day - 1] || "", taraweeh: !!tar[day - 1], juz: !!juz[day - 1] };
+    const paras = juz.filter((v) => v === day).length;
+    return { day, date, mask, count, future, isToday: date === today, fast: fasts[day - 1] || "", taraweeh: !!tar[day - 1], juz: paras > 0, paras };
   });
   const past = days.filter((d) => !d.future);
   return {
@@ -174,7 +177,7 @@ export function ramadanTracker(state, year, now = new Date()) {
     possible: past.length * 5,
     fasts: days.filter((d) => d.fast === "f").length,
     taraweeh: days.filter((d) => d.taraweeh).length,
-    juz: days.filter((d) => d.juz).length,
+    juz: juz.filter(Boolean).length, // paras read, whatever the day
     total: days.length,
   };
 }
