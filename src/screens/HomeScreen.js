@@ -45,6 +45,13 @@ export default function HomeScreen({ navigation }) {
     R.phase === "ramadan" ? `Ramadan Mubarak · ${dateLine}`
     : R.phase === "eid" ? `Eid Mubarak · ${dateLine}`
     : `${now.getDay() === 5 ? "Jumu'ah Mubarak" : "Assalamu alaikum"} · ${dateLine}`;
+  const reading = {
+    onPress: () => open(last.surah),
+    over: startAgain ? "Finished · MashaAllah" : "Continue reading",
+    title: startAgain ? `${lastSurah.name} · Read again` : `${lastSurah.name} · Page ${last.page + 1} of ${lastSurah.pages.length}`,
+    pct,
+    a11y: startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`,
+  };
   const fastsDone = R.phase === "eid" ? (state.fasts[R.year] || []).filter((x) => x === "f").length : 0;
 
   const themeLabel = state.theme === "auto" ? (night ? "Auto · night" : "Auto · day") : night ? "Night" : "Day";
@@ -90,13 +97,14 @@ export default function HomeScreen({ navigation }) {
                 h={L.cardH}
                 w={w}
                 f={f}
+                reading={reading}
                 onOpen={() => navigation.navigate("Ramadan")}
                 onCity={() => navigation.navigate("Prayer")}
                 onFast={() => update((s) => setFast(s, R.year, R.day, R.fasting ? "" : "f"))}
                 onJuz={() => update((s) => toggleJuz(s, R.year, R.day))}
               />
             ) : R.phase === "eid" ? (
-              <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} onOpen={() => navigation.navigate("Ramadan")} />
+              <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
             ) : (
             <PressableScale
               onPress={() => open(last.surah)}
@@ -148,14 +156,16 @@ export default function HomeScreen({ navigation }) {
 }
 
 function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
+  // Short tiles (Ramadan on small phones) keep just the title and line.
+  const short = h < 100;
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }]}>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, short && { justifyContent: "flex-end" }]}>
         <View style={[styles.tileArt, { transform: [{ scale: f }] }]} pointerEvents="none">{art}</View>
-        {top}
+        {short ? null : top}
         <View>
           <Text style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{title}</Text>
-          <Text style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 ? 1 : 2}>{sub}</Text>
+          <Text style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2}>{sub}</Text>
         </View>
       </PressableScale>
     </Animated.View>
