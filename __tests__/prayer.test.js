@@ -90,6 +90,45 @@ describe("home screen widget", () => {
     expect(widgetProps(s).title).toBe("Assalamu alaikum");
     const p = widgetProps({ ...s, prayer: { ...s.prayer, lat: 19.08, lon: 72.88 } }, new Date(2026, 11, 6, 9));
     expect(p.over).toBe("NEXT PRAYER");
-    expect(p.title).toMatch(/^Dhuhr /);
+    expect(p.title).toBe("Dhuhr");
+    expect(p.on).toBe(1);
+    expect(p.time).toMatch(/^\d{1,2}:\d{2}$/);
+    expect(p.ampm).toBe("PM");
+    expect([p.n0, p.n1, p.n2, p.n3, p.n4]).toEqual(["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]);
+  });
+  it("after Isha the next is tomorrow's Fajr, with no highlight in today's row", () => {
+    const s = initialState("2026-12-06");
+    const p = widgetProps({ ...s, prayer: { ...s.prayer, lat: 19.08, lon: 72.88 } }, new Date(2026, 11, 6, 23));
+    expect(p.title).toBe("Fajr");
+    expect(p.on).toBe(-1);
+  });
+  it("only plain strings and numbers, so the widget can read them", () => {
+    const s = initialState("2026-12-06");
+    for (const st of [s, { ...s, prayer: { ...s.prayer, lat: 19.08, lon: 72.88 } }]) {
+      for (const v of Object.values(widgetProps(st, new Date(2026, 11, 6, 9)))) expect(["string", "number"]).toContain(typeof v);
+    }
+  });
+});
+
+import { widgetTimeline } from "../src/widgetProps";
+describe("widget timeline (iOS)", () => {
+  const s = initialState("2026-12-06");
+  const m = { ...s, prayer: { ...s.prayer, lat: 19.08, lon: 72.88 } };
+  it("moves on just after each prayer and at midnight, in order", () => {
+    const from = new Date(2026, 11, 6, 9);
+    const tl = widgetTimeline(m, from);
+    expect(tl[0].date).toEqual(from);
+    for (let i = 1; i < tl.length; i++) expect(tl[i].date > tl[i - 1].date).toBe(true);
+    // Dhuhr, Asr, Maghrib, Isha today, five tomorrow, two midnights, plus now
+    expect(tl.length).toBe(12);
+    const afterDhuhr = tl[1];
+    expect(afterDhuhr.props.title).toBe("Asr");
+    const midnight = tl.find((e) => e.date.getHours() === 0);
+    expect(midnight.date.getDate()).toBe(7);
+  });
+  it("without a city it still turns over at midnight", () => {
+    const tl = widgetTimeline(s, new Date(2026, 11, 6, 9));
+    expect(tl.length).toBe(3);
+    expect(tl[1].props.has).toBe(0);
   });
 });

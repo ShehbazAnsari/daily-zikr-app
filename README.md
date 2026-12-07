@@ -74,7 +74,7 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 - **Quran**: the selected surahs with their own page trackers, plus the index of all 114 surahs and 30 juz (the full Quran pages are being added). Reading time and approximate hasanat for today.
 - **Mothers**: due-date week tracker, daily practices, labour duas, letters to baby, baby names, hospital bag, after-birth Sunnah.
 - **Duas extras**: ayah of the day (shared as an image), Parents & family duas, Jumu'ah card and Friday Surah Al-Kahf reminder, Ramadan (fast tracker, qaza, 30-day khatam), text size for duas.
-- **Widget**: home screen widget (next prayer, tasbeeh today, streak) in real app builds (not Expo Go).
+- **Widget** (real app builds only, not Expo Go): iPhone small (next prayer), medium (next prayer beside today's five times, the next one in gold) and lock screen; it moves to the next prayer by itself from a timeline (`widgetTimeline`). Android: today's five times, place and streak in a double gold frame; refreshed whenever the app is used.
 - **Backup**: Settings → Share a backup / Restore (all data stays on the phone otherwise).
 - **Prayer**: notifications at each prayer time (a week ahead), five-prayer tracker, Hijri date with ±2-day adjustment.
 - **Languages:** English, हिन्दी (Hindi) and اردو (Urdu), chosen at the top of Settings. Every screen, notification and meaning is translated; Arabic text and the Quran stay Arabic. Strings live in `src/i18n/keys.js` (English, fixed order) with `hi/` and `ur/` in the same order; tests check every `t("…")` in the code has a translation and that `{values}` match. New strings go at the end of all three.
@@ -82,6 +82,12 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 - **Zakat calculator** (Duas → Zakat, and from the Ramadan screen): today's gold/silver price per gram or tola, nisab by silver (612.36 g) or gold (87.48 g), cash and bank, gold by karat, silver, business stock, investments, money owed, minus debts due now; 2.5% shown live with a sticky total. Who receives zakat (9:60). Saved on the phone only.
 - **Ramadan mode** (switches itself on by the Hijri date): 14 days before, a "Ramadan in N days" pill on Home; in Ramadan, a Ramadan card replaces Continue reading with the iftar/sehri countdown, one-tap "I'm fasting today" and "Read Juz N", the iftar dua (the Qadr dua in the last ten nights) and a share button; 1–3 Shawwal show Eid Mubarak with the takbeer. Notifications 30 min before sehri ends and at iftar with the dua (switch in Settings). For design previews only: `EXPO_PUBLIC_PREVIEW_DATE=2027-02-19T16:20+05:30 npx expo start` runs the app at that moment.
 - **Duas**: morning and evening adhkar, before-sleep duas, the 99 Names of Allah, duas for kids, prayer times for anywhere in the world (worked out on the phone with the `adhan` library: method and Asr chosen per country, high-latitude rule for the far north and south; location optional, or pick from ~95 cities).
+
+- **My duas**: tap the star on any dua to save it; a My duas row appears on the Duas tab (`favDuas`).
+- **Qaza namaz** (Duas → Prayer times, under the tracker): add missed years/months/days once, then tap a prayer each time one qaza is prayed; Witr included; adjust each prayer (`qazaSalah`).
+- **Jumu'ah**: on Fridays a gold pill on Home opens the Friday adhkar; reminders at 9 AM (Kahf, salawat) and an hour before Maghrib (the hour of acceptance); the salawat card opens the Tasbeeh counter on salawat.
+- **Tasbeeh sound and vibration**: button beside the mode switch; vibration off/light/strong, sound off/wooden bead/soft tick, chime at a finished round; follows the silent switch (`feel`, `src/feel.js`, sounds in `assets/sounds`).
+- **Share cards**: streak (tap the streak pill on Home), namaz month (share button on the tracker) and Ramadan (share button on the 30-night tracker) as 1080 px pictures.
 
 ## Security notes
 
