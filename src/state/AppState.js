@@ -5,6 +5,7 @@ import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
 import { clockNow, setClock } from "../clock";
 import { setLang } from "../i18n";
 import { motherPalettes, palettes, tasbeehPalettes, duasPalettes, quranPalettes } from "../theme/colors";
+import { syncWidget } from "../widgetSync";
 
 const KEY = "dailyzikr:state:v1";
 const Ctx = createContext(null);
@@ -52,6 +53,7 @@ export function AppStateProvider({ children }) {
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
+      syncWidget(state);
     }, 400);
     return () => clearTimeout(saveTimer.current);
   }, [state, loaded]);
@@ -65,7 +67,10 @@ export function AppStateProvider({ children }) {
     const id = setInterval(tick, 60_000);
     const sub = RNAppState.addEventListener("change", (st) => {
       if (st === "active") tick();
-      if (st === "background" && loadedRef.current && canSave.current) AsyncStorage.setItem(KEY, JSON.stringify(stateRef.current)).catch(() => {});
+      if (st === "background" && loadedRef.current && canSave.current) {
+        AsyncStorage.setItem(KEY, JSON.stringify(stateRef.current)).catch(() => {});
+        syncWidget(stateRef.current);
+      }
     });
     return () => {
       clearInterval(id);

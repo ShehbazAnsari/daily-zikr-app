@@ -120,17 +120,19 @@
             {
               "name": "TodayWidget",
               "displayName": "Barakah today",
-              "description": "Next prayer, today's tasbeeh and your streak",
+              "description": "Next prayer, today's five prayer times and your streak",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
-                  "systemMedium"
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
                 ]
               },
               "android": {
-                "minWidth": 160,
+                "minWidth": 250,
                 "minHeight": 110,
-                "targetCellWidth": 2,
+                "targetCellWidth": 4,
                 "targetCellHeight": 2,
                 "resizeMode": "horizontal|vertical"
               }

@@ -1169,4 +1169,5 @@ export default [
   /* 1164 */ "days streak",
   /* 1165 */ "Quran, zikr and duas every day",
   /* 1166 */ "Namaz · {n} days of all five",
+  /* 1167 */ "Set your city in Barakah to see prayer times here.",
 ];
