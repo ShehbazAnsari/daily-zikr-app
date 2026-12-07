@@ -16,6 +16,7 @@ import NamesScreen from "../src/screens/NamesScreen";
 import PrayerScreen from "../src/screens/PrayerScreen";
 import MotherToolScreen from "../src/screens/MotherToolScreen";
 import RamadanScreen from "../src/screens/RamadanScreen";
+import ZakatScreen from "../src/screens/ZakatScreen";
 import withSwipeBack from "../src/components/SwipeBack";
 
 // Every inner page goes back with a left-to-right swipe (the reader keeps
@@ -26,6 +27,7 @@ const Names = withSwipeBack(NamesScreen);
 const Prayer = withSwipeBack(PrayerScreen);
 const MotherTool = withSwipeBack(MotherToolScreen);
 const Ramadan = withSwipeBack(RamadanScreen);
+const Zakat = withSwipeBack(ZakatScreen);
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -69,6 +71,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Prayer" component={Prayer} />
         <Stack.Screen name="MotherTool" component={MotherTool} />
         <Stack.Screen name="Ramadan" component={Ramadan} />
+        <Stack.Screen name="Zakat" component={Zakat} />
       </Stack.Navigator>
     </NavigationContainer>
   );

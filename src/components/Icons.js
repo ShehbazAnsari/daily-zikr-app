@@ -160,3 +160,12 @@ export const ShareIcon = ({ size = 18, color }) => (
     <Path d="M5 12v6.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V12" />
   </Svg>
 );
+export const CoinsIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M3 7c0-1.7 2.7-3 6-3s6 1.3 6 3-2.7 3-6 3-6-1.3-6-3z" />
+    <Path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7" />
+    <Path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4c0-1.7-2.7-3-6-3" />
+    <Path d="M9 17c0 1.7 2.7 3 6 3" />
+    <Path d="M15 13.5c3.3 0 6-1.3 6-3" />
+  </Svg>
+);
