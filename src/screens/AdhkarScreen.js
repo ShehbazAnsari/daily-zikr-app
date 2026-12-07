@@ -15,6 +15,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { CheckIcon } from "../components/Icons";
 import { t } from "../i18n";
+import Lux, { shade } from "../components/Lux";
 
 const SETS = [...Object.keys(ADHKAR), "favs"];
 const FAVS_INFO = { title: "My duas", sub: "The duas you saved", arabic: "أَدْعِيَتِي" };
@@ -118,7 +119,8 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, ts = 1 }
   };
   return (
     <Animated.View entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(320)}>
-      <View style={[styles.card, { backgroundColor: colors.card, borderColor: done ? gold.base : colors.cardBorder }, done && styles.cardDone]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: done ? gold.base : night ? colors.cardBorder : "#E6D3A3" }, done && styles.cardDone]}>
+        <Lux from={night ? shade(colors.card, 0.05) : "#FFFFFF"} to={night ? shade(colors.card, -0.18) : done ? "#FBF3DF" : "#F7F0F9"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
         <View style={styles.cardTop}>
           <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
           <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
@@ -180,7 +182,7 @@ const styles = StyleSheet.create({
   track: { height: 7, borderRadius: 4, overflow: "hidden" },
   fill: { height: 7, borderRadius: 4, backgroundColor: gold.base },
   tip: { fontFamily: fonts.body, fontSize: 12 },
-  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 8 },
+  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 8, overflow: "hidden" },
   cardDone: { borderWidth: 1.5 },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 20, flex: 1 },

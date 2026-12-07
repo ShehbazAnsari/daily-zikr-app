@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
+import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
 import { fullDaysStreak, resumePage, setFast, toggleJuz, visibleStreak } from "../state/logic";
@@ -198,16 +199,6 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
       </PressableScale>
     </Animated.View>
   );
-}
-
-// Mix a colour toward white (amt > 0) or black (amt < 0).
-export function shade(hex, amt) {
-  const n = parseInt(hex.slice(1), 16);
-  const to = amt > 0 ? 255 : 0;
-  const a = Math.abs(amt);
-  const ch = (v) => Math.round(v + (to - v) * a);
-  const r = ch(n >> 16), g = ch((n >> 8) & 255), b = ch(n & 255);
-  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
 }
 
 // A fine gold line ending in a small eight-point star, either side of the title.

@@ -18,6 +18,7 @@ import { TOOLS } from "./MotherToolScreen";
 import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
 import { setDue } from "../state/logic";
 import { t } from "../i18n";
+import Lux, { mix, shade } from "../components/Lux";
 
 const MAX_W = 560;
 
@@ -87,7 +88,8 @@ export default function MothersScreen({ navigation }) {
             {Object.entries(TOOLS).map(([k, tk], i) => (
               <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
                 <PressableScale onPress={() => navigation.navigate("MotherTool", { tool: k })} accessibilityLabel={`${t(tk.title)}. ${t(tk.sub)}`}
-                  style={[styles.tool, { backgroundColor: m.card, borderColor: m.border }]}>
+                  style={[styles.tool, { backgroundColor: m.card, borderColor: motherNight ? m.border : "#EBCFC9" }]}>
+                  <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEA"} frame={motherNight ? "rgba(217,154,164,0.22)" : "rgba(183,110,121,0.25)"} radius={20} />
                   <Text style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{tk.arabic}</Text>
                   <View>
                     <Text style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t(tk.title)}</Text>
@@ -110,6 +112,7 @@ export default function MothersScreen({ navigation }) {
                   accessibilityLabel={`${t(s.name)}. ${t(s.note)}. ${t("{n} pages", { n: s.pages.length })}`}
                   style={[styles.card, { backgroundColor: m.card, borderColor: sc.accent + (motherNight ? "88" : "55") }]}
                 >
+                  <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : mix("#FFFFFF", sc.tint, 0.55)} frame={sc.accent + "33"} radius={20} />
                   <View style={[styles.badge, { backgroundColor: sc.tint, borderColor: sc.accent }]}>
                     <Text style={[styles.badgeText, { color: sc.accent }]}>{i + 1}</Text>
                   </View>
@@ -214,14 +217,14 @@ const styles = StyleSheet.create({
   pregFill: { height: "100%", borderRadius: 4 },
   tools: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   toolWrap: { width: "48.4%" },
-  tool: { height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
+  tool: { overflow: "hidden", height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
   toolAr: { fontFamily: fonts.quran, fontSize: 16, lineHeight: 32, textAlign: "right" },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },
   dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 40, textAlign: "center", writingDirection: "rtl", marginTop: 2 },
   duaMeaning: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, textAlign: "center" },
-  card: { minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  card: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12 },
   badge: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   badgeText: { fontFamily: fonts.display, fontSize: 20 },
   name: { fontFamily: fonts.display, fontSize: 19 },

@@ -1193,4 +1193,5 @@ export default [
   /* 1188 */ "City set for sehri and iftar",
   /* 1189 */ "Sehri and iftar times and reminders need it.",
   /* 1190 */ "Plan to read one juz a day: tick each one in 30 days.",
+  /* 1191 */ "Tracker",
 ];

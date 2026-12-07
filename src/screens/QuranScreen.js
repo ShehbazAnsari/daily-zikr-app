@@ -15,6 +15,7 @@ import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { READ_GOALS, readingWeek, setReadGoal } from "../state/logic";
 import { getLang, t } from "../i18n";
+import Lux, { mix, shade } from "../components/Lux";
 
 const MAX_W = 560;
 
@@ -56,6 +57,7 @@ export default function QuranScreen({ navigation }) {
           accessibilityLabel={`${t(s.name)}. ${meta}`}
           style={[styles.row, { backgroundColor: colors.card, borderColor: sc.accent + (night ? "88" : "66") }]}
         >
+          <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : mix(colors.card, sc.tint, 0.6)} frame={sc.accent + "33"} radius={20} />
           <View style={[styles.badge, { backgroundColor: sc.tint, borderColor: sc.accent }]}>
             <Text style={[styles.badgeText, { color: sc.accent }]}>{s.number}</Text>
           </View>
@@ -270,7 +272,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 34, color: "#F7F3E8" },
   titleAr: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base },
   group: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
-  row: { minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 14 },
+  row: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 14 },
   badge: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   badgeText: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 30 },
   name: { fontFamily: fonts.display, fontSize: 19 },
