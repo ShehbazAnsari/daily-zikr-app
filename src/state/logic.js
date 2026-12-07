@@ -1,11 +1,13 @@
 // Pure state logic: no React, no storage. Easy to test.
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
+import { clockNow } from "../clock";
 import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
 
 export const STATE_VERSION = 1;
 
-export const localDate = (d = new Date()) => {
+// Today by the app clock (the real time, except in design previews).
+export const localDate = (d = clockNow()) => {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
@@ -30,7 +32,9 @@ export const initialState = (today = localDate()) => ({
   readGoal: 10, // minutes of Quran a day
   readLog: {}, // date -> seconds read that day (last 14 days)
   prayed: { date: today, done: [false, false, false, false, false] },
-  prayStreak: { count: 0, lastDate: null },
+  prayStreak: { count: 0, lastDate: null }, // kept from before prayLog, see visiblePrayStreak
+  prayLog: {}, // "YYYY-MM-DD" -> prayers prayed that day, one bit each (Fajr = 1 … Isha = 16)
+  taraweeh: {}, // Hijri year -> 30 booleans
   hijriOffset: 0,
   textScale: 1, // reading text size: 1, 1.15 or 1.3
   fasts: {}, // Hijri year -> 30 marks: "" | "f" (fasted) | "m" (missed) | "e" (excused)
@@ -143,6 +147,8 @@ export function sanitize(raw, today = localDate()) {
       : base.prayed;
   const ps = raw.prayStreak || {};
   out.prayStreak = { count: int(ps.count, 0, 100_000, 0), lastDate: isDate(ps.lastDate) ? ps.lastDate : null };
+  out.prayLog = cleanPrayLog(raw.prayLog, today);
+  if (out.prayed.date === today && out.prayed.done.some(Boolean)) out.prayLog[today] = maskOf(out.prayed.done);
   out.hijriOffset = int(raw.hijriOffset, -2, 2, 0);
   out.textScale = TEXT_SCALES.includes(raw.textScale) ? raw.textScale : 1;
   const years = (obj, ok) => {
@@ -156,6 +162,7 @@ export function sanitize(raw, today = localDate()) {
   };
   out.fasts = years(raw.fasts, (v) => (["f", "m", "e"].includes(v) ? v : ""));
   out.khatam = years(raw.khatam, (v) => v === true);
+  out.taraweeh = years(raw.taraweeh, (v) => v === true);
   const qz = raw.qaza || {};
   out.qaza = { owed: int(qz.owed, 0, 10_000, 0), done: int(qz.done, 0, 10_000, 0) };
   out.mothers = cleanMothers(raw.mothers, today);
@@ -384,7 +391,7 @@ export function setPrayed(state, index, value, today = localDate()) {
   if (!Number.isInteger(index) || index < 0 || index > 4) return state;
   let s = rollDay(state, today);
   const done = s.prayed.done.map((v, i) => (i === index ? value === true : v));
-  s = { ...s, prayed: { date: today, done } };
+  s = { ...s, prayed: { date: today, done }, prayLog: writeLog(s.prayLog, today, maskOf(done)) };
   const all = done.every(Boolean);
   const ps = s.prayStreak;
   if (all && ps.lastDate !== today) {
@@ -397,7 +404,90 @@ export function setPrayed(state, index, value, today = localDate()) {
 
 export function visiblePrayStreak(state, today = localDate()) {
   const { lastDate, count } = state.prayStreak;
-  return lastDate === today || lastDate === dayBefore(today) ? count : 0;
+  const legacy = lastDate === today || lastDate === dayBefore(today) ? count : 0;
+  return Math.max(legacy, fullDaysStreak(state, today));
+}
+
+// ---- Namaz tracker: one month at a glance -------------------------------
+// Each day's five prayers are kept as bits so a year fits in a few KB.
+export const PRAY_LOG_DAYS = 400;
+export const maskOf = (done) => done.reduce((m, v, i) => (v ? m | (1 << i) : m), 0);
+export const doneOf = (mask) => [0, 1, 2, 3, 4].map((i) => (mask & (1 << i)) !== 0);
+export const countOf = (mask) => doneOf(mask).filter(Boolean).length;
+
+function writeLog(log, date, mask) {
+  const next = { ...log };
+  if (mask) next[date] = mask;
+  else delete next[date];
+  const keys = Object.keys(next).sort();
+  for (const k of keys.slice(0, Math.max(0, keys.length - PRAY_LOG_DAYS))) delete next[k];
+  return next;
+}
+
+export function cleanPrayLog(raw, today = localDate()) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  const keys = Object.keys(raw).filter((k) => isDate(k) && k <= today && Number.isInteger(raw[k]) && raw[k] > 0 && raw[k] <= 31).sort();
+  for (const k of keys.slice(-PRAY_LOG_DAYS)) out[k] = raw[k];
+  return out;
+}
+
+// Prayers marked on a day (today reads the live list).
+export const prayedMask = (state, date, today = localDate()) =>
+  date === today && state.prayed.date === today ? maskOf(state.prayed.done) : state.prayLog[date] || 0;
+
+// Mark a prayer on today or any earlier day (to fill in a day you missed
+// ticking). Future days cannot be marked.
+export function setPrayedOn(state, date, index, value, today = localDate()) {
+  if (!isDate(date) || date > today || !Number.isInteger(index) || index < 0 || index > 4) return state;
+  if (date === today) return setPrayed(state, index, value, today);
+  const mask = prayedMask(state, date, today);
+  const next = value === true ? mask | (1 << index) : mask & ~(1 << index);
+  return { ...state, prayLog: writeLog(state.prayLog, date, next) };
+}
+
+// Days in a row with all five, ending today (or yesterday, so the streak
+// does not look broken before today's prayers are done).
+export function fullDaysStreak(state, today = localDate()) {
+  let d = prayedMask(state, today, today) === 31 ? today : dayBefore(today);
+  let n = 0;
+  while (prayedMask(state, d, today) === 31 && n < PRAY_LOG_DAYS) {
+    n += 1;
+    d = dayBefore(d);
+  }
+  return n;
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
+// One calendar month: every day with its prayers, and the month's totals.
+export function prayerMonth(state, year, month, today = localDate()) {
+  const days = [];
+  const count = new Date(year, month, 0).getDate(); // month is 1–12
+  let prayed = 0;
+  let possible = 0;
+  let full = 0;
+  for (let d = 1; d <= count; d++) {
+    const date = `${year}-${pad2(month)}-${pad2(d)}`;
+    const future = date > today;
+    const mask = future ? 0 : prayedMask(state, date, today);
+    const n = countOf(mask);
+    if (!future) {
+      prayed += n;
+      possible += 5;
+      if (n === 5) full += 1;
+    }
+    days.push({ date, day: d, mask, count: n, future, isToday: date === today });
+  }
+  const lead = new Date(year, month - 1, 1).getDay(); // empty cells before day 1 (Sunday first)
+  return { year, month, days, lead, prayed, possible, full, percent: possible ? Math.round((prayed / possible) * 100) : 0 };
+}
+
+// Taraweeh, one tick a night in Ramadan.
+export function toggleTaraweeh(state, year, day) {
+  if (!Number.isInteger(day) || day < 1 || day > 30) return state;
+  const arr = state.taraweeh[year] ? [...state.taraweeh[year]] : Array.from({ length: 30 }, () => false);
+  arr[day - 1] = !arr[day - 1];
+  return { ...state, taraweeh: { ...state.taraweeh, [year]: arr } };
 }
 
 // One tap on the counter. Returns the new state and what happened, so the
