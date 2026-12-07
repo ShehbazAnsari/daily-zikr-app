@@ -16,7 +16,8 @@ import { dailyItem } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
 import { toHijri } from "../hijri";
-import { ramadanPhase } from "../ramadan";
+import { ramadanPhase, untilRamadan } from "../ramadan";
+import Popup from "../components/Popup";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
@@ -65,6 +66,16 @@ export default function DuasScreen({ navigation }) {
   // From 14 days before Ramadan until the end of Eid, Ramadan and Zakat come
   // first; the rest of the year they wait at the end.
   const season = ramadanPhase(now, state.hijriOffset).phase !== "none";
+  // Outside the season (more than 14 days before Ramadan until after Eid) the
+  // Ramadan tile rests: a tap only says how long until Ramadan.
+  const [soon, setSoon] = useState(false);
+  const until = season ? null : untilRamadan(now, state.hijriOffset);
+  const ram = sections.find((x) => x.key === "ramadan");
+  if (!season && until) {
+    ram.rest = true;
+    ram.sub = until.days === 1 ? t("Ramadan in 1 day") : t("Ramadan in {n} days", { n: until.days });
+    ram.go = () => setSoon(true);
+  }
   const tiles = season
     ? [...sections.filter((x) => x.key === "ramadan" || x.key === "zakat"), ...sections.filter((x) => x.key !== "ramadan" && x.key !== "zakat")]
     : sections;
@@ -157,14 +168,14 @@ export default function DuasScreen({ navigation }) {
             {tiles.map((s, i) => {
               const Icon = s.icon;
               return (
-                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
+                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide, s.rest && { opacity: 0.6 }]}>
                   <PressableScale onPress={s.go} accessibilityLabel={`${t(s.title)}. ${t(s.sub)}`} style={[styles.card, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
                     <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : mix(colors.card, colors.iconBg, 0.9)} frame={night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.32)"} radius={22} />
                     <View style={styles.cardTop}>
                       <View style={[styles.iconWrap, { backgroundColor: colors.hero }]}>
                         <Icon color={gold.bright} size={22} />
                       </View>
-                      <ChevronIcon color={colors.goldText} size={16} />
+                      {s.rest ? <View style={[styles.soonBadge, { borderColor: colors.goldText }]}><Text style={[styles.soonText, { color: colors.goldText }]}>{t("Soon")}</Text></View> : <ChevronIcon color={colors.goldText} size={16} />}
                     </View>
                     <View>
                       <Text style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(s.title)}</Text>
@@ -203,6 +214,13 @@ export default function DuasScreen({ navigation }) {
           
         </View>
       </Sheet>
+      {until ? (
+        <Popup visible={soon} onClose={() => setSoon(false)} arabic="رَمَضَان" over={t("Ramadan {year}", { year: until.year })}
+          big={until.days} bigSub={until.days === 1 ? t("day to go") : t("days to go")}
+          body={t("The Ramadan tracker opens 14 days before, so you can get ready. Until then, make up any missed fasts.")}
+          button={t("InshaAllah")}
+          link={t("Fasts to make up (qaza)")} onLink={() => { setSoon(false); navigation.navigate("Ramadan", { tab: "qaza" }); }} />
+      ) : null}
     </View>
   );
 }
@@ -238,6 +256,8 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.display, fontSize: 15, color: "rgba(247,243,232,0.6)" },
   shareBtn: { height: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   shareText: { fontFamily: fonts.bodySemi, fontSize: 14 },
+  soonBadge: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  soonText: { fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.5 },
   favRow: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   favIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },
   favTitle: { fontFamily: fonts.display, fontSize: 20 },

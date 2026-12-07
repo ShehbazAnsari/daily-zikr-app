@@ -2,7 +2,7 @@
 // 30-night view with prayers, fasts, taraweeh and juz. Tap any day (today or
 // earlier) to fill it in.
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -45,27 +45,16 @@ function BigRing({ size, pct, track }) {
 // Fill in one day: the five prayers, and in Ramadan the fast and taraweeh.
 export function DaySheet({ date, ramadan, onClose }) {
   const { state, update, now } = useApp();
-  const { height } = useWindowDimensions();
   const today = localDate(now);
   if (!date) return <Sheet tone="duas" visible={false} onClose={onClose} title="" />;
   const mask = date === today && state.prayed.date === today ? state.prayed.done.reduce((m, v, i) => (v ? m | (1 << i) : m), 0) : state.prayLog[date] || 0;
   const done = doneOf(mask);
   const n = done.filter(Boolean).length;
-  const rows = FIVE.map((p, i) => ({ key: p.key, label: t(p.label), arabic: p.arabic, on: done[i], toggle: () => update((s) => setPrayedOn(s, date, i, !done[i], today)) }));
   const fast = ramadan ? (state.fasts[ramadan.year] || [])[ramadan.day - 1] || "" : "";
-  const extra = [];
-  if (ramadan) {
-    const tar = !!(state.taraweeh[ramadan.year] || [])[ramadan.day - 1];
-    extra.push({ key: "taraweeh", label: t("Taraweeh"), arabic: "تَرَاوِيح", on: tar, toggle: () => update((s) => toggleTaraweeh(s, ramadan.year, ramadan.day)) });
-  }
-  const tick = (r) => (
-    <PressableScale key={r.key} onPress={r.toggle} accessibilityRole="checkbox" accessibilityState={{ checked: r.on }} accessibilityLabel={r.label}
-      style={[sheet.row, r.on && sheet.rowOn]}>
-      <View style={[sheet.box, r.on && sheet.boxOn]}>{r.on ? <CheckIcon size={14} color="#1D1031" /> : null}</View>
-      <Text style={[sheet.label, r.on && { color: "#1D1031" }]}>{r.label}</Text>
-      <Text style={[sheet.ar, r.on && { color: "#4A2A66" }]}>{r.arabic}</Text>
-    </PressableScale>
-  );
+  const tar = ramadan ? !!(state.taraweeh[ramadan.year] || [])[ramadan.day - 1] : false;
+  const paras = ramadan ? parasOn(state, ramadan.year, ramadan.day) : 0;
+  // Everything for one day on one screen: five prayers in a row, the fast,
+  // then taraweeh and paras side by side. No scrolling.
   return (
     <Sheet
       tone="duas"
@@ -74,37 +63,55 @@ export function DaySheet({ date, ramadan, onClose }) {
       title={ramadan ? `${t("Ramadan")} ${ramadan.day} · ${fmtDay(date)}` : fmtDay(date)}
       subtitle={t("{n}/5 prayed", { n })}
     >
-      <ScrollView style={{ maxHeight: height * 0.64 }} showsVerticalScrollIndicator={false}>
-      <View style={{ gap: 8 }}>
-        {ramadan ? <Text style={sheet.section}>{t("Namaz")}</Text> : null}
-        {rows.map(tick)}
-        {ramadan ? (
-          <>
-            <Text style={sheet.section}>{t("Fast")}</Text>
-            <View style={sheet.fastRow}>
-              {[["f", t("Fasted")], ["m", t("Missed")], ["e", t("Excused")]].map(([k, label]) => (
-                <PressableScale key={k} accessibilityRole="radio" accessibilityState={{ checked: fast === k }} accessibilityLabel={`${t("Fast")}: ${label}`}
-                  onPress={() => update((s) => setFast(s, ramadan.year, ramadan.day, fast === k ? "" : k))}
-                  style={[sheet.fastOpt, fast === k && (k === "f" ? sheet.rowOn : k === "m" ? sheet.missOn : sheet.excOn)]}>
-                  <Text style={[sheet.fastText, fast === k && { color: k === "f" ? "#1D1031" : "#FFFFFF" }]}>{label}</Text>
-                </PressableScale>
-              ))}
-            </View>
-            <Text style={sheet.note}>{t("Missed and excused fasts are added to the fasts to make up.")}</Text>
-            <Text style={sheet.section}>{t("Night and Quran")}</Text>
-            {extra.map(tick)}
-            <View style={[sheet.row, { justifyContent: "space-between" }]}>
-              <Text style={[sheet.label, { flex: 0 }]}>{t("Paras read")}</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <PressableScale onPress={() => update((s) => undoPara(s, ramadan.year, ramadan.day))} accessibilityLabel={t("One para less")} style={sheet.step}><Text style={sheet.stepT}>−</Text></PressableScale>
-                <Text style={sheet.stepV}>{parasOn(state, ramadan.year, ramadan.day)}</Text>
-                <PressableScale onPress={() => update((s) => readNextPara(s, ramadan.year, ramadan.day))} accessibilityLabel={t("One para more")} style={sheet.step}><Text style={sheet.stepT}>+</Text></PressableScale>
-              </View>
-            </View>
-          </>
-        ) : null}
+      <Text style={sheet.section}>{t("Namaz")}</Text>
+      <View style={sheet.five}>
+        {FIVE.map((p, i) => (
+          <PressableScale key={p.key} onPress={() => update((st) => setPrayedOn(st, date, i, !done[i], today))} accessibilityRole="checkbox"
+            accessibilityState={{ checked: done[i] }} accessibilityLabel={t(p.label)} style={[sheet.pray, done[i] && sheet.on]}>
+            <Text style={[sheet.prayAr, done[i] && { color: "#5A3B12" }]} numberOfLines={1}>{p.arabic}</Text>
+            <View style={[sheet.dot, done[i] && sheet.dotOn]}>{done[i] ? <CheckIcon size={11} color="#1D1031" /> : null}</View>
+            <Text style={[sheet.prayName, done[i] && { color: "#1D1031" }]} numberOfLines={1} adjustsFontSizeToFit>{t(p.label)}</Text>
+          </PressableScale>
+        ))}
       </View>
-      </ScrollView>
+      {ramadan ? (
+        <>
+          <Text style={sheet.section}>{t("Fast")}</Text>
+          <View style={sheet.fastRow}>
+            {[["f", t("Fasted")], ["m", t("Missed")], ["e", t("Excused")]].map(([k, label]) => (
+              <PressableScale key={k} accessibilityRole="radio" accessibilityState={{ checked: fast === k }} accessibilityLabel={`${t("Fast")}: ${label}`}
+                onPress={() => update((st) => setFast(st, ramadan.year, ramadan.day, fast === k ? "" : k))}
+                style={[sheet.fastOpt, fast === k && (k === "f" ? sheet.on : k === "m" ? sheet.missOn : sheet.excOn)]}>
+                <Text style={[sheet.fastText, fast === k && { color: k === "f" ? "#1D1031" : "#FFFFFF" }]}>{label}</Text>
+              </PressableScale>
+            ))}
+          </View>
+          <Text style={sheet.note}>{t("Missed and excused fasts are added to the fasts to make up.")}</Text>
+          <Text style={sheet.section}>{t("Night and Quran")}</Text>
+          <View style={sheet.pair}>
+            <PressableScale onPress={() => update((st) => toggleTaraweeh(st, ramadan.year, ramadan.day))} accessibilityRole="checkbox" accessibilityState={{ checked: tar }}
+              accessibilityLabel={t("Taraweeh")} style={[sheet.half, tar && sheet.on]}>
+              <View style={[sheet.dot, tar && sheet.dotOn]}>{tar ? <CheckIcon size={11} color="#1D1031" /> : null}</View>
+              <View style={{ flex: 1 }}>
+                <Text style={[sheet.halfOver, tar && { color: "#5A3B12" }]}>{t("Taraweeh")}</Text>
+                <Text style={[sheet.halfAr, tar && { color: "#4A2A66" }]}>تَرَاوِيح</Text>
+              </View>
+            </PressableScale>
+            <View style={[sheet.half, paras > 0 && { borderColor: gold.bright }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={sheet.halfOver}>{t("Paras")}</Text>
+                <Text style={sheet.halfN}>{paras}</Text>
+              </View>
+              <PressableScale onPress={() => update((st) => undoPara(st, ramadan.year, ramadan.day))} disabled={!paras} accessibilityLabel={t("One para less")} style={[sheet.step, !paras && { opacity: 0.35 }]}>
+                <Text style={sheet.stepT}>−</Text>
+              </PressableScale>
+              <PressableScale onPress={() => update((st) => readNextPara(st, ramadan.year, ramadan.day))} accessibilityLabel={t("One para more")} style={[sheet.step, sheet.stepPlus]}>
+                <Text style={[sheet.stepT, { color: "#1D1031" }]}>+</Text>
+              </PressableScale>
+            </View>
+          </View>
+        </>
+      ) : null}
     </Sheet>
   );
 }
@@ -297,20 +304,26 @@ const s = StyleSheet.create({
 });
 
 const sheet = StyleSheet.create({
-  row: { height: 54, borderRadius: 16, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)" },
-  rowOn: { backgroundColor: gold.bright, borderColor: gold.bright },
-  box: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
-  boxOn: { backgroundColor: "#F7F3E8", borderColor: "#F7F3E8" },
-  label: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: "#F7F3E8" },
-  step: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
-  stepT: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
-  stepV: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8", minWidth: 20, textAlign: "center" },
-  section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.soft, marginTop: 6 },
+  section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.soft, marginTop: 10, marginBottom: 8 },
+  five: { flexDirection: "row", gap: 6 },
+  pray: { flex: 1, height: 88, borderRadius: 18, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "space-between", paddingVertical: 8, paddingHorizontal: 2 },
+  on: { backgroundColor: gold.bright, borderColor: gold.bright },
+  prayAr: { fontFamily: fonts.quran, fontSize: 14, lineHeight: 24, color: gold.bright },
+  prayName: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F7F3E8" },
+  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
+  dotOn: { backgroundColor: "#FFF8E6", borderColor: "#FFF8E6" },
   fastRow: { flexDirection: "row", gap: 8 },
-  fastOpt: { flex: 1, height: 50, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
+  fastOpt: { flex: 1, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
   fastText: { fontFamily: fonts.bodySemi, fontSize: 14.5, color: "#F7F3E8" },
   missOn: { backgroundColor: "#B8566A", borderColor: "#B8566A" },
   excOn: { backgroundColor: "#6E5A8E", borderColor: "#8D7AB0" },
-  note: { fontFamily: fonts.body, fontSize: 12, color: "#CDBEDC", marginTop: -2 },
-  ar: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 36, color: gold.bright },
+  note: { fontFamily: fonts.body, fontSize: 11.5, color: "#CDBEDC", marginTop: 6 },
+  pair: { flexDirection: "row", gap: 8 },
+  half: { flex: 1, height: 70, borderRadius: 18, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12 },
+  halfOver: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: "#F7F3E8" },
+  halfAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 28, color: gold.bright },
+  halfN: { fontFamily: fonts.bodyBold, fontSize: 22, color: gold.bright },
+  step: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
+  stepPlus: { backgroundColor: gold.bright, borderColor: gold.bright },
+  stepT: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
 });

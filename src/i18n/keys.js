@@ -1226,4 +1226,9 @@ export default [
   /* 1221 */ "{n} paras today",
   /* 1222 */ "Khatam complete",
   /* 1223 */ "Plan to finish all 30 paras. Tick each para as you read it.",
+  /* 1224 */ "Paras",
+  /* 1225 */ "Soon",
+  /* 1226 */ "day to go",
+  /* 1227 */ "The Ramadan tracker opens 14 days before, so you can get ready. Until then, make up any missed fasts.",
+  /* 1228 */ "InshaAllah",
 ];
