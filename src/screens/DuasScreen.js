@@ -11,8 +11,9 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
-import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, FamilyIcon, LanternIcon, NamesIcon, ShareIcon, StarMark, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, FamilyIcon, LanternIcon, CoinsIcon, NamesIcon, ShareIcon, StarMark, SunriseIcon, SunsetIcon } from "../components/Icons";
 import { dailyItem } from "../data/daily";
+import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
 import { toHijri } from "../hijri";
 import { TAB_BAR_SPACE } from "../components/TabBar";
@@ -33,6 +34,9 @@ export default function DuasScreen({ navigation }) {
   const hijri = toHijri(now, state.hijriOffset);
   const ramadanSub = hijri.month === 9 ? `Day ${hijri.day}: fasts and one juz a day` : "Fast tracker, qaza and a 30-day khatam";
 
+  const zr = zakatCalc(state.zakat);
+  const zakatSub = zr.due ? `${fmtMoney(zr.zakat, state.zakat.currency)} due this year` : "Calculator for cash, gold and silver";
+
   const done = (set) => {
     const items = ADHKAR[set];
     const n = items.filter((d) => (state.adhkar.counts[`${set}:${d.id}`] || 0) >= d.count).length;
@@ -47,6 +51,7 @@ export default function DuasScreen({ navigation }) {
     { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: `${ADHKAR.kids.length} short duas`, go: () => navigation.navigate("Adhkar", { set: "kids" }) },
     { key: "family", icon: FamilyIcon, title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
     { key: "ramadan", icon: LanternIcon, title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
+    { key: "zakat", icon: CoinsIcon, title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
   ];
   if (eveningFirst) [sections[0], sections[1]] = [sections[1], sections[0]];
 

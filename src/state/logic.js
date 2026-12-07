@@ -1,5 +1,6 @@
 // Pure state logic: no React, no storage. Easy to test.
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
+import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
 
 export const STATE_VERSION = 1;
@@ -34,6 +35,7 @@ export const initialState = (today = localDate()) => ({
   fasts: {}, // Hijri year -> 30 marks: "" | "f" (fasted) | "m" (missed) | "e" (excused)
   qaza: { owed: 0, done: 0 }, // fasts to make up
   khatam: {}, // Hijri year -> juz read in Ramadan (30 booleans)
+  zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
@@ -155,6 +157,7 @@ export function sanitize(raw, today = localDate()) {
   const qz = raw.qaza || {};
   out.qaza = { owed: int(qz.owed, 0, 10_000, 0), done: int(qz.done, 0, 10_000, 0) };
   out.mothers = cleanMothers(raw.mothers, today);
+  out.zakat = cleanZakat(raw.zakat);
 
   const custom = Array.isArray(raw.customZikrs) ? raw.customZikrs.map(cleanCustom).filter(Boolean).slice(0, MAX_CUSTOM) : [];
   out.customZikrs = custom.filter((z, i) => custom.findIndex((y) => y.id === z.id) === i);
@@ -630,3 +633,6 @@ export function toggleJuz(state, year, juz) {
   arr[juz - 1] = !arr[juz - 1];
   return { ...state, khatam: { ...state.khatam, [year]: arr } };
 }
+
+// Zakat calculator: merge what changed and keep it clean.
+export const setZakat = (state, patch) => ({ ...state, zakat: cleanZakat({ ...state.zakat, ...patch }) });

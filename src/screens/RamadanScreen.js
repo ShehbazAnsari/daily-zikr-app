@@ -13,6 +13,7 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
+import { ChevronIcon, CoinsIcon } from "../components/Icons";
 
 const NEXT = { "": "f", f: "m", m: "e", e: "" };
 const MARK = {
@@ -79,6 +80,16 @@ export default function RamadanScreen({ navigation }) {
               <Text style={[styles.heroSub, { color: colors.heroSub }]}>{left} to make up</Text>
             </View>
           </View>
+
+          <PressableScale onPress={() => navigation.navigate("Zakat")} accessibilityLabel="Zakat calculator"
+            style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: gold.base }]}>
+            <View style={[styles.zakatIcon, { backgroundColor: colors.iconBg }]}><CoinsIcon color={colors.iconInk} size={22} /></View>
+            <View style={styles.flex}>
+              <Text style={[styles.h, { color: colors.ink, fontSize: 20 }]}>Zakat calculator</Text>
+              <Text style={[styles.small, { color: colors.sub }]}>Many pay their zakat in Ramadan. Work it out in a minute.</Text>
+            </View>
+            <ChevronIcon color={colors.goldText} size={18} />
+          </PressableScale>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.h, { color: colors.ink }]}>Duas of Ramadan</Text>
@@ -184,6 +195,8 @@ function Counter({ label, value, onMinus, onPlus, colors }) {
 
 const styles = StyleSheet.create({
   duaBlock: { paddingVertical: 12, gap: 6 },
+  zakatRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  zakatIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   duaTitle: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   duaArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, textAlign: "right", writingDirection: "rtl" },
   flex: { flex: 1 },
