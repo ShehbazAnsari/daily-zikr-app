@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -6,7 +6,8 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { resumePage, setFast, toggleJuz, visibleStreak } from "../state/logic";
+import { fullDaysStreak, resumePage, setFast, toggleJuz, visibleStreak } from "../state/logic";
+import { ShareSheet } from "../components/ShareCards";
 import { ramadanHome } from "../ramadan";
 import { EidCard, RamadanCard } from "../components/RamadanCard";
 import { formatHijri } from "../hijri";
@@ -40,6 +41,7 @@ export default function HomeScreen({ navigation }) {
   const startAgain = last.page === lastSurah.pages.length - 1 && resumePage(state, last.surah) === 0;
   const pct = startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
+  const [sharing, setSharing] = useState(false);
 
   // Under the title: the Hijri date, with the greeting of the season.
   const dateLine = formatHijri(R.hijri);
@@ -149,10 +151,12 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.rule, { backgroundColor: colors.rule }]} />
               <View style={[styles.diamond, { backgroundColor: gold.base }]} />
             </View>
-            <View style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
+            <PressableScale onPress={() => (streak > 0 ? setSharing(true) : open(last.surah))}
+              accessibilityLabel={streak > 0 ? `${t("{n}-day streak", { n: streak })}. ${t("Share your streak")}` : t("Start a streak today")}
+              style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
               <FlameIcon color={gold.base} />
               <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</Text>
-            </View>
+            </PressableScale>
           </View>
 
           <View style={styles.grid}>
@@ -171,6 +175,7 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
+      <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="streak" data={{ streak, prayFull: fullDaysStreak(state), hijri: R.hijri }} />
     </View>
   );
 }

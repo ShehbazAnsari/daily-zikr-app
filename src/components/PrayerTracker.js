@@ -15,6 +15,10 @@ import { getLang, t } from "../i18n";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
 import { CheckIcon, ChevronIcon, FlameIcon } from "./Icons";
+import { DayRing } from "./Rings";
+import { ShareSheet } from "./ShareCards";
+import { ShareIcon } from "./Icons";
+import { toHijri } from "../hijri";
 
 const FIVE = PRAYERS.filter((p) => !p.notPrayer);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -25,27 +29,6 @@ const fmtDay = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${t(SHORT[m - 1])} ${y}`;
 };
-
-// Five arcs round a day: one per prayer, gold when prayed.
-function DayRing({ size, mask, full, track, color }) {
-  const r = size / 2 - 2.5;
-  const c = size / 2;
-  const seg = (i) => {
-    const gap = 0.16;
-    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / 5 + gap / 2;
-    const a1 = a0 + (2 * Math.PI) / 5 - gap;
-    const p = (a) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
-    return `M ${p(a0)} A ${r} ${r} 0 0 1 ${p(a1)}`;
-  };
-  return (
-    <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-      {full ? <Circle cx={c} cy={c} r={r + 1.5} fill={gold.bright} /> : null}
-      {!full ? [0, 1, 2, 3, 4].map((i) => (
-        <Path key={i} d={seg(i)} stroke={mask & (1 << i) ? color : track} strokeWidth={2.6} strokeLinecap="round" fill="none" />
-      )) : null}
-    </Svg>
-  );
-}
 
 function BigRing({ size, pct, track }) {
   const r = size / 2 - 5;
@@ -102,6 +85,7 @@ export function PrayerMonth({ colors, night, width }) {
   const [y0, m0] = today.split("-").map(Number);
   const [back, setBack] = useState(0); // months before this one
   const [open, setOpen] = useState(null);
+  const [sharing, setSharing] = useState(false);
   const ym = new Date(y0, m0 - 1 - back, 1);
   const year = ym.getFullYear();
   const month = ym.getMonth() + 1;
@@ -118,6 +102,9 @@ export function PrayerMonth({ colors, night, width }) {
           <Text style={[s.over, { color: colors.goldText }]}>{t("Namaz tracker")}</Text>
           <Text style={[s.title, { color: colors.ink }]}>{`${t(MONTHS[month - 1])} ${year}`}</Text>
         </View>
+        <PressableScale onPress={() => setSharing(true)} accessibilityLabel={t("Share this month")} style={[s.nav, { borderColor: colors.cardBorder }]}>
+          <ShareIcon size={16} color={colors.goldText} />
+        </PressableScale>
         <PressableScale onPress={() => setBack((b) => Math.min(11, b + 1))} disabled={back >= 11} accessibilityLabel={t("Previous month")}
           style={[s.nav, { borderColor: colors.cardBorder, opacity: back >= 11 ? 0.35 : 1 }]}>
           <View style={{ transform: [{ rotate: "180deg" }] }}><ChevronIcon size={16} color={colors.ink} /></View>
@@ -167,6 +154,7 @@ export function PrayerMonth({ colors, night, width }) {
       </View>
       <Text style={[s.sub, { color: colors.sub, textAlign: "center" }]}>{t("Tap a day to fill it in. Each ring has five parts, one for each prayer.")}</Text>
       <DaySheet date={open} onClose={() => setOpen(null)} />
+      <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="month" data={{ m }} />
     </View>
   );
 }
@@ -176,6 +164,7 @@ export function RamadanTracker({ year, width }) {
   const { state, now } = useApp();
   const r = useMemo(() => ramadanTracker(state, year, now), [state, year, now]);
   const [open, setOpen] = useState(null);
+  const [sharing, setSharing] = useState(false);
   const cell = Math.floor((width - 36 - 32 - 5 * 6) / 6);
   const ring = Math.min(cell - 8, 44);
   if (!r.days.length) return null;
@@ -189,6 +178,9 @@ export function RamadanTracker({ year, width }) {
     <View style={s.rCard}>
       <LinearGradient colors={["#134A3D", "#0C2F35", "#161A3C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={["rgba(233,200,119,0.2)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      <PressableScale onPress={() => setSharing(true)} accessibilityLabel={t("Share your Ramadan")} style={s.rShare}>
+        <ShareIcon size={16} color={gold.soft} />
+      </PressableScale>
       <Text style={s.rOver}>{t("Ramadan {year} tracker", { year })}</Text>
       <Text style={s.rTitle}>{t("Prayers, fasts and taraweeh")}</Text>
       <View style={s.rStats}>
@@ -221,6 +213,7 @@ export function RamadanTracker({ year, width }) {
         <View style={s.legendItem}><View style={[s.dot, s.dotOn]} /><Text style={s.legendText}>{t("Taraweeh")}</Text></View>
       </View>
       <DaySheet date={open ? open.date : null} ramadan={open ? { year, day: open.day } : null} onClose={() => setOpen(null)} />
+      <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="ramadan" data={{ r, hijri: toHijri(now, state.hijriOffset) }} />
     </View>
   );
 }
@@ -252,6 +245,7 @@ const s = StyleSheet.create({
   dayNum: { fontFamily: fonts.bodySemi, fontSize: 12 },
   today: { textDecorationLine: "underline" },
   rCard: { borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", padding: 16, gap: 12, overflow: "hidden", backgroundColor: "#0C2F35" },
+  rShare: { position: "absolute", top: 14, right: 14, width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: "rgba(233,200,119,0.5)", alignItems: "center", justifyContent: "center", zIndex: 2 },
   rOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: gold.bright },
   rTitle: { fontFamily: fonts.displaySemi, fontSize: 23, color: "#F7F3E8", marginTop: -6 },
   rStats: { flexDirection: "row", gap: 8 },
