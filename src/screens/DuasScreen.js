@@ -17,6 +17,7 @@ import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
 import { toHijri } from "../hijri";
 import { TAB_BAR_SPACE } from "../components/TabBar";
+import { t } from "../i18n";
 
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
@@ -32,23 +33,23 @@ export default function DuasScreen({ navigation }) {
   const cardRef = useRef(null);
   const friday = now.getDay() === 5;
   const hijri = toHijri(now, state.hijriOffset);
-  const ramadanSub = hijri.month === 9 ? `Day ${hijri.day}: fasts and one juz a day` : "Fast tracker, qaza and a 30-day khatam";
+  const ramadanSub = hijri.month === 9 ? t("Day {n}: fasts and one juz a day", { n: hijri.day }) : t("Fast tracker, qaza and a 30-day khatam");
 
   const zr = zakatCalc(state.zakat);
-  const zakatSub = zr.due ? `${fmtMoney(zr.zakat, state.zakat.currency)} due this year` : "Calculator for cash, gold and silver";
+  const zakatSub = zr.due ? t("{amount} due this year", { amount: fmtMoney(zr.zakat, state.zakat.currency) }) : t("Calculator for cash, gold and silver");
 
   const done = (set) => {
     const items = ADHKAR[set];
     const n = items.filter((d) => (state.adhkar.counts[`${set}:${d.id}`] || 0) >= d.count).length;
-    return `${n} of ${items.length} done today`;
+    return t("{n} of {m} done today", { n, m: items.length });
   };
 
   const sections = [
     { key: "morning", icon: SunriseIcon, title: ADHKAR_SETS.morning.title, sub: done("morning"), go: () => navigation.navigate("Adhkar", { set: "morning" }) },
     { key: "evening", icon: SunsetIcon, title: ADHKAR_SETS.evening.title, sub: done("evening"), go: () => navigation.navigate("Adhkar", { set: "evening" }) },
     { key: "sleep", icon: BedIcon, title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
-    { key: "names", icon: NamesIcon, title: "99 Names of Allah", sub: `Today: ${name.name}`, go: () => navigation.navigate("Names") },
-    { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: `${ADHKAR.kids.length} short duas`, go: () => navigation.navigate("Adhkar", { set: "kids" }) },
+    { key: "names", icon: NamesIcon, title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
+    { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
     { key: "family", icon: FamilyIcon, title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
     { key: "ramadan", icon: LanternIcon, title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
     { key: "zakat", icon: CoinsIcon, title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
@@ -59,13 +60,13 @@ export default function DuasScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Duas" sub="Prayer times, adhkar and the 99 Names" arabic="أَدْعِيَة" color={colors.band} />
+        <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -24 }}>
           <Animated.View entering={FadeInDown.duration(340)}>
-            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `Next prayer ${status.next.label} at ${fmtTime(status.next.time)}` : "Set up prayer times"} style={[styles.prayer, { backgroundColor: colors.hero }]}>
+            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtTime(status.next.time)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
               <View style={styles.prayerTop}>
                 <ClockIcon color={gold.bright} size={22} />
-                <Text style={styles.prayerOver}>{status ? "Next prayer" : "Prayer times"}</Text>
+                <Text style={styles.prayerOver}>{status ? t("Next prayer") : t("Prayer times")}</Text>
                 <View style={styles.flex} />
                 <ChevronIcon color={gold.soft} size={18} />
               </View>
@@ -75,7 +76,7 @@ export default function DuasScreen({ navigation }) {
                     <Text style={styles.nextName}>{status.next.label}</Text>
                     <Text style={styles.nextAr}>{status.next.arabic}</Text>
                   </View>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · in {fmtLeft(status.minutesLeft)}</Text>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
                   <View style={styles.mini}>
                     {status.today.filter((p) => !p.notPrayer).map((p) => (
                       <View key={p.key} style={[styles.miniCell, p.key === status.next.key && styles.miniOn]}>
@@ -87,8 +88,8 @@ export default function DuasScreen({ navigation }) {
                 </>
               ) : (
                 <>
-                  <Text style={styles.nextName}>Set up in one tap</Text>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>Correct times for any city in the world, worked out on your phone. No internet needed.</Text>
+                  <Text style={styles.nextName}>{t("Set up in one tap")}</Text>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{t("Correct times for any city in the world, worked out on your phone. No internet needed.")}</Text>
                 </>
               )}
             </PressableScale>
@@ -96,12 +97,12 @@ export default function DuasScreen({ navigation }) {
 
           {friday ? (
             <Animated.View entering={FadeInDown.delay(40).duration(340)}>
-              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel="Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance"
+              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
                 style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
                 <View style={styles.flex}>
-                  <Text style={[styles.dailyOver, { color: colors.goldText }]}>Today is Friday</Text>
-                  <Text style={[styles.fridayTitle, { color: colors.ink }]}>Jumu'ah Mubarak</Text>
-                  <Text style={[styles.cardSub, { color: colors.sub }]}>Surah Al-Kahf, salawat on the Prophet ﷺ and the hour of acceptance</Text>
+                  <Text style={[styles.dailyOver, { color: colors.goldText }]}>{t("Today is Friday")}</Text>
+                  <Text style={[styles.fridayTitle, { color: colors.ink }]}>{t("Jumu'ah Mubarak")}</Text>
+                  <Text style={[styles.cardSub, { color: colors.sub }]}>{t("Surah Al-Kahf, salawat on the Prophet ﷺ and the hour of acceptance")}</Text>
                 </View>
                 <Text style={[styles.fridayAr, { color: colors.arabic }]}>جُمُعَة</Text>
               </PressableScale>
@@ -112,22 +113,22 @@ export default function DuasScreen({ navigation }) {
             <View ref={cardRef} collapsable={false} style={[styles.daily, { backgroundColor: colors.hero }]}>
               <View style={styles.dailyTop}>
                 <StarMark size={20} color={gold.bright} />
-                <Text style={styles.dailyOverLight}>Ayah of the day</Text>
+                <Text style={styles.dailyOverLight}>{t("Ayah of the day")}</Text>
               </View>
               <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 52 * state.textScale }]}>{daily.arabic}</Text>
-              <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{daily.meaning}</Text>
+              <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(daily.meaning)}</Text>
               <View style={styles.dailyFoot}>
                 <Text style={styles.dailyRef}>{daily.ref}</Text>
-                <Text style={styles.brand}>Barakah</Text>
+                <Text style={styles.brand}>{t("Barakah")}</Text>
               </View>
             </View>
             <PressableScale
-              onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${daily.meaning}\n— ${daily.ref}\n\nShared from Barakah`)}
-              accessibilityLabel="Share the ayah of the day"
+              onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${t(daily.meaning)}\n— ${daily.ref}\n\n${t("Shared from Barakah")}`)}
+              accessibilityLabel={t("Share the ayah of the day")}
               style={[styles.shareBtn, { backgroundColor: colors.card }]}
             >
               <ShareIcon color={colors.goldText} />
-              <Text style={[styles.shareText, { color: colors.ink }]}>Share</Text>
+              <Text style={[styles.shareText, { color: colors.ink }]}>{t("Share")}</Text>
             </PressableScale>
           </Animated.View>
 
@@ -136,13 +137,13 @@ export default function DuasScreen({ navigation }) {
               const Icon = s.icon;
               return (
                 <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === sections.length - 1 && sections.length % 2 === 1 && styles.cellWide]}>
-                  <PressableScale onPress={s.go} accessibilityLabel={`${s.title}. ${s.sub}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                  <PressableScale onPress={s.go} accessibilityLabel={`${t(s.title)}. ${t(s.sub)}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                     <View style={[styles.iconWrap, { backgroundColor: colors.iconBg }]}>
                       <Icon color={colors.iconInk} />
                     </View>
-                    <Text style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={2}>{s.title}</Text>
+                    <Text style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={2}>{t(s.title)}</Text>
                     <View style={styles.flex} />
-                    <Text style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{s.sub}</Text>
+                    <Text style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</Text>
                   </PressableScale>
                 </Animated.View>
               );

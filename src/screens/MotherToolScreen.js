@@ -10,6 +10,7 @@ import { fonts } from "../theme/fonts";
 import { PetalPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon, CheckIcon, HeartIcon } from "../components/Icons";
+import { t } from "../i18n";
 
 export const TOOLS = {
   practices: { title: "Daily practices", arabic: "اَعْمَالٌ يَوْمِيَّةٌ", sub: "Duas and good deeds, ticked off each day" },
@@ -27,7 +28,7 @@ export default function MotherToolScreen({ route, navigation }) {
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
   const tool = TOOLS[route.params?.tool] ? route.params.tool : "practices";
-  const t = TOOLS[tool];
+  const tk = TOOLS[tool];
   const Body = { practices: Practices, calm: Calm, letters: Letters, names: Names, bag: Bag, after: AfterBirth }[tool];
 
   return (
@@ -35,14 +36,14 @@ export default function MotherToolScreen({ route, navigation }) {
       <StatusBar style={m.statusBar} />
       <PetalPattern color={m.rose} />
       <View style={[styles.header, { paddingTop: insets.top + 8, width: w, alignSelf: "center" }]}>
-        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel="Back" style={[styles.round, { backgroundColor: m.card, borderColor: m.border }]}>
+        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { backgroundColor: m.card, borderColor: m.border }]}>
           <BackIcon color={m.ink} />
         </PressableScale>
         <View style={styles.flex}>
-          <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t.title}</Text>
-          <Text style={[styles.small, { color: m.sub }]} numberOfLines={1}>{t.sub}</Text>
+          <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t(tk.title)}</Text>
+          <Text style={[styles.small, { color: m.sub }]} numberOfLines={1}>{t(tk.sub)}</Text>
         </View>
-        <Text style={[styles.titleAr, { color: m.rose }]}>{t.arabic}</Text>
+        <Text style={[styles.titleAr, { color: m.rose }]}>{t(tk.arabic)}</Text>
       </View>
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ width: w, paddingHorizontal: 18, gap: 12 }}>
@@ -86,25 +87,25 @@ function Practices({ m }) {
   return (
     <>
       <Card m={m} style={{ gap: 8 }}>
-        <Text style={[styles.over, { color: m.rose }]}>Today</Text>
-        <Text style={[styles.big, { color: m.ink }]}>{count} of {PRACTICES.length} done</Text>
+        <Text style={[styles.over, { color: m.rose }]}>{t("Today")}</Text>
+        <Text style={[styles.big, { color: m.ink }]}>{t("{n} of {m} done", { n: count, m: PRACTICES.length })}</Text>
         <View style={[styles.bar, { backgroundColor: m.badge }]}>
           <View style={[styles.barFill, { width: `${Math.round((count / PRACTICES.length) * 100)}%`, backgroundColor: m.rose }]} />
         </View>
-        <Text style={[styles.small, { color: m.sub }]}>The list starts fresh every morning. Do what you can: Allah sees the effort.</Text>
+        <Text style={[styles.small, { color: m.sub }]}>{t("The list starts fresh every morning. Do what you can: Allah sees the effort.")}</Text>
       </Card>
       {PRACTICES.map((p) => (
-        <PressableScale key={p.id} haptic onPress={() => update((s) => togglePractice(s, p.id))} accessibilityLabel={`${p.title}. ${done[p.id] ? "Done" : "Not done"}`}
+        <PressableScale key={p.id} haptic onPress={() => update((s) => togglePractice(s, p.id))} accessibilityLabel={`${t(p.title)}. ${done[p.id] ? t("Done") : t("Not done")}`}
           style={[styles.card, styles.rowCard, { backgroundColor: m.card, borderColor: done[p.id] ? m.rose : m.border }]}>
-          <Tick on={!!done[p.id]} m={m} onPress={() => update((s) => togglePractice(s, p.id))} label={p.title} />
+          <Tick on={!!done[p.id]} m={m} onPress={() => update((s) => togglePractice(s, p.id))} label={t(p.title)} />
           <View style={styles.flex}>
-            <Text style={[styles.itemTitle, { color: m.ink }]}>{p.title}</Text>
+            <Text style={[styles.itemTitle, { color: m.ink }]}>{t(p.title)}</Text>
             {p.arabic ? <Text style={[styles.arabic, { color: m.arabic, fontSize: 19 * ts, lineHeight: 40 * ts }]}>{p.arabic}</Text> : null}
-            <Text style={[styles.small, { color: m.sub }]}>{p.meaning}{p.ref ? ` (${p.ref})` : ""}</Text>
+            <Text style={[styles.small, { color: m.sub }]}>{t(p.meaning)}{p.ref ? ` (${p.ref})` : ""}</Text>
           </View>
         </PressableScale>
       ))}
-      <Note m={m}>{FASTING_NOTE}</Note>
+      <Note m={m}>{t(FASTING_NOTE)}</Note>
     </>
   );
 }
@@ -120,25 +121,25 @@ function Calm({ m }) {
   return (
     <>
       <Animated.View key={i} entering={FadeIn.duration(420)} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
-        <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{i + 1} of {AFFIRMATIONS.length}</Text>
+        <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 56 * ts }]}>{a.arabic}</Text>
-        <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{a.meaning}</Text>
+        <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
         <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
       </Animated.View>
       <View style={styles.calmNav}>
-        <PressableScale onPress={() => go(1)} accessibilityLabel="Next" style={[styles.calmBtn, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>‹ Next</Text>
+        <PressableScale onPress={() => go(1)} accessibilityLabel={t("Next")} style={[styles.calmBtn, { borderColor: m.rose }]}>
+          <Text style={[styles.outlineText, { color: m.ink }]}>{t("‹ Next")}</Text>
         </PressableScale>
         <View style={styles.dots}>
           {AFFIRMATIONS.map((_, k) => (
             <View key={k} style={[styles.dot, { backgroundColor: k === i ? m.rose : m.border }]} />
           ))}
         </View>
-        <PressableScale onPress={() => go(-1)} accessibilityLabel="Previous" style={[styles.calmBtn, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>Back ›</Text>
+        <PressableScale onPress={() => go(-1)} accessibilityLabel={t("Previous")} style={[styles.calmBtn, { borderColor: m.rose }]}>
+          <Text style={[styles.outlineText, { color: m.ink }]}>{t("Back ›")}</Text>
         </PressableScale>
       </View>
-      <Note m={m}>Read one, breathe slowly, and repeat it in your heart. Between contractions, short dhikr like “Ya Latif” or “Hasbiyallah” is easy to keep saying.</Note>
+      <Note m={m}>{t("Read one, breathe slowly, and repeat it in your heart. Between contractions, short dhikr like “Ya Latif” or “Hasbiyallah” is easy to keep saying.")}</Note>
     </>
   );
 }
@@ -153,30 +154,30 @@ function Letters({ m }) {
   return (
     <>
       <Card m={m} style={{ gap: 10 }}>
-        <Text style={[styles.over, { color: m.rose }]}>Write a letter or a dua</Text>
+        <Text style={[styles.over, { color: m.rose }]}>{t("Write a letter or a dua")}</Text>
         <TextInput
           value={text}
           onChangeText={(t) => setText(t.slice(0, LETTER_MAX))}
-          placeholder="Dear little one, today I made dua that…"
+          placeholder={t("Dear little one, today I made dua that…")}
           placeholderTextColor={m.sub}
           multiline
           maxLength={LETTER_MAX}
           textAlignVertical="top"
           style={[styles.letterInput, { color: m.ink, borderColor: m.border, backgroundColor: m.bg }]}
-          accessibilityLabel="Letter to baby"
+          accessibilityLabel={t("Letter to baby")}
         />
         <View style={styles.rowBetween}>
           <Text style={[styles.small, { color: m.sub }]}>{text.length}/{LETTER_MAX}</Text>
           <PressableScale
             disabled={!text.trim()}
-            accessibilityLabel="Save letter"
+            accessibilityLabel={t("Save letter")}
             onPress={() => {
               update((s) => addLetter(s, text));
               setText("");
             }}
             style={[styles.fill, styles.saveSmall, { backgroundColor: m.rose, opacity: text.trim() ? 1 : 0.5 }]}
           >
-            <Text style={styles.fillText}>Save</Text>
+            <Text style={styles.fillText}>{t("Save")}</Text>
           </PressableScale>
         </View>
       </Card>
@@ -187,17 +188,17 @@ function Letters({ m }) {
               <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>
               <PressableScale
                 onPress={() => (confirm === l.at ? (update((s) => removeLetter(s, l.at)), setConfirm(null)) : setConfirm(l.at))}
-                accessibilityLabel={confirm === l.at ? "Tap again to delete" : "Delete letter"}
+                accessibilityLabel={confirm === l.at ? t("Tap again to delete") : t("Delete letter")}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Text style={[styles.link, { color: m.rose }]}>{confirm === l.at ? "Tap again to delete" : "Delete"}</Text>
+                <Text style={[styles.link, { color: m.rose }]}>{confirm === l.at ? t("Tap again to delete") : t("Delete")}</Text>
               </PressableScale>
             </View>
             <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
           </Card>
         </Animated.View>
       ))}
-      <Note m={m}>Saved only on this phone. One day you can read them to your child, in sha Allah.</Note>
+      <Note m={m}>{t("Saved only on this phone. One day you can read them to your child, in sha Allah.")}</Note>
     </>
   );
 }
@@ -217,31 +218,31 @@ function Names({ m }) {
   return (
     <>
       <View style={[styles.segment, { backgroundColor: m.badge }]}>
-        {[["girls", "Girls"], ["boys", "Boys"], ["saved", `Saved${saved.length ? ` (${saved.length})` : ""}`]].map(([k, label]) => (
+        {[["girls", t("Girls")], ["boys", t("Boys")], ["saved", `${t("Saved")}${saved.length ? ` (${saved.length})` : ""}`]].map(([k, label]) => (
           <PressableScale key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
             style={[styles.segBtn, tab === k && { backgroundColor: m.rose }]}>
             <Text style={[styles.segText, { color: tab === k ? "#FFFFFF" : m.badgeInk }]}>{label}</Text>
           </PressableScale>
         ))}
       </View>
-      <TextInput value={q} onChangeText={(t) => setQ(t.slice(0, 30))} placeholder="Search a name or meaning" placeholderTextColor={m.sub}
-        style={[styles.input, { color: m.ink, borderColor: m.border, backgroundColor: m.card }]} accessibilityLabel="Search names" autoCorrect={false} />
+      <TextInput value={q} onChangeText={(t) => setQ(t.slice(0, 30))} placeholder={t("Search a name or meaning")} placeholderTextColor={m.sub}
+        style={[styles.input, { color: m.ink, borderColor: m.border, backgroundColor: m.card }]} accessibilityLabel={t("Search names")} autoCorrect={false} />
       {list.map(([n, mean]) => {
         const on = saved.includes(n);
         return (
           <View key={n} style={[styles.card, styles.rowCard, { backgroundColor: m.card, borderColor: m.border }]}>
             <View style={styles.flex}>
               <Text style={[styles.itemTitle, { color: m.ink }]}>{n}</Text>
-              <Text style={[styles.small, { color: m.sub }]}>{mean}</Text>
+              <Text style={[styles.small, { color: m.sub }]}>{t(mean)}</Text>
             </View>
-            <PressableScale onPress={() => update((s) => toggleName(s, n))} accessibilityLabel={on ? `Remove ${n} from saved` : `Save ${n}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <PressableScale onPress={() => update((s) => toggleName(s, n))} accessibilityLabel={on ? `${t("Remove")} ${n}` : `${t("Save")} ${n}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <HeartIcon color={m.rose} size={24} inner={on} />
             </PressableScale>
           </View>
         );
       })}
-      {list.length === 0 ? <Text style={[styles.small, { color: m.sub, textAlign: "center" }]}>{tab === "saved" ? "Tap the heart on a name to save it here." : "No name matches."}</Text> : null}
-      <Note m={m}>The Prophet ﷺ said: “The names most beloved to Allah are Abdullah and Abdur-Rahman.” (Muslim 2132)</Note>
+      {list.length === 0 ? <Text style={[styles.small, { color: m.sub, textAlign: "center" }]}>{tab === "saved" ? t("Tap the heart on a name to save it here.") : t("No name matches.")}</Text> : null}
+      <Note m={m}>{t("The Prophet ﷺ said: “The names most beloved to Allah are Abdullah and Abdur-Rahman.” (Muslim 2132)")}</Note>
     </>
   );
 }
@@ -259,7 +260,7 @@ function Bag({ m }) {
   return (
     <>
       <Card m={m} style={{ gap: 8 }}>
-        <Text style={[styles.over, { color: m.rose }]}>Packed</Text>
+        <Text style={[styles.over, { color: m.rose }]}>{t("Packed")}</Text>
         <Text style={[styles.big, { color: m.ink }]}>{packed} of {bag.length}</Text>
         <View style={[styles.bar, { backgroundColor: m.badge }]}>
           <View style={[styles.barFill, { width: `${bag.length ? Math.round((packed / bag.length) * 100) : 0}%`, backgroundColor: m.rose }]} />
@@ -267,14 +268,14 @@ function Bag({ m }) {
       </Card>
       {groups.map((g) => (
         <Card key={g} m={m} style={{ gap: 2 }}>
-          <Text style={[styles.over, { color: m.rose, marginBottom: 4 }]}>For {g === "Mother" ? "you" : g === "Baby" ? "the baby" : g}</Text>
+          <Text style={[styles.over, { color: m.rose, marginBottom: 4 }]}>{g === "Mother" ? t("For you") : g === "Baby" ? t("For the baby") : t(g)}</Text>
           {bag.filter((b) => b.group === g).map((b) => (
             <View key={b.id} style={[styles.bagRow, { borderBottomColor: m.border }]}>
-              <Tick on={b.done} m={m} label={b.text} onPress={() => save(bag.map((x) => (x.id === b.id ? { ...x, done: !x.done } : x)))} />
-              <Text style={[styles.bagText, { color: m.ink }, b.done && { textDecorationLine: "line-through", color: m.sub }]}>{b.text}</Text>
+              <Tick on={b.done} m={m} label={b.custom ? b.text : t(b.text)} onPress={() => save(bag.map((x) => (x.id === b.id ? { ...x, done: !x.done } : x)))} />
+              <Text style={[styles.bagText, { color: m.ink }, b.done && { textDecorationLine: "line-through", color: m.sub }]}>{b.custom ? b.text : t(b.text)}</Text>
               {b.custom ? (
-                <PressableScale onPress={() => save(bag.filter((x) => x.id !== b.id))} accessibilityLabel={`Remove ${b.text}`} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                  <Text style={[styles.link, { color: m.rose }]}>Remove</Text>
+                <PressableScale onPress={() => save(bag.filter((x) => x.id !== b.id))} accessibilityLabel={`${t("Remove")} ${b.text}`} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <Text style={[styles.link, { color: m.rose }]}>{t("Remove")}</Text>
                 </PressableScale>
               ) : null}
             </View>
@@ -282,16 +283,16 @@ function Bag({ m }) {
         </Card>
       ))}
       <Card m={m} style={{ gap: 8 }}>
-        <Text style={[styles.over, { color: m.rose }]}>Add your own</Text>
+        <Text style={[styles.over, { color: m.rose }]}>{t("Add your own")}</Text>
         <View style={[styles.segment, { backgroundColor: m.badge }]}>
           {["Mother", "Baby"].map((g) => (
             <PressableScale key={g} onPress={() => setGroup(g)} style={[styles.segBtn, group === g && { backgroundColor: m.rose }]}>
-              <Text style={[styles.segText, { color: group === g ? "#FFFFFF" : m.badgeInk }]}>{g === "Mother" ? "For you" : "For the baby"}</Text>
+              <Text style={[styles.segText, { color: group === g ? "#FFFFFF" : m.badgeInk }]}>{g === "Mother" ? t("For you") : t("For the baby")}</Text>
             </PressableScale>
           ))}
         </View>
-        <TextInput value={text} onChangeText={(t) => setText(t.slice(0, 60))} placeholder="e.g. Pillow" placeholderTextColor={m.sub} maxLength={60}
-          style={[styles.input, { color: m.ink, borderColor: m.border, backgroundColor: m.bg }]} accessibilityLabel="New item" />
+        <TextInput value={text} onChangeText={(t) => setText(t.slice(0, 60))} placeholder={t("e.g. Pillow")} placeholderTextColor={m.sub} maxLength={60}
+          style={[styles.input, { color: m.ink, borderColor: m.border, backgroundColor: m.bg }]} accessibilityLabel={t("New item")} />
         <PressableScale
           disabled={!text.trim() || bag.length >= 120}
           onPress={() => {
@@ -300,7 +301,7 @@ function Bag({ m }) {
           }}
           style={[styles.fill, { backgroundColor: m.rose, opacity: text.trim() ? 1 : 0.5 }]}
         >
-          <Text style={styles.fillText}>Add to bag</Text>
+          <Text style={styles.fillText}>{t("Add to bag")}</Text>
         </PressableScale>
       </Card>
     </>
@@ -318,15 +319,15 @@ function AfterBirth({ m }) {
             <Text style={[styles.stepText, { color: m.badgeInk }]}>{i + 1}</Text>
           </View>
           <View style={[styles.flex, { gap: 4 }]}>
-            <Text style={[styles.itemTitle, { color: m.ink }]}>{a.title}</Text>
-            <Text style={[styles.body, { color: m.sub }]}>{a.body}</Text>
+            <Text style={[styles.itemTitle, { color: m.ink }]}>{t(a.title)}</Text>
+            <Text style={[styles.body, { color: m.sub }]}>{t(a.body)}</Text>
             {a.arabic ? <Text style={[styles.arabic, { color: m.arabic }]}>{a.arabic}</Text> : null}
-            {a.meaning ? <Text style={[styles.small, { color: m.sub, fontStyle: "italic" }]}>{a.meaning}</Text> : null}
+            {a.meaning ? <Text style={[styles.small, { color: m.sub, fontStyle: "italic" }]}>{t(a.meaning)}</Text> : null}
             <Text style={[styles.ref, { color: m.rose }]}>{a.ref}</Text>
           </View>
         </Card>
       ))}
-      <Note m={m}>Ask a scholar you trust about the details of each practice, and follow your doctor's advice for you and your baby.</Note>
+      <Note m={m}>{t("Ask a scholar you trust about the details of each practice, and follow your doctor's advice for you and your baby.")}</Note>
     </>
   );
 }

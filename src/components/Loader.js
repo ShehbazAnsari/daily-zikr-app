@@ -5,6 +5,7 @@ import Svg, { Circle } from "react-native-svg";
 import { StarMark } from "./Icons";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
+import { t } from "../i18n";
 
 // The loader: a glowing, breathing eight-point star inside a turning gold
 // arc, with a ring of beads where one bright bead runs round like a tasbeeh.
@@ -29,7 +30,7 @@ export function Spinner({ size = 76, color = gold.base }) {
 
   if (size < 40) {
     return (
-      <Animated.View style={arc} accessibilityRole="progressbar" accessibilityLabel="Loading">
+      <Animated.View style={arc} accessibilityRole="progressbar" accessibilityLabel={t("Loading")}>
         <StarMark size={size} color={color} />
       </Animated.View>
     );
@@ -42,7 +43,7 @@ export function Spinner({ size = 76, color = gold.base }) {
   const beads = 16;
   const layer = { position: "absolute", left: 0, top: 0, width: size, height: size };
   return (
-    <View style={{ width: size, height: size }} accessibilityRole="progressbar" accessibilityLabel="Loading">
+    <View style={{ width: size, height: size }} accessibilityRole="progressbar" accessibilityLabel={t("Loading")}>
       <Animated.View style={[layer, { borderRadius: c, backgroundColor: color }, glow]} />
       <Animated.View style={[layer, ring]}>
         <Svg width={size} height={size}>
@@ -82,11 +83,11 @@ export function Spinner({ size = 76, color = gold.base }) {
 }
 
 // Full-screen loader with a short message, so a screen is never blank.
-export default function Loader({ message = "Loading…", sub, color = gold.base, ink = "#0F3D33", bg = "#FFF2D5" }) {
+export default function Loader({ message, sub, color = gold.base, ink = "#0F3D33", bg = "#FFF2D5" }) {
   return (
     <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(250)} style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: bg }]}>
       <Spinner color={color} />
-      <Text style={[styles.message, { color: ink }]}>{message}</Text>
+      <Text style={[styles.message, { color: ink }]}>{message || t("Loading…")}</Text>
       {sub ? <Text style={[styles.sub, { color: ink }]}>{sub}</Text> : null}
     </Animated.View>
   );
@@ -107,15 +108,15 @@ export function SurahLoader({ surah, info, colors, night }) {
       <View style={[cardStyles.card, { backgroundColor: night ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.9)", borderColor: colors.accent + "88" }]}>
         <Spinner color={colors.accent} size={78} />
         <Text style={[cardStyles.arabic, { color: colors.accent }]}>{`سُورَةُ ${surah.arabic}`}</Text>
-        <Text style={[cardStyles.name, { color: ink }]}>{surah.name}</Text>
-        <Text style={[cardStyles.meaning, { color: sub }]}>“{info.meaning}”</Text>
+        <Text style={[cardStyles.name, { color: ink }]}>{t(surah.name)}</Text>
+        <Text style={[cardStyles.meaning, { color: sub }]}>“{t(info.meaning)}”</Text>
         <View style={cardStyles.facts}>
-          <Fact label="Surah" value={`No. ${toLatin(surah.number)}`} color={colors.accent} ink={ink} />
-          <Fact label="Ayahs" value={String(info.ayahs)} color={colors.accent} ink={ink} />
-          <Fact label="Revealed" value={info.place === "Makki" ? "Makkah" : "Madinah"} color={colors.accent} ink={ink} />
+          <Fact label={t("Surah")} value={t("No. {n}", { n: toLatin(surah.number) })} color={colors.accent} ink={ink} />
+          <Fact label={t("Ayahs")} value={String(info.ayahs)} color={colors.accent} ink={ink} />
+          <Fact label={t("Revealed")} value={info.place === "Makki" ? t("Makkah") : t("Madinah")} color={colors.accent} ink={ink} />
         </View>
-        <Text style={[cardStyles.about, { color: sub }]}>{info.about}</Text>
-        <Text style={[cardStyles.wait, { color: colors.accent }]}>Opening the pages…</Text>
+        <Text style={[cardStyles.about, { color: sub }]}>{t(info.about)}</Text>
+        <Text style={[cardStyles.wait, { color: colors.accent }]}>{t("Opening the pages…")}</Text>
       </View>
     </Animated.View>
   );

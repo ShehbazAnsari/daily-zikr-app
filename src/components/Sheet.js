@@ -7,6 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarMark } from "./Icons";
+import { t } from "../i18n";
 
 // Each part of the app has its own sheet colours.
 const TONES = {
@@ -24,7 +25,7 @@ const CLOSE = { duration: 240, easing: Easing.bezier(0.4, 0, 1, 1) };
 // A bottom sheet that slides up, and closes when you drag it down by its
 // top, tap outside it, or press back.
 export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran" }) {
-  const t = TONES[tone] || TONES.quran;
+  const tn = TONES[tone] || TONES.quran;
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [mounted, setMounted] = useState(visible);
@@ -67,19 +68,19 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
       <GestureHandlerRootView style={styles.flex}>
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
+            <Pressable accessibilityRole="button" accessibilityLabel={t("Close")} style={StyleSheet.absoluteFill} onPress={onClose} />
           </Animated.View>
           <View style={styles.bottom} pointerEvents="box-none">
-            <Animated.View style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14, borderColor: t.border }, sheetStyle]}>
-              <LinearGradient colors={t.bg} style={StyleSheet.absoluteFill} />
+            <Animated.View style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14, borderColor: tn.border }, sheetStyle]}>
+              <LinearGradient colors={tn.bg} style={StyleSheet.absoluteFill} />
               <GestureDetector gesture={drag}>
-                <View style={styles.head} accessibilityHint="Drag down to close">
+                <View style={styles.head} accessibilityHint={t("Drag down to close")}>
                   <View style={styles.handle} />
                   <View style={styles.titleRow}>
                     <StarMark size={26} color={gold.bright} />
                     <View style={styles.flex}>
                       <Text style={styles.title}>{title}</Text>
-                      {subtitle ? <Text style={[styles.subtitle, { color: t.sub }]}>{subtitle}</Text> : null}
+                      {subtitle ? <Text style={[styles.subtitle, { color: tn.sub }]}>{subtitle}</Text> : null}
                     </View>
                   </View>
                   <View style={styles.rule} />

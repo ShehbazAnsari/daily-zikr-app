@@ -5,6 +5,7 @@ import * as Notifications from "expo-notifications";
 import { visibleStreak } from "./state/logic";
 import { prayerAlerts } from "./prayer";
 import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramadan";
+import { t } from "./i18n";
 
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
@@ -18,7 +19,7 @@ export const REMINDERS = [
 ];
 export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM", weekday: 6, hour: 9, minute: 0,
   body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
-export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: `${SEHRI_MINUTES} min before sehri ends · at iftar with the dua` };
+export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: "{n} min before sehri ends · at iftar with the dua", vars: { n: SEHRI_MINUTES } };
 export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
 
 let configured = false;
@@ -38,13 +39,13 @@ function configure() {
 async function ensureChannel() {
   if (Platform.OS !== "android") return;
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: "Reminders",
+    name: t("Reminders"),
     importance: Notifications.AndroidImportance.DEFAULT,
     vibrationPattern: [0, 200],
     lightColor: "#C9A24D",
   });
   await Notifications.setNotificationChannelAsync(PRAYER_CHANNEL, {
-    name: "Prayer times",
+    name: t("Prayer times"),
     importance: Notifications.AndroidImportance.HIGH,
     sound: "default",
     vibrationPattern: [0, 300, 150, 300],
@@ -81,14 +82,14 @@ export async function syncReminders(state) {
   for (const r of REMINDERS) {
     if (!state.reminders[r.key]) continue;
     await Notifications.scheduleNotificationAsync({
-      content: { title: r.title, body: r.body },
+      content: { title: t(r.title), body: t(r.body) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
     });
   }
 
   if (state.reminders.friday) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: FRIDAY.title, body: FRIDAY.body },
+      content: { title: t(FRIDAY.title), body: t(FRIDAY.body) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FRIDAY.weekday, hour: FRIDAY.hour, minute: FRIDAY.minute, channelId: CHANNEL },
     });
   }
@@ -112,10 +113,10 @@ export async function syncReminders(state) {
     const streak = visibleStreak(state);
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: "You haven't read today",
+        title: t("You haven't read today"),
         body: streak > 0
-          ? `Two minutes for Surah Mulk? Keep your ${streak}-day streak going.`
-          : "Two minutes for Surah Mulk before sleep?",
+          ? t("Two minutes for Surah Mulk? Keep your {n}-day streak going.", { n: streak })
+          : t("Two minutes for Surah Mulk before sleep?"),
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
     });
@@ -129,8 +130,8 @@ export async function previewReminder(state) {
   const streak = visibleStreak(state);
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: "You haven't read Surah Mulk tonight",
-      body: streak > 0 ? `Two minutes before sleep? Your ${streak}-day streak is waiting.` : "Two minutes before sleep?",
+      title: t("You haven't read Surah Mulk tonight"),
+      body: streak > 0 ? t("Two minutes before sleep? Your {n}-day streak is waiting.", { n: streak }) : t("Two minutes before sleep?"),
     },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL },
   });

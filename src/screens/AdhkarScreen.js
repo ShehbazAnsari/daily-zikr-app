@@ -13,6 +13,7 @@ import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { CheckIcon } from "../components/Icons";
+import { t } from "../i18n";
 
 const SETS = Object.keys(ADHKAR);
 
@@ -34,7 +35,7 @@ export default function AdhkarScreen({ route, navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={info.title} sub={info.sub} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
           {set === "morning" || set === "evening" ? (
             <View style={[styles.switch, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} accessibilityRole="tablist">
@@ -46,7 +47,7 @@ export default function AdhkarScreen({ route, navigation }) {
                   onPress={() => switchSet(s)}
                   style={[styles.switchBtn, set === s && { backgroundColor: colors.accent }]}
                 >
-                  <Text style={[styles.switchText, { color: set === s ? "#F2E3B8" : colors.sub }]}>{s === "morning" ? "Morning" : "Evening"}</Text>
+                  <Text style={[styles.switchText, { color: set === s ? "#F2E3B8" : colors.sub }]}>{s === "morning" ? t("Morning") : t("Evening")}</Text>
                 </PressableScale>
               ))}
             </View>
@@ -54,12 +55,12 @@ export default function AdhkarScreen({ route, navigation }) {
 
           <View style={[styles.progress, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.progressText, { color: colors.ink }]}>
-              {doneCount === items.length ? "All done today. May Allah accept it." : `${doneCount} of ${items.length} done today`}
+              {doneCount === items.length ? t("All done today. May Allah accept it.") : t("{n} of {m} done today", { n: doneCount, m: items.length })}
             </Text>
             <View style={[styles.track, { backgroundColor: colors.track }]}>
               <View style={[styles.fill, { width: `${Math.round((doneCount / items.length) * 100)}%` }]} />
             </View>
-            <Text style={[styles.tip, { color: colors.sub }]}>Tap the counter on each card as you say it.</Text>
+            <Text style={[styles.tip, { color: colors.sub }]}>{t("Tap the counter on each card as you say it.")}</Text>
           </View>
 
           {items.map((d, i) => (
@@ -99,17 +100,17 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen, ts = 1 }) {
     <Animated.View entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(320)}>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: done ? gold.base : colors.cardBorder }, done && styles.cardDone]}>
         <View style={styles.cardTop}>
-          <Text style={[styles.title, { color: colors.ink }]}>{d.title}</Text>
+          <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
           <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
         </View>
         {d.arabic ? <Text style={[styles.arabic, { color: colors.arabic, fontSize: 24 * ts, lineHeight: 52 * ts }]}>{d.arabic}</Text> : null}
-        {d.translit ? <Text style={[styles.translit, { color: colors.goldText, fontSize: 13 * ts, lineHeight: 19 * ts }]}>{d.translit}</Text> : null}
-        <Text style={[styles.meaning, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{d.meaning}</Text>
-        {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{d.note}</Text> : null}
+        {d.translit ? <Text style={[styles.translit, { color: colors.goldText, fontSize: 13 * ts, lineHeight: 19 * ts }]}>{d.id === "sleep-sunnah" ? t(d.translit) : d.translit}</Text> : null}
+        <Text style={[styles.meaning, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{t(d.meaning)}</Text>
+        {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{t(d.note)}</Text> : null}
         <View style={styles.actions}>
           {onOpen ? (
             <PressableScale onPress={onOpen} style={[styles.openBtn, { borderColor: gold.base }]}>
-              <Text style={[styles.openText, { color: colors.ink }]}>{d.open.surah ? "Open Surah Mulk" : "Open Tasbeeh"}</Text>
+              <Text style={[styles.openText, { color: colors.ink }]}>{d.open.surah ? t("Open Surah Mulk") : t("Open Tasbeeh")}</Text>
             </PressableScale>
           ) : (
             <View style={styles.flex} />
@@ -118,12 +119,12 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen, ts = 1 }) {
             <PressableScale
               onPress={press}
               haptic={false}
-              accessibilityLabel={done ? `${d.title}, done` : `Count ${d.title}. ${n} of ${d.count}`}
+              accessibilityLabel={done ? `${t(d.title)}, ${t("done")}` : `${t("Count")} ${t(d.title)}. ${n} / ${d.count}`}
               style={[styles.counter, done ? styles.counterDone : { backgroundColor: colors.accent }]}
             >
               {done ? <CheckIcon color="#0B2230" /> : null}
               <Text style={[styles.counterText, done && { color: "#0B2230" }]}>
-                {done ? "Done" : d.count === 1 ? "Tap when said" : `${n} / ${d.count}`}
+                {done ? t("Done") : d.count === 1 ? t("Tap when said") : `${n} / ${d.count}`}
               </Text>
             </PressableScale>
           </Animated.View>

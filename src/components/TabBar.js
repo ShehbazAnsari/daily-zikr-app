@@ -14,6 +14,7 @@ import { BeadsIcon, BookIcon, HeartIcon, HomeIcon, MoonStarIcon } from "./Icons"
 import { useApp } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
+import { t } from "../i18n";
 
 const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
@@ -104,7 +105,7 @@ function TabItem({ name, focused, active, idle, onPress }) {
     <Pressable
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
-      accessibilityLabel={name}
+      accessibilityLabel={t(name)}
       onPressIn={() => {
         pop.value = withTiming(0.82, { duration: 90 });
       }}
@@ -124,7 +125,7 @@ function TabItem({ name, focused, active, idle, onPress }) {
         style={[styles.label, { color: focused ? active : idle, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }, labelStyle]}
         numberOfLines={1}
       >
-        {name}
+        {t(name)}
       </Animated.Text>
       <Animated.View style={[styles.dot, { backgroundColor: active }, dot]} />
     </Pressable>

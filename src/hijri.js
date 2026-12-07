@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 // Hijri date, worked out on the phone with the standard tabular (arithmetic)
 // Islamic calendar. Moon sighting can put a place a day ahead or behind, so
 // the user can shift it by up to two days in Settings.
@@ -38,5 +39,5 @@ export function toHijri(date = new Date(), offset = 0) {
   return { day, month, year, monthName: HIJRI_MONTHS[month - 1] };
 }
 
-export const formatHijri = (h) => `${h.day} ${h.monthName} ${h.year} AH`;
+export const formatHijri = (h) => `${h.day} ${t(h.monthName)} ${h.year} ${t("AH")}`;
 export const isRamadan = (h) => h.month === 9;

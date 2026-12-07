@@ -17,6 +17,7 @@ import Sheet from "../components/Sheet";
 import { TOOLS } from "./MotherToolScreen";
 import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
 import { setDue } from "../state/logic";
+import { t } from "../i18n";
 
 const MAX_W = 560;
 
@@ -38,11 +39,11 @@ export default function MothersScreen({ navigation }) {
         <View style={{ width: w, paddingHorizontal: 18, alignItems: "flex-end" }}>
           <PressableScale
             onPress={() => update((s) => ({ ...s, mothersNight: !motherNight }))}
-            accessibilityLabel={motherNight ? "Switch to day reading" : "Switch to night reading"}
+            accessibilityLabel={motherNight ? t("Switch to day reading") : t("Switch to night reading")}
             style={[styles.toggle, { backgroundColor: m.card, borderColor: m.border }]}
           >
             {motherNight ? <MoonIcon color={m.rose} size={17} /> : <SunIcon color={m.rose} size={17} />}
-            <Text style={[styles.toggleText, { color: m.ink }]}>{motherNight ? "Night reading" : "Day reading"}</Text>
+            <Text style={[styles.toggleText, { color: m.ink }]}>{motherNight ? t("Night reading") : t("Day reading")}</Text>
           </PressableScale>
         </View>
 
@@ -53,61 +54,61 @@ export default function MothersScreen({ navigation }) {
           </Svg>
           <View style={styles.archInner}>
             <HeartIcon color={m.rose} size={36} inner />
-            <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header">For expecting mothers</Text>
+            <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header">{t("For expecting mothers")}</Text>
             <Text style={[styles.dua, { color: m.rose }]}>{MOTHERS_DUA.arabic}</Text>
-            <Text style={[styles.duaMeaning, { color: m.sub }]}>{MOTHERS_DUA.meaning} ({MOTHERS_DUA.ref})</Text>
+            <Text style={[styles.duaMeaning, { color: m.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
           </View>
         </View>
 
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 16 }}>
           <PressableScale
             onPress={() => setEditing(true)}
-            accessibilityLabel={preg ? `Week ${preg.week}, ${preg.trimester.name}, ${preg.left} days to go. Tap to change the due date` : "Add your due date"}
+            accessibilityLabel={preg ? `${t("Week {n}", { n: preg.week })}, ${t(preg.trimester.name)}, ${preg.left} ${t("days to go")}. ${t("Tap to change the due date")}` : t("Add your due date")}
             style={[styles.preg, { backgroundColor: m.card, borderColor: m.rose + "88" }]}
           >
             {preg ? (
               <>
                 <View style={styles.pregTop}>
                   <View>
-                    <Text style={[styles.over, { color: m.rose }]}>{preg.trimester.name}</Text>
-                    <Text style={[styles.pregWeek, { color: m.ink }]}>Week {preg.week}<Text style={[styles.pregDays, { color: m.sub }]}>{preg.days ? `  +${preg.days} ${preg.days === 1 ? "day" : "days"}` : ""}</Text></Text>
+                    <Text style={[styles.over, { color: m.rose }]}>{t(preg.trimester.name)}</Text>
+                    <Text style={[styles.pregWeek, { color: m.ink }]}>{t("Week {n}", { n: preg.week })}<Text style={[styles.pregDays, { color: m.sub }]}>{preg.days ? `  +${preg.days === 1 ? t("1 day") : t("{n} days", { n: preg.days })}` : ""}</Text></Text>
                   </View>
                   <View style={{ alignItems: "flex-end" }}>
-                    <Text style={[styles.pregLeft, { color: m.rose }]}>{preg.overdue ? "Due date passed" : `${preg.left}`}</Text>
-                    {!preg.overdue ? <Text style={[styles.sub, { color: m.sub }]}>days to go</Text> : null}
+                    <Text style={[styles.pregLeft, { color: m.rose }]}>{preg.overdue ? t("Due date passed") : `${preg.left}`}</Text>
+                    {!preg.overdue ? <Text style={[styles.sub, { color: m.sub }]}>{t("days to go")}</Text> : null}
                   </View>
                 </View>
                 <View style={[styles.pregBar, { backgroundColor: m.badge }]}>
                   <View style={[styles.pregFill, { width: `${Math.round(preg.progress * 100)}%`, backgroundColor: m.rose }]} />
                 </View>
-                <Text style={[styles.sub, { color: m.sub, lineHeight: 18 }]}>{preg.overdue ? "May Allah make it easy for you and keep you both safe. Stay in touch with your doctor." : preg.trimester.note}</Text>
+                <Text style={[styles.sub, { color: m.sub, lineHeight: 18 }]}>{preg.overdue ? t("May Allah make it easy for you and keep you both safe. Stay in touch with your doctor.") : t(preg.trimester.note)}</Text>
               </>
             ) : (
               <>
-                <Text style={[styles.over, { color: m.rose }]}>Your pregnancy</Text>
-                <Text style={[styles.name, { color: m.ink }]}>Add your due date</Text>
-                <Text style={[styles.sub, { color: m.sub }]}>See your week and trimester, with a gentle note for each stage. Saved only on this phone.</Text>
+                <Text style={[styles.over, { color: m.rose }]}>{t("Your pregnancy")}</Text>
+                <Text style={[styles.name, { color: m.ink }]}>{t("Add your due date")}</Text>
+                <Text style={[styles.sub, { color: m.sub }]}>{t("See your week and trimester, with a gentle note for each stage. Saved only on this phone.")}</Text>
               </>
             )}
           </PressableScale>
 
-          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>Tools</Text>
+          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
           <View style={styles.tools}>
-            {Object.entries(TOOLS).map(([k, t], i) => (
+            {Object.entries(TOOLS).map(([k, tk], i) => (
               <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
-                <PressableScale onPress={() => navigation.navigate("MotherTool", { tool: k })} accessibilityLabel={`${t.title}. ${t.sub}`}
+                <PressableScale onPress={() => navigation.navigate("MotherTool", { tool: k })} accessibilityLabel={`${t(tk.title)}. ${t(tk.sub)}`}
                   style={[styles.tool, { backgroundColor: m.card, borderColor: m.border }]}>
-                  <Text style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{t.arabic}</Text>
+                  <Text style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{tk.arabic}</Text>
                   <View>
-                    <Text style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t.title}</Text>
-                    <Text style={[styles.sub, { color: m.sub }]} numberOfLines={2}>{t.sub}</Text>
+                    <Text style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t(tk.title)}</Text>
+                    <Text style={[styles.sub, { color: m.sub }]} numberOfLines={2}>{t(tk.sub)}</Text>
                   </View>
                 </PressableScale>
               </Animated.View>
             ))}
           </View>
 
-          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>Surahs to read</Text>
+          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Surahs to read")}</Text>
           {MOTHER_IDS.map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
@@ -116,16 +117,16 @@ export default function MothersScreen({ navigation }) {
               <Animated.View key={id} entering={FadeInDown.delay(50 * i).duration(340)}>
                 <PressableScale
                   onPress={() => navigation.navigate("Reader", { surah: id })}
-                  accessibilityLabel={`${s.name}. ${s.note}. ${s.pages.length} pages`}
+                  accessibilityLabel={`${t(s.name)}. ${t(s.note)}. ${t("{n} pages", { n: s.pages.length })}`}
                   style={[styles.card, { backgroundColor: m.card, borderColor: sc.accent + (motherNight ? "88" : "55") }]}
                 >
                   <View style={[styles.badge, { backgroundColor: sc.tint, borderColor: sc.accent }]}>
                     <Text style={[styles.badgeText, { color: sc.accent }]}>{i + 1}</Text>
                   </View>
                   <View style={styles.flex}>
-                    <Text style={[styles.name, { color: m.ink }]}>{s.name}</Text>
+                    <Text style={[styles.name, { color: m.ink }]}>{t(s.name)}</Text>
                     <Text style={[styles.sub, { color: m.sub }]} numberOfLines={2}>
-                      {s.note}{saved > 0 ? ` · on page ${saved + 1}` : ""}
+                      {t(s.note)}{saved > 0 ? ` · ${t("on page {n}", { n: saved + 1 })}` : ""}
                     </Text>
                   </View>
                   <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
@@ -142,6 +143,11 @@ export default function MothersScreen({ navigation }) {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+// "2027-05-14" -> "14 May 2027", month in the chosen language.
+const fmtDay = (iso) => {
+  const d = new Date(`${iso}T12:00:00`);
+  return `${d.getDate()} ${t(MONTHS[d.getMonth()])} ${d.getFullYear()}`;
+};
 
 // Pick a date with + and − buttons (no extra date-picker library needed).
 function DueSheet({ visible, onClose, due, onSave }) {
@@ -155,11 +161,11 @@ function DueSheet({ visible, onClose, due, onSave }) {
     else if (unit === "m") setDate((d) => new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), 28), 12));
     else setDate((d) => new Date(d.getFullYear() + n, d.getMonth(), Math.min(d.getDate(), 28), 12));
   };
-  const parts = [["d", String(date.getDate())], ["m", MONTHS[date.getMonth()]], ["y", String(date.getFullYear())]];
+  const parts = [["d", String(date.getDate())], ["m", t(MONTHS[date.getMonth()])], ["y", String(date.getFullYear())]];
   return (
-    <Sheet tone="mothers" visible={visible} onClose={onClose} title="Your due date" subtitle="Or the first day of your last period">
+    <Sheet tone="mothers" visible={visible} onClose={onClose} title={t("Your due date")} subtitle={t("Or the first day of your last period")}>
       <View style={sheet.segment}>
-        {[["due", "Due date"], ["period", "Last period"]].map(([k, label]) => (
+        {[["due", t("Due date")], ["period", t("Last period")]].map(([k, label]) => (
           <PressableScale key={k} onPress={() => { setMode(k); setDate(k === "due" ? addDays(today, 140) : addDays(today, -140)); }} style={[sheet.segBtn, mode === k && sheet.segOn]}>
             <Text style={[sheet.segText, mode === k && { color: "#0B2230" }]}>{label}</Text>
           </PressableScale>
@@ -168,21 +174,21 @@ function DueSheet({ visible, onClose, due, onSave }) {
       <View style={sheet.pick}>
         {parts.map(([u, v]) => (
           <View key={u} style={sheet.col}>
-            <PressableScale onPress={() => step(u, 1)} accessibilityLabel={`Increase ${u === "d" ? "day" : u === "m" ? "month" : "year"}`} style={sheet.stepBtn}><Text style={sheet.stepText}>+</Text></PressableScale>
+            <PressableScale onPress={() => step(u, 1)} accessibilityLabel={`+ ${t(u === "d" ? "day" : u === "m" ? "month" : "year")}`} style={sheet.stepBtn}><Text style={sheet.stepText}>+</Text></PressableScale>
             <Text style={sheet.value}>{v}</Text>
-            <PressableScale onPress={() => step(u, -1)} accessibilityLabel={`Decrease ${u === "d" ? "day" : u === "m" ? "month" : "year"}`} style={sheet.stepBtn}><Text style={sheet.stepText}>−</Text></PressableScale>
+            <PressableScale onPress={() => step(u, -1)} accessibilityLabel={`− ${t(u === "d" ? "day" : u === "m" ? "month" : "year")}`} style={sheet.stepBtn}><Text style={sheet.stepText}>−</Text></PressableScale>
           </View>
         ))}
       </View>
       <Text style={sheet.info}>
-        {info ? `Due ${new Date(`${result}T12:00:00`).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })} · week ${info.week} now` : "This date doesn't fit a pregnancy of up to 40 weeks."}
+        {info ? `${t("Due")} ${fmtDay(result)} · ${t("week {n} now", { n: info.week })}` : t("This date doesn't fit a pregnancy of up to 40 weeks.")}
       </Text>
-      <PressableScale disabled={!info} accessibilityLabel="Save due date" onPress={() => { onSave(result); onClose(); }} style={[sheet.save, !info && { opacity: 0.5 }]}>
-        <Text style={sheet.saveText}>Save</Text>
+      <PressableScale disabled={!info} accessibilityLabel={t("Save due date")} onPress={() => { onSave(result); onClose(); }} style={[sheet.save, !info && { opacity: 0.5 }]}>
+        <Text style={sheet.saveText}>{t("Save")}</Text>
       </PressableScale>
       {due ? (
         <PressableScale onPress={() => { onSave(null); onClose(); }} style={sheet.clear}>
-          <Text style={sheet.clearText}>Remove due date</Text>
+          <Text style={sheet.clearText}>{t("Remove due date")}</Text>
         </PressableScale>
       ) : null}
     </Sheet>

@@ -15,6 +15,7 @@ import { shareCard } from "../share";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
 import { BookIcon, CheckIcon, ChevronIcon, ShareIcon } from "./Icons";
+import { t } from "../i18n";
 
 const BG = ["#134A3D", "#0C2F35", "#161A3C"];
 const INK = "#F7F3E8";
@@ -70,7 +71,7 @@ function Shell({ h, children, onPress, a11y, cardRef, onShare }) {
       <View style={styles.art} pointerEvents="none"><NightArt /></View>
       <PressableScale onPress={onPress} accessibilityLabel={a11y} style={StyleSheet.absoluteFill} scaleTo={1} />
       {children}
-      <PressableScale onPress={onShare} accessibilityLabel="Share" style={styles.share}>
+      <PressableScale onPress={onShare} accessibilityLabel={t("Share")} style={styles.share}>
         <ShareIcon size={16} color={gold.soft} />
       </PressableScale>
     </View>
@@ -80,13 +81,13 @@ function Shell({ h, children, onPress, a11y, cardRef, onShare }) {
 function DuaSheet({ visible, onClose, first }) {
   const list = first === "qadr" ? [RAMADAN_DUAS.qadr, RAMADAN_DUAS.iftar] : [RAMADAN_DUAS.iftar, RAMADAN_DUAS.qadr];
   return (
-    <Sheet tone="quran" visible={visible} onClose={onClose} title="Duas of Ramadan" subtitle="Say them with a present heart">
+    <Sheet tone="quran" visible={visible} onClose={onClose} title={t("Duas of Ramadan")} subtitle={t("Say them with a present heart")}>
       {list.map((d, i) => (
         <View key={d.ref} style={[styles.sheetDua, i > 0 && { borderTopWidth: 1, borderTopColor: "rgba(201,162,77,0.3)" }]}>
-          <Text style={styles.sheetTitle}>{d.title}</Text>
+          <Text style={styles.sheetTitle}>{t(d.title)}</Text>
           <Text style={styles.sheetArabic}>{d.arabic}</Text>
           <Text style={styles.sheetTranslit}>{d.translit}</Text>
-          <Text style={styles.sheetMeaning}>{d.meaning}</Text>
+          <Text style={styles.sheetMeaning}>{t(d.meaning)}</Text>
           <Text style={styles.sheetRef}>{d.ref}</Text>
         </View>
       ))}
@@ -102,40 +103,40 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
   const compact = h < 180;
   const qadr = r.qadrNight;
 
-  let big = "Ramadan Mubarak";
+  let big = t("Ramadan Mubarak");
   let sub = null;
   if (c) {
-    if (c.stage === "sehri") big = `Sehri ends in ${fmtLeft(c.minutesLeft)}`;
-    else if (c.stage === "fasting") big = `Iftar in ${fmtLeft(c.minutesLeft)}`;
-    else big = qadr ? (r.oddNight ? "Laylatul Qadr may be tonight" : "The last ten nights") : "Taraweeh tonight";
-    sub = c.stage === "night" ? `Sehri ends ${fmtTime(c.sehri)}` : `Sehri ${fmtTime(c.sehri)} · Iftar ${fmtTime(c.iftar)}`;
+    if (c.stage === "sehri") big = t("Sehri ends in {time}", { time: fmtLeft(c.minutesLeft) });
+    else if (c.stage === "fasting") big = t("Iftar in {time}", { time: fmtLeft(c.minutesLeft) });
+    else big = qadr ? (r.oddNight ? t("Laylatul Qadr may be tonight") : t("The last ten nights")) : t("Taraweeh tonight");
+    sub = c.stage === "night" ? `${t("Sehri ends")} ${fmtTime(c.sehri)}` : `${t("Sehri")} ${fmtTime(c.sehri)} · ${t("Iftar")} ${fmtTime(c.iftar)}`;
   }
   const share = () =>
-    shareCard(ref, `Day ${r.day} of Ramadan 🌙${r.fasting ? " I'm fasting today." : ""}${r.juzRead ? ` Read Juz ${r.day} today.` : ""}\n\nTracking my fasts, juz and duas with Barakah.`);
+    shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.juzRead ? ` ${t("Read Juz {n} today.", { n: r.day })}` : ""}\n\n${t("Tracking my fasts, juz and duas with Barakah.")}`);
 
   return (
     <>
-      <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`Ramadan day ${r.day}. ${big}. Open Ramadan`}>
+      <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`${t("Day {n} of Ramadan", { n: r.day })}. ${big}. ${t("Open Ramadan")}`}>
         <View style={[styles.inner, compact && { paddingVertical: 11 }]} pointerEvents="box-none">
           <View pointerEvents="none">
-            <Text style={styles.over}>{`Ramadan ${r.day} · ${r.year} AH`}</Text>
+            <Text style={styles.over}>{`${t("Ramadan")} ${r.day} · ${r.year} ${t("AH")}`}</Text>
             <Text style={[styles.big, { fontSize: (compact ? 21 : 24) * Math.min(Math.max(f, 0.9), 1) }]} numberOfLines={1} adjustsFontSizeToFit>{big}</Text>
           </View>
           <View style={styles.subRow} pointerEvents="box-none">
             {sub ? (
               <Text style={[styles.sub, styles.flex]} numberOfLines={1} pointerEvents="none">{sub}</Text>
             ) : (
-              <PressableScale onPress={onCity} accessibilityLabel="Set your city for sehri and iftar times" style={styles.flex}>
-                <Text style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>Set city for sehri & iftar ›</Text>
+              <PressableScale onPress={onCity} accessibilityLabel={t("Set your city for sehri and iftar times")} style={styles.flex}>
+                <Text style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>{t("Set city for sehri & iftar ›")}</Text>
               </PressableScale>
             )}
-            <PressableScale onPress={() => setDua(true)} accessibilityLabel={qadr ? "Dua for Laylatul Qadr" : "Dua at iftar"} style={styles.duaChip}>
-              <Text style={styles.duaChipText}>{qadr ? "Qadr dua" : "Iftar dua"}</Text>
+            <PressableScale onPress={() => setDua(true)} accessibilityLabel={qadr ? t("Dua for Laylatul Qadr") : t("Dua at iftar")} style={styles.duaChip}>
+              <Text style={styles.duaChipText}>{qadr ? t("Qadr dua") : t("Iftar dua")}</Text>
             </PressableScale>
           </View>
           <View style={styles.pills}>
-            <Pill h={compact ? 30 : 34} on={r.fasting} label="Fasting today" onPress={onFast} a11y="I'm fasting today" />
-            <Pill h={compact ? 30 : 34} on={r.juzRead} label={r.juzRead ? `Juz ${r.day} read` : `Read Juz ${r.day}`} onPress={onJuz} a11y={`Juz ${r.day}${juz ? `, ${juz.name}` : ""}: read today`} />
+            <Pill h={compact ? 30 : 34} on={r.fasting} label={t("Fasting today")} onPress={onFast} a11y={t("I'm fasting today")} />
+            <Pill h={compact ? 30 : 34} on={r.juzRead} label={r.juzRead ? t("Juz {n} read", { n: r.day }) : t("Read Juz {n}", { n: r.day })} onPress={onJuz} a11y={`${t("Juz {n}", { n: r.day })}${juz ? `, ${juz.name}` : ""}: ${t("read today")}`} />
           </View>
           <Reading reading={reading} h={compact ? 42 : 48} />
         </View>
@@ -148,15 +149,15 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
 export function EidCard({ e, h, f, fasted, reading, onOpen }) {
   const ref = useRef(null);
   const compact = h < 180;
-  const share = () => shareCard(ref, `Eid Mubarak 🌙 Taqabbal Allahu minna wa minkum.\n\n${RAMADAN_DUAS.takbeer.arabic}`);
+  const share = () => shareCard(ref, `${t("Eid Mubarak")} 🌙 Taqabbal Allahu minna wa minkum.\n\n${RAMADAN_DUAS.takbeer.arabic}`);
   return (
-    <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`Eid Mubarak. ${e.day} Shawwal. Open Ramadan summary`}>
+    <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`${t("Eid Mubarak")}. ${e.day} ${t("Shawwal")}. ${t("Open Ramadan summary")}`}>
       <View style={[styles.inner, compact && { paddingVertical: 11 }]} pointerEvents="box-none">
         <View pointerEvents="none">
-          <Text style={styles.over}>{`${e.day} Shawwal ${e.year} · Eid al-Fitr`}</Text>
-          <Text style={[styles.big, { fontSize: (compact ? 22 : 26) * Math.min(Math.max(f, 0.9), 1) }]}>Eid Mubarak</Text>
+          <Text style={styles.over}>{`${e.day} ${t("Shawwal")} ${e.year} · ${t("Eid al-Fitr")}`}</Text>
+          <Text style={[styles.big, { fontSize: (compact ? 22 : 26) * Math.min(Math.max(f, 0.9), 1) }]}>{t("Eid Mubarak")}</Text>
           <Text style={[styles.sub, { marginLeft: 4 }]} numberOfLines={1}>
-            {fasted ? `You fasted ${fasted} of 30 · Six Shawwal fasts next` : "Taqabbal Allahu minna wa minkum"}
+            {fasted ? t("You fasted {n} of 30 · Six Shawwal fasts next", { n: fasted }) : "Taqabbal Allahu minna wa minkum"}
           </Text>
         </View>
         <Text style={[styles.takbeer, compact && { fontSize: 14, lineHeight: 24 }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6} pointerEvents="none">{RAMADAN_DUAS.takbeer.arabic}</Text>
@@ -171,7 +172,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", overflow: "hidden", shadowColor: "#0A241D", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 10, backgroundColor: BG[1] },
   art: { position: "absolute", right: -16, top: -10 },
   inner: { flex: 1, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 12, justifyContent: "space-between" },
-  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase", color: gold.bright, marginLeft: 4 },
+  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase", color: gold.bright, marginLeft: 4, marginRight: 44 },
   big: { fontFamily: fonts.displaySemi, color: INK, marginTop: 1, marginRight: 44, marginLeft: 4 },
   subRow: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: 4 },
   sub: { fontFamily: fonts.body, fontSize: 12.5, color: SUB },

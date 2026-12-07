@@ -12,6 +12,7 @@ import { formatHijri } from "../hijri";
 import { SURAHS } from "../data/surahs";
 import { BISMILLAH } from "../data/zikr";
 import { fonts } from "../theme/fonts";
+import { t } from "../i18n";
 import { gold } from "../theme/colors";
 import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
@@ -42,24 +43,27 @@ export default function HomeScreen({ navigation }) {
   // Under the title: the Hijri date, with the greeting of the season.
   const dateLine = formatHijri(R.hijri);
   const greeting =
-    R.phase === "ramadan" ? `Ramadan Mubarak · ${dateLine}`
-    : R.phase === "eid" ? `Eid Mubarak · ${dateLine}`
-    : `${now.getDay() === 5 ? "Jumu'ah Mubarak" : "Assalamu alaikum"} · ${dateLine}`;
+    R.phase === "ramadan" ? `${t("Ramadan Mubarak")} · ${dateLine}`
+    : R.phase === "eid" ? `${t("Eid Mubarak")} · ${dateLine}`
+    : `${now.getDay() === 5 ? t("Jumu'ah Mubarak") : t("Assalamu alaikum")} · ${dateLine}`;
+  const name = t(lastSurah.name);
+  const pageOf = t("Page {n} of {m}", { n: last.page + 1, m: lastSurah.pages.length });
+  const continueA11y = startAgain ? t("{name} finished. Read again from page 1", { name }) : `${t("Continue reading")} ${name}, ${pageOf}`;
   const reading = {
     onPress: () => open(last.surah),
-    over: startAgain ? "Finished · MashaAllah" : "Continue reading",
-    title: startAgain ? `${lastSurah.name} · Read again` : `${lastSurah.name} · Page ${last.page + 1} of ${lastSurah.pages.length}`,
+    over: startAgain ? t("Finished · MashaAllah") : t("Continue reading"),
+    title: startAgain ? `${name} · ${t("Read again")}` : `${name} · ${pageOf}`,
     pct,
-    a11y: startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`,
+    a11y: continueA11y,
   };
   const fastsDone = R.phase === "eid" ? (state.fasts[R.year] || []).filter((x) => x === "f").length : 0;
 
-  const themeLabel = state.theme === "auto" ? (night ? "Auto · night" : "Auto · day") : night ? "Night" : "Day";
+  const themeLabel = state.theme === "auto" ? (night ? t("Auto · night") : t("Auto · day")) : night ? t("Night") : t("Day");
   const cycleTheme = () =>
     update((s) => ({ ...s, mothersNight: null, theme: s.theme === "auto" ? (night ? "day" : "night") : s.theme === "day" ? "night" : "auto" }));
 
   const open = (id) => navigation.navigate("Reader", { surah: id });
-  const t = colors.tiles;
+  const tl = colors.tiles;
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -69,19 +73,19 @@ export default function HomeScreen({ navigation }) {
           <HeaderBand width={width} height={bandH} color={colors.band} />
           <View style={[styles.headerInner, { paddingTop: insets.top + Math.round(10 * f), width: w, alignSelf: "center" }]}>
             <View style={styles.topRow}>
-              <PressableScale onPress={cycleTheme} accessibilityLabel={`Theme: ${themeLabel}. Tap to change`} style={styles.chip}>
+              <PressableScale onPress={cycleTheme} accessibilityLabel={t("Theme: {name}. Tap to change", { name: themeLabel })} style={styles.chip}>
                 {night ? <MoonIcon color={gold.soft} /> : <SunIcon color={gold.soft} />}
                 <Text style={styles.chipText}>{themeLabel}</Text>
               </PressableScale>
-              <PressableScale onPress={() => navigation.navigate("Settings")} accessibilityLabel="Settings" style={styles.roundBtn}>
+              <PressableScale onPress={() => navigation.navigate("Settings")} accessibilityLabel={t("Settings")} style={styles.roundBtn}>
                 <GearIcon color={gold.soft} />
               </PressableScale>
             </View>
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
             <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
             {R.phase === "pre" ? (
-              <PressableScale onPress={() => navigation.navigate("Ramadan")} accessibilityLabel={`Ramadan in ${R.days} days. Get ready`} style={[styles.prePill, { marginTop: 4 * f }]}>
-                <Text style={styles.prePillText} numberOfLines={1}>{`🌙  Ramadan in ${R.days} ${R.days === 1 ? "day" : "days"} · Get ready ›`}</Text>
+              <PressableScale onPress={() => navigation.navigate("Ramadan")} accessibilityLabel={t("Ramadan in {n} days. Get ready", { n: R.days })} style={[styles.prePill, { marginTop: 4 * f }]}>
+                <Text style={styles.prePillText} numberOfLines={1}>{`🌙  ${R.days === 1 ? t("Ramadan in 1 day") : t("Ramadan in {n} days", { n: R.days })} · ${t("Get ready")} ›`}</Text>
               </PressableScale>
             ) : (
               <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
@@ -108,14 +112,14 @@ export default function HomeScreen({ navigation }) {
             ) : (
             <PressableScale
               onPress={() => open(last.surah)}
-              accessibilityLabel={startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
+              accessibilityLabel={continueA11y}
               style={[styles.continue, { height: L.cardH, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
             >
               <View style={[styles.continueIcon, { width: 52 * f, height: 52 * f, borderRadius: 16 * f }]}><BookIcon color={gold.base} size={26 * f} width={1.6} /></View>
               <View style={styles.flex}>
-                <Text style={[styles.overline, { color: colors.goldText }]}>{startAgain ? "Finished · MashaAllah" : "Continue reading"}</Text>
+                <Text style={[styles.overline, { color: colors.goldText }]}>{reading.over}</Text>
                 <Text style={[styles.continueTitle, { color: colors.ink, fontSize: 19 * Math.min(f, 1), marginTop: 2 * f }]} numberOfLines={1}>
-                  {startAgain ? `${lastSurah.name} · Read again` : `${lastSurah.name} · Page ${last.page + 1} of ${lastSurah.pages.length}`}
+                  {reading.title}
                 </Text>
                 <View style={[styles.track, { backgroundColor: colors.track }]}>
                   <View style={[styles.fill, { width: `${Math.round(pct * 100)}%` }]} />
@@ -127,27 +131,27 @@ export default function HomeScreen({ navigation }) {
           </Animated.View>
 
           <View style={[styles.sectionRow, { height: L.rowH, marginTop: 0, marginBottom: 0 }]}>
-            <Text style={[styles.h2, { color: colors.ink, fontSize: 22 * f }]}>Your sections</Text>
+            <Text style={[styles.h2, { color: colors.ink, fontSize: 22 * f }]}>{t("Your sections")}</Text>
             <View style={[styles.rule, { backgroundColor: colors.rule }]} />
             <View style={styles.streak}>
               <FlameIcon color={gold.base} />
-              <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? `${streak}-day streak` : "Start a streak today"}</Text>
+              <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</Text>
             </View>
           </View>
 
           <View style={styles.grid}>
-            <Tile h={L.tileH} f={L.tf} delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
-              top={<Text style={[styles.tileArabic, { color: t.yaseen.art }]}>يسٓ</Text>}
-              art={<ArchArt color={t.yaseen.art} />} title="Surah Yaseen" sub="Morning recitation · 8 pages" />
-            <Tile h={L.tileH} f={L.tf} delay={120} c={t.mulk} onPress={() => open("mulk")} label="Surah Mulk, 4 pages"
-              top={<Text style={[styles.tileArabic, { color: t.mulk.art }]}>الملك</Text>}
-              art={<MoonArt color={t.mulk.art} />} title="Surah Mulk" sub="Before sleep · 4 pages" />
-            <Tile h={L.tileH} f={L.tf} delay={180} c={t.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`Tasbeeh, ${state.today.rounds} rounds today`}
-              top={<Text style={[styles.rounds, { color: t.tasbeeh.number }]}>{state.today.rounds}<Text style={[styles.roundsSmall, { color: t.tasbeeh.sub }]}>  rounds today</Text></Text>}
-              art={<BeadsArt color={t.tasbeeh.art} />} title="Tasbeeh" sub="Fatima · zikr counter" />
-            <Tile h={L.tileH} f={L.tf} delay={240} c={t.mothers} onPress={() => navigation.navigate("Mothers")} label="For expecting mothers, 5 surahs"
-              top={<Text style={[styles.overline, { color: t.mothers.number }]}>5 surahs</Text>}
-              art={<HeartArt color={t.mothers.art} />} title="Expecting mothers" sub="Duas for a blessed journey" />
+            <Tile h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+              top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+              art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+            <Tile h={L.tileH} f={L.tf} delay={120} c={tl.mulk} onPress={() => open("mulk")} label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}`}
+              top={<Text style={[styles.tileArabic, { color: tl.mulk.art }]}>الملك</Text>}
+              art={<MoonArt color={tl.mulk.art} />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+            <Tile h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh} onPress={() => navigation.navigate("Tasbeeh")} label={`${t("Tasbeeh")}, ${state.today.rounds} ${t("rounds today")}`}
+              top={<Text style={[styles.rounds, { color: tl.tasbeeh.number }]}>{state.today.rounds}<Text style={[styles.roundsSmall, { color: tl.tasbeeh.sub }]}>  {t("rounds today")}</Text></Text>}
+              art={<BeadsArt color={tl.tasbeeh.art} />} title={t("Tasbeeh")} sub={t("Fatima · zikr counter")} />
+            <Tile h={L.tileH} f={L.tf} delay={240} c={tl.mothers} onPress={() => navigation.navigate("Mothers")} label={`${t("Expecting mothers")}, ${t("{n} surahs", { n: 5 })}`}
+              top={<Text style={[styles.overline, { color: tl.mothers.number }]}>{t("{n} surahs", { n: 5 })}</Text>}
+              art={<HeartArt color={tl.mothers.art} />} title={t("Expecting mothers")} sub={t("Duas for a blessed journey")} />
           </View>
         </View>
       </ScrollView>

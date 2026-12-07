@@ -11,6 +11,7 @@ import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
+import { t } from "../i18n";
 
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
@@ -30,31 +31,31 @@ export default function NamesScreen({ navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="99 Names of Allah" sub="Al-Asma ul-Husna" arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: -22 }}>
-          <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`Name of the day: ${today.name}, ${today.meaning}`} style={[styles.today, { backgroundColor: colors.hero }]}>
-            <Text style={styles.todayOver}>Name of the day · {today.n} of 99</Text>
+          <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`${t("Name of the day")}: ${today.name}, ${t(today.meaning)}`} style={[styles.today, { backgroundColor: colors.hero }]}>
+            <Text style={styles.todayOver}>{t("Name of the day")} · {t("{n} of 99", { n: today.n })}</Text>
             <Text style={styles.todayAr}>{today.arabic}</Text>
             <Text style={styles.todayName}>{today.name}</Text>
-            <Text style={[styles.todayMeaning, { color: colors.heroSub }]}>{today.meaning}</Text>
+            <Text style={[styles.todayMeaning, { color: colors.heroSub }]}>{t(today.meaning)}</Text>
           </PressableScale>
 
           <Text style={[styles.lead, { color: colors.sub }]}>
-            The Prophet ﷺ said: Allah has ninety-nine names; whoever learns them by heart will enter Paradise. (Bukhari, Muslim)
+            {t("The Prophet ﷺ said: Allah has ninety-nine names; whoever learns them by heart will enter Paradise. (Bukhari, Muslim)")}
           </Text>
 
-          <View style={[styles.grid, { gap }]} accessibilityLabel="Names, read from right to left">
+          <View style={[styles.grid, { gap }]} accessibilityLabel={t("Names, read from right to left")}>
             {NAMES.map((n) => (
               <Animated.View key={n.n} entering={n.n < 16 ? FadeIn.delay(n.n * 25) : undefined}>
                 <PressableScale
                   onPress={() => setOpen(n)}
-                  accessibilityLabel={`${n.n}. ${n.name}, ${n.meaning}`}
+                  accessibilityLabel={`${n.n}. ${n.name}, ${t(n.meaning)}`}
                   style={[styles.cell, { width: cellW, backgroundColor: colors.tile, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
                 >
                   <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
                   <Text style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} adjustsFontSizeToFit>{n.arabic}</Text>
                   <Text style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>{n.name}</Text>
-                  <Text style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={2}>{n.meaning}</Text>
+                  <Text style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={2}>{t(n.meaning)}</Text>
                 </PressableScale>
               </Animated.View>
             ))}
@@ -62,20 +63,20 @@ export default function NamesScreen({ navigation }) {
         </View>
       </ScrollView>
 
-      <Sheet tone="duas" visible={!!open} onClose={() => setOpen(null)} title={open ? open.name : ""} subtitle={open ? `Name ${open.n} of 99` : ""} maxHeight={0.7}>
+      <Sheet tone="duas" visible={!!open} onClose={() => setOpen(null)} title={open ? open.name : ""} subtitle={open ? t("Name {n} of 99", { n: open.n }) : ""} maxHeight={0.7}>
         {open ? (
           <View style={styles.detail}>
             <Text style={styles.detailAr}>{open.arabic}</Text>
-            <Text style={styles.detailMeaning}>{open.meaning}</Text>
+            <Text style={styles.detailMeaning}>{t(open.meaning)}</Text>
             <Text style={styles.detailCall}>
-              Call on Allah by this name in your duas: “Ya {open.name.replace(/^(Al|Ar|As|Ash|At|Ad|Az|An)-/, "")}”.
+              {t("Call on Allah by this name in your duas: “Ya {name}”.", { name: open.name.replace(/^(Al|Ar|As|Ash|At|Ad|Az|An)-/, "") })}
             </Text>
             <View style={[styles.navRow, { flexDirection: "row-reverse" }]}>
-              <PressableScale onPress={() => setOpen(NAMES[(open.n - 2 + 99) % 99])} style={styles.navBtn} accessibilityLabel="Previous name">
-                <Text style={styles.navText}>Previous ›</Text>
+              <PressableScale onPress={() => setOpen(NAMES[(open.n - 2 + 99) % 99])} style={styles.navBtn} accessibilityLabel={t("Previous name")}>
+                <Text style={styles.navText}>{t("Previous ›")}</Text>
               </PressableScale>
-              <PressableScale onPress={() => setOpen(NAMES[open.n % 99])} style={[styles.navBtn, styles.navNext]} accessibilityLabel="Next name">
-                <Text style={[styles.navText, { color: "#0B2230" }]}>‹ Next</Text>
+              <PressableScale onPress={() => setOpen(NAMES[open.n % 99])} style={[styles.navBtn, styles.navNext]} accessibilityLabel={t("Next name")}>
+                <Text style={[styles.navText, { color: "#0B2230" }]}>{t("‹ Next")}</Text>
               </PressableScale>
             </View>
           </View>

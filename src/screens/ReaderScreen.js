@@ -22,6 +22,7 @@ import { StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon } from "../components/Icons";
 import CurlPage from "../components/CurlPage";
+import { t } from "../i18n";
 
 const PAGE_RATIO = 1400 / 1873; // width / height of the mushaf scans
 const TURN_MS = 460;
@@ -203,20 +204,20 @@ export default function ReaderScreen({ route, navigation }) {
       <StarPattern color={sc.accent} opacity={night ? 0.16 : 0.18} />
 
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel="Back" style={[styles.round, { borderColor: sc.accent }]}>
+        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { borderColor: sc.accent }]}>
           <BackIcon color={sc.accent} />
         </PressableScale>
         <View style={styles.titleBox}>
           <Text style={[styles.titleAr, { color: sc.accent }]}>{`سُورَةُ ${surah.arabic}`}</Text>
-          <Text style={[styles.title, { color: ink }]} accessibilityRole="header">{surah.name}</Text>
+          <Text style={[styles.title, { color: ink }]} accessibilityRole="header">{t(surah.name)}</Text>
         </View>
         <PressableScale
           onPress={() => goTo(0)}
           disabled={cur === 0}
-          accessibilityLabel="Go to the first page"
+          accessibilityLabel={t("Go to the first page")}
           style={[styles.firstBtn, { borderColor: sc.accent, opacity: cur === 0 ? 0.45 : 1 }]}
         >
-          <Text style={[styles.firstText, { color: sc.accent }]}>Page 1</Text>
+          <Text style={[styles.firstText, { color: sc.accent }]}>{t("Page 1")}</Text>
         </PressableScale>
       </View>
 
@@ -224,7 +225,7 @@ export default function ReaderScreen({ route, navigation }) {
         <GestureDetector gesture={gestures}>
           <Animated.View
             accessible
-            accessibilityLabel={`${surah.name}, page ${cur + 1} of ${total}. Swipe right for the next page.`}
+            accessibilityLabel={`${t(surah.name)}, ${t("Page {n} of {m}", { n: cur + 1, m: total })}. ${t("Swipe right for the next page.")}`}
             style={[{ width: pageW + 8, height: pageH + 8 }, zoomStyle]}
           >
             <View style={[styles.stack, { width: pageW, height: pageH, left: 8, top: 8, backgroundColor: sc.tint, borderColor: sc.accent + "55" }]} />
@@ -252,7 +253,7 @@ export default function ReaderScreen({ route, navigation }) {
       <View style={[styles.progress, { width: Math.min(sw - 32, 720), marginBottom: insets.bottom + 12, backgroundColor: night ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.85)", borderColor: sc.accent + "66" }]}>
         <View style={styles.progressTop}>
           <Text style={[styles.hint, { color: night ? "#C9D6D0" : "#5C5A4F" }]}>
-            {total === 1 ? "Pinch with two fingers to zoom" : "Swipe right or tap left for next page"}
+            {total === 1 ? t("Pinch with two fingers to zoom") : t("Swipe right or tap left for next page")}
           </Text>
           <Text style={[styles.count, { color: sc.accent }]}>
             {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>of {total}</Text>
@@ -264,7 +265,7 @@ export default function ReaderScreen({ route, navigation }) {
               key={i}
               haptic={false}
               onPress={() => goTo(i)}
-              accessibilityLabel={`Go to page ${i + 1}`}
+              accessibilityLabel={t("Go to page {n}", { n: i + 1 })}
               hitSlop={{ top: 14, bottom: 14 }}
               style={[styles.seg, { backgroundColor: i <= cur ? sc.accent : sc.accent + "33" }]}
             />

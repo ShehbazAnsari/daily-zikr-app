@@ -23,6 +23,10 @@ import { NightPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
 import Sheet from "../components/Sheet";
+import { t } from "../i18n";
+
+// Built-in zikr text is translated; a dua the user typed is shown as typed.
+const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
@@ -31,25 +35,25 @@ export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
   const insets = useSafeAreaInsets();
   const { width: sw, height: sh } = useWindowDimensions();
-  const t = state.tasbeeh;
-  const fatima = t.mode === "fatima";
-  const phase = FATIMA_PHASES[t.phase];
-  const zikr = findZikr(t.zikr, state.customZikrs);
+  const tb = state.tasbeeh;
+  const fatima = tb.mode === "fatima";
+  const phase = FATIMA_PHASES[tb.phase];
+  const zikr = findZikr(tb.zikr, state.customZikrs);
 
   const [flash, setFlash] = useState(null); // shows "33" for a moment before the next phase
   const [done, setDone] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [picker, setPicker] = useState(false);
   const [goalSheet, setGoalSheet] = useState(false);
-  const target = t.target;
-  const fp = freeProgress(t.freeCount, target, LOOP);
+  const target = tb.target;
+  const fp = freeProgress(tb.freeCount, target, LOOP);
   const flashTimer = useRef(null);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   // Tasbeeh-e-Fatima fills the ring once per phase. The zikr counter works
   // like a real 33-bead tasbeeh: one bead lights per tap, and after 33 a new
   // loop starts; the gold ring shows progress towards the goal.
-  const count = flash ?? (fatima ? t.count : fp.count);
+  const count = flash ?? (fatima ? tb.count : fp.count);
   const limit = fatima ? flash ?? phase.limit : target;
   const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
   const lit = fatima ? Math.round(frac * BEADS) : fp.beads;
@@ -90,11 +94,11 @@ export default function TasbeehScreen() {
 
   // React to what the tap changed: a finished phase flashes its full count,
   // a finished round opens the celebration card.
-  const prev = useRef({ phase: t.phase, rounds: state.today.rounds, mode: t.mode });
+  const prev = useRef({ phase: tb.phase, rounds: state.today.rounds, mode: tb.mode });
   useEffect(() => {
     const p = prev.current;
-    const roundUp = state.today.rounds > p.rounds && p.mode === t.mode;
-    const phaseUp = fatima && p.mode === t.mode && t.phase === p.phase + 1;
+    const roundUp = state.today.rounds > p.rounds && p.mode === tb.mode;
+    const phaseUp = fatima && p.mode === tb.mode && tb.phase === p.phase + 1;
     if (phaseUp || (roundUp && fatima)) {
       setFlash(FATIMA_PHASES[p.phase].limit);
       clearTimeout(flashTimer.current);
@@ -102,13 +106,13 @@ export default function TasbeehScreen() {
     }
     if (phaseUp || roundUp) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     if (roundUp) setDone(true);
-    prev.current = { phase: t.phase, rounds: state.today.rounds, mode: t.mode };
-  }, [t.phase, t.mode, state.today.rounds, fatima]);
+    prev.current = { phase: tb.phase, rounds: state.today.rounds, mode: tb.mode };
+  }, [tb.phase, tb.mode, state.today.rounds, fatima]);
 
   const streak = visibleStreak(state);
   const noArabic = !fatima && !zikr.arabic; // a personal dua typed without Arabic
   const arabic = fatima ? phase.arabic : zikr.arabic || zikr.title;
-  const meaning = fatima ? phase.meaning : zikr.meaning;
+  const meaning = fatima ? t(phase.meaning) : tz(zikr.meaning, zikr);
   const longText = arabic.length > 30;
 
   return (
@@ -127,17 +131,17 @@ export default function TasbeehScreen() {
       <Decor width={sw} top={insets.top} />
 
       <ScrollView scrollEnabled={!fitsScreen} bounces={!fitsScreen} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title} accessibilityRole="header">Tasbeeh</Text>
+        <Text style={styles.title} accessibilityRole="header">{t("Tasbeeh")}</Text>
         <View style={styles.modeSwitch} accessibilityRole="tablist">
-          {[["fatima", "Tasbeeh-e-Fatima"], ["free", "Zikr counter"]].map(([m, label]) => (
+          {[["fatima", t("Tasbeeh-e-Fatima")], ["free", t("Zikr counter")]].map(([m, label]) => (
             <PressableScale
               key={m}
               accessibilityRole="tab"
-              accessibilityState={{ selected: t.mode === m }}
+              accessibilityState={{ selected: tb.mode === m }}
               onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
-              style={[styles.modeBtn, t.mode === m && styles.modeBtnOn]}
+              style={[styles.modeBtn, tb.mode === m && styles.modeBtnOn]}
             >
-              <Text style={[styles.modeText, { color: t.mode === m ? "#141A3A" : "#CAC6E2" }]}>{label}</Text>
+              <Text style={[styles.modeText, { color: tb.mode === m ? "#141A3A" : "#CAC6E2" }]}>{label}</Text>
             </PressableScale>
           ))}
         </View>
@@ -145,12 +149,12 @@ export default function TasbeehScreen() {
         {fatima ? (
           <View style={styles.chips}>
             {FATIMA_PHASES.map((p, i) => {
-              const state_ = i < t.phase ? "done" : i === t.phase ? "now" : "next";
+              const state_ = i < tb.phase ? "done" : i === tb.phase ? "now" : "next";
               return (
                 <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? styles.chipDone : styles.chipNext]}>
                   <Text style={[styles.chipText, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? gold.soft : "#CAC6E2" }]}>{p.label}</Text>
                   <Text style={[styles.chipSub, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? gold.soft : "#CAC6E2" }]}>
-                    {state_ === "done" ? "Done" : `${p.limit}x`}
+                    {state_ === "done" ? t("Done") : `${p.limit}x`}
                   </Text>
                 </View>
               );
@@ -159,24 +163,24 @@ export default function TasbeehScreen() {
         ) : (
           <View style={styles.freeBox}>
             <View style={styles.targetRow}>
-              <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`Choose zikr. Now: ${zikr.title}`} style={[styles.pickerBtn, styles.flex]}>
+              <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} style={[styles.pickerBtn, styles.flex]}>
                 <View style={styles.flex}>
-                  <Text style={styles.pickerOver}>{zikr.custom ? "Your dua" : "Your zikr"}</Text>
-                  <Text style={styles.pickerTitle} numberOfLines={1}>{zikr.title}</Text>
+                  <Text style={styles.pickerOver}>{zikr.custom ? t("Your dua") : t("Your zikr")}</Text>
+                  <Text style={styles.pickerTitle} numberOfLines={1}>{tz(zikr.title, zikr)}</Text>
                   <Text style={styles.pickerLabel} numberOfLines={1}>{zikr.label}</Text>
                 </View>
                 <View style={styles.changePill}>
-                  <Text style={styles.changeText}>Change</Text>
+                  <Text style={styles.changeText}>{t("Change")}</Text>
                   <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#141A3A" size={14} /></View>
                 </View>
               </PressableScale>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`Goal: ${target > 0 ? target : "no limit"}. Tap to change`} style={styles.goalBtn}>
-                <Text style={styles.pickerOver}>Goal</Text>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`} style={styles.goalBtn}>
+                <Text style={styles.pickerOver}>{t("Goal")}</Text>
                 <Text style={styles.goalValue}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
                 <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={14} /></View>
               </PressableScale>
             </View>
-            {tall ? <Text style={styles.howTo}>Tap the circle each time you say it. Every 33 taps the beads start a new loop.</Text> : null}
+            {tall ? <Text style={styles.howTo}>{t("Tap the circle each time you say it. Every 33 taps the beads start a new loop.")}</Text> : null}
           </View>
         )}
 
@@ -231,26 +235,26 @@ export default function TasbeehScreen() {
             onPress={onTap}
             haptic={false}
             scaleTo={0.94}
-            accessibilityLabel={`Count. ${count} of ${limit}`}
+            accessibilityLabel={`${t("Count")}. ${count} / ${limit}`}
             style={[styles.tapBtn, { width: ring * 0.6, height: ring * 0.6, borderRadius: ring * 0.3, left: ring * 0.2, top: ring * 0.2, backgroundColor: tc.button }]}
           >
             <Animated.Text style={[styles.count, { fontSize: ring * 0.23 }, countStyle]}>{count}</Animated.Text>
-            <Text style={styles.of}>{fatima ? `of ${limit} · tap` : target > 0 ? `of ${target.toLocaleString()}` : "no limit"}</Text>
+            <Text style={styles.of}>{fatima ? `${t("of {n}", { n: limit })} · ${t("tap")}` : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit")}</Text>
             {!fatima && (target === 0 || target > LOOP) ? (
-              <Text style={styles.loop}>{fp.loops ? `loop ${fp.loop} of ${fp.loops}` : `loop ${fp.loop}`}</Text>
+              <Text style={styles.loop}>{fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop })}</Text>
             ) : null}
           </PressableScale>
         </View>
 
         <View style={styles.bottomRow}>
-          <PressableScale onPress={() => setConfirmReset(true)} style={styles.resetBtn} accessibilityLabel="Reset counter">
+          <PressableScale onPress={() => setConfirmReset(true)} style={styles.resetBtn} accessibilityLabel={t("Reset counter")}>
             <ResetIcon color={gold.soft} />
-            <Text style={styles.resetText}>Reset</Text>
+            <Text style={styles.resetText}>{t("Reset")}</Text>
           </PressableScale>
           <View style={styles.stats}>
-            <Text style={styles.statText}>Today <Text style={styles.statNum}>{state.today.rounds}</Text></Text>
-            {!fatima ? <Text style={styles.statText}>All time <Text style={styles.statNum}>{zikrTotal.toLocaleString()}</Text></Text> : null}
-            <Text style={styles.statText}>Streak <Text style={styles.statNum}>{streak} {streak === 1 ? "day" : "days"}</Text></Text>
+            <Text style={styles.statText}>{t("Today")} <Text style={styles.statNum}>{state.today.rounds}</Text></Text>
+            {!fatima ? <Text style={styles.statText}>{t("All time")} <Text style={styles.statNum}>{zikrTotal.toLocaleString()}</Text></Text> : null}
+            <Text style={styles.statText}>{t("Streak")} <Text style={styles.statNum}>{streak === 1 ? t("1 day") : t("{n} days", { n: streak })}</Text></Text>
           </View>
         </View>
       </ScrollView>
@@ -260,12 +264,12 @@ export default function TasbeehScreen() {
           <Animated.View entering={ZoomIn.springify().damping(14)} style={styles.card}>
             <StarMark color={gold.bright} />
             <Text style={styles.mashaallah}>{MASHAALLAH}</Text>
-            <Text style={styles.cardTitle}>{fatima ? "Tasbeeh complete" : `${target.toLocaleString()} × ${zikr.title}`}</Text>
+            <Text style={styles.cardTitle}>{fatima ? t("Tasbeeh complete") : `${target.toLocaleString()} × ${tz(zikr.title, zikr)}`}</Text>
             <Text style={styles.cardText}>
-              Round {state.today.rounds} done today. Your streak is {streak} {streak === 1 ? "day" : "days"}.
+              {t("Round {n} done today. Your streak is {s} days.", { n: state.today.rounds, s: streak })}
             </Text>
             <PressableScale onPress={() => setDone(false)} style={styles.cardBtn}>
-              <Text style={styles.cardBtnText}>Alhamdulillah</Text>
+              <Text style={styles.cardBtnText}>{t("Alhamdulillah")}</Text>
             </PressableScale>
           </Animated.View>
         </View>
@@ -283,11 +287,11 @@ export default function TasbeehScreen() {
       <Modal transparent visible={confirmReset} animationType="fade" onRequestClose={() => setConfirmReset(false)}>
         <View style={styles.overlay}>
           <Animated.View entering={ZoomIn.duration(200)} style={styles.card}>
-            <Text style={styles.cardTitle}>Reset the counter?</Text>
-            <Text style={styles.cardText}>Today's rounds and your streak stay saved.</Text>
+            <Text style={styles.cardTitle}>{t("Reset the counter?")}</Text>
+            <Text style={styles.cardText}>{t("Today's rounds and your streak stay saved.")}</Text>
             <View style={{ flexDirection: "row", gap: 10 }}>
               <PressableScale onPress={() => setConfirmReset(false)} style={[styles.cardBtn, styles.cardBtnGhost]}>
-                <Text style={[styles.cardBtnText, { color: "#F7F3E8" }]}>Cancel</Text>
+                <Text style={[styles.cardBtnText, { color: "#F7F3E8" }]}>{t("Cancel")}</Text>
               </PressableScale>
               <PressableScale
                 onPress={() => {
@@ -296,7 +300,7 @@ export default function TasbeehScreen() {
                 }}
                 style={styles.cardBtn}
               >
-                <Text style={styles.cardBtnText}>Reset</Text>
+                <Text style={styles.cardBtnText}>{t("Reset")}</Text>
               </PressableScale>
             </View>
           </Animated.View>
@@ -313,7 +317,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
   const [error, setError] = useState("");
   const [confirmId, setConfirmId] = useState(null);
   const { height } = useWindowDimensions();
-  const t = state.tasbeeh;
+  const tb = state.tasbeeh;
 
   useEffect(() => {
     if (!visible) {
@@ -329,7 +333,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
   };
   const save = () => {
     if (!form.title.trim()) {
-      setError("Give your dua a name first.");
+      setError(t("Give your dua a name first."));
       return;
     }
     update((s) => addCustom(s, form));
@@ -339,38 +343,38 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
   };
 
   const row = (z) => {
-    const on = z.id === t.zikr;
+    const on = z.id === tb.zikr;
     const total = state.totals[z.id] || 0;
     return (
       <PressableScale
         key={z.id}
         scaleTo={0.98}
         accessibilityState={{ selected: on }}
-        accessibilityLabel={`${z.title}. ${z.label}. ${z.meaning}${on ? ". Selected" : ""}`}
+        accessibilityLabel={`${tz(z.title, z)}. ${z.label}. ${tz(z.meaning, z)}${on ? `. ${t("Selected")}` : ""}`}
         onPress={() => pick(z.id)}
         style={[sheetStyles.row, on && sheetStyles.rowOn]}
       >
         <View style={sheetStyles.rowTop}>
           <View style={[sheetStyles.check, on && sheetStyles.checkOn]}>{on ? <Text style={sheetStyles.checkMark}>✓</Text> : null}</View>
           <View style={styles.flex}>
-            <Text style={[sheetStyles.title, on && { color: gold.bright }]}>{z.title}</Text>
+            <Text style={[sheetStyles.title, on && { color: gold.bright }]}>{tz(z.title, z)}</Text>
             <Text style={sheetStyles.label}>{z.label}</Text>
           </View>
-          {total > 0 ? <Text style={sheetStyles.total}>{total.toLocaleString()} said</Text> : null}
+          {total > 0 ? <Text style={sheetStyles.total}>{t("{n} said", { n: total.toLocaleString() })}</Text> : null}
         </View>
         {z.arabic ? <Text style={[sheetStyles.arabic, on && { color: gold.bright }]}>{z.arabic}</Text> : null}
-        {z.meaning ? <Text style={sheetStyles.meaning}>{z.meaning}</Text> : null}
+        {z.meaning ? <Text style={sheetStyles.meaning}>{tz(z.meaning, z)}</Text> : null}
         {z.custom ? (
           <PressableScale
             haptic={false}
-            accessibilityLabel={confirmId === z.id ? `Tap again to remove ${z.title}` : `Remove ${z.title}`}
+            accessibilityLabel={confirmId === z.id ? t("Tap again to remove") : `${t("Remove")} ${tz(z.title, z)}`}
             onPress={() => {
               if (confirmId === z.id) update((s) => removeCustom(s, z.id));
               else setConfirmId(z.id);
             }}
             style={sheetStyles.remove}
           >
-            <Text style={sheetStyles.removeText}>{confirmId === z.id ? "Tap again to remove" : "Remove"}</Text>
+            <Text style={sheetStyles.removeText}>{confirmId === z.id ? t("Tap again to remove") : t("Remove")}</Text>
           </PressableScale>
         ) : null}
       </PressableScale>
@@ -381,25 +385,25 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
     <Sheet tone="tasbeeh"
       visible={visible}
       onClose={onClose}
-      title={adding ? "Add your own dua" : "Choose a zikr"}
-      subtitle={adding ? "It stays on your phone only" : "Drag down or tap outside to close"}
+      title={adding ? t("Add your own dua") : t("Choose a zikr")}
+      subtitle={adding ? t("It stays on your phone only") : t("Drag down or tap outside to close")}
     >
       {adding ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingBottom: 8 }}>
-          <Text style={sheetStyles.fieldLabel}>Name</Text>
+          <Text style={sheetStyles.fieldLabel}>{t("Name")}</Text>
           <TextInput
             value={form.title}
             onChangeText={(v) => {
               setForm((f) => ({ ...f, title: v }));
               if (error) setError("");
             }}
-            placeholder="Dua for my parents"
+            placeholder={t("Dua for my parents")}
             placeholderTextColor="#8A84B3"
             maxLength={60}
             style={[sheetStyles.input, error ? { borderColor: "#E58A8A" } : null]}
           />
           {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
-          <Text style={sheetStyles.fieldLabel}>Arabic (optional)</Text>
+          <Text style={sheetStyles.fieldLabel}>{t("Arabic (optional)")}</Text>
           <TextInput
             value={form.arabic}
             onChangeText={(v) => setForm((f) => ({ ...f, arabic: v }))}
@@ -409,11 +413,11 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
             multiline
             style={[sheetStyles.input, sheetStyles.inputArabic]}
           />
-          <Text style={sheetStyles.fieldLabel}>Meaning or note (optional)</Text>
+          <Text style={sheetStyles.fieldLabel}>{t("Meaning or note (optional)")}</Text>
           <TextInput
             value={form.meaning}
             onChangeText={(v) => setForm((f) => ({ ...f, meaning: v }))}
-            placeholder="My Lord, have mercy on them"
+            placeholder={t("My Lord, have mercy on them")}
             placeholderTextColor="#8A84B3"
             maxLength={300}
             multiline
@@ -421,25 +425,25 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
           />
           <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
             <PressableScale onPress={() => setAdding(false)} style={[sheetStyles.btn, sheetStyles.btnGhost]}>
-              <Text style={[sheetStyles.btnText, { color: "#F7F3E8" }]}>Back</Text>
+              <Text style={[sheetStyles.btnText, { color: "#F7F3E8" }]}>{t("Back")}</Text>
             </PressableScale>
             <PressableScale onPress={save} style={[sheetStyles.btn, styles.flex]}>
-              <Text style={sheetStyles.btnText}>Save and start counting</Text>
+              <Text style={sheetStyles.btnText}>{t("Save and start counting")}</Text>
             </PressableScale>
           </View>
         </ScrollView>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 8 }} style={{ maxHeight: height * 0.66 }}>
-          <PressableScale onPress={() => setAdding(true)} style={sheetStyles.add} accessibilityLabel="Add your own dua">
+          <PressableScale onPress={() => setAdding(true)} style={sheetStyles.add} accessibilityLabel={t("Add your own dua")}>
             <Text style={sheetStyles.addPlus}>+</Text>
             <View style={styles.flex}>
-              <Text style={sheetStyles.addTitle}>Add your own dua</Text>
-              <Text style={sheetStyles.addSub}>Count any personal dua or zikr</Text>
+              <Text style={sheetStyles.addTitle}>{t("Add your own dua")}</Text>
+              <Text style={sheetStyles.addSub}>{t("Count any personal dua or zikr")}</Text>
             </View>
           </PressableScale>
-          {state.customZikrs.length ? <Text style={sheetStyles.section}>Your duas</Text> : null}
+          {state.customZikrs.length ? <Text style={sheetStyles.section}>{t("Your duas")}</Text> : null}
           {state.customZikrs.map(row)}
-          <Text style={sheetStyles.section}>Zikr and duas</Text>
+          <Text style={sheetStyles.section}>{t("Zikr and duas")}</Text>
           {ZIKR_LIST.map(row)}
         </ScrollView>
       )}
@@ -464,13 +468,13 @@ function GoalSheet({ visible, onClose, target, update }) {
   const setOwn = () => {
     const n = parseInt(custom, 10);
     if (!Number.isInteger(n) || n < 1 || n > MAX_GOAL) {
-      setError(`Enter a number from 1 to ${MAX_GOAL.toLocaleString()}.`);
+      setError(t("Enter a number from 1 to {max}.", { max: MAX_GOAL.toLocaleString() }));
       return;
     }
     choose(n);
   };
   return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title="Set your goal" subtitle="How many times you want to say it">
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Set your goal")} subtitle={t("How many times you want to say it")}>
       <View style={sheetStyles.goalGrid}>
         {GOALS.map((n) => {
           const on = n === target;
@@ -479,17 +483,17 @@ function GoalSheet({ visible, onClose, target, update }) {
               key={n}
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
-              accessibilityLabel={n > 0 ? `${n} times` : "No limit"}
+              accessibilityLabel={n > 0 ? t("{n} times", { n }) : t("No limit")}
               onPress={() => choose(n)}
               style={[sheetStyles.goal, on && sheetStyles.goalOn]}
             >
               <Text style={[sheetStyles.goalNum, on && { color: "#141A3A" }]}>{n > 0 ? n.toLocaleString() : "∞"}</Text>
-              <Text style={[sheetStyles.goalSub, on && { color: "#141A3A" }]}>{n > 0 ? `${Math.ceil(n / LOOP)} ${Math.ceil(n / LOOP) === 1 ? "loop" : "loops"}` : "no limit"}</Text>
+              <Text style={[sheetStyles.goalSub, on && { color: "#141A3A" }]}>{n > 0 ? (Math.ceil(n / LOOP) === 1 ? t("1 loop") : t("{n} loops", { n: Math.ceil(n / LOOP) })) : t("no limit")}</Text>
             </PressableScale>
           );
         })}
       </View>
-      <Text style={sheetStyles.fieldLabel}>Or your own number</Text>
+      <Text style={sheetStyles.fieldLabel}>{t("Or your own number")}</Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
         <TextInput
           value={custom}
@@ -498,16 +502,16 @@ function GoalSheet({ visible, onClose, target, update }) {
             if (error) setError("");
           }}
           keyboardType="number-pad"
-          placeholder="e.g. 313"
+          placeholder={t("e.g. 313")}
           placeholderTextColor="#8A84B3"
           style={[sheetStyles.input, styles.flex, error ? { borderColor: "#E58A8A" } : null]}
         />
         <PressableScale onPress={setOwn} style={sheetStyles.btn}>
-          <Text style={sheetStyles.btnText}>Set</Text>
+          <Text style={sheetStyles.btnText}>{t("Set")}</Text>
         </PressableScale>
       </View>
       {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
-      <Text style={sheetStyles.note}>The 33 beads light up one by one and start again for each loop. The gold ring fills up to your goal, and the counter keeps a total for every zikr.</Text>
+      <Text style={sheetStyles.note}>{t("The 33 beads light up one by one and start again for each loop. The gold ring fills up to your goal, and the counter keeps a total for every zikr.")}</Text>
     </Sheet>
   );
 }
