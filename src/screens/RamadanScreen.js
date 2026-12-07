@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
 import { addOwedFasts, makeUpFast, setFast, toggleJuz } from "../state/logic";
 import { toHijri } from "../hijri";
+import { RAMADAN_DUAS, untilRamadan } from "../ramadan";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { fmtTime, prayerDay } from "../prayer";
 import { fonts } from "../theme/fonts";
@@ -19,16 +20,6 @@ const MARK = {
   m: { label: "Missed", short: "✕" },
   e: { label: "Excused", short: "E" },
 };
-
-// Days from today until 1 Ramadan (by the same Hijri calculation as the app).
-function untilRamadan(now, offset) {
-  for (let i = 0; i < 400; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
-    const h = toHijri(d, offset);
-    if (h.month === 9 && h.day === 1) return { days: i, year: h.year, date: d };
-  }
-  return null;
-}
 
 export default function RamadanScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -49,7 +40,7 @@ export default function RamadanScreen({ navigation }) {
   const times = prayerDay(state.prayer, now);
   const sehri = times && times.find((t) => t.key === "fajr");
   const iftar = times && times.find((t) => t.key === "maghrib");
-  const cell = Math.floor((w - 40 - 5 * 8) / 6);
+  const cell = Math.floor((w - 40 - 32 - 5 * 8) / 6); // 6 a row inside the card
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -87,6 +78,19 @@ export default function RamadanScreen({ navigation }) {
               <Text style={[styles.heroSub, { color: colors.heroSub }]}>{readJuz}/30 juz read</Text>
               <Text style={[styles.heroSub, { color: colors.heroSub }]}>{left} to make up</Text>
             </View>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.h, { color: colors.ink }]}>Duas of Ramadan</Text>
+            {[RAMADAN_DUAS.iftar, RAMADAN_DUAS.qadr, RAMADAN_DUAS.takbeer].map((d, i) => (
+              <View key={d.ref} style={[styles.duaBlock, i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }]}>
+                <Text style={[styles.duaTitle, { color: colors.goldText }]}>{d.title}</Text>
+                <Text style={[styles.duaArabic, { color: colors.ink }]}>{d.arabic}</Text>
+                <Text style={[styles.small, { color: colors.ink, fontStyle: "italic" }]}>{d.translit}</Text>
+                <Text style={[styles.small, { color: colors.sub }]}>{d.meaning}</Text>
+                <Text style={[styles.small, { color: colors.goldText }]}>{d.ref}</Text>
+              </View>
+            ))}
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -179,6 +183,9 @@ function Counter({ label, value, onMinus, onPlus, colors }) {
 }
 
 const styles = StyleSheet.create({
+  duaBlock: { paddingVertical: 12, gap: 6 },
+  duaTitle: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
+  duaArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, textAlign: "right", writingDirection: "rtl" },
   flex: { flex: 1 },
   hero: { borderRadius: 24, padding: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 6 },
   heroRow: { flexDirection: "row", alignItems: "center" },
@@ -193,7 +200,7 @@ const styles = StyleSheet.create({
   h: { fontFamily: fonts.display, fontSize: 22 },
   big: { fontFamily: fonts.display, fontSize: 22, textAlign: "center" },
   small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18 },
-  grid: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   day: { borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 2 },
   dayNum: { fontFamily: fonts.bodyBold, fontSize: 14 },
   dayMark: { fontFamily: fonts.bodyBold, fontSize: 11, color: "#FFFFFF" },

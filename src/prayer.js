@@ -78,7 +78,7 @@ export function prayerAlerts(state, from = new Date()) {
       .forEach((t) => {
         const i = prayers.findIndex((x) => x.key === t.key);
         if (p.notify[i] && t.time > from) {
-          out.push({ at: t.time, title: `${t.label} · ${t.arabic}`, body: `It's time for ${t.label}${p.place ? ` in ${p.place}` : ""}. Allahu Akbar.` });
+          out.push({ at: t.time, key: t.key, title: `${t.label} · ${t.arabic}`, body: `It's time for ${t.label}${p.place ? ` in ${p.place}` : ""}. Allahu Akbar.` });
         }
       });
   }

@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import { visibleStreak } from "./state/logic";
 import { prayerAlerts } from "./prayer";
+import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramadan";
 
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
@@ -17,6 +18,7 @@ export const REMINDERS = [
 ];
 export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM", weekday: 6, hour: 9, minute: 0,
   body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
+export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: `${SEHRI_MINUTES} min before sehri ends · at iftar with the dua` };
 export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
 
 let configured = false;
@@ -91,7 +93,10 @@ export async function syncReminders(state) {
     });
   }
 
-  for (const a of prayerAlerts(state)) {
+  // In Ramadan the iftar alert (with its dua) takes the place of Maghrib.
+  const ram = ramadanAlerts(state);
+  const prayers = prayerAlerts(state).filter((a) => !(a.key === "maghrib" && ramadanOn(state) && isRamadanDate(a.at, state.hijriOffset)));
+  for (const a of [...ram, ...prayers]) {
     await Notifications.scheduleNotificationAsync({
       content: { title: a.title, body: a.body, sound: "default" },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: a.at, channelId: PRAYER_CHANNEL },

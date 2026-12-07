@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState as RNAppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
+import { clockNow } from "../clock";
 import { motherPalettes, palettes, tasbeehPalettes, duasPalettes } from "../theme/colors";
 
 const KEY = "dailyzikr:state:v1";
@@ -10,7 +11,7 @@ const Ctx = createContext(null);
 export function AppStateProvider({ children }) {
   const [state, setState] = useState(() => initialState());
   const [loaded, setLoaded] = useState(false);
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => clockNow());
   const saveTimer = useRef(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -50,7 +51,7 @@ export function AppStateProvider({ children }) {
   // Keep the clock fresh for auto theme and day roll-over.
   useEffect(() => {
     const tick = () => {
-      setNow(new Date());
+      setNow(clockNow());
       setState((s) => rollDay(s, localDate()));
     };
     const id = setInterval(tick, 60_000);

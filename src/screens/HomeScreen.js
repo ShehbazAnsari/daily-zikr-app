@@ -5,9 +5,10 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { resumePage, visibleStreak } from "../state/logic";
-import { formatHijri, isRamadan, toHijri } from "../hijri";
-import { fmtLeft, prayerStatus } from "../prayer";
+import { resumePage, setFast, toggleJuz, visibleStreak } from "../state/logic";
+import { ramadanHome } from "../ramadan";
+import { EidCard, RamadanCard } from "../components/RamadanCard";
+import { formatHijri } from "../hijri";
 import { SURAHS } from "../data/surahs";
 import { BISMILLAH } from "../data/zikr";
 import { fonts } from "../theme/fonts";
@@ -25,7 +26,10 @@ export default function HomeScreen({ navigation }) {
   // Home always fits one screen on every phone, small or tall: each part
   // takes a share of the height that is left after the status bar and the
   // tab bar, and fonts scale with it.
-  const L = homeLayout(height, insets);
+  // Ramadan mode: from 14 days before, through the month, to 3 Shawwal.
+  const R = ramadanHome(state, now);
+  const big = R.phase === "ramadan" || R.phase === "eid";
+  const L = homeLayout(height, insets, big);
   const { f } = L;
   const bandH = L.bandH;
 
@@ -35,18 +39,13 @@ export default function HomeScreen({ navigation }) {
   const pct = startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
 
-  // Hijri date under the title. In Ramadan, the time to iftar (or until
-  // sehri ends) replaces it once prayer times are set up.
-  const hijri = toHijri(now, state.hijriOffset);
-  let dateLine = formatHijri(hijri);
-  if (isRamadan(hijri)) {
-    const ps = prayerStatus(state.prayer, now);
-    const fajr = ps && ps.today.find((t) => t.key === "fajr");
-    const maghrib = ps && ps.today.find((t) => t.key === "maghrib");
-    if (fajr && now < fajr.time) dateLine = `Ramadan ${hijri.day} · Sehri ends in ${fmtLeft(Math.ceil((fajr.time - now) / 60000))}`;
-    else if (maghrib && now < maghrib.time) dateLine = `Ramadan ${hijri.day} · Iftar in ${fmtLeft(Math.ceil((maghrib.time - now) / 60000))}`;
-    else dateLine = `Ramadan Mubarak · ${hijri.day} Ramadan ${hijri.year}`;
-  }
+  // Under the title: the Hijri date, with the greeting of the season.
+  const dateLine = formatHijri(R.hijri);
+  const greeting =
+    R.phase === "ramadan" ? `Ramadan Mubarak · ${dateLine}`
+    : R.phase === "eid" ? `Eid Mubarak · ${dateLine}`
+    : `${now.getDay() === 5 ? "Jumu'ah Mubarak" : "Assalamu alaikum"} · ${dateLine}`;
+  const fastsDone = R.phase === "eid" ? (state.fasts[R.year] || []).filter((x) => x === "f").length : 0;
 
   const themeLabel = state.theme === "auto" ? (night ? "Auto · night" : "Auto · day") : night ? "Night" : "Day";
   const cycleTheme = () =>
@@ -73,12 +72,32 @@ export default function HomeScreen({ navigation }) {
             </View>
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
             <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
-            <Text style={styles.greeting} numberOfLines={1}>{`${now.getDay() === 5 && !isRamadan(hijri) ? "Jumu'ah Mubarak" : "Assalamu alaikum"} · ${dateLine}`}</Text>
+            {R.phase === "pre" ? (
+              <PressableScale onPress={() => navigation.navigate("Ramadan")} accessibilityLabel={`Ramadan in ${R.days} days. Get ready`} style={[styles.prePill, { marginTop: 4 * f }]}>
+                <Text style={styles.prePillText} numberOfLines={1}>{`🌙  Ramadan in ${R.days} ${R.days === 1 ? "day" : "days"} · Get ready ›`}</Text>
+              </PressableScale>
+            ) : (
+              <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
+            )}
           </View>
         </View>
 
         <View style={{ width: w, paddingHorizontal: 20, marginTop: -L.overlap }}>
           <Animated.View entering={FadeInDown.duration(380)}>
+            {R.phase === "ramadan" ? (
+              <RamadanCard
+                r={R}
+                h={L.cardH}
+                w={w}
+                f={f}
+                onOpen={() => navigation.navigate("Ramadan")}
+                onCity={() => navigation.navigate("Prayer")}
+                onFast={() => update((s) => setFast(s, R.year, R.day, R.fasting ? "" : "f"))}
+                onJuz={() => update((s) => toggleJuz(s, R.year, R.day))}
+              />
+            ) : R.phase === "eid" ? (
+              <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} onOpen={() => navigation.navigate("Ramadan")} />
+            ) : (
             <PressableScale
               onPress={() => open(last.surah)}
               accessibilityLabel={startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
@@ -96,6 +115,7 @@ export default function HomeScreen({ navigation }) {
               </View>
               <ChevronIcon color={colors.ink} />
             </PressableScale>
+            )}
           </Animated.View>
 
           <View style={[styles.sectionRow, { height: L.rowH, marginTop: 0, marginBottom: 0 }]}>
@@ -176,6 +196,8 @@ const styles = StyleSheet.create({
   bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
   title: { fontFamily: fonts.displaySemi, fontSize: 38, lineHeight: 42, color: "#F7F3E8" },
   greeting: { fontFamily: fonts.body, fontSize: 13, color: "#CFE0D8", marginTop: 2 },
+  prePill: { height: 28, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", backgroundColor: "rgba(201,162,77,0.16)", justifyContent: "center" },
+  prePillText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F2E3B8" },
   continue: { borderRadius: 22, borderWidth: 1, paddingVertical: 12, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", gap: 14, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   continueIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: "#0F3D33", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
   overline: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },

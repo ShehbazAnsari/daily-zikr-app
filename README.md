@@ -76,7 +76,8 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 - **Duas extras**: ayah of the day (shared as an image), Parents & family duas, Jumu'ah card and Friday Surah Al-Kahf reminder, Ramadan (fast tracker, qaza, 30-day khatam), text size for duas.
 - **Widget**: home screen widget (next prayer, tasbeeh today, streak) in real app builds (not Expo Go).
 - **Backup**: Settings → Share a backup / Restore (all data stays on the phone otherwise).
-- **Prayer**: notifications at each prayer time (a week ahead), five-prayer tracker, Hijri date with ±2-day adjustment, Ramadan sehri/iftar countdown on Home.
+- **Prayer**: notifications at each prayer time (a week ahead), five-prayer tracker, Hijri date with ±2-day adjustment.
+- **Ramadan mode** (switches itself on by the Hijri date): 14 days before, a "Ramadan in N days" pill on Home; in Ramadan, a Ramadan card replaces Continue reading with the iftar/sehri countdown, one-tap "I'm fasting today" and "Read Juz N", the iftar dua (the Qadr dua in the last ten nights) and a share button; 1–3 Shawwal show Eid Mubarak with the takbeer. Notifications 30 min before sehri ends and at iftar with the dua (switch in Settings). For design previews only: `EXPO_PUBLIC_PREVIEW_DATE=2027-02-19T16:20+05:30 npx expo start` runs the app at that moment.
 - **Duas**: morning and evening adhkar, before-sleep duas, the 99 Names of Allah, duas for kids, prayer times for anywhere in the world (worked out on the phone with the `adhan` library: method and Asr chosen per country, high-latitude rule for the far north and south; location optional, or pick from ~95 cities).
 
 ## Security notes

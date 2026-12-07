@@ -38,7 +38,7 @@ export const initialState = (today = localDate()) => ({
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true, friday: true },
+  reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true, friday: true, ramadan: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
@@ -222,6 +222,7 @@ export function sanitize(raw, today = localDate()) {
     tasbeeh: bool(r.tasbeeh, true),
     nudge: bool(r.nudge, true),
     friday: bool(r.friday, true),
+    ramadan: bool(r.ramadan, true),
   };
   return out;
 }
