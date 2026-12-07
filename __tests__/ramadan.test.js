@@ -113,7 +113,7 @@ describe("Ramadan Home still fits one screen", () => {
   ])("%s", (_n, height, insets) => {
     const L = homeLayout(height, insets, true);
     expect(L.fits).toBe(true);
-    expect(L.cardH).toBeGreaterThanOrEqual(132);
+    expect(L.cardH).toBeGreaterThanOrEqual(160);
     expect(L.tileH).toBeGreaterThanOrEqual(76);
   });
 });

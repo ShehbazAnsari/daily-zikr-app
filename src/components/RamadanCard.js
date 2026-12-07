@@ -1,8 +1,8 @@
 // The Home card in Ramadan (and for the three days of Eid). It takes the
-// place of "Continue reading" and is the one thing to look at all month:
-// the time to iftar or sehri, a tick for today's fast and today's juz, and
-// the dua of the moment.
-import React, { useRef } from "react";
+// place of the reading card and carries it inside, so Home keeps
+// "Your sections" and the streak: the time to iftar or sehri, a tick for
+// today's fast and today's juz, the dua of the moment, and Continue reading.
+import React, { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -13,14 +13,15 @@ import { JUZ } from "../data/quran";
 import { RAMADAN_DUAS } from "../ramadan";
 import { shareCard } from "../share";
 import PressableScale from "./PressableScale";
-import { CheckIcon, ShareIcon } from "./Icons";
+import Sheet from "./Sheet";
+import { BookIcon, CheckIcon, ChevronIcon, ShareIcon } from "./Icons";
 
-const BG = ["#0F3D33", "#0C2C35", "#161A3C"];
+const BG = ["#134A3D", "#0C2F35", "#161A3C"];
 const INK = "#F7F3E8";
 const SUB = "#BFD3CB";
 
 const NightArt = () => (
-  <Svg width={150} height={130} viewBox="0 0 150 130" fill="none" stroke={gold.base} strokeWidth={1.1} strokeOpacity={0.45}>
+  <Svg width={150} height={130} viewBox="0 0 150 130" fill="none" stroke={gold.base} strokeWidth={1.1} strokeOpacity={0.4}>
     <Path d="M104 18a34 34 0 1 0 22 54 28 28 0 1 1-22-54z" />
     <Path d="M70 0v22M63 22h14M60 30h20l3 6v24l-3 6H60l-3-6V36z" />
     <Path d="M70 36v24M62 48h16" />
@@ -30,9 +31,9 @@ const NightArt = () => (
   </Svg>
 );
 
-function Pill({ on, label, onPress, a11y }) {
+function Pill({ on, label, onPress, a11y, h }) {
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ checked: on }} style={[styles.pill, on ? styles.pillOn : styles.pillOff]}>
+    <PressableScale onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ checked: on }} style={[styles.pill, { height: h, borderRadius: h / 2 }, on ? styles.pillOn : styles.pillOff]}>
       <View style={[styles.box, on ? { backgroundColor: "#1D1031", borderColor: "#1D1031" } : { borderColor: gold.soft }]}>
         {on ? <CheckIcon size={11} color={gold.bright} /> : null}
       </View>
@@ -41,10 +42,31 @@ function Pill({ on, label, onPress, a11y }) {
   );
 }
 
+// Continue reading, kept inside the card as a glass strip with a gold line
+// showing how far the surah is read.
+function Reading({ reading, h }) {
+  return (
+    <PressableScale onPress={reading.onPress} accessibilityLabel={reading.a11y} style={[styles.reading, { height: h }]}>
+      <View style={[styles.readIcon, { width: h - 14, height: h - 14, borderRadius: (h - 14) / 2 }]}>
+        <BookIcon color={gold.bright} size={Math.round(h * 0.4)} width={1.6} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.readOver}>{reading.over}</Text>
+        <Text style={styles.readTitle} numberOfLines={1}>{reading.title}</Text>
+      </View>
+      <ChevronIcon color={gold.soft} size={18} />
+      <View style={styles.readTrack} pointerEvents="none">
+        <View style={[styles.readFill, { width: `${Math.max(4, Math.round(reading.pct * 100))}%` }]} />
+      </View>
+    </PressableScale>
+  );
+}
+
 function Shell({ h, children, onPress, a11y, cardRef, onShare }) {
   return (
     <View ref={cardRef} collapsable={false} style={[styles.card, { height: h }]}>
       <LinearGradient colors={BG} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={["rgba(233,200,119,0.18)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <View style={styles.art} pointerEvents="none"><NightArt /></View>
       <PressableScale onPress={onPress} accessibilityLabel={a11y} style={StyleSheet.absoluteFill} scaleTo={1} />
       {children}
@@ -55,16 +77,30 @@ function Shell({ h, children, onPress, a11y, cardRef, onShare }) {
   );
 }
 
-export function RamadanCard({ r, h, w, f, onOpen, onFast, onJuz, onCity }) {
+function DuaSheet({ visible, onClose, first }) {
+  const list = first === "qadr" ? [RAMADAN_DUAS.qadr, RAMADAN_DUAS.iftar] : [RAMADAN_DUAS.iftar, RAMADAN_DUAS.qadr];
+  return (
+    <Sheet tone="quran" visible={visible} onClose={onClose} title="Duas of Ramadan" subtitle="Say them with a present heart">
+      {list.map((d, i) => (
+        <View key={d.ref} style={[styles.sheetDua, i > 0 && { borderTopWidth: 1, borderTopColor: "rgba(201,162,77,0.3)" }]}>
+          <Text style={styles.sheetTitle}>{d.title}</Text>
+          <Text style={styles.sheetArabic}>{d.arabic}</Text>
+          <Text style={styles.sheetTranslit}>{d.translit}</Text>
+          <Text style={styles.sheetMeaning}>{d.meaning}</Text>
+          <Text style={styles.sheetRef}>{d.ref}</Text>
+        </View>
+      ))}
+    </Sheet>
+  );
+}
+
+export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity }) {
   const ref = useRef(null);
+  const [dua, setDua] = useState(false);
   const c = r.clock;
   const juz = JUZ[r.day - 1];
-  const showDua = h >= 168;
+  const compact = h < 180;
   const qadr = r.qadrNight;
-  const dua = qadr ? RAMADAN_DUAS.qadr : RAMADAN_DUAS.iftar;
-  // One line of Arabic beside the label: size it to the card's width so the
-  // whole dua shows (the web preview cannot shrink text by itself).
-  const duaSize = Math.max(12, Math.min(18, ((w - 40 - 36 - 96) / dua.arabic.length) * 2.05));
 
   let big = "Ramadan Mubarak";
   let sub = null;
@@ -72,76 +108,93 @@ export function RamadanCard({ r, h, w, f, onOpen, onFast, onJuz, onCity }) {
     if (c.stage === "sehri") big = `Sehri ends in ${fmtLeft(c.minutesLeft)}`;
     else if (c.stage === "fasting") big = `Iftar in ${fmtLeft(c.minutesLeft)}`;
     else big = qadr ? (r.oddNight ? "Laylatul Qadr may be tonight" : "The last ten nights") : "Taraweeh tonight";
-    sub = c.stage === "night" ? `Iftar was ${fmtTime(c.iftar)} · Sehri ends ${fmtTime(c.sehri)}` : `Sehri ends ${fmtTime(c.sehri)} · Iftar ${fmtTime(c.iftar)}`;
+    sub = c.stage === "night" ? `Sehri ends ${fmtTime(c.sehri)}` : `Sehri ${fmtTime(c.sehri)} · Iftar ${fmtTime(c.iftar)}`;
   }
   const share = () =>
     shareCard(ref, `Day ${r.day} of Ramadan 🌙${r.fasting ? " I'm fasting today." : ""}${r.juzRead ? ` Read Juz ${r.day} today.` : ""}\n\nTracking my fasts, juz and duas with Barakah.`);
 
   return (
-    <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`Ramadan day ${r.day}. ${big}. Open Ramadan`}>
-      <View style={styles.inner} pointerEvents="box-none">
-        <View pointerEvents="none">
-          <Text style={styles.over}>{`Ramadan ${r.day} · ${r.year} AH`}</Text>
-          <Text style={[styles.big, { fontSize: 23 * Math.min(f, 1) }]} numberOfLines={1} adjustsFontSizeToFit>{big}</Text>
-        </View>
-        {sub ? (
-          <Text style={styles.sub} numberOfLines={1} pointerEvents="none">{sub}</Text>
-        ) : (
-          <PressableScale onPress={onCity} accessibilityLabel="Set your city for sehri and iftar times">
-            <Text style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>Set your city for sehri & iftar times ›</Text>
-          </PressableScale>
-        )}
-        <View style={styles.pills}>
-          <Pill on={r.fasting} label="Fasting today" onPress={onFast} a11y="I'm fasting today" />
-          <Pill on={r.juzRead} label={r.juzRead ? `Juz ${r.day} read` : `Read Juz ${r.day}`} onPress={onJuz} a11y={`Juz ${r.day}${juz ? `, ${juz.name}` : ""}: read today`} />
-        </View>
-        {showDua ? (
-          <View style={styles.dua} pointerEvents="none">
-            <Text style={styles.duaLabel} numberOfLines={1}>{qadr ? "Qadr dua" : "At iftar"}</Text>
-            <Text style={[styles.duaArabic, { fontSize: duaSize }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{dua.arabic}</Text>
+    <>
+      <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`Ramadan day ${r.day}. ${big}. Open Ramadan`}>
+        <View style={[styles.inner, compact && { paddingVertical: 11 }]} pointerEvents="box-none">
+          <View pointerEvents="none">
+            <Text style={styles.over}>{`Ramadan ${r.day} · ${r.year} AH`}</Text>
+            <Text style={[styles.big, { fontSize: (compact ? 21 : 24) * Math.min(Math.max(f, 0.9), 1) }]} numberOfLines={1} adjustsFontSizeToFit>{big}</Text>
           </View>
-        ) : null}
-      </View>
-    </Shell>
+          <View style={styles.subRow} pointerEvents="box-none">
+            {sub ? (
+              <Text style={[styles.sub, styles.flex]} numberOfLines={1} pointerEvents="none">{sub}</Text>
+            ) : (
+              <PressableScale onPress={onCity} accessibilityLabel="Set your city for sehri and iftar times" style={styles.flex}>
+                <Text style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>Set city for sehri & iftar ›</Text>
+              </PressableScale>
+            )}
+            <PressableScale onPress={() => setDua(true)} accessibilityLabel={qadr ? "Dua for Laylatul Qadr" : "Dua at iftar"} style={styles.duaChip}>
+              <Text style={styles.duaChipText}>{qadr ? "Qadr dua" : "Iftar dua"}</Text>
+            </PressableScale>
+          </View>
+          <View style={styles.pills}>
+            <Pill h={compact ? 30 : 34} on={r.fasting} label="Fasting today" onPress={onFast} a11y="I'm fasting today" />
+            <Pill h={compact ? 30 : 34} on={r.juzRead} label={r.juzRead ? `Juz ${r.day} read` : `Read Juz ${r.day}`} onPress={onJuz} a11y={`Juz ${r.day}${juz ? `, ${juz.name}` : ""}: read today`} />
+          </View>
+          <Reading reading={reading} h={compact ? 42 : 48} />
+        </View>
+      </Shell>
+      <DuaSheet visible={dua} onClose={() => setDua(false)} first={qadr ? "qadr" : "iftar"} />
+    </>
   );
 }
 
-export function EidCard({ e, h, f, fasted, onOpen }) {
+export function EidCard({ e, h, f, fasted, reading, onOpen }) {
   const ref = useRef(null);
+  const compact = h < 180;
   const share = () => shareCard(ref, `Eid Mubarak 🌙 Taqabbal Allahu minna wa minkum.\n\n${RAMADAN_DUAS.takbeer.arabic}`);
   return (
     <Shell h={h} cardRef={ref} onPress={onOpen} onShare={share} a11y={`Eid Mubarak. ${e.day} Shawwal. Open Ramadan summary`}>
-      <View style={styles.inner} pointerEvents="none">
-        <View>
+      <View style={[styles.inner, compact && { paddingVertical: 11 }]} pointerEvents="box-none">
+        <View pointerEvents="none">
           <Text style={styles.over}>{`${e.day} Shawwal ${e.year} · Eid al-Fitr`}</Text>
-          <Text style={[styles.big, { fontSize: 26 * Math.min(f, 1) }]}>Eid Mubarak</Text>
-          <Text style={styles.sub} numberOfLines={1}>Taqabbal Allahu minna wa minkum</Text>
+          <Text style={[styles.big, { fontSize: (compact ? 22 : 26) * Math.min(Math.max(f, 0.9), 1) }]}>Eid Mubarak</Text>
+          <Text style={[styles.sub, { marginLeft: 4 }]} numberOfLines={1}>
+            {fasted ? `You fasted ${fasted} of 30 · Six Shawwal fasts next` : "Taqabbal Allahu minna wa minkum"}
+          </Text>
         </View>
-        <Text style={styles.takbeer} numberOfLines={h >= 168 ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.6}>{RAMADAN_DUAS.takbeer.arabic}</Text>
-        <Text style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>
-          {fasted ? `You fasted ${fasted} of 30 · Six Shawwal fasts next` : "Six fasts of Shawwal come next"}
-        </Text>
+        <Text style={[styles.takbeer, compact && { fontSize: 14, lineHeight: 24 }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6} pointerEvents="none">{RAMADAN_DUAS.takbeer.arabic}</Text>
+        <Reading reading={reading} h={compact ? 42 : 48} />
       </View>
     </Shell>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 24, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 8, backgroundColor: BG[1] },
+  flex: { flex: 1 },
+  card: { borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", overflow: "hidden", shadowColor: "#0A241D", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 10, backgroundColor: BG[1] },
   art: { position: "absolute", right: -16, top: -10 },
-  inner: { flex: 1, paddingHorizontal: 18, paddingVertical: 14, justifyContent: "space-between" },
-  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.bright },
-  big: { fontFamily: fonts.displaySemi, color: INK, marginTop: 2, marginRight: 40 },
+  inner: { flex: 1, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 12, justifyContent: "space-between" },
+  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.2, textTransform: "uppercase", color: gold.bright, marginLeft: 4 },
+  big: { fontFamily: fonts.displaySemi, color: INK, marginTop: 1, marginRight: 44, marginLeft: 4 },
+  subRow: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: 4 },
   sub: { fontFamily: fonts.body, fontSize: 12.5, color: SUB },
+  duaChip: { height: 24, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", backgroundColor: "rgba(233,200,119,0.12)", justifyContent: "center" },
+  duaChipText: { fontFamily: fonts.bodySemi, fontSize: 11, color: gold.bright },
   pills: { flexDirection: "row", gap: 8 },
-  pill: { flex: 1, height: 34, borderRadius: 17, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1 },
+  pill: { flex: 1, paddingHorizontal: 10, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1 },
   pillOff: { borderColor: "rgba(231,211,161,0.45)", backgroundColor: "rgba(255,255,255,0.07)" },
   pillOn: { borderColor: gold.bright, backgroundColor: gold.bright },
   box: { width: 16, height: 16, borderRadius: 5, borderWidth: 1.4, alignItems: "center", justifyContent: "center" },
   pillText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 12 },
-  dua: { flexDirection: "row", alignItems: "center", gap: 10, borderTopWidth: 1, borderTopColor: "rgba(201,162,77,0.3)", paddingTop: 6 },
-  duaLabel: { width: 86, fontFamily: fonts.bodySemi, fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
-  duaArabic: { flex: 1, fontFamily: fonts.quran, fontSize: 18, lineHeight: 30, color: INK, textAlign: "right", writingDirection: "rtl" },
-  takbeer: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 30, color: INK, textAlign: "center", writingDirection: "rtl" },
+  reading: { flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 7, paddingRight: 10, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(247,243,232,0.08)", overflow: "hidden" },
+  readIcon: { borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", backgroundColor: "rgba(15,61,51,0.9)", alignItems: "center", justifyContent: "center" },
+  readOver: { fontFamily: fonts.bodySemi, fontSize: 9.5, letterSpacing: 1, textTransform: "uppercase", color: gold.soft },
+  readTitle: { fontFamily: fonts.displaySemi, fontSize: 16, color: INK, marginTop: 1 },
+  readTrack: { position: "absolute", left: 0, right: 0, bottom: 0, height: 2.5, backgroundColor: "rgba(233,200,119,0.15)" },
+  readFill: { height: 2.5, backgroundColor: gold.bright },
+  takbeer: { fontFamily: fonts.quran, fontSize: 16, lineHeight: 28, color: INK, textAlign: "center", writingDirection: "rtl" },
   share: { position: "absolute", top: 10, right: 10, width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(0,0,0,0.18)", alignItems: "center", justifyContent: "center" },
+  sheetDua: { paddingVertical: 14, gap: 6 },
+  sheetTitle: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.bright },
+  sheetArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 48, color: INK, textAlign: "right", writingDirection: "rtl" },
+  sheetTranslit: { fontFamily: fonts.body, fontSize: 13, fontStyle: "italic", color: "#E7E1D0" },
+  sheetMeaning: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: SUB },
+  sheetRef: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft },
 });

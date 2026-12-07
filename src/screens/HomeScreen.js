@@ -45,6 +45,13 @@ export default function HomeScreen({ navigation }) {
     R.phase === "ramadan" ? `Ramadan Mubarak · ${dateLine}`
     : R.phase === "eid" ? `Eid Mubarak · ${dateLine}`
     : `${now.getDay() === 5 ? "Jumu'ah Mubarak" : "Assalamu alaikum"} · ${dateLine}`;
+  const reading = {
+    onPress: () => open(last.surah),
+    over: startAgain ? "Finished · MashaAllah" : "Continue reading",
+    title: startAgain ? `${lastSurah.name} · Read again` : `${lastSurah.name} · Page ${last.page + 1} of ${lastSurah.pages.length}`,
+    pct,
+    a11y: startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`,
+  };
   const fastsDone = R.phase === "eid" ? (state.fasts[R.year] || []).filter((x) => x === "f").length : 0;
 
   const themeLabel = state.theme === "auto" ? (night ? "Auto · night" : "Auto · day") : night ? "Night" : "Day";
@@ -90,13 +97,14 @@ export default function HomeScreen({ navigation }) {
                 h={L.cardH}
                 w={w}
                 f={f}
+                reading={reading}
                 onOpen={() => navigation.navigate("Ramadan")}
                 onCity={() => navigation.navigate("Prayer")}
                 onFast={() => update((s) => setFast(s, R.year, R.day, R.fasting ? "" : "f"))}
                 onJuz={() => update((s) => toggleJuz(s, R.year, R.day))}
               />
             ) : R.phase === "eid" ? (
-              <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} onOpen={() => navigation.navigate("Ramadan")} />
+              <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
             ) : (
             <PressableScale
               onPress={() => open(last.surah)}
@@ -118,43 +126,14 @@ export default function HomeScreen({ navigation }) {
             )}
           </Animated.View>
 
-          {big ? (
-            // Ramadan / Eid: the card above takes the reading card's place, so
-            // Continue reading moves here as a slim bar (with the streak).
-            <View style={{ height: L.rowH, justifyContent: "center" }}>
-              <PressableScale
-                onPress={() => open(last.surah)}
-                accessibilityLabel={startAgain ? `${lastSurah.name} finished. Read again from page 1` : `Continue reading ${lastSurah.name}, page ${last.page + 1} of ${lastSurah.pages.length}`}
-                style={[styles.bar, { height: L.rowH - 10, backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-              >
-                <View style={styles.barIcon}><BookIcon color={gold.base} size={18} width={1.6} /></View>
-                <View style={styles.flex}>
-                  <Text style={[styles.barTitle, { color: colors.ink }]} numberOfLines={1}>
-                    {startAgain ? `${lastSurah.name} · Read again` : `Continue ${lastSurah.name} · p. ${last.page + 1}/${lastSurah.pages.length}`}
-                  </Text>
-                  <View style={[styles.barTrack, { backgroundColor: colors.track }]}>
-                    <View style={[styles.fill, { height: 3, width: `${Math.round(pct * 100)}%` }]} />
-                  </View>
-                </View>
-                {streak > 0 ? (
-                  <View style={styles.streak}>
-                    <FlameIcon color={gold.base} />
-                    <Text style={[styles.streakText, { color: colors.goldText }]}>{streak}</Text>
-                  </View>
-                ) : null}
-                <ChevronIcon color={colors.ink} size={18} />
-              </PressableScale>
-            </View>
-          ) : (
           <View style={[styles.sectionRow, { height: L.rowH, marginTop: 0, marginBottom: 0 }]}>
-              <Text style={[styles.h2, { color: colors.ink, fontSize: 22 * f }]}>Your sections</Text>
-              <View style={[styles.rule, { backgroundColor: colors.rule }]} />
-              <View style={styles.streak}>
-                <FlameIcon color={gold.base} />
-                <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? `${streak}-day streak` : "Start a streak today"}</Text>
-              </View>
+            <Text style={[styles.h2, { color: colors.ink, fontSize: 22 * f }]}>Your sections</Text>
+            <View style={[styles.rule, { backgroundColor: colors.rule }]} />
+            <View style={styles.streak}>
+              <FlameIcon color={gold.base} />
+              <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? `${streak}-day streak` : "Start a streak today"}</Text>
             </View>
-          )}
+          </View>
 
           <View style={styles.grid}>
             <Tile h={L.tileH} f={L.tf} delay={60} c={t.yaseen} onPress={() => open("yaseen")} label="Surah Yaseen, 8 pages"
@@ -177,14 +156,16 @@ export default function HomeScreen({ navigation }) {
 }
 
 function Tile({ c, top, art, title, sub, onPress, label, delay, h, f }) {
+  // Short tiles (Ramadan on small phones) keep just the title and line.
+  const short = h < 100;
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }]}>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, short && { justifyContent: "flex-end" }]}>
         <View style={[styles.tileArt, { transform: [{ scale: f }] }]} pointerEvents="none">{art}</View>
-        {top}
+        {short ? null : top}
         <View>
           <Text style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{title}</Text>
-          <Text style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 ? 1 : 2}>{sub}</Text>
+          <Text style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2}>{sub}</Text>
         </View>
       </PressableScale>
     </Animated.View>
@@ -236,10 +217,6 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 26, marginBottom: 12 },
   h2: { fontFamily: fonts.display, fontSize: 22 },
   rule: { flex: 1, height: 1 },
-  bar: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 10 },
-  barIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: "#0F3D33", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },
-  barTitle: { fontFamily: fonts.bodySemi, fontSize: 13 },
-  barTrack: { height: 3, borderRadius: 2, overflow: "hidden", marginTop: 5 },
   streak: { flexDirection: "row", alignItems: "center", gap: 4 },
   streakText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
