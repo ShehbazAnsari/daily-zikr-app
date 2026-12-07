@@ -24,6 +24,20 @@ export const RAMADAN_DUAS = {
     meaning: "O Allah, You are Pardoning and love to pardon, so pardon me.",
     ref: "Tirmidhi 3513",
   },
+  sehri: {
+    title: "Intention for the fast",
+    arabic: "وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ",
+    translit: "Wa bi-ṣawmi ghadin nawaytu min shahri Ramaḍān",
+    meaning: "I intend to keep tomorrow's fast of the month of Ramadan. The intention is in the heart; these words are a common way to say it.",
+    ref: "Common wording of the niyyah",
+  },
+  zikr: {
+    title: "Zikr while fasting",
+    arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
+    translit: "Subḥāna-Llāhi wa bi-ḥamdihī, subḥāna-Llāhi-l-‘aẓīm",
+    meaning: "Glory be to Allah and praise be to Him; glory be to Allah, the Most Great. Two words light on the tongue, heavy on the scale.",
+    ref: "Bukhari 6406",
+  },
   takbeer: {
     title: "Takbeer of Eid",
     arabic: "اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ",

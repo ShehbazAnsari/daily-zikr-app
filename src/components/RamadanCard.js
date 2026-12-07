@@ -77,8 +77,10 @@ function Shell({ h, children, onPress, a11y, cardRef, onShare }) {
   );
 }
 
-function DuaSheet({ visible, onClose, first }) {
-  const list = first === "qadr" ? [RAMADAN_DUAS.qadr, RAMADAN_DUAS.iftar] : [RAMADAN_DUAS.iftar, RAMADAN_DUAS.qadr];
+export function DuaSheet({ visible, onClose, first }) {
+  // The dua asked for, then the iftar (or Qadr) dua.
+  const pick = RAMADAN_DUAS[first] ? first : "iftar";
+  const list = [RAMADAN_DUAS[pick], pick === "iftar" ? RAMADAN_DUAS.qadr : RAMADAN_DUAS.iftar];
   return (
     <Sheet tone="quran" visible={visible} onClose={onClose} title={t("Duas of Ramadan")} subtitle={t("Say them with a present heart")}>
       {list.map((d, i) => (
