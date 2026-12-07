@@ -16,6 +16,7 @@ import { dailyItem } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
 import { toHijri } from "../hijri";
+import { ramadanPhase } from "../ramadan";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
 
@@ -55,6 +56,12 @@ export default function DuasScreen({ navigation }) {
     { key: "zakat", icon: CoinsIcon, title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
   ];
   if (eveningFirst) [sections[0], sections[1]] = [sections[1], sections[0]];
+  // From 14 days before Ramadan until the end of Eid, Ramadan and Zakat come
+  // first; the rest of the year they wait at the end.
+  const season = ramadanPhase(now, state.hijriOffset).phase !== "none";
+  const tiles = season
+    ? [...sections.filter((x) => x.key === "ramadan" || x.key === "zakat"), ...sections.filter((x) => x.key !== "ramadan" && x.key !== "zakat")]
+    : sections;
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -133,10 +140,10 @@ export default function DuasScreen({ navigation }) {
           </Animated.View>
 
           <View style={styles.grid}>
-            {sections.map((s, i) => {
+            {tiles.map((s, i) => {
               const Icon = s.icon;
               return (
-                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === sections.length - 1 && sections.length % 2 === 1 && styles.cellWide]}>
+                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
                   <PressableScale onPress={s.go} accessibilityLabel={`${t(s.title)}. ${t(s.sub)}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                     <View style={[styles.iconWrap, { backgroundColor: colors.iconBg }]}>
                       <Icon color={colors.iconInk} />
