@@ -242,6 +242,9 @@ export function sanitize(raw, today = localDate()) {
 // A new day starts: today's counters reset, the streak survives.
 export function rollDay(state, today = localDate()) {
   if (state.today.date === today) return state;
+  // Flying west can move the phone's date back a day: keep today's counts
+  // instead of wiping them. A real new day always moves forward.
+  if (today < state.today.date && dayBefore(state.today.date) === today) return state;
   return {
     ...state,
     today: { date: today, rounds: 0, read: false },
@@ -259,7 +262,7 @@ const freezesLeft = (streak, today) => (streak.freezeMonth === today.slice(0, 7)
 // Reading or a finished tasbeeh round keeps the streak alive.
 export function markActive(state, today = localDate()) {
   const st = state.streak;
-  if (st.lastDate === today) return state;
+  if (st.lastDate && st.lastDate >= today) return state; // same day, or the clock went back
   if (st.lastDate === dayBefore(today)) return { ...state, streak: { ...st, count: st.count + 1, lastDate: today } };
   if (st.lastDate === dayBefore(dayBefore(today)) && st.count > 0 && freezesLeft(st, today) > 0) {
     const month = today.slice(0, 7);
@@ -272,7 +275,7 @@ export function markActive(state, today = localDate()) {
 // The streak shown on screen: it is broken if neither today nor yesterday was active.
 export function visibleStreak(state, today = localDate()) {
   const st = state.streak;
-  if (st.lastDate === today || st.lastDate === dayBefore(today)) return st.count;
+  if (st.lastDate && st.lastDate >= dayBefore(today)) return st.count;
   if (st.lastDate === dayBefore(dayBefore(today)) && freezesLeft(st, today) > 0) return st.count;
   return 0;
 }
@@ -404,7 +407,7 @@ export function setPrayed(state, index, value, today = localDate()) {
 
 export function visiblePrayStreak(state, today = localDate()) {
   const { lastDate, count } = state.prayStreak;
-  const legacy = lastDate === today || lastDate === dayBefore(today) ? count : 0;
+  const legacy = lastDate && lastDate >= dayBefore(today) ? count : 0;
   return Math.max(legacy, fullDaysStreak(state, today));
 }
 

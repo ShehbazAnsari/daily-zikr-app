@@ -18,6 +18,9 @@ export function AppStateProvider({ children }) {
   stateRef.current = state;
   const loadedRef = useRef(false);
   loadedRef.current = loaded;
+  // If the phone's storage could not be read, never write over it: the
+  // user's real progress may still be there next time.
+  const canSave = useRef(true);
 
   // Load once. Anything unreadable or out of range is replaced by defaults.
   useEffect(() => {
@@ -28,11 +31,15 @@ export function AppStateProvider({ children }) {
         try {
           parsed = raw ? JSON.parse(raw) : null;
         } catch {
+          // Damaged data: keep a copy aside before starting fresh.
+          AsyncStorage.setItem(`${KEY}:damaged`, String(raw).slice(0, 500_000)).catch(() => {});
           parsed = null;
         }
         if (alive) setState(rollDay(sanitize(parsed)));
       })
-      .catch(() => {})
+      .catch(() => {
+        canSave.current = false;
+      })
       .finally(() => alive && setLoaded(true));
     return () => {
       alive = false;
@@ -41,7 +48,7 @@ export function AppStateProvider({ children }) {
 
   // Save shortly after each change (batched so fast tasbeeh taps stay smooth).
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !canSave.current) return;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
@@ -58,7 +65,7 @@ export function AppStateProvider({ children }) {
     const id = setInterval(tick, 60_000);
     const sub = RNAppState.addEventListener("change", (st) => {
       if (st === "active") tick();
-      if (st === "background" && loadedRef.current) AsyncStorage.setItem(KEY, JSON.stringify(stateRef.current)).catch(() => {});
+      if (st === "background" && loadedRef.current && canSave.current) AsyncStorage.setItem(KEY, JSON.stringify(stateRef.current)).catch(() => {});
     });
     return () => {
       clearInterval(id);
