@@ -1194,4 +1194,10 @@ export default [
   /* 1189 */ "Sehri and iftar times and reminders need it.",
   /* 1190 */ "Plan to read one juz a day: tick each one in 30 days.",
   /* 1191 */ "Tracker",
+  /* 1192 */ "Sunday",
+  /* 1193 */ "Monday",
+  /* 1194 */ "Tuesday",
+  /* 1195 */ "Wednesday",
+  /* 1196 */ "Thursday",
+  /* 1197 */ "Saturday",
 ];
