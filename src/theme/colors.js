@@ -132,19 +132,20 @@ export const surahColors = {
   inshiqaq: { day: { tint: "#F5F1CF", accent: "#9A8C2E", soft: "#FBF9E6" }, night: { tint: "#2C2A16", accent: "#DED38A", soft: "#1D1C0F" } },
 };
 
-// Quran tab: the Kiswah look, onyx black with gold embroidery. Warm stone
-// by day, deep onyx by night. No other tab uses black.
+// Quran tab: an old mushaf binding, deep oxblood leather with gold
+// tooling on golden parchment. Kept warm and golden (no pink) so it never
+// looks like the Mothers tab.
 export const quranPalettes = {
   day: {
-    bg: "#F1ECE3", band: "#14120F", card: "#FFFDF9", cardBorder: "#DCCB9F",
-    ink: "#17140F", sub: "#6B6355", goldText: "#8A6A2B", track: "#E7DFD0", rule: "#D8C594",
-    pattern: "#A88442", patternOpacity: 0.2, nav: "#14120F", navIdle: "#A8A090",
-    accent: "#1E1B16", hero: "#14120F", heroSub: "#D9CFB8",
+    bg: "#F6EEDC", band: "#4A0F1A", card: "#FFFBF0", cardBorder: "#E2C98E",
+    ink: "#3E0D16", sub: "#6E5A3E", goldText: "#8A6A2B", track: "#EEE1C4", rule: "#DCC38A",
+    pattern: "#B8893E", patternOpacity: 0.24, nav: "#4A0F1A", navIdle: "#D6BE8A",
+    accent: "#4A0F1A", accentInk: "#F2E3B8", hero: "#4A0F1A", heroSub: "#E8D6B0",
   },
   night: {
-    bg: "#0B0A08", band: "#000000", card: "#17150F", cardBorder: "#3A3220",
-    ink: "#F4ECD8", sub: "#B3A88F", goldText: "#E2C26F", track: "#27231A", rule: "#3A3220",
-    pattern: "#C9A24D", patternOpacity: 0.16, nav: "#17150F", navIdle: "#9C927D",
-    accent: "#C9A24D", accentInk: "#17140F", hero: "#17150F", heroSub: "#CFC4AB",
+    bg: "#130708", band: "#1F080C", card: "#221012", cardBorder: "#4D3320",
+    ink: "#F4E9D3", sub: "#BFA98A", goldText: "#E2C26F", track: "#36201A", rule: "#4D3320",
+    pattern: "#C9A24D", patternOpacity: 0.15, nav: "#221012", navIdle: "#B39C78",
+    accent: "#C9A24D", accentInk: "#2A0A10", hero: "#2E0D13", heroSub: "#D9C6A3",
   },
 };
