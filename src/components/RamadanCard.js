@@ -92,7 +92,7 @@ export function RamadanCard({ r, h, w, f, onOpen, onFast, onJuz, onCity }) {
           </PressableScale>
         )}
         <View style={styles.pills}>
-          <Pill on={r.fasting} label={r.fasting ? "Fasting today" : "I'm fasting today"} onPress={onFast} a11y="I'm fasting today" />
+          <Pill on={r.fasting} label="Fasting today" onPress={onFast} a11y="I'm fasting today" />
           <Pill on={r.juzRead} label={r.juzRead ? `Juz ${r.day} read` : `Read Juz ${r.day}`} onPress={onJuz} a11y={`Juz ${r.day}${juz ? `, ${juz.name}` : ""}: read today`} />
         </View>
         {showDua ? (
