@@ -1,0 +1,127 @@
+// Ramadan mode: what Home shows depends on where today falls in the Hijri
+// year. Everything here is pure so it can be tested without a phone.
+import { toHijri } from "./hijri";
+import { prayerDay } from "./prayer";
+
+// Show the "get ready" line this many days before 1 Ramadan.
+export const PRE_DAYS = 14;
+// Sehri reminder goes this many minutes before Fajr.
+export const SEHRI_MINUTES = 30;
+
+export const RAMADAN_DUAS = {
+  iftar: {
+    title: "Dua at iftar",
+    arabic: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",
+    translit: "Dhahaba-ẓ-ẓama’u wabtallati-l-‘urūqu wa thabata-l-ajru in shā’ Allāh",
+    meaning: "The thirst is gone, the veins are moistened, and the reward is certain, if Allah wills.",
+    ref: "Abu Dawud 2357",
+  },
+  qadr: {
+    title: "Dua for Laylatul Qadr",
+    arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+    translit: "Allāhumma innaka ‘afuwwun tuḥibbu-l-‘afwa fa‘fu ‘annī",
+    meaning: "O Allah, You are Pardoning and love to pardon, so pardon me.",
+    ref: "Tirmidhi 3513",
+  },
+  takbeer: {
+    title: "Takbeer of Eid",
+    arabic: "اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ لَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ وَلِلَّهِ الْحَمْدُ",
+    translit: "Allāhu akbar, Allāhu akbar, lā ilāha illa-Llāh, wa-Llāhu akbar, Allāhu akbar, wa li-Llāhi-l-ḥamd",
+    meaning: "Allah is the Greatest, Allah is the Greatest, there is no god but Allah. Allah is the Greatest, Allah is the Greatest, and all praise is for Allah.",
+    ref: "Musannaf Ibn Abi Shaybah, from Ibn Mas‘ud",
+  },
+};
+
+const noon = (d, plus = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + plus, 12);
+
+// Days from today until 1 Ramadan, by the app's own Hijri calculation.
+export function untilRamadan(now, offset = 0) {
+  for (let i = 0; i < 400; i++) {
+    const d = noon(now, i);
+    const h = toHijri(d, offset);
+    if (h.month === 9 && h.day === 1) return { days: i, year: h.year, date: d };
+  }
+  return null;
+}
+
+// "pre" (up to PRE_DAYS before), "ramadan", "eid" (1–3 Shawwal) or "none".
+export function ramadanPhase(now = new Date(), offset = 0) {
+  const h = toHijri(now, offset);
+  if (h.month === 9) {
+    return { phase: "ramadan", day: h.day, year: h.year, last10: h.day >= 21, odd: h.day >= 21 && h.day % 2 === 1, hijri: h };
+  }
+  if (h.month === 10 && h.day <= 3) return { phase: "eid", day: h.day, year: h.year, hijri: h };
+  if (h.month === 8 && h.day >= 15) {
+    const u = untilRamadan(now, offset);
+    if (u && u.days >= 1 && u.days <= PRE_DAYS) return { phase: "pre", days: u.days, year: u.year, hijri: h };
+  }
+  return { phase: "none", hijri: h };
+}
+
+// Where the fasting day stands right now: before sehri ends, fasting, or
+// after iftar. Needs a city for prayer times.
+export function fastClock(prayer, now = new Date()) {
+  const today = prayerDay(prayer, now);
+  if (!today) return null;
+  const fajr = today.find((t) => t.key === "fajr");
+  const maghrib = today.find((t) => t.key === "maghrib");
+  if (!fajr || !maghrib) return null;
+  const mins = (t) => Math.max(0, Math.round((t - now) / 60000));
+  if (now < fajr.time) return { stage: "sehri", at: fajr.time, minutesLeft: mins(fajr.time), sehri: fajr.time, iftar: maghrib.time };
+  if (now < maghrib.time) return { stage: "fasting", at: maghrib.time, minutesLeft: mins(maghrib.time), sehri: fajr.time, iftar: maghrib.time };
+  const next = prayerDay(prayer, noon(now, 1));
+  const nf = next && next.find((t) => t.key === "fajr");
+  return { stage: "night", at: nf ? nf.time : null, minutesLeft: nf ? mins(nf.time) : null, sehri: nf ? nf.time : fajr.time, iftar: maghrib.time };
+}
+
+// What the Home card needs, in one place.
+export function ramadanHome(state, now = new Date()) {
+  const p = ramadanPhase(now, state.hijriOffset);
+  if (p.phase !== "ramadan") return p;
+  const fasts = state.fasts[p.year] || [];
+  const juz = state.khatam[p.year] || [];
+  const clock = fastClock(state.prayer, now);
+  // The Islamic night begins at Maghrib: after iftar it is already the
+  // next night (after iftar on the 20th, the 21st night has begun).
+  const nightNo = clock && clock.stage === "night" ? p.day + 1 : p.day;
+  const qadrNight = nightNo >= 21 && nightNo <= 30;
+  return {
+    ...p,
+    nightNo,
+    qadrNight,
+    oddNight: qadrNight && nightNo % 2 === 1,
+    fasting: fasts[p.day - 1] === "f",
+    juzRead: !!juz[p.day - 1],
+    fasted: fasts.filter((f) => f === "f").length,
+    clock,
+  };
+}
+
+export const ramadanOn = (state) => state.reminders.ramadan !== false;
+
+// Sehri and iftar alerts for the Ramadan days in the coming week. They take
+// the place of the Maghrib alert on those days (see prayerAlerts).
+export function ramadanAlerts(state, from = new Date(), days = 7) {
+  const p = state.prayer;
+  if (p.lat === null || p.lon === null || !ramadanOn(state)) return [];
+  const out = [];
+  for (let d = 0; d < days; d++) {
+    const date = noon(from, d);
+    const h = toHijri(date, state.hijriOffset);
+    if (h.month !== 9) continue;
+    const day = prayerDay(p, date);
+    if (!day) continue;
+    const fajr = day.find((t) => t.key === "fajr");
+    const maghrib = day.find((t) => t.key === "maghrib");
+    const sehriAt = fajr && new Date(fajr.time.getTime() - SEHRI_MINUTES * 60000);
+    if (sehriAt && sehriAt > from) {
+      out.push({ at: sehriAt, kind: "sehri", title: `Sehri · ${SEHRI_MINUTES} min left`, body: `Ramadan ${h.day}: sehri ends at Fajr. Eat, drink and make your intention.` });
+    }
+    if (maghrib && maghrib.time > from) {
+      out.push({ at: maghrib.time, kind: "iftar", title: `Iftar · Ramadan ${h.day}`, body: `${RAMADAN_DUAS.iftar.arabic}\n${RAMADAN_DUAS.iftar.meaning}` });
+    }
+  }
+  return out;
+}
+
+export const isRamadanDate = (date, offset = 0) => toHijri(date, offset).month === 9;
