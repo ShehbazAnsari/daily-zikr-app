@@ -19,6 +19,7 @@ import { toHijri } from "../hijri";
 import { ramadanPhase } from "../ramadan";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
+import Lux, { mix, shade } from "../components/Lux";
 import { favDuaItems } from "../state/logic";
 import { FavStar } from "./AdhkarScreen";
 
@@ -74,6 +75,7 @@ export default function DuasScreen({ navigation }) {
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -24 }}>
           <Animated.View entering={FadeInDown.duration(340)}>
             <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtTime(status.next.time)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
+              <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
               <View style={styles.prayerTop}>
                 <ClockIcon color={gold.bright} size={22} />
                 <Text style={styles.prayerOver}>{status ? t("Next prayer") : t("Prayer times")}</Text>
@@ -109,6 +111,7 @@ export default function DuasScreen({ navigation }) {
             <Animated.View entering={FadeInDown.delay(40).duration(340)}>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
                 style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
+                <Lux from={night ? shade(colors.card, 0.06) : "#FFFDF6"} to={night ? shade(colors.card, -0.2) : "#F8EED6"} frame="rgba(201,162,77,0.4)" radius={22} />
                 <View style={styles.flex}>
                   <Text style={[styles.dailyOver, { color: colors.goldText }]}>{t("Today is Friday")}</Text>
                   <Text style={[styles.fridayTitle, { color: colors.ink }]}>{t("Jumu'ah Mubarak")}</Text>
@@ -121,6 +124,7 @@ export default function DuasScreen({ navigation }) {
 
           <Animated.View entering={FadeInDown.delay(60).duration(340)} style={[styles.dailyWrap, { borderColor: gold.base + "99" }]}>
             <View ref={cardRef} collapsable={false} style={[styles.daily, { backgroundColor: colors.hero }]}>
+              <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={22} />
               <View style={styles.dailyTop}>
                 <StarMark size={20} color={gold.bright} />
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")}</Text>
@@ -146,6 +150,7 @@ export default function DuasScreen({ navigation }) {
             <Animated.View entering={FadeInDown.delay(80).duration(340)}>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "favs" })} accessibilityLabel={`${t("My duas")}. ${saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}`}
                 style={[styles.favRow, { backgroundColor: colors.card, borderColor: gold.base + "AA" }]}>
+                <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F6ECF9"} frame="rgba(201,162,77,0.32)" radius={22} />
                 <View style={[styles.favIcon, { backgroundColor: colors.hero }]}><FavStar on size={20} color={gold.bright} /></View>
                 <View style={styles.flex}>
                   <Text style={[styles.favTitle, { color: colors.ink }]}>{t("My duas")}</Text>
@@ -162,13 +167,18 @@ export default function DuasScreen({ navigation }) {
               const Icon = s.icon;
               return (
                 <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
-                  <PressableScale onPress={s.go} accessibilityLabel={`${t(s.title)}. ${t(s.sub)}`} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-                    <View style={[styles.iconWrap, { backgroundColor: colors.iconBg }]}>
-                      <Icon color={colors.iconInk} />
+                  <PressableScale onPress={s.go} accessibilityLabel={`${t(s.title)}. ${t(s.sub)}`} style={[styles.card, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
+                    <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : mix(colors.card, colors.iconBg, 0.9)} frame={night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.32)"} radius={22} />
+                    <View style={styles.cardTop}>
+                      <View style={[styles.iconWrap, { backgroundColor: colors.hero }]}>
+                        <Icon color={gold.bright} size={22} />
+                      </View>
+                      <ChevronIcon color={colors.goldText} size={16} />
                     </View>
-                    <Text style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={2}>{t(s.title)}</Text>
-                    <View style={styles.flex} />
-                    <Text style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</Text>
+                    <View>
+                      <Text style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(s.title)}</Text>
+                      <Text style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</Text>
+                    </View>
                   </PressableScale>
                 </Animated.View>
               );
@@ -182,7 +192,7 @@ export default function DuasScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  prayer: { borderRadius: 24, padding: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 4, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  prayer: { borderRadius: 24, padding: 16, overflow: "hidden", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 4, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   prayerTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   prayerOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
@@ -194,11 +204,11 @@ const styles = StyleSheet.create({
   miniOn: { backgroundColor: gold.bright },
   miniLabel: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: "#DCCDE8" },
   miniTime: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#F7F3E8" },
-  friday: { borderRadius: 22, borderWidth: 1.2, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
+  friday: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   fridayTitle: { fontFamily: fonts.display, fontSize: 24 },
   fridayAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52 },
   dailyWrap: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
-  daily: { padding: 18, gap: 8 },
+  daily: { padding: 18, gap: 8, overflow: "hidden" },
   dailyTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   dailyOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   dailyOverLight: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
@@ -209,15 +219,16 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.display, fontSize: 15, color: "rgba(247,243,232,0.6)" },
   shareBtn: { height: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   shareText: { fontFamily: fonts.bodySemi, fontSize: 14 },
-  favRow: { borderRadius: 22, borderWidth: 1.2, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  favRow: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   favIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },
   favTitle: { fontFamily: fonts.display, fontSize: 20 },
   favAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 40 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.3%" },
   cellWide: { width: "100%" },
-  card: { borderRadius: 22, borderWidth: 1, padding: 14, height: 156, gap: 6 },
-  iconWrap: { width: 46, height: 46, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 2 },
+  card: { borderRadius: 22, borderWidth: 1, padding: 14, height: 128, justifyContent: "space-between", overflow: "hidden" },
+  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  iconWrap: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.7)" },
   cardTitle: { fontFamily: fonts.display, fontSize: 18.5, lineHeight: 21 },
   cardSub: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16 },
 });

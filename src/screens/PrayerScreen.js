@@ -19,6 +19,8 @@ import { t } from "../i18n";
 import { PrayerMonth, RamadanTracker } from "../components/PrayerTracker";
 import { ramadanPhase } from "../ramadan";
 import QazaCard from "../components/QazaCard";
+import Tabs from "../components/Tabs";
+import Lux, { shade } from "../components/Lux";
 
 export default function PrayerScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -34,6 +36,7 @@ export default function PrayerScreen({ navigation }) {
   const [query, setQuery] = useState("");
   const shown = searchCities(query);
   const [methods, setMethods] = useState(false);
+  const [tab, setTab] = useState("today");
 
   const useMyLocation = async () => {
     setMsg("");
@@ -89,6 +92,7 @@ export default function PrayerScreen({ navigation }) {
           ) : (
             <>
               <View style={[styles.next, { backgroundColor: colors.hero }]}>
+                <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
                 <Text style={styles.over}>{t("Next prayer")}</Text>
                 <View style={styles.nextRow}>
                   <Text style={styles.nextName}>{status.next.label}</Text>
@@ -106,6 +110,15 @@ export default function PrayerScreen({ navigation }) {
                 </View>
               </View>
 
+              <Tabs tabs={[
+                { key: "today", label: t("Today") },
+                { key: "tracker", label: t("Tracker") },
+                { key: "qaza", label: t("Qaza") },
+                { key: "settings", label: t("Settings") },
+              ]} value={tab} onChange={setTab} dark={night} />
+
+              {tab === "today" ? (
+                <>
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 6 }]}>
                 <Text style={[styles.small, { color: colors.sub, paddingHorizontal: 4, paddingTop: 6 }]}>{t("Tap the circle when you have prayed.")}</Text>
                 {status.today.map((pt, i) => {
@@ -142,10 +155,19 @@ export default function PrayerScreen({ navigation }) {
                 })}
               </View>
 
+                </>
+              ) : null}
+
+              {tab === "tracker" ? (
+                <>
               {season.phase === "ramadan" || season.phase === "eid" ? <RamadanTracker year={season.year} width={w} /> : null}
               <PrayerMonth colors={colors} night={night} width={w} />
-              <QazaCard />
+                </>
+              ) : null}
 
+              {tab === "qaza" ? <QazaCard /> : null}
+
+              {tab === "settings" ? (
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
                 <SettingRow label={t("Location")} value={placeLabel} colors={colors} onPress={() => setCities(true)} />
@@ -182,6 +204,7 @@ export default function PrayerScreen({ navigation }) {
                 ) : null}
                 <Text style={[styles.small, { color: colors.sub }]}>{t("Times are shown in your phone's time zone, so they are right for where your phone is. Times can differ by a few minutes from your local masjid. Follow your masjid's timetable where it differs.")}</Text>
               </View>
+              ) : null}
             </>
           )}
         </View>
@@ -268,7 +291,7 @@ const styles = StyleSheet.create({
   secondary: { height: 48, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   secondaryText: { fontFamily: fonts.bodySemi, fontSize: 14 },
   msg: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#C0392B", textAlign: "center" },
-  next: { borderRadius: 24, padding: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)" },
+  next: { overflow: "hidden", borderRadius: 24, padding: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)" },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   nextName: { fontFamily: fonts.display, fontSize: 34, color: "#F7F3E8" },

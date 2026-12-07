@@ -14,6 +14,7 @@ import { StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon, ShieldIcon } from "../components/Icons";
 import { LANGS, t } from "../i18n";
+import Lux, { shade } from "../components/Lux";
 
 const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 
@@ -58,6 +59,7 @@ export default function SettingsScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 30 }} showsVerticalScrollIndicator={false}>
         <View style={{ width: w, paddingHorizontal: 20, gap: 14 }}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             <Text style={[styles.overline, { color: colors.goldText }]}>Language · भाषा · زبان</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
               {LANGS.map(([k, label]) => {
@@ -80,6 +82,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             <Text style={[styles.overline, { color: colors.goldText }]}>{t("Appearance")}</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
               {[["day", t("Day")], ["night", t("Night")], ["auto", t("Auto by time")]].map(([k, label]) => {
@@ -188,6 +191,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             <Text style={[styles.overline, { color: colors.goldText }]}>{t("Hijri date")}</Text>
             <Text style={[styles.rowTitle, { color: colors.ink, textAlign: "center", fontSize: 17 }]}>{formatHijri(toHijri(now, state.hijriOffset))}</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]}>
@@ -213,6 +217,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             <Text style={[styles.overline, { color: colors.goldText }]}>{t("Backup")}</Text>
             <Text style={[styles.small, { color: colors.sub }]}>
               {t("Your progress is saved on this phone only. Before changing phones, share a backup to yourself (WhatsApp, email, notes) and paste it back on the new phone.")}
@@ -293,7 +298,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 28 },
-  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
+  card: { overflow: "hidden", borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
   overline: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
