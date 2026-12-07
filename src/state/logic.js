@@ -2,6 +2,7 @@
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
+import { ADHKAR } from "../data/adhkar";
 import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
 
 export const STATE_VERSION = 1;
@@ -49,6 +50,7 @@ export const initialState = (today = localDate()) => ({
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
+  favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
   prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
 
@@ -213,6 +215,7 @@ export function sanitize(raw, today = localDate()) {
     }
   }
   out.adhkar = { date: today, counts };
+  out.favDuas = cleanFavDuas(raw.favDuas);
 
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
@@ -732,3 +735,37 @@ export function toggleJuz(state, year, juz) {
 // Zakat calculator: merge what changed and keep it clean.
 export const setZakat = (state, patch) => ({ ...state, zakat: cleanZakat({ ...state.zakat, ...patch }) });
 export const setLanguage = (state, lang) => ({ ...state, lang: ["en", "hi", "ur"].includes(lang) ? lang : "en" });
+
+// Saved duas ("My duas" in the Duas tab). Only keys of duas that exist are kept.
+export const MAX_FAV_DUAS = 100;
+export const isDuaKey = (k) => {
+  if (typeof k !== "string") return false;
+  const [set, id] = k.split(":");
+  return Array.isArray(ADHKAR[set]) && ADHKAR[set].some((d) => d.id === id);
+};
+export function cleanFavDuas(raw) {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter(isDuaKey))].slice(0, MAX_FAV_DUAS);
+}
+export const isFavDua = (state, set, id) => state.favDuas.includes(`${set}:${id}`);
+export function toggleFavDua(state, set, id) {
+  const key = `${set}:${id}`;
+  if (!isDuaKey(key)) return state;
+  const has = state.favDuas.includes(key);
+  const favDuas = has ? state.favDuas.filter((k) => k !== key) : [key, ...state.favDuas].slice(0, MAX_FAV_DUAS);
+  return { ...state, favDuas };
+}
+// The saved duas in order, each with the set it came from. The same dua kept
+// from two sets (Ayat al-Kursi is in several) shows once.
+export function favDuaItems(state) {
+  const seen = new Set();
+  const out = [];
+  for (const key of state.favDuas) {
+    const [set, id] = key.split(":");
+    const d = (ADHKAR[set] || []).find((x) => x.id === id);
+    if (!d || seen.has(d.id)) continue;
+    seen.add(d.id);
+    out.push({ set, d });
+  }
+  return out;
+}

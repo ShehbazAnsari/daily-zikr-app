@@ -1107,4 +1107,13 @@ export default [
   /* 1102 */ "November",
   /* 1103 */ "December",
   /* 1104 */ "1 full day",
+  /* 1105 */ "My duas",
+  /* 1106 */ "The duas you saved",
+  /* 1107 */ "No saved duas yet",
+  /* 1108 */ "Tap the star on any dua to keep it here.",
+  /* 1109 */ "Tap the counter as you say it. Tap the star to save a dua.",
+  /* 1110 */ "Remove {name} from My duas",
+  /* 1111 */ "Save {name} to My duas",
+  /* 1112 */ "1 saved",
+  /* 1113 */ "{n} saved",
 ];

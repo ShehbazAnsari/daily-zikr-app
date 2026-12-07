@@ -2,10 +2,11 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import Svg, { Path } from "react-native-svg";
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { useApp } from "../state/AppState";
-import { countDua } from "../state/logic";
+import { countDua, favDuaItems, isFavDua, toggleFavDua } from "../state/logic";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -15,7 +16,8 @@ import PressableScale from "../components/PressableScale";
 import { CheckIcon } from "../components/Icons";
 import { t } from "../i18n";
 
-const SETS = Object.keys(ADHKAR);
+const SETS = [...Object.keys(ADHKAR), "favs"];
+const FAVS_INFO = { title: "My duas", sub: "The duas you saved", arabic: "أَدْعِيَتِي" };
 
 export default function AdhkarScreen({ route, navigation }) {
   const { state, update, duas: colors, night } = useApp();
@@ -23,10 +25,13 @@ export default function AdhkarScreen({ route, navigation }) {
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const set = SETS.includes(route.params?.set) ? route.params.set : "morning";
-  const info = ADHKAR_SETS[set];
-  const items = ADHKAR[set];
+  const favs = set === "favs";
+  const info = favs ? FAVS_INFO : ADHKAR_SETS[set];
+  // In "My duas" each dua keeps counting under the set it came from.
+  const list = favs ? favDuaItems(state) : ADHKAR[set].map((d) => ({ set, d }));
+  const items = list.map((x) => x.d);
   const counts = state.adhkar.counts;
-  const doneCount = items.filter((d) => (counts[`${set}:${d.id}`] || 0) >= d.count).length;
+  const doneCount = list.filter(({ set: s, d }) => (counts[`${s}:${d.id}`] || 0) >= d.count).length;
 
   const switchSet = (s) => navigation.setParams({ set: s });
 
@@ -53,6 +58,13 @@ export default function AdhkarScreen({ route, navigation }) {
             </View>
           ) : null}
 
+          {favs && !items.length ? (
+            <View style={[styles.progress, { backgroundColor: colors.card, borderColor: colors.cardBorder, alignItems: "center", paddingVertical: 26 }]}>
+              <FavStar on size={34} color={gold.base} />
+              <Text style={[styles.progressText, { color: colors.ink, textAlign: "center" }]}>{t("No saved duas yet")}</Text>
+              <Text style={[styles.tip, { color: colors.sub, textAlign: "center" }]}>{t("Tap the star on any dua to keep it here.")}</Text>
+            </View>
+          ) : (
           <View style={[styles.progress, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.progressText, { color: colors.ink }]}>
               {doneCount === items.length ? t("All done today. May Allah accept it.") : t("{n} of {m} done today", { n: doneCount, m: items.length })}
@@ -60,19 +72,22 @@ export default function AdhkarScreen({ route, navigation }) {
             <View style={[styles.track, { backgroundColor: colors.track }]}>
               <View style={[styles.fill, { width: `${Math.round((doneCount / items.length) * 100)}%` }]} />
             </View>
-            <Text style={[styles.tip, { color: colors.sub }]}>{t("Tap the counter on each card as you say it.")}</Text>
+            <Text style={[styles.tip, { color: colors.sub }]}>{t("Tap the counter as you say it. Tap the star to save a dua.")}</Text>
           </View>
+          )}
 
-          {items.map((d, i) => (
+          {list.map(({ set: s, d }, i) => (
             <DuaCard
-              key={`${set}-${d.id}`}
+              key={`${s}-${d.id}`}
               d={d}
               i={i}
-              n={counts[`${set}:${d.id}`] || 0}
+              n={counts[`${s}:${d.id}`] || 0}
+              fav={isFavDua(state, s, d.id)}
+              onFav={() => update((st) => toggleFavDua(st, s, d.id))}
               colors={colors}
               night={night}
               ts={state.textScale}
-              onCount={() => update((s) => countDua(s, set, d.id, d.count))}
+              onCount={() => update((st) => countDua(st, s, d.id, d.count))}
               onOpen={
                 d.open
                   ? () => (d.open.surah ? navigation.navigate("Reader", { surah: d.open.surah }) : navigation.navigate("Main", { screen: d.open.tab }))
@@ -86,7 +101,7 @@ export default function AdhkarScreen({ route, navigation }) {
   );
 }
 
-function DuaCard({ d, i, n, colors, night, onCount, onOpen, ts = 1 }) {
+function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, ts = 1 }) {
   const done = n >= d.count;
   const pop = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -102,6 +117,11 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen, ts = 1 }) {
         <View style={styles.cardTop}>
           <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
           <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
+          <PressableScale onPress={onFav} accessibilityRole="button" accessibilityState={{ selected: fav }}
+            accessibilityLabel={fav ? t("Remove {name} from My duas", { name: t(d.title) }) : t("Save {name} to My duas", { name: t(d.title) })}
+            style={[styles.favBtn, { borderColor: fav ? gold.base : colors.cardBorder, backgroundColor: fav ? "rgba(201,162,77,0.14)" : "transparent" }]}>
+            <FavStar on={fav} color={fav ? gold.base : colors.sub} />
+          </PressableScale>
         </View>
         {d.arabic ? <Text style={[styles.arabic, { color: colors.arabic, fontSize: 24 * ts, lineHeight: 52 * ts }]}>{d.arabic}</Text> : null}
         {d.translit ? <Text style={[styles.translit, { color: colors.goldText, fontSize: 13 * ts, lineHeight: 19 * ts }]}>{d.id === "sleep-sunnah" ? t(d.translit) : d.translit}</Text> : null}
@@ -134,7 +154,18 @@ function DuaCard({ d, i, n, colors, night, onCount, onOpen, ts = 1 }) {
   );
 }
 
+// Five-point star: outline, or filled gold once saved.
+export function FavStar({ on, size = 18, color }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"
+        fill={on ? color : "none"} stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 const styles = StyleSheet.create({
+  favBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center", marginTop: -4 },
   flex: { flex: 1 },
   switch: { flexDirection: "row", padding: 4, borderRadius: 18, borderWidth: 1, gap: 4 },
   switchBtn: { flex: 1, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center" },
@@ -148,7 +179,7 @@ const styles = StyleSheet.create({
   cardDone: { borderWidth: 1.5 },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 20, flex: 1 },
-  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "50%" },
+  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%" },
   arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 52, textAlign: "right", writingDirection: "rtl" },
   translit: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, fontStyle: "italic" },
   meaning: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
