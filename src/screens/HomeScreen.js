@@ -7,12 +7,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { fullDaysStreak, localDate, paraStats, resumePage, setFast, visibleStreak } from "../state/logic";
+import { fullDaysStreak, localDate, resumePage, setFast, visibleStreak } from "../state/logic";
 import { adhkarNow, isFriday, ramadanDuaNow } from "../homeTiles";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { fridayHourAlert } from "../jumuah";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
-import { JUZ } from "../data/quran";
 import { DaySheet } from "../components/PrayerTracker";
 import ParaSheet from "../components/ParaSheet";
 import { ShareSheet } from "../components/ShareCards";
@@ -91,7 +90,6 @@ export default function HomeScreen({ navigation }) {
   const fridayHour = friday ? fridayHourAlert(state, new Date(now.getFullYear(), now.getMonth(), now.getDate())) : null;
   // Ramadan tiles.
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
-  const ps = R.phase === "ramadan" ? paraStats(state, R.year, R.day) : { done: 0, next: 1, behind: 0 };
   const duaKind = R.phase === "ramadan" ? ramadanDuaNow(state, now, R.qadrNight) : "iftar";
   const rDua = RAMADAN_DUAS[duaKind];
   const clk = R.clock;
@@ -218,11 +216,9 @@ export default function HomeScreen({ navigation }) {
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
                   top={<Dots done={prayed} friday={friday} taraweeh={tar} />}
                   art={null} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
-                <Tile h={L.tileH} f={L.tf} delay={120} c={tl.quran} onPress={() => setParaOpen(true)} keepTop
-                  label={`${t("Quran in Ramadan")}. ${t("Quran · {n}/30 paras", { n: ps.done })}`}
-                  top={<ParaBar done={ps.done} />}
-                  art={<ArchArt color={tl.quran.art} />} title={ps.next ? t("Read Para {n}", { n: ps.next }) : t("Khatam complete")}
-                  sub={ps.next ? `${JUZ[ps.next - 1].name}${ps.behind ? ` · ${t("{n} behind", { n: ps.behind })}` : ""}` : t("Khatam complete. MashaAllah!")} />
+                <Tile h={L.tileH} f={L.tf} delay={120} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                  top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                  art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
                 <Tile h={L.tileH} f={L.tf} delay={180} c={tl.dua} onPress={() => setDuaOpen(true)}
                   label={t(rDua.title)}
                   top={<Text style={[styles.tileArabicSm, { color: tl.dua.art }]} numberOfLines={1}>{rDua.arabic.split(" ").slice(0, 3).join(" ")}</Text>}
@@ -298,15 +294,6 @@ function Dots({ done, friday, taraweeh }) {
         <View key={l + i} style={[styles.dot, done[i] && styles.dotOn]}><Text style={[styles.dotText, done[i] && { color: "#0B2230" }]}>{l}</Text></View>
       ))}
       {taraweeh !== undefined ? <View style={[styles.dot, styles.dotT, taraweeh && styles.dotOn]}><Text style={[styles.dotText, taraweeh && { color: "#0B2230" }]}>T</Text></View> : null}
-    </View>
-  );
-}
-
-function ParaBar({ done }) {
-  return (
-    <View>
-      <Text style={styles.paraN}>{done}<Text style={styles.paraOf}> / 30 {t("paras")}</Text></Text>
-      <View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.max(3, Math.round((done / 30) * 100))}%` }]} /></View>
     </View>
   );
 }
