@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
 import { clockNow, setClock } from "../clock";
 import { setLang } from "../i18n";
-import { motherPalettes, palettes, tasbeehPalettes, duasPalettes } from "../theme/colors";
+import { motherPalettes, palettes, tasbeehPalettes, duasPalettes, quranPalettes } from "../theme/colors";
 
 const KEY = "dailyzikr:state:v1";
 const Ctx = createContext(null);
@@ -88,6 +88,7 @@ export function AppStateProvider({ children }) {
       motherNight,
       tasbeehColors: night ? tasbeehPalettes.night : tasbeehPalettes.day,
       duas: night ? duasPalettes.night : duasPalettes.day,
+      quran: night ? quranPalettes.night : quranPalettes.day,
       now,
       travel,
       lang: state.lang,

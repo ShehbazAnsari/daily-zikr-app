@@ -2,6 +2,8 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
 import { fonts } from "../theme/fonts";
@@ -17,7 +19,7 @@ import { getLang, t } from "../i18n";
 const MAX_W = 560;
 
 export default function QuranScreen({ navigation }) {
-  const { state, update, colors, night } = useApp();
+  const { state, update, quran: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
@@ -79,6 +81,12 @@ export default function QuranScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} />
+          <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
+          <View pointerEvents="none" style={[styles.ornament, { top: bandH - 52, width: w - 40, alignSelf: "center" }]}>
+            <View style={styles.ornLine} />
+            <Svg width={18} height={18} viewBox="0 0 18 18"><Path d="M9 1l2.2 5.8L17 9l-5.8 2.2L9 17l-2.2-5.8L1 9l5.8-2.2z" fill={gold.bright} /></Svg>
+            <View style={styles.ornLine} />
+          </View>
           <View style={[styles.header, { paddingTop: insets.top + 18, width: w, alignSelf: "center" }]}>
             <Text style={styles.title} accessibilityRole="header">{t("Quran")}</Text>
             <Text style={styles.titleAr}>اَلْقُرْاٰنُ الْكَرِيْمُ</Text>
@@ -143,7 +151,7 @@ export default function QuranScreen({ navigation }) {
             </>
           ) : (
             <>
-              <View style={[styles.soonCard, { borderColor: gold.base + "88", backgroundColor: night ? "#123A31" : "#0F3D33" }]}>
+              <View style={[styles.soonCard, { borderColor: gold.base + "88", backgroundColor: colors.hero }]}>
                 <Text style={styles.soonOver}>{t("Coming soon")}</Text>
                 <Text style={styles.soonTitle}>{t("The full Quran, in the same script")}</Text>
                 <Text style={styles.soonBody}>
@@ -203,7 +211,7 @@ export default function QuranScreen({ navigation }) {
           )}
         </View>
       </ScrollView>
-      <Sheet tone="quran" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How many minutes of Quran a day?")}>
+      <Sheet tone="mushaf" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How many minutes of Quran a day?")}>
         <View style={styles.goalGrid}>
           {READ_GOALS.map((m) => (
             <PressableScale
@@ -224,7 +232,7 @@ export default function QuranScreen({ navigation }) {
         </View>
         <Text style={styles.sheetText}>{t("Start small and keep it every day. “The most beloved deeds to Allah are the most consistent, even if small.” (Bukhari 6464)")}</Text>
       </Sheet>
-      <Sheet tone="quran" visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
+      <Sheet tone="mushaf" visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
         <Text style={styles.sheetText}>
           {t("The full Quran pages are being added in the same script as the selected surahs. This will open here soon, in sha Allah.")}
         </Text>
@@ -245,7 +253,7 @@ function Segment({ value, onChange, options, colors, night, small }) {
           onPress={() => onChange(k)}
           accessibilityRole="tab"
           accessibilityState={{ selected: value === k }}
-          style={[styles.segBtn, small && { minHeight: 36 }, value === k && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+          style={[styles.segBtn, small && { minHeight: 36 }, value === k && { backgroundColor: colors.accent }]}
         >
           <Text style={[styles.segText, { color: value === k ? "#F2E3B8" : colors.sub }]}>{label}</Text>
         </PressableScale>
@@ -256,6 +264,8 @@ function Segment({ value, onChange, options, colors, night, small }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  ornament: { position: "absolute", flexDirection: "row", alignItems: "center", gap: 10, opacity: 0.85 },
+  ornLine: { flex: 1, height: 1, backgroundColor: "rgba(233,200,119,0.55)" },
   header: { paddingHorizontal: 20, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 34, color: "#F7F3E8" },
   titleAr: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base },
@@ -284,7 +294,7 @@ const styles = StyleSheet.create({
   goalChip: { width: 92, height: 74, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   goalChipOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },
   goalChipNum: { fontFamily: fonts.display, fontSize: 28, color: "#F7F3E8" },
-  goalChipUnit: { fontFamily: fonts.bodySemi, fontSize: 11, color: "#DCEBE5" },
+  goalChipUnit: { fontFamily: fonts.bodySemi, fontSize: 11, color: "#EBD3CC" },
   progRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
   prog: { flex: 1, height: 5, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
   progFill: { height: "100%", borderRadius: 3 },
@@ -295,14 +305,14 @@ const styles = StyleSheet.create({
   soonCard: { borderRadius: 22, borderWidth: 1, padding: 18, gap: 6 },
   soonOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   soonTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8" },
-  soonBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: "#CFE0D8" },
+  soonBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: "#EBD3CC" },
   search: { height: 46, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 16 },
   qRow: { minHeight: 64, borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 },
   num: { width: 38, height: 38, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", transform: [{ rotate: "45deg" }] },
   numText: { fontFamily: fonts.bodyBold, fontSize: 13, transform: [{ rotate: "-45deg" }] },
   qName: { fontFamily: fonts.display, fontSize: 18 },
   qArabic: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 38 },
-  sheetText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: "#DCEBE5", marginBottom: 14 },
+  sheetText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: "#EBD3CC", marginBottom: 14 },
   sheetBtn: { height: 48, borderRadius: 16, backgroundColor: gold.base, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   sheetBtnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
 });

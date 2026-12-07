@@ -24,7 +24,7 @@ const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 // the others shrink back, and a soft highlight slides to the chosen tab.
 export default function TabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mother, tasbeehColors, duas } = useApp();
+  const { colors, mother, tasbeehColors, duas, quran } = useApp();
   const current = state.routes[state.index].name;
   const [barW, setBarW] = useState(0);
   const count = state.routes.length;
@@ -37,6 +37,9 @@ export default function TabBar({ state, navigation }) {
   if (current === "Tasbeeh") {
     bg = tasbeehColors.nav;
     idle = "#ADA8D2";
+  } else if (current === "Quran") {
+    bg = quran.nav;
+    idle = quran.navIdle;
   } else if (current === "Duas") {
     bg = duas.nav;
     idle = duas.navIdle;
