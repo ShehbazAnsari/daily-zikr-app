@@ -77,7 +77,8 @@ export function AppStateProvider({ children }) {
   setLang(state.lang);
   const value = useMemo(() => {
     const night = isNight(state.theme, now);
-    const motherNight = state.mothersNight === null ? night : state.mothersNight;
+    // One day/night setting for the whole app (Home chip or Settings).
+    const motherNight = night;
     return {
       state,
       loaded,

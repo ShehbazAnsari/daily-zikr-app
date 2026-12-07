@@ -33,6 +33,11 @@ const BEADS = 33;
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
+  // Day: a light dawn sky with indigo text; night: the starry sky as before.
+  const day = !!tc.day;
+  const D = day ? dayStyles : NONE;
+  const doneInk = day ? gold.deep : gold.soft;
+  const idleInk = day ? tc.sub : "#CAC6E2";
   const insets = useSafeAreaInsets();
   const { width: sw, height: sh } = useWindowDimensions();
   const tb = state.tasbeeh;
@@ -117,7 +122,7 @@ export default function TasbeehScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: tc.skyBottom }]}>
-      <StatusBar style="light" />
+      <StatusBar style={day ? "dark" : "light"} />
       <View style={StyleSheet.absoluteFill} pointerEvents="none"><Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -127,12 +132,12 @@ export default function TasbeehScreen() {
         </Defs>
         <Rect width="100%" height="100%" fill="url(#sky)" />
       </Svg></View>
-      <NightPattern />
-      <Decor width={sw} top={insets.top} />
+      <NightPattern opacity={day ? tc.pattern : 0.13} />
+      <Decor width={sw} top={insets.top} day={day} />
 
       <ScrollView scrollEnabled={!fitsScreen} bounces={!fitsScreen} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title} accessibilityRole="header">{t("Tasbeeh")}</Text>
-        <View style={styles.modeSwitch} accessibilityRole="tablist">
+        <Text style={[styles.title, D.title]} accessibilityRole="header">{t("Tasbeeh")}</Text>
+        <View style={[styles.modeSwitch, D.panel]} accessibilityRole="tablist">
           {[["fatima", t("Tasbeeh-e-Fatima")], ["free", t("Zikr counter")]].map(([m, label]) => (
             <PressableScale
               key={m}
@@ -141,7 +146,7 @@ export default function TasbeehScreen() {
               onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
               style={[styles.modeBtn, tb.mode === m && styles.modeBtnOn]}
             >
-              <Text style={[styles.modeText, { color: tb.mode === m ? "#141A3A" : "#CAC6E2" }]}>{label}</Text>
+              <Text style={[styles.modeText, { color: tb.mode === m ? "#141A3A" : day ? tc.sub : "#CAC6E2" }]}>{label}</Text>
             </PressableScale>
           ))}
         </View>
@@ -151,9 +156,9 @@ export default function TasbeehScreen() {
             {FATIMA_PHASES.map((p, i) => {
               const state_ = i < tb.phase ? "done" : i === tb.phase ? "now" : "next";
               return (
-                <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? styles.chipDone : styles.chipNext]}>
-                  <Text style={[styles.chipText, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? gold.soft : "#CAC6E2" }]}>{p.label}</Text>
-                  <Text style={[styles.chipSub, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? gold.soft : "#CAC6E2" }]}>
+                <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? styles.chipDone : [styles.chipNext, D.panel]]}>
+                  <Text style={[styles.chipText, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? doneInk : idleInk }]}>{p.label}</Text>
+                  <Text style={[styles.chipSub, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? doneInk : idleInk }]}>
                     {state_ === "done" ? t("Done") : `${p.limit}x`}
                   </Text>
                 </View>
@@ -163,32 +168,32 @@ export default function TasbeehScreen() {
         ) : (
           <View style={styles.freeBox}>
             <View style={styles.targetRow}>
-              <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} style={[styles.pickerBtn, styles.flex]}>
+              <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} style={[styles.pickerBtn, styles.flex, D.picker]}>
                 <View style={styles.flex}>
-                  <Text style={styles.pickerOver}>{zikr.custom ? t("Your dua") : t("Your zikr")}</Text>
-                  <Text style={styles.pickerTitle} numberOfLines={1}>{tz(zikr.title, zikr)}</Text>
-                  <Text style={styles.pickerLabel} numberOfLines={1}>{zikr.label}</Text>
+                  <Text style={[styles.pickerOver, D.over]}>{zikr.custom ? t("Your dua") : t("Your zikr")}</Text>
+                  <Text style={[styles.pickerTitle, D.ink]} numberOfLines={1}>{tz(zikr.title, zikr)}</Text>
+                  <Text style={[styles.pickerLabel, D.sub]} numberOfLines={1}>{zikr.label}</Text>
                 </View>
                 <View style={styles.changePill}>
                   <Text style={styles.changeText}>{t("Change")}</Text>
                   <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#141A3A" size={14} /></View>
                 </View>
               </PressableScale>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`} style={styles.goalBtn}>
-                <Text style={styles.pickerOver}>{t("Goal")}</Text>
-                <Text style={styles.goalValue}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
-                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={gold.soft} size={14} /></View>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`} style={[styles.goalBtn, D.panel]}>
+                <Text style={[styles.pickerOver, D.over]}>{t("Goal")}</Text>
+                <Text style={[styles.goalValue, D.ink]}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
+                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={day ? gold.deep : gold.soft} size={14} /></View>
               </PressableScale>
             </View>
-            {tall ? <Text style={styles.howTo}>{t("Tap the circle each time you say it. Every 33 taps the beads start a new loop.")}</Text> : null}
+            {tall ? <Text style={[styles.howTo, D.sub]}>{t("Tap the circle each time you say it. Every 33 taps the beads start a new loop.")}</Text> : null}
           </View>
         )}
 
         <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 128 }]}>
-          <Text style={[styles.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
+          <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
           </Text>
-          <Text style={styles.meaning} numberOfLines={2}>{meaning}</Text>
+          <Text style={[styles.meaning, D.sub]} numberOfLines={2}>{meaning}</Text>
         </Animated.View>
 
         <View style={{ width: ring, height: ring, marginTop: 8 }}>
@@ -213,11 +218,11 @@ export default function TasbeehScreen() {
                   cx={ring / 2 + beadR * Math.cos(a)}
                   cy={ring / 2 + beadR * Math.sin(a)}
                   r={on ? ring * 0.019 : ring * 0.016}
-                  fill={on ? "#F0CF7E" : "rgba(201,162,77,0.25)"}
+                  fill={on ? (day ? tc.beadOn : "#F0CF7E") : day ? tc.beadOff : "rgba(201,162,77,0.25)"}
                 />
               );
             })}
-            <Circle cx={ring / 2} cy={ring / 2} r={R} stroke="rgba(201,162,77,0.16)" strokeWidth={8} fill="none" />
+            <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={day ? tc.track : "rgba(201,162,77,0.16)"} strokeWidth={8} fill="none" />
             <ACircle
               cx={ring / 2}
               cy={ring / 2}
@@ -247,14 +252,14 @@ export default function TasbeehScreen() {
         </View>
 
         <View style={styles.bottomRow}>
-          <PressableScale onPress={() => setConfirmReset(true)} style={styles.resetBtn} accessibilityLabel={t("Reset counter")}>
-            <ResetIcon color={gold.soft} />
-            <Text style={styles.resetText}>{t("Reset")}</Text>
+          <PressableScale onPress={() => setConfirmReset(true)} style={[styles.resetBtn, D.panel]} accessibilityLabel={t("Reset counter")}>
+            <ResetIcon color={day ? gold.deep : gold.soft} />
+            <Text style={[styles.resetText, D.ink]}>{t("Reset")}</Text>
           </PressableScale>
-          <View style={styles.stats}>
-            <Text style={styles.statText}>{t("Today")} <Text style={styles.statNum}>{state.today.rounds}</Text></Text>
-            {!fatima ? <Text style={styles.statText}>{t("All time")} <Text style={styles.statNum}>{zikrTotal.toLocaleString()}</Text></Text> : null}
-            <Text style={styles.statText}>{t("Streak")} <Text style={styles.statNum}>{streak === 1 ? t("1 day") : t("{n} days", { n: streak })}</Text></Text>
+          <View style={[styles.stats, D.panel]}>
+            <Text style={[styles.statText, D.sub]}>{t("Today")} <Text style={[styles.statNum, D.num]}>{state.today.rounds}</Text></Text>
+            {!fatima ? <Text style={[styles.statText, D.sub]}>{t("All time")} <Text style={[styles.statNum, D.num]}>{zikrTotal.toLocaleString()}</Text></Text> : null}
+            <Text style={[styles.statText, D.sub]}>{t("Streak")} <Text style={[styles.statNum, D.num]}>{streak === 1 ? t("1 day") : t("{n} days", { n: streak })}</Text></Text>
           </View>
         </View>
       </ScrollView>
@@ -518,7 +523,7 @@ function GoalSheet({ visible, onClose, target, update }) {
 
 // Hanging lanterns at the screen edges, a crescent, and a mihrab arch
 // framing the counter. Kept clear of the title and chips.
-function Decor({ width, top }) {
+function Decor({ width, top, day }) {
   const archTop = top + 250;
   const lx = 34;
   const rx = width - 34;
@@ -539,11 +544,31 @@ function Decor({ width, top }) {
         <Line x1={rx} y1={0} x2={rx} y2={top + 16} stroke={gold.base} strokeOpacity={0.7} />
         <Path d={`M${rx} ${top + 16}l-9 9v15l9 9 9-9V${top + 25}z`} fill="url(#lamp)" stroke={gold.soft} />
         <Circle cx={rx} cy={top + 33} r={18} fill="#F6D98B" fillOpacity={0.16} />
-        <Path d={`M${width - 70} ${top + 6}a14 14 0 1 0 9 23 11.5 11.5 0 1 1-9-23z`} fill={gold.soft} fillOpacity={0.9} />
+        {day ? (
+          <>
+            <Circle cx={width - 100} cy={top + 26} r={11} fill="#E9B949" />
+            <Circle cx={width - 100} cy={top + 26} r={19} fill="#F6D98B" fillOpacity={0.35} />
+          </>
+        ) : (
+          <Path d={`M${width - 70} ${top + 6}a14 14 0 1 0 9 23 11.5 11.5 0 1 1-9-23z`} fill={gold.soft} fillOpacity={0.9} />
+        )}
       </Svg>
     </View>
   );
 }
+
+const NONE = {};
+const DAY = { ink: "#1C2556", sub: "#59618E" };
+const dayStyles = StyleSheet.create({
+  title: { color: DAY.ink },
+  ink: { color: DAY.ink },
+  sub: { color: DAY.sub },
+  over: { color: gold.deep },
+  num: { color: gold.deep },
+  arabic: { color: "#8A6A2B" },
+  panel: { backgroundColor: "rgba(255,255,255,0.6)", borderColor: "rgba(169,131,58,0.5)" },
+  picker: { backgroundColor: "rgba(255,255,255,0.75)" },
+});
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

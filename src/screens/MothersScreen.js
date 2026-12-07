@@ -11,7 +11,7 @@ import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
 import { PetalPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { HeartIcon, MoonIcon, SunIcon } from "../components/Icons";
+import { HeartIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { TOOLS } from "./MotherToolScreen";
@@ -35,17 +35,7 @@ export default function MothersScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
       <StatusBar style={m.statusBar} />
       <PetalPattern color={m.rose} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: w, paddingHorizontal: 18, alignItems: "flex-end" }}>
-          <PressableScale
-            onPress={() => update((s) => ({ ...s, mothersNight: !motherNight }))}
-            accessibilityLabel={motherNight ? t("Switch to day reading") : t("Switch to night reading")}
-            style={[styles.toggle, { backgroundColor: m.card, borderColor: m.border }]}
-          >
-            {motherNight ? <MoonIcon color={m.rose} size={17} /> : <SunIcon color={m.rose} size={17} />}
-            <Text style={[styles.toggleText, { color: m.ink }]}>{motherNight ? t("Night reading") : t("Day reading")}</Text>
-          </PressableScale>
-        </View>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
 
         <View style={{ width: archW, height: archH, marginTop: 4 }}>
           <Svg width={archW} height={archH} style={StyleSheet.absoluteFill}>
@@ -227,8 +217,6 @@ const styles = StyleSheet.create({
   tool: { height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
   toolAr: { fontFamily: fonts.quran, fontSize: 16, lineHeight: 32, textAlign: "right" },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
-  toggle: { height: 40, paddingLeft: 10, paddingRight: 14, borderRadius: 20, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 },
-  toggleText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },
   dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 40, textAlign: "center", writingDirection: "rtl", marginTop: 2 },
