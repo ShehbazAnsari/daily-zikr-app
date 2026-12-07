@@ -40,6 +40,7 @@ export const initialState = (today = localDate()) => ({
   textScale: 1, // reading text size: 1, 1.15 or 1.3
   fasts: {}, // Hijri year -> 30 marks: "" | "f" (fasted) | "m" (missed) | "e" (excused)
   qaza: { owed: 0, done: 0 }, // fasts to make up
+  qazaSalah: { left: [0, 0, 0, 0, 0, 0], made: 0 }, // prayers to make up: Fajr, Dhuhr, Asr, Maghrib, Isha, Witr
   khatam: {}, // Hijri year -> juz read in Ramadan (30 booleans)
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
@@ -216,6 +217,7 @@ export function sanitize(raw, today = localDate()) {
   }
   out.adhkar = { date: today, counts };
   out.favDuas = cleanFavDuas(raw.favDuas);
+  out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
 
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
@@ -769,3 +771,39 @@ export function favDuaItems(state) {
   }
   return out;
 }
+
+// Qaza namaz: prayers owed from the past, counted down one by one.
+// Fajr, Dhuhr, Asr, Maghrib, Isha and Witr (Witr is made up in the Hanafi school).
+export const QAZA_PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "Witr"];
+export const QAZA_MAX = 40000; // about 110 years of one prayer a day
+const qn = (v) => (Number.isInteger(v) ? Math.max(0, Math.min(QAZA_MAX, v)) : 0);
+export function cleanQazaSalah(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const left = QAZA_PRAYERS.map((_, i) => qn(Array.isArray(r.left) ? r.left[i] : 0));
+  const made = Number.isInteger(r.made) ? Math.max(0, Math.min(QAZA_MAX * 6, r.made)) : 0;
+  return { left, made };
+}
+// Missed time as days: years are taken as 365 days, months as 30.
+export const qazaDays = ({ years = 0, months = 0, days = 0 }) => qn((years | 0) * 365 + (months | 0) * 30 + (days | 0));
+// Add the same number of each prayer (one day missed = one of each).
+export function addQazaDays(state, n) {
+  const d = qn(n);
+  if (!d) return state;
+  const q = state.qazaSalah;
+  return { ...state, qazaSalah: { ...q, left: q.left.map((v) => qn(v + d)) } };
+}
+export function setQazaLeft(state, i, n) {
+  if (!Number.isInteger(i) || i < 0 || i >= QAZA_PRAYERS.length) return state;
+  const left = [...state.qazaSalah.left];
+  left[i] = qn(n);
+  return { ...state, qazaSalah: { ...state.qazaSalah, left } };
+}
+// One qaza prayed: one fewer left, one more made up.
+export function prayQaza(state, i, today = localDate()) {
+  const q = state.qazaSalah;
+  if (!Number.isInteger(i) || !(q.left[i] > 0)) return state;
+  const left = [...q.left];
+  left[i] -= 1;
+  return markActive({ ...state, qazaSalah: { left, made: q.made + 1 } }, today);
+}
+export const qazaLeft = (state) => state.qazaSalah.left.reduce((a, b) => a + b, 0);
