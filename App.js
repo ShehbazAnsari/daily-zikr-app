@@ -10,6 +10,7 @@ import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import AppNavigator from "./navigation/AppNavigator";
 import { Spinner } from "./src/components/Loader";
+import PreviewBar from "./src/components/PreviewBar";
 import { AppStateProvider, useApp } from "./src/state/AppState";
 import { askPermission, syncReminders } from "./src/notifications";
 import { syncWidget } from "./src/widgetSync";
@@ -80,6 +81,7 @@ function Root() {
       <StatusBar style="light" />
       <ReminderSync />
       <AppNavigator />
+      <PreviewBar />
     </View>
   );
 }
