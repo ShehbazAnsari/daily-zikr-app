@@ -12,7 +12,7 @@ import { t } from "../i18n";
 // Each part of the app has its own sheet colours.
 const TONES = {
   quran: { bg: ["#17473C", "#0F3329", "#0A241D"], sub: "#B7CFC6", border: "#C9A24D" },
-  mushaf: { bg: ["#6B2230", "#4A1520", "#2C0C13"], sub: "#E3C8C0", border: "#C9A24D" },
+  mushaf: { bg: ["#2A251C", "#17140F", "#0B0A08"], sub: "#D9CFB8", border: "#C9A24D" },
   tasbeeh: { bg: ["#232C5E", "#161D44", "#0D122E"], sub: "#C3C0E0", border: "#C9A24D" },
   duas: { bg: ["#43275E", "#2E1B45", "#1D1031"], sub: "#CDBEDC", border: "#C9A24D" },
   mothers: { bg: ["#6A3D4B", "#4A2935", "#311A23"], sub: "#EBC9CF", border: "#E0B3BB" },

@@ -132,19 +132,19 @@ export const surahColors = {
   inshiqaq: { day: { tint: "#F5F1CF", accent: "#9A8C2E", soft: "#FBF9E6" }, night: { tint: "#2C2A16", accent: "#DED38A", soft: "#1D1C0F" } },
 };
 
-// Quran tab: a mushaf look, deep maroon binding with antique gold on
-// parchment by day, wine-black by night.
+// Quran tab: the Kiswah look, onyx black with gold embroidery. Warm stone
+// by day, deep onyx by night. No other tab uses black.
 export const quranPalettes = {
   day: {
-    bg: "#F8F0E3", band: "#5B1A24", card: "#FFFBF4", cardBorder: "#E8CFA6",
-    ink: "#4A121C", sub: "#7A6058", goldText: "#8A6A2B", track: "#F0E1CC", rule: "#E3C99A",
-    pattern: "#B8893E", patternOpacity: 0.22, nav: "#5B1A24", navIdle: "#D9B3AA",
-    accent: "#6E2230", hero: "#5B1A24", heroSub: "#EBD3CC",
+    bg: "#F1ECE3", band: "#14120F", card: "#FFFDF9", cardBorder: "#DCCB9F",
+    ink: "#17140F", sub: "#6B6355", goldText: "#8A6A2B", track: "#E7DFD0", rule: "#D8C594",
+    pattern: "#A88442", patternOpacity: 0.2, nav: "#14120F", navIdle: "#A8A090",
+    accent: "#1E1B16", hero: "#14120F", heroSub: "#D9CFB8",
   },
   night: {
-    bg: "#170A0D", band: "#2A0E14", card: "#26121A", cardBorder: "#4A2630",
-    ink: "#F5E9DA", sub: "#C2A8A2", goldText: "#D8B866", track: "#3A1C24", rule: "#4A2630",
-    pattern: "#C9A24D", patternOpacity: 0.14, nav: "#26121A", navIdle: "#B8958F",
-    accent: "#7A2A38", hero: "#3A1520", heroSub: "#D9C1BB",
+    bg: "#0B0A08", band: "#000000", card: "#17150F", cardBorder: "#3A3220",
+    ink: "#F4ECD8", sub: "#B3A88F", goldText: "#E2C26F", track: "#27231A", rule: "#3A3220",
+    pattern: "#C9A24D", patternOpacity: 0.16, nav: "#17150F", navIdle: "#9C927D",
+    accent: "#C9A24D", accentInk: "#17140F", hero: "#17150F", heroSub: "#CFC4AB",
   },
 };
