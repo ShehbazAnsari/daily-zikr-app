@@ -18,6 +18,7 @@ import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
 import { t } from "../i18n";
 import { PrayerMonth, RamadanTracker } from "../components/PrayerTracker";
 import { ramadanPhase } from "../ramadan";
+import QazaCard from "../components/QazaCard";
 
 export default function PrayerScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -143,6 +144,7 @@ export default function PrayerScreen({ navigation }) {
 
               {season.phase === "ramadan" || season.phase === "eid" ? <RamadanTracker year={season.year} width={w} /> : null}
               <PrayerMonth colors={colors} night={night} width={w} />
+              <QazaCard />
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
