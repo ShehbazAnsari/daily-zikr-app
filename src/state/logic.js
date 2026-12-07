@@ -41,7 +41,7 @@ export const initialState = (today = localDate()) => ({
   fasts: {}, // Hijri year -> 30 marks: "" | "f" (fasted) | "m" (missed) | "e" (excused)
   qaza: { owed: 0, done: 0 }, // fasts to make up
   qazaSalah: { left: [0, 0, 0, 0, 0, 0], made: 0 }, // prayers to make up: Fajr, Dhuhr, Asr, Maghrib, Isha, Witr
-  khatam: {}, // Hijri year -> juz read in Ramadan (30 booleans)
+  khatam: {}, // Hijri year -> 30 paras (juz): false, or the Ramadan day it was read (true = day not known)
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
   feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
@@ -165,7 +165,11 @@ export function sanitize(raw, today = localDate()) {
     return res;
   };
   out.fasts = years(raw.fasts, (v) => (["f", "m", "e"].includes(v) ? v : ""));
-  out.khatam = years(raw.khatam, (v) => v === true);
+  // Older saves kept "Juz N read on day N" as true at index N-1: keep that day.
+  out.khatam = {};
+  for (const [y, arr] of Object.entries(years(raw.khatam, (v) => v))) {
+    out.khatam[y] = arr.map((v, i) => (v === true ? i + 1 : Number.isInteger(v) && v >= 1 && v <= 30 ? v : false));
+  }
   out.taraweeh = years(raw.taraweeh, (v) => v === true);
   const qz = raw.qaza || {};
   out.qaza = { owed: int(qz.owed, 0, 10_000, 0), done: int(qz.done, 0, 10_000, 0) };
@@ -728,13 +732,58 @@ export function addOwedFasts(state, delta) {
   return { ...state, qaza: { ...state.qaza, owed } };
 }
 
-// One juz a day: the Quran in Ramadan.
-export function toggleJuz(state, year, juz) {
-  if (!okYear(year) || !Number.isInteger(juz) || juz < 1 || juz > 30) return state;
-  const arr = [...(state.khatam[year] || blank30(false))];
-  arr[juz - 1] = !arr[juz - 1];
-  return { ...state, khatam: { ...state.khatam, [year]: arr } };
+// The Quran in Ramadan, para by para (para = juz). People read at their
+// own pace: none one day, three the next. Each para keeps the Ramadan day
+// it was read, so a day shows how many were read on it.
+const paraDay = (day) => (Number.isInteger(day) && day >= 1 && day <= 30 ? day : true);
+const paraArr = (state, year) => [...(state.khatam[year] || blank30(false))];
+const setParas = (state, year, arr) => ({ ...state, khatam: { ...state.khatam, [year]: arr } });
+
+// Tick or untick one para (read on `day`).
+export function togglePara(state, year, n, day) {
+  if (!okYear(year) || !Number.isInteger(n) || n < 1 || n > 30) return state;
+  const arr = paraArr(state, year);
+  arr[n - 1] = arr[n - 1] ? false : paraDay(day);
+  return setParas(state, year, arr);
 }
+// "+ one para": the first one not read yet.
+export function readNextPara(state, year, day) {
+  if (!okYear(year)) return state;
+  const arr = paraArr(state, year);
+  const i = arr.findIndex((v) => !v);
+  if (i < 0) return state;
+  arr[i] = paraDay(day);
+  return setParas(state, year, arr);
+}
+// "− one para" for a day: the last para that was ticked on that day.
+export function undoPara(state, year, day) {
+  if (!okYear(year)) return state;
+  const arr = paraArr(state, year);
+  for (let i = 29; i >= 0; i--) {
+    if (arr[i] === day) {
+      arr[i] = false;
+      return setParas(state, year, arr);
+    }
+  }
+  return state;
+}
+export const parasOn = (state, year, day) => (state.khatam[year] || []).filter((v) => v === day).length;
+// Where the khatam stands: read, next, today's count, and the pace of one a
+// day (by the end of day N, N paras).
+export function paraStats(state, year, day = null) {
+  const arr = state.khatam[year] || [];
+  const done = arr.filter(Boolean).length;
+  const i = blank30(false).findIndex((_, k) => !arr[k]);
+  return {
+    done,
+    next: i < 0 ? null : i + 1,
+    today: day ? parasOn(state, year, day) : 0,
+    behind: day ? Math.max(0, day - done) : 0,
+    ahead: day ? Math.max(0, done - day) : 0,
+  };
+}
+// Kept for older callers: tick Juz N as read on day N.
+export const toggleJuz = (state, year, juz) => togglePara(state, year, juz, juz);
 
 // Zakat calculator: merge what changed and keep it clean.
 export const setZakat = (state, patch) => ({ ...state, zakat: cleanZakat({ ...state.zakat, ...patch }) });

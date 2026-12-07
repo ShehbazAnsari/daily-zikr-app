@@ -114,7 +114,7 @@ describe("Ramadan", () => {
     expect(s.qaza.owed).toBe(1);
     expect(setFast(s, 1448, 31, "f")).toBe(s);
     s = toggleJuz(s, 1448, 30);
-    expect(s.khatam[1448][29]).toBe(true);
+    expect(s.khatam[1448][29]).toBe(30);
     const back = sanitize({ ...s, fasts: { ...s.fasts, 99: ["f"], "1447": Array(30).fill("x") } }, D1);
     expect(back.fasts["1447"].every((v) => v === "")).toBe(true);
     expect(back.fasts[99]).toBeUndefined();

@@ -7,7 +7,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { fullDaysStreak, resumePage, setFast, toggleJuz, visibleStreak } from "../state/logic";
+import { fullDaysStreak, resumePage, setFast, visibleStreak } from "../state/logic";
+import ParaSheet from "../components/ParaSheet";
 import { ShareSheet } from "../components/ShareCards";
 import { ramadanHome } from "../ramadan";
 import { EidCard, RamadanCard } from "../components/RamadanCard";
@@ -44,6 +45,7 @@ export default function HomeScreen({ navigation }) {
   const pct = startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
   const [sharing, setSharing] = useState(false);
+  const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No
   // greeting here, so Bismillah and Barakah read clearly on their own (the
@@ -119,7 +121,7 @@ export default function HomeScreen({ navigation }) {
                 onOpen={() => navigation.navigate("Ramadan")}
                 onCity={() => navigation.navigate("Prayer")}
                 onFast={() => update((s) => setFast(s, R.year, R.day, R.fasting ? "" : "f"))}
-                onJuz={() => update((s) => toggleJuz(s, R.year, R.day))}
+                onJuz={() => setParaOpen(true)}
               />
             ) : R.phase === "eid" ? (
               <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
@@ -178,6 +180,7 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
+      {R.phase === "ramadan" ? <ParaSheet visible={paraOpen} onClose={() => setParaOpen(false)} year={R.year} day={R.day} /> : null}
       <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="streak" data={{ streak, prayFull: fullDaysStreak(state), hijri: R.hijri }} />
     </View>
   );

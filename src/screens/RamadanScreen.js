@@ -3,12 +3,12 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
-import { addOwedFasts, localDate, makeUpFast, setFast, toggleJuz, toggleTaraweeh } from "../state/logic";
+import { addOwedFasts, localDate, makeUpFast, paraStats, setFast, toggleTaraweeh } from "../state/logic";
+import ParaSheet from "../components/ParaSheet";
 import { LinearGradient } from "expo-linear-gradient";
 import Tabs from "../components/Tabs";
 import { toHijri } from "../hijri";
 import { RAMADAN_DUAS, ramadanHome, untilRamadan } from "../ramadan";
-import { JUZ } from "../data/quran";
 import { fmtLeft, fmtTime } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -31,6 +31,7 @@ export default function RamadanScreen({ navigation, route }) {
   const year = inRamadan || h.month > 9 ? h.year : next ? next.year : h.year;
   const [tab, setTab] = useState(route?.params?.tab || "today");
   const [dayOpen, setDayOpen] = useState(false);
+  const [paraOpen, setParaOpen] = useState(!!route?.params?.para);
 
   const fasts = state.fasts[year] || [];
   const fasted = fasts.filter((f) => f === "f").length;
@@ -83,7 +84,7 @@ export default function RamadanScreen({ navigation, route }) {
               </>
             )}
             <View style={styles.stats}>
-              {[[t("Fasts"), `${fasted}/30`], [t("Taraweeh"), `${tarDone}`], [t("Juz"), `${readJuz}/30`]].map(([l, v]) => (
+              {[[t("Fasts"), `${fasted}/30`], [t("Taraweeh"), `${tarDone}`], [t("Para"), `${readJuz}/30`]].map(([l, v]) => (
                 <View key={l} style={styles.stat}><Text style={styles.statV}>{v}</Text><Text style={styles.statL}>{l}</Text></View>
               ))}
             </View>
@@ -97,9 +98,9 @@ export default function RamadanScreen({ navigation, route }) {
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 6 }}>
           {tab === "today" ? (
             inRamadan ? (
-              <TodayTab year={year} day={day} R={R} colors={colors} night={night} onDay={() => setDayOpen(true)} onDuas={() => setTab("duas")} />
+              <TodayTab year={year} day={day} R={R} colors={colors} night={night} onDay={() => setDayOpen(true)} onDuas={() => setTab("duas")} onPara={() => setParaOpen(true)} />
             ) : (
-              <ReadyTab left={left} colors={colors} hasCity={state.prayer.lat !== null} navigation={navigation} onQaza={() => setTab("qaza")} />
+              <ReadyTab left={left} colors={colors} hasCity={state.prayer.lat !== null} navigation={navigation} onQaza={() => setTab("qaza")} onPara={() => setParaOpen(true)} />
             )
           ) : null}
 
@@ -148,28 +149,28 @@ export default function RamadanScreen({ navigation, route }) {
           ) : null}
         </View>
       </ScrollView>
+      <ParaSheet visible={paraOpen} onClose={() => setParaOpen(false)} year={year} day={day} />
       {inRamadan ? <DaySheet date={dayOpen ? localDate(now) : null} ramadan={{ year, day }} onClose={() => setDayOpen(false)} /> : null}
     </View>
   );
 }
 
 // In Ramadan: today's four things, each one big tap.
-function TodayTab({ year, day, R, colors, night, onDay, onDuas }) {
+function TodayTab({ year, day, R, colors, night, onDay, onDuas, onPara }) {
   const { state, update, now } = useApp();
   const today = localDate(now);
   const fast = (state.fasts[year] || [])[day - 1] || "";
   const tar = !!(state.taraweeh[year] || [])[day - 1];
-  const juz = !!(state.khatam[year] || [])[day - 1];
+  const ps = paraStats(state, year, day);
   const prayed = state.prayed.date === today ? state.prayed.done.filter(Boolean).length : 0;
-  const j = JUZ[day - 1];
   const dua = R && R.qadrNight ? RAMADAN_DUAS.qadr : RAMADAN_DUAS.iftar;
   const items = [
     { key: "fast", on: fast === "f", over: t("Roza"), title: fast === "f" ? t("Fasting today") : fast === "m" ? t("Missed") : fast === "e" ? t("Excused") : t("I'm fasting today"), ar: "صَوْم",
       onPress: () => update((s) => setFast(s, year, day, fast === "f" ? "" : "f")) },
     { key: "taraweeh", on: tar, over: t("Taraweeh"), title: tar ? t("Prayed") : t("Tap when prayed"), ar: "تَرَاوِيح",
       onPress: () => update((s) => toggleTaraweeh(s, year, day)) },
-    { key: "juz", on: juz, over: t("Juz {n}", { n: day }), title: j ? j.name : "", ar: "جُزْء",
-      onPress: () => update((s) => toggleJuz(s, year, day)) },
+    { key: "para", on: ps.today > 0, over: t("Quran · {n}/30 paras", { n: ps.done }), title: ps.today ? (ps.today === 1 ? t("1 para today") : t("{n} paras today", { n: ps.today })) : ps.next ? t("Read Para {n}", { n: ps.next }) : t("Khatam complete"), ar: "جُزْء",
+      onPress: onPara, open: true },
     { key: "namaz", on: prayed === 5, over: t("Namaz"), title: t("{n}/5 prayed", { n: prayed }), ar: "صَلَاة", onPress: onDay, open: true },
   ];
   return (
@@ -206,7 +207,7 @@ function TodayTab({ year, day, R, colors, night, onDay, onDuas }) {
 }
 
 // Before Ramadan: a short list of things to get ready.
-function ReadyTab({ left, colors, hasCity, navigation, onQaza }) {
+function ReadyTab({ left, colors, hasCity, navigation, onQaza, onPara }) {
   const rows = [
     { key: "qaza", title: left ? t("{n} fasts to make up", { n: left }) : t("No fasts to make up"), sub: t("Make up missed fasts before Ramadan begins."), go: onQaza, done: !left },
     { key: "city", title: hasCity ? t("City set for sehri and iftar") : t("Set your city"), sub: t("Sehri and iftar times and reminders need it."), go: () => navigation.navigate("Prayer"), done: hasCity },
@@ -225,7 +226,14 @@ function ReadyTab({ left, colors, hasCity, navigation, onQaza }) {
           <ChevronIcon color={colors.goldText} size={18} />
         </PressableScale>
       ))}
-      <Text style={[styles.hint, { color: colors.sub }]}>{t("Plan to read one juz a day: tick each one in 30 days.")}</Text>
+      <PressableScale onPress={onPara} accessibilityLabel={t("Quran in Ramadan")} style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={[styles.check, { borderColor: colors.goldText }]} />
+        <View style={styles.flex}>
+          <Text style={[styles.h, { color: colors.ink, fontSize: 19 }]}>{t("Quran in Ramadan")}</Text>
+          <Text style={[styles.small, { color: colors.sub }]}>{t("Plan to finish all 30 paras. Tick each para as you read it.")}</Text>
+        </View>
+        <ChevronIcon color={colors.goldText} size={18} />
+      </PressableScale>
     </>
   );
 }
