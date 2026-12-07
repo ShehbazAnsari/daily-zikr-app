@@ -1138,4 +1138,7 @@ export default [
   /* 1133 */ "Adjust each prayer",
   /* 1134 */ "Not sure how many? Take a careful guess on the higher side, and ask a scholar about your own case.",
   /* 1135 */ "Witr",
+  /* 1136 */ "Fridays · 9:00 AM, and an hour before Maghrib",
+  /* 1137 */ "The last hour of Friday is here. Make dua: Allah gives whatever a Muslim asks in it.",
+  /* 1138 */ "Kahf, salawat, dua",
 ];

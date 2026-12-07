@@ -6,6 +6,7 @@ import { visibleStreak } from "./state/logic";
 import { prayerAlerts } from "./prayer";
 import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramadan";
 import { t } from "./i18n";
+import { FALLBACK, fridayHourAlert, fridayHourText } from "./jumuah";
 
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
@@ -17,7 +18,7 @@ export const REMINDERS = [
   { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:00 PM", hour: 21, minute: 0,
     body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34." },
 ];
-export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM", weekday: 6, hour: 9, minute: 0,
+export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM, and an hour before Maghrib", weekday: 6, hour: 9, minute: 0,
   body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
 export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: "{n} min before sehri ends · at iftar with the dua", vars: { n: SEHRI_MINUTES } };
 export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
@@ -91,6 +92,16 @@ export async function syncReminders(state) {
     await Notifications.scheduleNotificationAsync({
       content: { title: t(FRIDAY.title), body: t(FRIDAY.body) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FRIDAY.weekday, hour: FRIDAY.hour, minute: FRIDAY.minute, channelId: CHANNEL },
+    });
+    // The hour of acceptance: an hour before this city's Maghrib, or 5:30 PM
+    // every Friday when no city is set.
+    const hour = fridayHourAlert(state);
+    const text = fridayHourText();
+    await Notifications.scheduleNotificationAsync({
+      content: { title: text.title, body: text.body },
+      trigger: hour
+        ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: hour.at, channelId: CHANNEL }
+        : { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FALLBACK.weekday, hour: FALLBACK.hour, minute: FALLBACK.minute, channelId: CHANNEL },
     });
   }
 

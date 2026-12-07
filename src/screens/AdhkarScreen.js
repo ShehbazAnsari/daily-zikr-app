@@ -90,7 +90,12 @@ export default function AdhkarScreen({ route, navigation }) {
               onCount={() => update((st) => countDua(st, s, d.id, d.count))}
               onOpen={
                 d.open
-                  ? () => (d.open.surah ? navigation.navigate("Reader", { surah: d.open.surah }) : navigation.navigate("Main", { screen: d.open.tab }))
+                  ? () => {
+                      if (d.open.surah) return navigation.navigate("Reader", { surah: d.open.surah });
+                      // Salawat on Friday: open the counter on that zikr (keeping the count if it is already there).
+                      if (d.open.zikr) update((st) => (st.tasbeeh.mode === "free" && st.tasbeeh.zikr === d.open.zikr ? st : { ...st, tasbeeh: { ...st.tasbeeh, mode: "free", zikr: d.open.zikr, freeCount: 0 } }));
+                      return navigation.navigate("Main", { screen: d.open.tab });
+                    }
                   : null
               }
             />
