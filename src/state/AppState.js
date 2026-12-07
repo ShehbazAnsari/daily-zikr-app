@@ -3,6 +3,7 @@ import { AppState as RNAppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
 import { clockNow, setClock } from "../clock";
+import { setLang } from "../i18n";
 import { motherPalettes, palettes, tasbeehPalettes, duasPalettes } from "../theme/colors";
 
 const KEY = "dailyzikr:state:v1";
@@ -72,6 +73,8 @@ export function AppStateProvider({ children }) {
     setNow(clockNow());
   }, []);
 
+  // The chosen language is set before anything below renders.
+  setLang(state.lang);
   const value = useMemo(() => {
     const night = isNight(state.theme, now);
     const motherNight = state.mothersNight === null ? night : state.mothersNight;
@@ -87,6 +90,7 @@ export function AppStateProvider({ children }) {
       duas: night ? duasPalettes.night : duasPalettes.day,
       now,
       travel,
+      lang: state.lang,
     };
   }, [state, loaded, update, now, travel]);
 

@@ -2,6 +2,7 @@
 // year. Everything here is pure so it can be tested without a phone.
 import { toHijri } from "./hijri";
 import { prayerDay } from "./prayer";
+import { t } from "./i18n";
 
 // Show the "get ready" line this many days before 1 Ramadan.
 export const PRE_DAYS = 14;
@@ -115,10 +116,10 @@ export function ramadanAlerts(state, from = new Date(), days = 7) {
     const maghrib = day.find((t) => t.key === "maghrib");
     const sehriAt = fajr && new Date(fajr.time.getTime() - SEHRI_MINUTES * 60000);
     if (sehriAt && sehriAt > from) {
-      out.push({ at: sehriAt, kind: "sehri", title: `Sehri · ${SEHRI_MINUTES} min left`, body: `Ramadan ${h.day}: sehri ends at Fajr. Eat, drink and make your intention.` });
+      out.push({ at: sehriAt, kind: "sehri", title: `${t("Sehri")} · ${t("{m} min left", { m: SEHRI_MINUTES })}`, body: t("Ramadan {n}: sehri ends at Fajr. Eat, drink and make your intention.", { n: h.day }) });
     }
     if (maghrib && maghrib.time > from) {
-      out.push({ at: maghrib.time, kind: "iftar", title: `Iftar · Ramadan ${h.day}`, body: `${RAMADAN_DUAS.iftar.arabic}\n${RAMADAN_DUAS.iftar.meaning}` });
+      out.push({ at: maghrib.time, kind: "iftar", title: `${t("Iftar")} · ${t("Ramadan")} ${h.day}`, body: `${RAMADAN_DUAS.iftar.arabic}\n${t(RAMADAN_DUAS.iftar.meaning)}` });
     }
   }
   return out;

@@ -1,6 +1,7 @@
 // Prayer times, worked out on the phone (no internet) with the
 // open-source `adhan` library, from the saved location and settings.
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes } from "adhan";
+import { t, t as tr } from "./i18n";
 
 export const PRAYERS = [
   { key: "fajr", label: "Fajr", arabic: "ٱلْفَجْر" },
@@ -28,7 +29,7 @@ export function prayerDay(prayer, date = new Date()) {
   const coords = new Coordinates(prayer.lat, prayer.lon);
   const day = new PrayerTimes(coords, date, params(prayer.method, prayer.asr, coords));
   if (PRAYERS.some((p) => !(day[p.key] instanceof Date) || Number.isNaN(day[p.key].getTime()))) return null;
-  return PRAYERS.map((p) => ({ ...p, time: day[p.key] }));
+  return PRAYERS.map((p) => ({ ...p, label: t(p.label), time: day[p.key] }));
 }
 
 // Today's times, which prayer is next (tomorrow's Fajr after Isha), and how long until it.
@@ -56,7 +57,7 @@ export const fmtTime = (d) => {
 export const fmtLeft = (mins) => {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return h > 0 ? `${h} hr ${m} min` : `${m} min`;
+  return h > 0 ? t("{h} hr {m} min", { h, m }) : t("{m} min", { m });
 };
 
 // iOS keeps at most 64 pending notifications, so one week is scheduled at a time.
@@ -78,7 +79,7 @@ export function prayerAlerts(state, from = new Date()) {
       .forEach((t) => {
         const i = prayers.findIndex((x) => x.key === t.key);
         if (p.notify[i] && t.time > from) {
-          out.push({ at: t.time, key: t.key, title: `${t.label} · ${t.arabic}`, body: `It's time for ${t.label}${p.place ? ` in ${p.place}` : ""}. Allahu Akbar.` });
+          out.push({ at: t.time, key: t.key, title: `${t.label} · ${t.arabic}`, body: p.place ? tr("It's time for {name} in {place}. Allahu Akbar.", { name: t.label, place: p.place }) : tr("It's time for {name}. Allahu Akbar.", { name: t.label }) });
         }
       });
   }

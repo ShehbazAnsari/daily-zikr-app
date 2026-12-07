@@ -15,6 +15,7 @@ import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
 import { Spinner } from "../components/Loader";
 import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
+import { t } from "../i18n";
 
 export default function PrayerScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -38,7 +39,7 @@ export default function PrayerScreen({ navigation }) {
     try {
       const { status: st } = await Location.requestForegroundPermissionsAsync();
       if (st !== "granted") {
-        setMsg("Location is off for this app. Pick your city instead.");
+        setMsg(t("Location is off for this app. Pick your city instead."));
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -46,11 +47,11 @@ export default function PrayerScreen({ navigation }) {
       // Name the place and find its country from the nearest listed city.
       // Done on the phone, so the location is never sent anywhere.
       const near = nearestCity(lat, lon, 800);
-      const name = near ? `Near ${near.name}` : "";
+      const name = near ? t("Near {city}", { city: near.name }) : "";
       const country = near ? near.country : "";
-      update((s) => setPrayerPlace(s, lat, lon, name || "My location", country ? regionDefaults(country) : regionDefaults("")));
+      update((s) => setPrayerPlace(s, lat, lon, name || t("My location"), country ? regionDefaults(country) : regionDefaults("")));
     } catch {
-      setMsg("Couldn't get your location. Pick your city instead.");
+      setMsg(t("Couldn't get your location. Pick your city instead."));
     } finally {
       setBusy(false);
     }
@@ -65,58 +66,58 @@ export default function PrayerScreen({ navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Prayer times" sub={placeLabel || "Set your place"} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-              <Text style={[styles.h, { color: colors.ink }]}>Where are you?</Text>
+              <Text style={[styles.h, { color: colors.ink }]}>{t("Where are you?")}</Text>
               <Text style={[styles.body, { color: colors.sub }]}>
-                Prayer times are worked out on your phone for anywhere in the world. Your location is never sent anywhere.
+                {t("Prayer times are worked out on your phone for anywhere in the world. Your location is never sent anywhere.")}
               </Text>
-              <PressableScale onPress={useMyLocation} disabled={busy} style={styles.primary} accessibilityLabel="Use my location">
+              <PressableScale onPress={useMyLocation} disabled={busy} style={styles.primary} accessibilityLabel={t("Use my location")}>
                 {busy ? <Spinner size={22} color="#0B2230" /> : <PinIcon color="#0B2230" />}
-                <Text style={styles.primaryText}>{busy ? "Finding your location…" : "Use my location"}</Text>
+                <Text style={styles.primaryText}>{busy ? t("Finding your location…") : t("Use my location")}</Text>
               </PressableScale>
               <PressableScale onPress={() => setCities(true)} style={[styles.secondary, { borderColor: gold.base }]}>
-                <Text style={[styles.secondaryText, { color: colors.ink }]}>Pick my city</Text>
+                <Text style={[styles.secondaryText, { color: colors.ink }]}>{t("Pick my city")}</Text>
               </PressableScale>
               {msg ? <Text style={styles.msg}>{msg}</Text> : null}
             </View>
           ) : (
             <>
               <View style={[styles.next, { backgroundColor: colors.hero }]}>
-                <Text style={styles.over}>Next prayer</Text>
+                <Text style={styles.over}>{t("Next prayer")}</Text>
                 <View style={styles.nextRow}>
                   <Text style={styles.nextName}>{status.next.label}</Text>
                   <Text style={styles.nextAr}>{status.next.arabic}</Text>
                 </View>
-                <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · in {fmtLeft(status.minutesLeft)}</Text>
+                <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
                 <View style={styles.prayedRow}>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{prayedCount}/5 prayed today</Text>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{t("{n}/5 prayed today", { n: prayedCount })}</Text>
                   {prayStreak > 0 ? (
                     <View style={styles.prayedStreak}>
                       <FlameIcon color={gold.base} />
-                      <Text style={styles.prayedStreakText}>{prayStreak}-day all five</Text>
+                      <Text style={styles.prayedStreakText}>{t("{n}-day all five", { n: prayStreak })}</Text>
                     </View>
                   ) : null}
                 </View>
               </View>
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 6 }]}>
-                <Text style={[styles.small, { color: colors.sub, paddingHorizontal: 4, paddingTop: 6 }]}>Tap the circle when you have prayed.</Text>
-                {status.today.map((t, i) => {
-                  const pi = PRAYER_INDEX[t.key];
+                <Text style={[styles.small, { color: colors.sub, paddingHorizontal: 4, paddingTop: 6 }]}>{t("Tap the circle when you have prayed.")}</Text>
+                {status.today.map((pt, i) => {
+                  const pi = PRAYER_INDEX[pt.key];
                   const prayed = pi !== undefined && state.prayed.done[pi];
-                  const isNext = t.key === status.next.key && t.time.getDate() === status.next.time.getDate();
-                  const isNow = status.current && t.key === status.current.key;
+                  const isNext = pt.key === status.next.key && pt.time.getDate() === status.next.time.getDate();
+                  const isNow = status.current && pt.key === status.current.key;
                   return (
-                    <View key={t.key} style={[styles.row, i < status.today.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }, isNext && styles.rowNext]}>
+                    <View key={pt.key} style={[styles.row, i < status.today.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }, isNext && styles.rowNext]}>
                       {pi !== undefined ? (
                         <PressableScale
                           onPress={() => update((s) => setPrayed(s, pi, !prayed))}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: prayed }}
-                          accessibilityLabel={`${t.label} prayed`}
+                          accessibilityLabel={t("{name} prayed", { name: pt.label })}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                           style={[styles.tick, { borderColor: prayed ? gold.base : colors.cardBorder, backgroundColor: prayed ? gold.base : "transparent" }]}
                         >
@@ -126,25 +127,25 @@ export default function PrayerScreen({ navigation }) {
                         <View style={styles.tickSpace} />
                       )}
                       <View style={styles.flex}>
-                        <Text style={[styles.rowName, { color: t.notPrayer ? colors.sub : colors.ink }]}>
-                          {t.label}
-                          {isNow ? <Text style={[styles.nowTag, { color: colors.goldText }]}>  · now</Text> : null}
+                        <Text style={[styles.rowName, { color: pt.notPrayer ? colors.sub : colors.ink }]}>
+                          {pt.label}
+                          {isNow ? <Text style={[styles.nowTag, { color: colors.goldText }]}>  · {t("now")}</Text> : null}
                         </Text>
                       </View>
-                      <Text style={[styles.rowAr, { color: colors.goldText }]}>{t.arabic}</Text>
-                      <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : colors.accent }]}>{fmtTime(t.time)}</Text>
+                      <Text style={[styles.rowAr, { color: colors.goldText }]}>{pt.arabic}</Text>
+                      <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : colors.accent }]}>{fmtTime(pt.time)}</Text>
                     </View>
                   );
                 })}
               </View>
 
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-                <Text style={[styles.h, { color: colors.ink }]}>Settings</Text>
-                <SettingRow label="Location" value={placeLabel} colors={colors} onPress={() => setCities(true)} />
-                <SettingRow label="Calculation" value={`${PRAYER_METHODS[p.method]}${p.auto ? " · auto" : ""}`} colors={colors} onPress={() => setMethods(true)} />
-                <Text style={[styles.label, { color: colors.goldText }]}>Asr time</Text>
+                <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
+                <SettingRow label={t("Location")} value={placeLabel} colors={colors} onPress={() => setCities(true)} />
+                <SettingRow label={t("Calculation")} value={`${t(PRAYER_METHODS[p.method])}${p.auto ? ` · ${t("auto")}` : ""}`} colors={colors} onPress={() => setMethods(true)} />
+                <Text style={[styles.label, { color: colors.goldText }]}>{t("Asr time")}</Text>
                 <View style={[styles.segment, { backgroundColor: colors.track }]}>
-                  {[["Hanafi", "Hanafi (later)"], ["Shafi", "Shafi, Maliki, Hanbali"]].map(([k, label]) => (
+                  {[["Hanafi", t("Hanafi (later)")], ["Shafi", t("Shafi, Maliki, Hanbali")]].map(([k, label]) => (
                     <PressableScale
                       key={k}
                       accessibilityRole="radio"
@@ -157,7 +158,7 @@ export default function PrayerScreen({ navigation }) {
                   ))}
                 </View>
                 <PressableScale onPress={useMyLocation} disabled={busy} style={[styles.secondary, { borderColor: gold.base, marginTop: 6 }]}>
-                  <Text style={[styles.secondaryText, { color: colors.ink }]}>{busy ? "Finding your location…" : "Update to my current location"}</Text>
+                  <Text style={[styles.secondaryText, { color: colors.ink }]}>{busy ? t("Finding your location…") : t("Update to my current location")}</Text>
                 </PressableScale>
                 {msg ? <Text style={styles.msg}>{msg}</Text> : null}
                 {!p.auto ? (
@@ -169,31 +170,31 @@ export default function PrayerScreen({ navigation }) {
                     }}
                     style={[styles.secondary, { borderColor: gold.base }]}
                   >
-                    <Text style={[styles.secondaryText, { color: colors.ink }]}>Use the usual method for this place</Text>
+                    <Text style={[styles.secondaryText, { color: colors.ink }]}>{t("Use the usual method for this place")}</Text>
                   </PressableScale>
                 ) : null}
-                <Text style={[styles.small, { color: colors.sub }]}>Times are shown in your phone's time zone, so they are right for where your phone is. Times can differ by a few minutes from your local masjid. Follow your masjid's timetable where it differs.</Text>
+                <Text style={[styles.small, { color: colors.sub }]}>{t("Times are shown in your phone's time zone, so they are right for where your phone is. Times can differ by a few minutes from your local masjid. Follow your masjid's timetable where it differs.")}</Text>
               </View>
             </>
           )}
         </View>
       </ScrollView>
 
-      <Sheet tone="duas" visible={cities} onClose={() => setCities(false)} title="Pick your city" subtitle="Times are shown in your phone's time zone">
+      <Sheet tone="duas" visible={cities} onClose={() => setCities(false)} title={t("Pick your city")} subtitle={t("Times are shown in your phone's time zone")}>
         <View style={styles.searchWrap}>
           <TextInput
           value={query}
           onChangeText={(t) => setQuery(t.slice(0, 40))}
-          placeholder="Search your city"
+          placeholder={t("Search your city")}
           placeholderTextColor="#B9A9C9"
           style={styles.search}
           autoCorrect={false}
           maxLength={40}
-          accessibilityLabel="Search your city"
+          accessibilityLabel={t("Search your city")}
           />
         </View>
         <ScrollView style={{ maxHeight: 380, flexShrink: 1 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled">
-          {shown.length === 0 ? <Text style={styles.empty}>Not in the list? Close this and tap “Use my location”.</Text> : null}
+          {shown.length === 0 ? <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text> : null}
           {shown.map((c) => (
             <PressableScale
               key={c.name}
@@ -211,7 +212,7 @@ export default function PrayerScreen({ navigation }) {
         </ScrollView>
       </Sheet>
 
-      <Sheet tone="duas" visible={methods} onClose={() => setMethods(false)} title="Calculation method" subtitle="Chosen for your country automatically. Change it only if your masjid uses another.">
+      <Sheet tone="duas" visible={methods} onClose={() => setMethods(false)} title={t("Calculation method")} subtitle={t("Chosen for your country automatically. Change it only if your masjid uses another.")}>
         <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {Object.entries(PRAYER_METHODS).map(([k, label]) => (
             <PressableScale
@@ -222,7 +223,7 @@ export default function PrayerScreen({ navigation }) {
               }}
               style={[styles.method, p.method === k && styles.cityOn]}
             >
-              <Text style={[styles.cityText, p.method === k && { color: "#0B2230" }]}>{label}</Text>
+              <Text style={[styles.cityText, p.method === k && { color: "#0B2230" }]}>{t(label)}</Text>
             </PressableScale>
           ))}
         </ScrollView>
@@ -233,10 +234,10 @@ export default function PrayerScreen({ navigation }) {
 
 function SettingRow({ label, value, colors, onPress }) {
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={`${label}: ${value}. Tap to change`} style={[styles.setting, { borderColor: colors.rule }]}>
+    <PressableScale onPress={onPress} accessibilityLabel={`${label}: ${value}. ${t("Tap to change")}`} style={[styles.setting, { borderColor: colors.rule }]}>
       <Text style={[styles.label, { color: colors.goldText }]}>{label}</Text>
       <Text style={[styles.settingValue, { color: colors.ink }]} numberOfLines={1}>{value}</Text>
-      <Text style={[styles.change, { color: colors.goldText }]}>Change</Text>
+      <Text style={[styles.change, { color: colors.goldText }]}>{t("Change")}</Text>
     </PressableScale>
   );
 }

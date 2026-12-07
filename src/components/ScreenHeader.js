@@ -6,6 +6,7 @@ import PressableScale from "./PressableScale";
 import { BackIcon } from "./Icons";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
+import { t } from "../i18n";
 
 // Emerald header band with a title, its Arabic, and an optional back button.
 export default function ScreenHeader({ title, arabic, sub, onBack, color, height = 128 }) {
@@ -17,7 +18,7 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
       <HeaderBand width={width} height={h} color={color} />
       <View style={[styles.row, { paddingTop: insets.top + 12, maxWidth: 560, alignSelf: "center", width: "100%" }]}>
         {onBack ? (
-          <PressableScale onPress={onBack} accessibilityLabel="Back" style={styles.back}>
+          <PressableScale onPress={onBack} accessibilityLabel={t("Back")} style={styles.back}>
             <BackIcon color={gold.soft} />
           </PressableScale>
         ) : null}

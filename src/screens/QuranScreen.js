@@ -12,6 +12,7 @@ import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { READ_GOALS, readingWeek, setReadGoal } from "../state/logic";
+import { getLang, t } from "../i18n";
 
 const MAX_W = 560;
 
@@ -45,19 +46,19 @@ export default function QuranScreen({ navigation }) {
     const sc = surahColors[id][night ? "night" : "day"];
     const saved = state.pages[id];
     const total = s.pages.length;
-    const meta = `${s.note} · ${total} ${total === 1 ? "page" : "pages"}`;
+    const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
       <Animated.View key={id} entering={FadeInDown.delay(40 * i).duration(340)}>
         <PressableScale
           onPress={() => navigation.navigate("Reader", { surah: id })}
-          accessibilityLabel={`${s.name}. ${meta}`}
+          accessibilityLabel={`${t(s.name)}. ${meta}`}
           style={[styles.row, { backgroundColor: colors.card, borderColor: sc.accent + (night ? "88" : "66") }]}
         >
           <View style={[styles.badge, { backgroundColor: sc.tint, borderColor: sc.accent }]}>
             <Text style={[styles.badgeText, { color: sc.accent }]}>{s.number}</Text>
           </View>
           <View style={styles.flex}>
-            <Text style={[styles.name, { color: colors.ink }]}>{s.name}</Text>
+            <Text style={[styles.name, { color: colors.ink }]}>{t(s.name)}</Text>
             <Text style={[styles.meta, { color: colors.sub }]} numberOfLines={2}>{meta}</Text>
             <View style={styles.progRow}>
               <View style={[styles.prog, { backgroundColor: sc.accent + "26" }]}>
@@ -79,7 +80,7 @@ export default function QuranScreen({ navigation }) {
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} />
           <View style={[styles.header, { paddingTop: insets.top + 18, width: w, alignSelf: "center" }]}>
-            <Text style={styles.title} accessibilityRole="header">Quran</Text>
+            <Text style={styles.title} accessibilityRole="header">{t("Quran")}</Text>
             <Text style={styles.titleAr}>اَلْقُرْاٰنُ الْكَرِيْمُ</Text>
           </View>
         </View>
@@ -87,29 +88,30 @@ export default function QuranScreen({ navigation }) {
           <View
             style={[styles.goalCard, { backgroundColor: colors.card, borderColor: goalPct >= 1 ? gold.base : colors.cardBorder }]}
             accessible
-            accessibilityLabel={`Today ${mins} of ${goal} minutes read. Goal met on ${metDays} of the last 7 days.`}
+            accessibilityLabel={t("Today {n} of {goal} minutes read. Goal met on {d} of the last 7 days.", { n: mins, goal, d: metDays })}
           >
             <View style={styles.goalTop}>
               <View style={styles.flex}>
-                <Text style={[styles.group, { color: colors.goldText }]}>Today's reading</Text>
+                <Text style={[styles.group, { color: colors.goldText }]}>{t("Today's reading")}</Text>
                 <Text style={[styles.goalBig, { color: colors.ink }]}>
-                  {mins}<Text style={[styles.goalOf, { color: colors.sub }]}> of {goal} min</Text>
+                  {mins}<Text style={[styles.goalOf, { color: colors.sub }]}> {t("of {goal} min", { goal })}</Text>
                 </Text>
               </View>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`Daily goal ${goal} minutes. Tap to change`} style={[styles.goalBtn, { borderColor: gold.base }]}>
-                <Text style={[styles.goalBtnText, { color: colors.ink }]}>Goal: {goal} min</Text>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Daily goal: {n} min", { n: goal })}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base }]}>
+                <Text style={[styles.goalBtnText, { color: colors.ink }]}>{t("Goal: {n} min", { n: goal })}</Text>
               </PressableScale>
             </View>
             <View style={[styles.goalTrack, { backgroundColor: colors.track }]}>
               <View style={[styles.goalFill, { width: `${Math.round(goalPct * 100)}%` }]} />
             </View>
             <Text style={[styles.meta, { color: colors.sub }]}>
-              {goalPct >= 1 ? "Goal done for today, MashaAllah." : `${goal - mins} more ${goal - mins === 1 ? "minute" : "minutes"} to reach today's goal.`} Time counts while a surah is open.
+              {goalPct >= 1 ? t("Goal done for today, MashaAllah.") : t("{n} more min to reach today's goal.", { n: goal - mins })} {t("Time counts while a surah is open.")}
             </Text>
             <View style={styles.week}>
               {week.map((d) => {
                 const h = Math.max(4, Math.min(1, d.minutes / goal) * 34);
-                const label = ["S", "M", "T", "W", "T", "F", "S"][new Date(`${d.date}T12:00:00`).getDay()];
+                const dayName = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${d.date}T12:00:00`).getDay()];
+                const label = getLang() === "en" ? dayName[0] : t(dayName);
                 return (
                   <View key={d.date} style={styles.weekDay}>
                     <View style={[styles.weekBarBox]}>
@@ -121,50 +123,50 @@ export default function QuranScreen({ navigation }) {
               })}
               <View style={styles.weekSum}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{metDays}/7</Text>
-                <Text style={[styles.weekLabel, { color: colors.sub }]}>days met</Text>
+                <Text style={[styles.weekLabel, { color: colors.sub }]}>{t("days met")}</Text>
               </View>
             </View>
           </View>
           <Segment
             value={part}
             onChange={setPart}
-            options={[["selected", "Selected surahs"], ["full", "Full Quran"]]}
+            options={[["selected", t("Selected surahs")], ["full", t("Full Quran")]]}
             colors={colors}
             night={night}
           />
           {part === "selected" ? (
             <>
-              <Text style={[styles.group, { color: colors.goldText }]}>Daily</Text>
+              <Text style={[styles.group, { color: colors.goldText }]}>{t("Daily")}</Text>
               {DAILY_IDS.map(row)}
-              <Text style={[styles.group, { color: colors.goldText, marginTop: 10 }]}>For expecting mothers</Text>
+              <Text style={[styles.group, { color: colors.goldText, marginTop: 10 }]}>{t("For expecting mothers")}</Text>
               {MOTHER_IDS.map((id, i) => row(id, i + 2))}
             </>
           ) : (
             <>
               <View style={[styles.soonCard, { borderColor: gold.base + "88", backgroundColor: night ? "#123A31" : "#0F3D33" }]}>
-                <Text style={styles.soonOver}>Coming soon</Text>
-                <Text style={styles.soonTitle}>The full Quran, in the same script</Text>
+                <Text style={styles.soonOver}>{t("Coming soon")}</Text>
+                <Text style={styles.soonTitle}>{t("The full Quran, in the same script")}</Text>
                 <Text style={styles.soonBody}>
-                  All 114 surahs with their own bookmarks, “continue where you stopped” and khatam progress. The pages are being prepared.
+                  {t("All 114 surahs with their own bookmarks, “continue where you stopped” and khatam progress. The pages are being prepared.")}
                 </Text>
               </View>
-              <Segment value={list} onChange={setList} options={[["surah", "Surah"], ["juz", "Juz (Para)"]]} colors={colors} night={night} small />
+              <Segment value={list} onChange={setList} options={[["surah", t("Surah")], ["juz", t("Juz (Para)")]]} colors={colors} night={night} small />
               {list === "surah" ? (
                 <>
                   <TextInput
                     value={query}
                     onChangeText={(t) => setQuery(t.slice(0, 30))}
-                    placeholder="Search by name, meaning or number"
+                    placeholder={t("Search by name, meaning or number")}
                     placeholderTextColor={colors.sub}
                     style={[styles.search, { color: colors.ink, borderColor: colors.cardBorder, backgroundColor: colors.card }]}
-                    accessibilityLabel="Search surahs"
+                    accessibilityLabel={t("Search surahs")}
                     autoCorrect={false}
                   />
                   {surahs.map((x) => (
                     <PressableScale
                       key={x.n}
-                      onPress={() => setSoon({ title: x.name, sub: `${x.meaning} · ${x.ayahs} ayahs · ${x.place}` })}
-                      accessibilityLabel={`${x.n}. ${x.name}, ${x.meaning}, ${x.ayahs} ayahs, ${x.place}`}
+                      onPress={() => setSoon({ title: x.name, sub: `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}` })}
+                      accessibilityLabel={`${x.n}. ${x.name}, ${t(x.meaning)}, ${t("{n} ayahs", { n: x.ayahs })}, ${t(x.place)}`}
                       style={[styles.qRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                     >
                       <View style={[styles.num, { borderColor: gold.base }]}>
@@ -172,19 +174,19 @@ export default function QuranScreen({ navigation }) {
                       </View>
                       <View style={styles.flex}>
                         <Text style={[styles.qName, { color: colors.ink }]}>{x.name}</Text>
-                        <Text style={[styles.meta, { color: colors.sub }]}>{`${x.meaning} · ${x.ayahs} ayahs · ${x.place}`}</Text>
+                        <Text style={[styles.meta, { color: colors.sub }]}>{`${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`}</Text>
                       </View>
                       <Text style={[styles.qArabic, { color: colors.goldText }]}>{x.arabic}</Text>
                     </PressableScale>
                   ))}
-                  {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center" }]}>No surah matches “{query}”.</Text> : null}
+                  {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center" }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
                 </>
               ) : (
                 JUZ.map((j) => (
                   <PressableScale
                     key={j.n}
-                    onPress={() => setSoon({ title: `Juz ${j.n} · ${j.name}`, sub: `Starts at ${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
-                    accessibilityLabel={`Juz ${j.n}, ${j.name}, starts at ${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}`}
+                    onPress={() => setSoon({ title: `${t("Juz {n}", { n: j.n })} · ${j.name}`, sub: t("Starts at {where}", { where: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` }) })}
+                    accessibilityLabel={`${t("Juz {n}", { n: j.n })}, ${j.name}, ${t("Starts at {where}", { where: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}`}
                     style={[styles.qRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                   >
                     <View style={[styles.num, { borderColor: gold.base }]}>
@@ -192,7 +194,7 @@ export default function QuranScreen({ navigation }) {
                     </View>
                     <View style={styles.flex}>
                       <Text style={[styles.qName, { color: colors.ink }]}>{j.name}</Text>
-                      <Text style={[styles.meta, { color: colors.sub }]}>{`From ${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}`}</Text>
+                      <Text style={[styles.meta, { color: colors.sub }]}>{t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}</Text>
                     </View>
                   </PressableScale>
                 ))
@@ -201,14 +203,14 @@ export default function QuranScreen({ navigation }) {
           )}
         </View>
       </ScrollView>
-      <Sheet tone="quran" visible={goalSheet} onClose={() => setGoalSheet(false)} title="Daily reading goal" subtitle="How many minutes of Quran a day?">
+      <Sheet tone="quran" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How many minutes of Quran a day?")}>
         <View style={styles.goalGrid}>
           {READ_GOALS.map((m) => (
             <PressableScale
               key={m}
               accessibilityRole="radio"
               accessibilityState={{ checked: goal === m }}
-              accessibilityLabel={`${m} minutes`}
+              accessibilityLabel={t("{m} min", { m })}
               onPress={() => {
                 update((st) => setReadGoal(st, m));
                 setGoalSheet(false);
@@ -216,18 +218,18 @@ export default function QuranScreen({ navigation }) {
               style={[styles.goalChip, goal === m && styles.goalChipOn]}
             >
               <Text style={[styles.goalChipNum, goal === m && { color: "#0B2230" }]}>{m}</Text>
-              <Text style={[styles.goalChipUnit, goal === m && { color: "#0B2230" }]}>min</Text>
+              <Text style={[styles.goalChipUnit, goal === m && { color: "#0B2230" }]}>{t("min")}</Text>
             </PressableScale>
           ))}
         </View>
-        <Text style={styles.sheetText}>Start small and keep it every day. “The most beloved deeds to Allah are the most consistent, even if small.” (Bukhari 6464)</Text>
+        <Text style={styles.sheetText}>{t("Start small and keep it every day. “The most beloved deeds to Allah are the most consistent, even if small.” (Bukhari 6464)")}</Text>
       </Sheet>
       <Sheet tone="quran" visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
         <Text style={styles.sheetText}>
-          The full Quran pages are being added in the same script as the selected surahs. This will open here soon, in sha Allah.
+          {t("The full Quran pages are being added in the same script as the selected surahs. This will open here soon, in sha Allah.")}
         </Text>
-        <PressableScale onPress={() => setSoon(null)} style={styles.sheetBtn} accessibilityLabel="OK">
-          <Text style={styles.sheetBtnText}>OK</Text>
+        <PressableScale onPress={() => setSoon(null)} style={styles.sheetBtn} accessibilityLabel={t("OK")}>
+          <Text style={styles.sheetBtnText}>{t("OK")}</Text>
         </PressableScale>
       </Sheet>
     </View>

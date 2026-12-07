@@ -18,6 +18,7 @@ const dayBefore = (iso) => {
 export const initialState = (today = localDate()) => ({
   v: STATE_VERSION,
   theme: "auto",
+  lang: "en", // "en", "hi" (Hindi) or "ur" (Urdu)
   mothersNight: null,
   readerNight: null,
   lastRead: { kind: "surah", surah: "yaseen", page: 0 },
@@ -84,6 +85,7 @@ export function sanitize(raw, today = localDate()) {
   if (!raw || typeof raw !== "object" || raw.v !== STATE_VERSION) return base;
   const out = { ...base };
   out.theme = ["auto", "day", "night"].includes(raw.theme) ? raw.theme : base.theme;
+  out.lang = ["en", "hi", "ur"].includes(raw.lang) ? raw.lang : base.lang;
   out.mothersNight = raw.mothersNight === null || typeof raw.mothersNight === "boolean" ? raw.mothersNight : null;
   out.readerNight = raw.readerNight === null || typeof raw.readerNight === "boolean" ? raw.readerNight : null;
 
@@ -636,3 +638,4 @@ export function toggleJuz(state, year, juz) {
 
 // Zakat calculator: merge what changed and keep it clean.
 export const setZakat = (state, patch) => ({ ...state, zakat: cleanZakat({ ...state.zakat, ...patch }) });
+export const setLanguage = (state, lang) => ({ ...state, lang: ["en", "hi", "ur"].includes(lang) ? lang : "en" });

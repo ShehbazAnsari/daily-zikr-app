@@ -3,7 +3,7 @@ import { Linking, Platform, ScrollView, Share, StyleSheet, Switch, Text, TextInp
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
-import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setTextScale, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
+import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setLanguage, setTextScale, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
 import Sheet from "../components/Sheet";
 import { formatHijri, toHijri } from "../hijri";
 import { PRAYERS } from "../prayer";
@@ -13,6 +13,7 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon, ShieldIcon } from "../components/Icons";
+import { LANGS, t } from "../i18n";
 
 const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 
@@ -48,18 +49,40 @@ export default function SettingsScreen({ navigation }) {
       <StatusBar style={night ? "light" : "dark"} />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <View style={[styles.header, { paddingTop: insets.top + 8, width: w, alignSelf: "center" }]}>
-        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel="Back" style={[styles.round, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <BackIcon color={colors.ink} />
         </PressableScale>
-        <Text style={[styles.title, { color: colors.ink }]} accessibilityRole="header">Settings</Text>
+        <Text style={[styles.title, { color: colors.ink }]} accessibilityRole="header">{t("Settings")}</Text>
       </View>
 
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 30 }} showsVerticalScrollIndicator={false}>
         <View style={{ width: w, paddingHorizontal: 20, gap: 14 }}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.overline, { color: colors.goldText }]}>Appearance</Text>
+            <Text style={[styles.overline, { color: colors.goldText }]}>Language · भाषा · زبان</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
-              {[["day", "Day"], ["night", "Night"], ["auto", "Auto by time"]].map(([k, label]) => {
+              {LANGS.map(([k, label]) => {
+                const on = state.lang === k;
+                return (
+                  <PressableScale
+                    key={k}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={label}
+                    onPress={() => update((s) => setLanguage(s, k))}
+                    style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+                  >
+                    <Text style={[styles.segText, { color: on ? "#F2E3B8" : colors.sub, fontSize: 14 }]}>{label}</Text>
+                  </PressableScale>
+                );
+              })}
+            </View>
+            <Text style={[styles.small, { color: colors.sub }]}>{t("Arabic duas and the Quran stay in Arabic. Meanings and the app change language.")}</Text>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Text style={[styles.overline, { color: colors.goldText }]}>{t("Appearance")}</Text>
+            <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
+              {[["day", t("Day")], ["night", t("Night")], ["auto", t("Auto by time")]].map(([k, label]) => {
                 const on = state.theme === k;
                 return (
                   <PressableScale
@@ -74,7 +97,7 @@ export default function SettingsScreen({ navigation }) {
                 );
               })}
             </View>
-            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>Text size for duas</Text>
+            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>{t("Text size for duas")}</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
               {TEXT_SCALES.map((v, i) => {
                 const on = state.textScale === v;
@@ -83,7 +106,7 @@ export default function SettingsScreen({ navigation }) {
                     key={v}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
-                    accessibilityLabel={["Normal text", "Large text", "Extra large text"][i]}
+                    accessibilityLabel={t(["Normal text", "Large text", "Extra large text"][i])}
                     onPress={() => update((s) => setTextScale(s, v))}
                     style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
                   >
@@ -94,25 +117,25 @@ export default function SettingsScreen({ navigation }) {
             </View>
             <Text style={[styles.arabicSample, { color: colors.ink, fontSize: 22 * state.textScale, lineHeight: 46 * state.textScale }]}>سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ</Text>
             <Text style={[styles.small, { color: colors.sub }]}>
-              Auto turns night mode on at {fmt(NIGHT_FROM)} and back to day at {fmt(DAY_FROM)}.
+              {t("Auto turns night mode on at {a} and back to day at {b}.", { a: fmt(NIGHT_FROM), b: fmt(DAY_FROM) })}
             </Text>
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 8 }]}>
-            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>Reminders</Text>
+            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>{t("Reminders")}</Text>
             {!allowed ? (
               <PressableScale onPress={() => (Platform.OS === "web" ? null : Linking.openSettings())} style={[styles.warn, { borderColor: gold.base }]}>
-                <Text style={[styles.small, { color: colors.ink }]}>Notifications are off for this app. Tap to open phone settings and allow them.</Text>
+                <Text style={[styles.small, { color: colors.ink }]}>{t("Notifications are off for this app. Tap to open phone settings and allow them.")}</Text>
               </PressableScale>
             ) : null}
             {rows.map((r, i) => (
               <View key={r.key} style={[styles.row, i < rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }]}>
                 <View style={styles.flex}>
-                  <Text style={[styles.rowTitle, { color: colors.ink }]}>{r.title}</Text>
-                  <Text style={[styles.small, { color: colors.sub }]}>{r.when}</Text>
+                  <Text style={[styles.rowTitle, { color: colors.ink }]}>{t(r.title)}</Text>
+                  <Text style={[styles.small, { color: colors.sub }]}>{t(r.when, r.vars)}</Text>
                 </View>
                 <Switch
-                  accessibilityLabel={r.title}
+                  accessibilityLabel={t(r.title)}
                   value={state.reminders[r.key]}
                   onValueChange={(v) => toggle(r.key, v)}
                   trackColor={{ false: colors.track, true: night ? "#3E7A68" : "#0F3D33" }}
@@ -124,29 +147,29 @@ export default function SettingsScreen({ navigation }) {
             <PressableScale
               onPress={async () => {
                 const ok = await previewReminder(state);
-                setNote(ok ? "A sample reminder will appear in a few seconds." : "Allow notifications to see reminders.");
+                setNote(ok ? t("A sample reminder will appear in a few seconds.") : t("Allow notifications to see reminders."));
               }}
               style={[styles.preview, { borderColor: gold.base }]}
             >
-              <Text style={[styles.previewText, { color: colors.ink }]}>Preview a reminder</Text>
+              <Text style={[styles.previewText, { color: colors.ink }]}>{t("Preview a reminder")}</Text>
             </PressableScale>
             {note ? <Text style={[styles.small, { color: colors.sub, marginBottom: 8, textAlign: "center" }]}>{note}</Text> : null}
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 8 }]}>
-            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>Azan at prayer times</Text>
+            <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>{t("Azan at prayer times")}</Text>
             {state.prayer.lat === null ? (
               <PressableScale onPress={() => navigation.navigate("Prayer")} style={[styles.warn, { borderColor: gold.base }]}>
-                <Text style={[styles.small, { color: colors.ink }]}>Set your city first (Duas → Prayer times). Then each prayer can notify you on time.</Text>
+                <Text style={[styles.small, { color: colors.ink }]}>{t("Set your city first (Duas → Prayer times). Then each prayer can notify you on time.")}</Text>
               </PressableScale>
             ) : null}
             {PRAYERS.filter((p) => !p.notPrayer).map((p, i, all) => (
               <View key={p.key} style={[styles.row, i < all.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }]}>
                 <View style={styles.flex}>
-                  <Text style={[styles.rowTitle, { color: colors.ink }]}>{p.label}</Text>
+                  <Text style={[styles.rowTitle, { color: colors.ink }]}>{t(p.label)}</Text>
                 </View>
                 <Switch
-                  accessibilityLabel={`${p.label} notification`}
+                  accessibilityLabel={t("{name} notification", { name: t(p.label) })}
                   value={state.prayer.notify[i]}
                   disabled={state.prayer.lat === null}
                   onValueChange={async (v) => {
@@ -165,7 +188,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.overline, { color: colors.goldText }]}>Hijri date</Text>
+            <Text style={[styles.overline, { color: colors.goldText }]}>{t("Hijri date")}</Text>
             <Text style={[styles.rowTitle, { color: colors.ink, textAlign: "center", fontSize: 17 }]}>{formatHijri(toHijri(now, state.hijriOffset))}</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]}>
               {[-2, -1, 0, 1, 2].map((n) => {
@@ -175,7 +198,7 @@ export default function SettingsScreen({ navigation }) {
                     key={n}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
-                    accessibilityLabel={n === 0 ? "No change" : `${n > 0 ? "Plus" : "Minus"} ${Math.abs(n)} day`}
+                    accessibilityLabel={n === 0 ? t("No change") : t(n > 0 ? "Plus {n} day" : "Minus {n} day", { n: Math.abs(n) })}
                     onPress={() => update((s) => setHijriOffset(s, n))}
                     style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
                   >
@@ -185,31 +208,31 @@ export default function SettingsScreen({ navigation }) {
               })}
             </View>
             <Text style={[styles.small, { color: colors.sub }]}>
-              Worked out by calculation. If your masjid's moon sighting is a day ahead or behind, move it here.
+              {t("Worked out by calculation. If your masjid's moon sighting is a day ahead or behind, move it here.")}
             </Text>
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.overline, { color: colors.goldText }]}>Backup</Text>
+            <Text style={[styles.overline, { color: colors.goldText }]}>{t("Backup")}</Text>
             <Text style={[styles.small, { color: colors.sub }]}>
-              Your progress is saved on this phone only. Before changing phones, share a backup to yourself (WhatsApp, email, notes) and paste it back on the new phone.
+              {t("Your progress is saved on this phone only. Before changing phones, share a backup to yourself (WhatsApp, email, notes) and paste it back on the new phone.")}
             </Text>
             <PressableScale
-              accessibilityLabel="Share a backup"
+              accessibilityLabel={t("Share a backup")}
               onPress={async () => {
                 try {
-                  await Share.share({ message: makeBackup(state), title: "Barakah backup" });
+                  await Share.share({ message: makeBackup(state), title: t("Barakah backup") });
                   setBackupNote("");
                 } catch {
-                  setBackupNote("Couldn't open sharing on this device.");
+                  setBackupNote(t("Couldn't open sharing on this device."));
                 }
               }}
               style={[styles.preview, { borderColor: gold.base }]}
             >
-              <Text style={[styles.previewText, { color: colors.ink }]}>Share a backup</Text>
+              <Text style={[styles.previewText, { color: colors.ink }]}>{t("Share a backup")}</Text>
             </PressableScale>
-            <PressableScale accessibilityLabel="Restore from a backup" onPress={() => setRestoring(true)} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
-              <Text style={[styles.previewText, { color: colors.ink }]}>Restore from a backup</Text>
+            <PressableScale accessibilityLabel={t("Restore from a backup")} onPress={() => setRestoring(true)} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
+              <Text style={[styles.previewText, { color: colors.ink }]}>{t("Restore from a backup")}</Text>
             </PressableScale>
             {backupNote ? <Text style={[styles.small, { color: colors.sub, textAlign: "center" }]}>{backupNote}</Text> : null}
           </View>
@@ -217,15 +240,15 @@ export default function SettingsScreen({ navigation }) {
           <View style={[styles.card, styles.privacy, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <ShieldIcon color={gold.base} />
             <View style={styles.flex}>
-              <Text style={[styles.rowTitle, { color: colors.ink }]}>Saved on this phone</Text>
+              <Text style={[styles.rowTitle, { color: colors.ink }]}>{t("Saved on this phone")}</Text>
               <Text style={[styles.small, { color: colors.sub }]}>
-                Your last page, tasbeeh counts, streak and settings stay on your device. No account, no internet, nothing uploaded. Reminders are free and work offline.
+                {t("Your last page, tasbeeh counts, streak and settings stay on your device. No account, no internet, nothing uploaded. Reminders are free and work offline.")}
               </Text>
             </View>
           </View>
         </View>
       </ScrollView>
-      <Sheet tone="quran" visible={restoring} onClose={() => setRestoring(false)} title="Restore a backup" subtitle="Paste the whole backup message">
+      <Sheet tone="quran" visible={restoring} onClose={() => setRestoring(false)} title={t("Restore a backup")} subtitle={t("Paste the whole backup message")}>
         <TextInput
           value={paste}
           onChangeText={setPaste}
@@ -234,26 +257,26 @@ export default function SettingsScreen({ navigation }) {
           multiline
           textAlignVertical="top"
           style={styles.paste}
-          accessibilityLabel="Backup text"
+          accessibilityLabel={t("Backup text")}
         />
-        <Text style={styles.sheetNote}>This replaces the progress on this phone.</Text>
+        <Text style={styles.sheetNote}>{t("This replaces the progress on this phone.")}</Text>
         <PressableScale
-          accessibilityLabel="Restore"
+          accessibilityLabel={t("Restore")}
           disabled={!paste.trim()}
           onPress={() => {
             const next = readBackup(paste);
             if (!next) {
-              setBackupNote("That doesn't look like a Barakah backup. Nothing was changed.");
+              setBackupNote(t("That doesn't look like a Barakah backup. Nothing was changed."));
             } else {
               update(() => next);
-              setBackupNote("Backup restored.");
+              setBackupNote(t("Backup restored."));
               setPaste("");
             }
             setRestoring(false);
           }}
           style={[styles.restoreBtn, !paste.trim() && { opacity: 0.5 }]}
         >
-          <Text style={styles.restoreText}>Restore</Text>
+          <Text style={styles.restoreText}>{t("Restore")}</Text>
         </PressableScale>
       </Sheet>
     </View>

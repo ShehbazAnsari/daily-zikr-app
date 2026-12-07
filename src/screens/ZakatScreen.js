@@ -16,6 +16,7 @@ import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { CoinsIcon } from "../components/Icons";
+import { t } from "../i18n";
 
 function Seg({ options, value, onChange, colors }) {
   return (
@@ -93,16 +94,17 @@ export default function ZakatScreen({ navigation }) {
   const cur = z.currency;
   const money = (n) => fmtMoney(n, cur);
   const set = (patch) => update((s) => setZakat(s, patch));
-  const unit = z.unit === "tola" ? "tola" : "g";
-  const per = z.unit === "tola" ? "per tola" : "per gram";
-  const nisabWt = z.unit === "tola" ? `${(NISAB_G[z.nisab] / 11.6638).toFixed(1)} tola` : `${NISAB_G[z.nisab]} g`;
+  const unit = z.unit === "tola" ? t("tola") : "g";
+  const per = z.unit === "tola" ? t("per tola") : t("per gram");
+  const nisabWt = z.unit === "tola" ? `${(NISAB_G[z.nisab] / 11.6638).toFixed(1)} ${t("tola")}` : `${NISAB_G[z.nisab]} g`;
+  const metal = z.nisab === "gold" ? t("gold") : t("silver");
   const anything = r.assets > 0 || z.debts > 0;
 
   let status;
-  if (r.nisabNeedsPrice) status = `Add today's ${z.nisab} price to check the nisab`;
-  else if (!anything) status = `Nisab today: ${money(r.nisab)} (${nisabWt} of ${z.nisab})`;
-  else if (r.due) status = `2.5% of ${money(r.net)} · above the nisab of ${money(r.nisab)}`;
-  else status = `${money(r.net)} is below the nisab of ${money(r.nisab)}: no zakat due`;
+  if (r.nisabNeedsPrice) status = t("Add today's {metal} price to check the nisab", { metal });
+  else if (!anything) status = t("Nisab today: {amount} ({weight} of {metal})", { amount: money(r.nisab), weight: nisabWt, metal });
+  else if (r.due) status = t("2.5% of {net} · above the nisab of {nisab}", { net: money(r.net), nisab: money(r.nisab) });
+  else status = t("{net} is below the nisab of {nisab}: no zakat due", { net: money(r.net), nisab: money(r.nisab) });
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -115,107 +117,107 @@ export default function ZakatScreen({ navigation }) {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
       >
-        <ScreenHeader title="Zakat" sub="2.5% of savings held for a year" arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -22 }}>
           <Animated.View entering={FadeInDown.duration(340)} style={styles.heroWrap}>
             <LinearGradient colors={["#4A2A66", "#2E1A44", "#1B1030"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
             <View style={styles.heroTop}>
               <View style={styles.heroIcon}><CoinsIcon color={gold.bright} size={20} /></View>
-              <Text style={styles.heroOver}>{r.due ? "Your zakat this year" : "Zakat due"}</Text>
+              <Text style={styles.heroOver}>{r.due ? t("Your zakat this year") : t("Zakat due")}</Text>
             </View>
             <Text style={styles.heroBig} numberOfLines={1} adjustsFontSizeToFit accessibilityLiveRegion="polite">{money(r.zakat)}</Text>
             <Text style={styles.heroSub}>{status}</Text>
             {r.nisab ? (
-              <View style={styles.nisabBar} accessibilityLabel={`${Math.round(r.progress * 100)} percent of the nisab`}>
+              <View style={styles.nisabBar} accessibilityLabel={t("{n} percent of the nisab", { n: Math.round(r.progress * 100) })}>
                 <View style={[styles.nisabFill, { width: `${Math.round(r.progress * 100)}%` }]} />
               </View>
             ) : null}
             {anything ? (
               <View style={styles.heroStats}>
-                <View style={styles.stat}><Text style={styles.statLabel}>You own</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.assets)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("You own")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.assets)}</Text></View>
                 <View style={styles.statRule} />
-                <View style={styles.stat}><Text style={styles.statLabel}>Debts due</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.debts)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("Debts due")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.debts)}</Text></View>
                 <View style={styles.statRule} />
-                <View style={styles.stat}><Text style={styles.statLabel}>Zakatable</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.net)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("Zakatable")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.net)}</Text></View>
               </View>
             ) : null}
-            {r.missingPrice ? <Text style={styles.heroWarn}>Add the gold or silver price below so your metal is counted.</Text> : null}
+            {r.missingPrice ? <Text style={styles.heroWarn}>{t("Add the gold or silver price below so your metal is counted.")}</Text> : null}
           </Animated.View>
 
-          <Section title="Today's rates" sub="Check your local jeweller or a bullion site" colors={colors} delay={40}>
+          <Section title={t("Today's rates")} sub={t("Check your local jeweller or a bullion site")} colors={colors} delay={40}>
             <View style={styles.chips}>
               {CURRENCIES.map((c) => (
-                <PressableScale key={c} onPress={() => set({ currency: c })} accessibilityLabel={`Currency ${c}`} accessibilityState={{ selected: c === cur }}
+                <PressableScale key={c} onPress={() => set({ currency: c })} accessibilityLabel={`${t("Currency")} ${c}`} accessibilityState={{ selected: c === cur }}
                   style={[styles.chip, { borderColor: c === cur ? gold.base : colors.cardBorder, backgroundColor: c === cur ? colors.hero : "transparent" }]}>
                   <Text style={[styles.chipText, { color: c === cur ? "#F7F3E8" : colors.ink }]}>{c}</Text>
                 </PressableScale>
               ))}
             </View>
-            <Seg colors={colors} value={z.unit} onChange={(v) => set({ unit: v })} options={[["g", "Grams"], ["tola", "Tola"]]} />
-            <Field colors={colors} label="Gold price (24K)" hint={per} prefix={cur} value={z.goldPrice} onChange={(v) => set({ goldPrice: v })} />
-            <Field colors={colors} label="Silver price" hint={per} prefix={cur} value={z.silverPrice} onChange={(v) => set({ silverPrice: v })} />
-            <Text style={[styles.label, { color: colors.ink }]}>Nisab measured by</Text>
-            <Seg colors={colors} value={z.nisab} onChange={(v) => set({ nisab: v })} options={[["silver", "Silver · 612 g"], ["gold", "Gold · 87.5 g"]]} />
+            <Seg colors={colors} value={z.unit} onChange={(v) => set({ unit: v })} options={[["g", t("Grams")], ["tola", t("Tola")]]} />
+            <Field colors={colors} label={t("Gold price (24K)")} hint={per} prefix={cur} value={z.goldPrice} onChange={(v) => set({ goldPrice: v })} />
+            <Field colors={colors} label={t("Silver price")} hint={per} prefix={cur} value={z.silverPrice} onChange={(v) => set({ silverPrice: v })} />
+            <Text style={[styles.label, { color: colors.ink }]}>{t("Nisab measured by")}</Text>
+            <Seg colors={colors} value={z.nisab} onChange={(v) => set({ nisab: v })} options={[["silver", `${t("Silver")} · 612 g`], ["gold", `${t("Gold")} · 87.5 g`]]} />
             <Text style={[styles.small, { color: colors.sub }]}>
-              Most scholars in South Asia advise silver when your wealth is a mix of cash, gold and other things: it is lower, so more people pay and the poor gain more.
+              {t("Most scholars in South Asia advise silver when your wealth is a mix of cash, gold and other things: it is lower, so more people pay and the poor gain more.")}
             </Text>
           </Section>
 
-          <Section title="Cash & savings" colors={colors} delay={80} total={r.cash ? money(r.cash) : null}>
-            <Field colors={colors} label="Cash at home" prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
-            <Field colors={colors} label="Bank, UPI & wallets" hint="Savings, current and fixed deposits" prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
+          <Section title={t("Cash & savings")} colors={colors} delay={80} total={r.cash ? money(r.cash) : null}>
+            <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
+            <Field colors={colors} label={t("Bank, UPI & wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
           </Section>
 
-          <Section title="Gold & silver" sub="Jewellery included, worn or not (Hanafi)" colors={colors} delay={120} total={r.goldValue + r.silverValue ? money(r.goldValue + r.silverValue) : null}>
-            <Field colors={colors} label="Gold" hint="Total weight" suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
+          <Section title={t("Gold & silver")} sub={t("Jewellery included, worn or not (Hanafi)")} colors={colors} delay={120} total={r.goldValue + r.silverValue ? money(r.goldValue + r.silverValue) : null}>
+            <Field colors={colors} label={t("Gold")} hint={t("Total weight")} suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
             <View style={styles.karatRow}>
-              <Text style={[styles.fieldHint, { color: colors.sub }]}>Purity</Text>
+              <Text style={[styles.fieldHint, { color: colors.sub }]}>{t("Purity")}</Text>
               {KARATS.map((k) => (
-                <PressableScale key={k} onPress={() => set({ karat: k })} accessibilityLabel={`${k} karat`} accessibilityState={{ selected: z.karat === k }}
+                <PressableScale key={k} onPress={() => set({ karat: k })} accessibilityLabel={`${k}K`} accessibilityState={{ selected: z.karat === k }}
                   style={[styles.karat, { borderColor: z.karat === k ? gold.base : colors.cardBorder, backgroundColor: z.karat === k ? gold.bright : "transparent" }]}>
                   <Text style={[styles.chipText, { color: z.karat === k ? "#1D1031" : colors.ink }]}>{k}K</Text>
                 </PressableScale>
               ))}
             </View>
-            <Field colors={colors} label="Silver" hint="Total weight" suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
+            <Field colors={colors} label={t("Silver")} hint={t("Total weight")} suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
           </Section>
 
-          <Section title="Business & investments" colors={colors} delay={160} total={r.trade ? money(r.trade) : null}>
-            <Field colors={colors} label="Stock for sale" hint="Goods in your shop, at selling price" prefix={cur} value={z.business} onChange={(v) => set({ business: v })} />
-            <Field colors={colors} label="Shares, funds & crypto" hint="Today's market value" prefix={cur} value={z.investments} onChange={(v) => set({ investments: v })} />
-            <Field colors={colors} label="Money owed to you" hint="Loans you expect to get back" prefix={cur} value={z.owed} onChange={(v) => set({ owed: v })} />
-            <Field colors={colors} label="Other" hint="Property or plots bought to resell" prefix={cur} value={z.other} onChange={(v) => set({ other: v })} />
+          <Section title={t("Business & investments")} colors={colors} delay={160} total={r.trade ? money(r.trade) : null}>
+            <Field colors={colors} label={t("Stock for sale")} hint={t("Goods in your shop, at selling price")} prefix={cur} value={z.business} onChange={(v) => set({ business: v })} />
+            <Field colors={colors} label={t("Shares, funds & crypto")} hint={t("Today's market value")} prefix={cur} value={z.investments} onChange={(v) => set({ investments: v })} />
+            <Field colors={colors} label={t("Money owed to you")} hint={t("Loans you expect to get back")} prefix={cur} value={z.owed} onChange={(v) => set({ owed: v })} />
+            <Field colors={colors} label={t("Other")} hint={t("Property or plots bought to resell")} prefix={cur} value={z.other} onChange={(v) => set({ other: v })} />
           </Section>
 
-          <Section title="Take away" sub="Only what you must pay now" colors={colors} delay={200} total={z.debts ? `− ${money(z.debts)}` : null}>
-            <Field colors={colors} label="Debts & bills due" hint="Loan instalments, rent and bills due now" prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
-            <Text style={[styles.small, { color: colors.sub }]}>Your home, car, clothes and things you use are not counted.</Text>
+          <Section title={t("Take away")} sub={t("Only what you must pay now")} colors={colors} delay={200} total={z.debts ? `− ${money(z.debts)}` : null}>
+            <Field colors={colors} label={t("Debts & bills due")} hint={t("Loan instalments, rent and bills due now")} prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
+            <Text style={[styles.small, { color: colors.sub }]}>{t("Your home, car, clothes and things you use are not counted.")}</Text>
           </Section>
 
-          <Section title="Who receives zakat" sub="Surah At-Tawbah 9:60" colors={colors} delay={240}>
-            {RECIPIENTS.map((t, i) => (
-              <View key={t} style={styles.recipient}>
+          <Section title={t("Who receives zakat")} sub={t("Surah At-Tawbah 9:60")} colors={colors} delay={240}>
+            {RECIPIENTS.map((rc, i) => (
+              <View key={rc} style={styles.recipient}>
                 <View style={[styles.recNum, { borderColor: gold.base }]}><Text style={[styles.recNumText, { color: colors.goldText }]}>{i + 1}</Text></View>
-                <Text style={[styles.recText, { color: colors.ink }]}>{t}</Text>
+                <Text style={[styles.recText, { color: colors.ink }]}>{t(rc)}</Text>
               </View>
             ))}
             <Text style={[styles.small, { color: colors.sub }]}>
-              Zakat is due once a full Islamic year has passed on wealth above the nisab. Many pay it in Ramadan. For a business, shared property or anything unusual, ask a scholar you trust.
+              {t("Zakat is due once a full Islamic year has passed on wealth above the nisab. Many pay it in Ramadan. For a business, shared property or anything unusual, ask a scholar you trust.")}
             </Text>
           </Section>
 
-          <PressableScale onPress={() => set({ ...ZAKAT_DEFAULT, currency: z.currency, unit: z.unit, nisab: z.nisab, goldPrice: z.goldPrice, silverPrice: z.silverPrice })} accessibilityLabel="Clear my amounts"
+          <PressableScale onPress={() => set({ ...ZAKAT_DEFAULT, currency: z.currency, unit: z.unit, nisab: z.nisab, goldPrice: z.goldPrice, silverPrice: z.silverPrice })} accessibilityLabel={t("Clear my amounts")}
             style={[styles.clear, { borderColor: colors.cardBorder }]}>
-            <Text style={[styles.clearText, { color: colors.sub }]}>Clear my amounts</Text>
+            <Text style={[styles.clearText, { color: colors.sub }]}>{t("Clear my amounts")}</Text>
           </PressableScale>
-          <Text style={[styles.small, { color: colors.sub, textAlign: "center" }]}>Saved on this phone only. Nothing is sent anywhere.</Text>
+          <Text style={[styles.small, { color: colors.sub, textAlign: "center" }]}>{t("Saved on this phone only. Nothing is sent anywhere.")}</Text>
         </View>
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} pointerEvents="none">
         <View style={styles.footerInner}>
-          <Text style={styles.footerLabel}>{r.due ? "Zakat to pay" : r.nisabNeedsPrice ? "Add a price to check" : "No zakat due yet"}</Text>
+          <Text style={styles.footerLabel}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</Text>
           <Text style={styles.footerValue} numberOfLines={1}>{money(r.zakat)}</Text>
         </View>
       </View>
