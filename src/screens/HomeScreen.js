@@ -22,6 +22,7 @@ import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 
 const MAX_W = 560;
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
@@ -44,12 +45,10 @@ export default function HomeScreen({ navigation }) {
   const streak = visibleStreak(state);
   const [sharing, setSharing] = useState(false);
 
-  // Under the title: the Hijri date, with the greeting of the season.
-  const dateLine = formatHijri(R.hijri);
-  const greeting =
-    R.phase === "ramadan" ? `${t("Ramadan Mubarak")} · ${dateLine}`
-    : R.phase === "eid" ? `${t("Eid Mubarak")} · ${dateLine}`
-    : `${now.getDay() === 5 ? t("Jumu'ah Mubarak") : t("Assalamu alaikum")} · ${dateLine}`;
+  // Under the title: just today's date, the day and the Hijri date. No
+  // greeting here, so Bismillah and Barakah read clearly on their own (the
+  // Ramadan, Eid and Jumu'ah cards carry their own greetings).
+  const greeting = `${t(WEEKDAYS[now.getDay()])} · ${formatHijri(R.hijri)}`;
   const name = t(lastSurah.name);
   const pageOf = t("Page {n} of {m}", { n: last.page + 1, m: lastSurah.pages.length });
   const continueA11y = startAgain ? t("{name} finished. Read again from page 1", { name }) : `${t("Continue reading")} ${name}, ${pageOf}`;
@@ -100,7 +99,10 @@ export default function HomeScreen({ navigation }) {
                 <Text style={styles.prePillText} numberOfLines={1}>{`${t("Jumu'ah Mubarak")} · ${t("Kahf, salawat, dua")} ›`}</Text>
               </PressableScale>
             ) : (
-              <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
+              <View style={styles.dateRow} accessibilityLabel={greeting}>
+                <View><MoonIcon color={gold.base} size={13} /></View>
+                <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
+              </View>
             )}
           </View>
         </View>
@@ -261,7 +263,8 @@ const styles = StyleSheet.create({
   roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
   bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
   title: { fontFamily: fonts.displaySemi, fontSize: 38, lineHeight: 42, color: "#F7F3E8" },
-  greeting: { fontFamily: fonts.body, fontSize: 13, color: "#CFE0D8", marginTop: 2 },
+  dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
+  greeting: { fontFamily: fonts.bodyMedium, fontSize: 12.5, letterSpacing: 0.3, color: "#E3D6B0" },
   prePill: { height: 28, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", backgroundColor: "rgba(201,162,77,0.16)", justifyContent: "center" },
   prePillText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F2E3B8" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
