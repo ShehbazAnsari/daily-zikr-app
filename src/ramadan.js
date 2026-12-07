@@ -126,3 +126,55 @@ export function ramadanAlerts(state, from = new Date(), days = 7) {
 }
 
 export const isRamadanDate = (date, offset = 0) => toHijri(date, offset).month === 9;
+
+// The Gregorian dates of each day of Ramadan in a Hijri year (29 or 30).
+const startCache = new Map();
+export function ramadanDates(year, offset = 0, around = new Date()) {
+  const key = `${year}:${offset}`;
+  let start = startCache.get(key);
+  if (!start) {
+    for (let i = -400; i <= 400 && !start; i++) {
+      const d = noon(around, i);
+      const h = toHijri(d, offset);
+      if (h.year === year && h.month === 9 && h.day === 1) start = d;
+    }
+    if (!start) return [];
+    startCache.set(key, start);
+  }
+  const out = [];
+  for (let i = 0; i < 30; i++) {
+    const d = noon(start, i);
+    const h = toHijri(d, offset);
+    if (h.month !== 9) break;
+    out.push({ day: h.day, date: isoOf(d) });
+  }
+  return out;
+}
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// Ramadan at a glance: prayers, fast, taraweeh and juz for every day.
+export function ramadanTracker(state, year, now = new Date()) {
+  const today = isoOf(now);
+  const fasts = state.fasts[year] || [];
+  const tar = state.taraweeh[year] || [];
+  const juz = state.khatam[year] || [];
+  const days = ramadanDates(year, state.hijriOffset, now).map(({ day, date }) => {
+    const future = date > today;
+    const mask = future ? 0 : date === today && state.prayed.date === today
+      ? state.prayed.done.reduce((m, v, i) => (v ? m | (1 << i) : m), 0)
+      : state.prayLog[date] || 0;
+    const count = [0, 1, 2, 3, 4].filter((i) => mask & (1 << i)).length;
+    return { day, date, mask, count, future, isToday: date === today, fast: fasts[day - 1] || "", taraweeh: !!tar[day - 1], juz: !!juz[day - 1] };
+  });
+  const past = days.filter((d) => !d.future);
+  return {
+    year,
+    days,
+    prayed: past.reduce((n, d) => n + d.count, 0),
+    possible: past.length * 5,
+    fasts: days.filter((d) => d.fast === "f").length,
+    taraweeh: days.filter((d) => d.taraweeh).length,
+    juz: days.filter((d) => d.juz).length,
+    total: days.length,
+  };
+}

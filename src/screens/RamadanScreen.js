@@ -15,6 +15,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
+import { RamadanTracker } from "../components/PrayerTracker";
 
 const NEXT = { "": "f", f: "m", m: "e", e: "" };
 const MARK = {
@@ -81,6 +82,8 @@ export default function RamadanScreen({ navigation }) {
               <Text style={[styles.heroSub, { color: colors.heroSub }]}>{t("{n} to make up", { n: left })}</Text>
             </View>
           </View>
+
+          <RamadanTracker year={year} width={w} />
 
           <PressableScale onPress={() => navigation.navigate("Zakat")} accessibilityLabel={t("Zakat calculator")}
             style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: gold.base }]}>

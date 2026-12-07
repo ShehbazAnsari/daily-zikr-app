@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import { useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, visiblePrayStreak } from "../state/logic";
-import { CITIES, nearestCity, regionDefaults } from "../data/cities";
+import { nearestCity, regionDefaults, searchCities } from "../data/cities";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -16,11 +16,13 @@ import Sheet from "../components/Sheet";
 import { Spinner } from "../components/Loader";
 import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
 import { t } from "../i18n";
+import { PrayerMonth, RamadanTracker } from "../components/PrayerTracker";
+import { ramadanPhase } from "../ramadan";
 
 export default function PrayerScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const w = Math.min(width, 600);
   const p = state.prayer;
   const status = prayerStatus(p, now);
@@ -29,8 +31,7 @@ export default function PrayerScreen({ navigation }) {
   const [msg, setMsg] = useState("");
   const [cities, setCities] = useState(false);
   const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const shown = q ? CITIES.filter((c) => c.name.toLowerCase().includes(q)) : CITIES;
+  const shown = searchCities(query);
   const [methods, setMethods] = useState(false);
 
   const useMyLocation = async () => {
@@ -59,6 +60,7 @@ export default function PrayerScreen({ navigation }) {
 
   const prayedCount = state.prayed.date === state.today.date ? state.prayed.done.filter(Boolean).length : 0;
   const prayStreak = visiblePrayStreak(state);
+  const season = ramadanPhase(now, state.hijriOffset);
   const placeLabel = p.place || (p.lat !== null ? `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? "N" : "S"}, ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? "E" : "W"}` : "");
 
   return (
@@ -139,6 +141,9 @@ export default function PrayerScreen({ navigation }) {
                 })}
               </View>
 
+              {season.phase === "ramadan" || season.phase === "eid" ? <RamadanTracker year={season.year} width={w} /> : null}
+              <PrayerMonth colors={colors} night={night} width={w} />
+
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
                 <SettingRow label={t("Location")} value={placeLabel} colors={colors} onPress={() => setCities(true)} />
@@ -193,7 +198,8 @@ export default function PrayerScreen({ navigation }) {
           accessibilityLabel={t("Search your city")}
           />
         </View>
-        <ScrollView style={{ maxHeight: 380, flexShrink: 1 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled">
+        {/* A fixed height: the sheet must not jump while the list gets shorter as you type. */}
+        <ScrollView style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {shown.length === 0 ? <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text> : null}
           {shown.map((c) => (
             <PressableScale
@@ -280,7 +286,7 @@ const styles = StyleSheet.create({
   segBtn: { flex: 1, minHeight: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   segText: { fontFamily: fonts.bodySemi, fontSize: 12.5, textAlign: "center" },
   searchWrap: { flexShrink: 0, marginBottom: 10 },
-  search: { height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 14, color: "#F7F3E8", fontFamily: fonts.bodyMedium, fontSize: 14, backgroundColor: "rgba(255,255,255,0.06)" },
+  search: { height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 14, color: "#F7F3E8", fontFamily: fonts.bodyMedium, fontSize: 16, backgroundColor: "rgba(255,255,255,0.06)" },
   empty: { fontFamily: fonts.body, fontSize: 13, color: "#CDBEDC", paddingVertical: 8 },
   cityGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 6 },
   city: { paddingHorizontal: 14, height: 42, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center" },

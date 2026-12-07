@@ -81,3 +81,19 @@ export function nearestCity(lat, lon, maxKm = 400) {
   }
   return bestD <= maxKm ? best : null;
 }
+
+// The city picker's search: by the start of any word first ("del" finds
+// Delhi before Adelaide), then anywhere in the name. Case and accents ignored.
+const fold = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export function searchCities(query) {
+  const q = fold(String(query || "").trim()).slice(0, 40);
+  if (!q) return CITIES;
+  const starts = [];
+  const inside = [];
+  for (const c of CITIES) {
+    const n = fold(c.name);
+    if (n.startsWith(q) || n.split(/[\s,()-]+/).some((w) => w.startsWith(q))) starts.push(c);
+    else if (n.includes(q)) inside.push(c);
+  }
+  return [...starts, ...inside];
+}

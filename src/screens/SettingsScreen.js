@@ -286,7 +286,7 @@ export default function SettingsScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   arabicSample: { fontFamily: fonts.quran, textAlign: "center" },
-  paste: { minHeight: 120, maxHeight: 220, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", padding: 12, color: "#F7F3E8", fontFamily: fonts.body, fontSize: 12.5, backgroundColor: "rgba(255,255,255,0.06)" },
+  paste: { minHeight: 120, maxHeight: 220, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", padding: 12, color: "#F7F3E8", fontFamily: fonts.body, fontSize: 16, backgroundColor: "rgba(255,255,255,0.06)" },
   sheetNote: { fontFamily: fonts.body, fontSize: 12.5, color: "#B7CFC6", marginVertical: 10, textAlign: "center" },
   restoreBtn: { height: 50, borderRadius: 16, backgroundColor: gold.base, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   restoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },

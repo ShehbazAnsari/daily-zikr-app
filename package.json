@@ -61,7 +61,8 @@
       "/__tests__/stubs/"
     ],
     "moduleNameMapper": {
-      "\\.(webp|png|jpg|jpeg)$": "<rootDir>/__tests__/stubs/file.js"
+      "\\.(webp|png|jpg|jpeg)$": "<rootDir>/__tests__/stubs/file.js",
+      "^expo/virtual/env$": "<rootDir>/__tests__/stubs/env.js"
     }
   }
 }
