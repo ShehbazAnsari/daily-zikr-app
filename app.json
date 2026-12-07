@@ -143,8 +143,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "bdf54cd4-2f05-458a-b9f5-61b2bdab6381"
+        "projectId": "94e6981d-da23-4f16-9890-1f5f97d71599"
       }
-    }
+    },
+    "owner": "shebz"
   }
 }
