@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -22,6 +22,7 @@ import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import { favDuaItems } from "../state/logic";
 import { FavStar } from "./AdhkarScreen";
+import Sheet from "../components/Sheet";
 
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
@@ -35,6 +36,7 @@ export default function DuasScreen({ navigation }) {
 
   const daily = dailyItem(now);
   const cardRef = useRef(null);
+  const [ayahOpen, setAyahOpen] = useState(false);
   const friday = now.getDay() === 5;
   const hijri = toHijri(now, state.hijriOffset);
   const ramadanSub = hijri.month === 9 ? t("Day {n}: fasts and one juz a day", { n: hijri.day }) : t("Fast tracker, qaza and a 30-day khatam");
@@ -122,27 +124,16 @@ export default function DuasScreen({ navigation }) {
             </Animated.View>
           ) : null}
 
-          <Animated.View entering={FadeInDown.delay(60).duration(340)} style={[styles.dailyWrap, { borderColor: gold.base + "99" }]}>
-            <View ref={cardRef} collapsable={false} style={[styles.daily, { backgroundColor: colors.hero }]}>
-              <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={22} />
-              <View style={styles.dailyTop}>
-                <StarMark size={20} color={gold.bright} />
-                <Text style={styles.dailyOverLight}>{t("Ayah of the day")}</Text>
+          <Animated.View entering={FadeInDown.delay(60).duration(340)}>
+            <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
+              style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
+              <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
+              <View><StarMark size={22} color={gold.bright} /></View>
+              <View style={styles.flex}>
+                <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
+                <Text style={styles.ayahLine} numberOfLines={1}>{t(daily.meaning)}</Text>
               </View>
-              <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 52 * state.textScale }]}>{daily.arabic}</Text>
-              <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(daily.meaning)}</Text>
-              <View style={styles.dailyFoot}>
-                <Text style={styles.dailyRef}>{daily.ref}</Text>
-                <Text style={styles.brand}>{t("Barakah")}</Text>
-              </View>
-            </View>
-            <PressableScale
-              onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${t(daily.meaning)}\n— ${daily.ref}\n\n${t("Shared from Barakah")}`)}
-              accessibilityLabel={t("Share the ayah of the day")}
-              style={[styles.shareBtn, { backgroundColor: colors.card }]}
-            >
-              <ShareIcon color={colors.goldText} />
-              <Text style={[styles.shareText, { color: colors.ink }]}>{t("Share")}</Text>
+              <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
           </Animated.View>
 
@@ -157,7 +148,7 @@ export default function DuasScreen({ navigation }) {
                   <Text style={[styles.cardSub, { color: colors.sub }]}>{saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}</Text>
                 </View>
                 <Text style={[styles.favAr, { color: colors.arabic }]}>أَدْعِيَتِي</Text>
-                <ChevronIcon color={colors.goldText} size={18} />
+                <View><ChevronIcon color={colors.goldText} size={18} /></View>
               </PressableScale>
             </Animated.View>
           ) : null}
@@ -186,6 +177,32 @@ export default function DuasScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
+      <Sheet tone="duas" visible={ayahOpen} onClose={() => setAyahOpen(false)} title={t("Ayah of the day")} subtitle={daily.ref}>
+        <View style={[styles.dailyWrap, { borderColor: gold.base + "99" }]}>
+            <View ref={cardRef} collapsable={false} style={[styles.daily, { backgroundColor: colors.hero }]}>
+            <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={22} />
+            <View style={styles.dailyTop}>
+              <StarMark size={20} color={gold.bright} />
+              <Text style={styles.dailyOverLight}>{t("Ayah of the day")}</Text>
+            </View>
+            <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 52 * state.textScale }]}>{daily.arabic}</Text>
+            <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(daily.meaning)}</Text>
+            <View style={styles.dailyFoot}>
+              <Text style={styles.dailyRef}>{daily.ref}</Text>
+              <Text style={styles.brand}>{t("Barakah")}</Text>
+            </View>
+          </View>
+          <PressableScale
+            onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${t(daily.meaning)}\n— ${daily.ref}\n\n${t("Shared from Barakah")}`)}
+            accessibilityLabel={t("Share the ayah of the day")}
+            style={[styles.shareBtn, { backgroundColor: colors.card }]}
+          >
+            <ShareIcon color={colors.goldText} />
+            <Text style={[styles.shareText, { color: colors.ink }]}>{t("Share")}</Text>
+          </PressableScale>
+          
+        </View>
+      </Sheet>
     </View>
   );
 }
@@ -207,6 +224,8 @@ const styles = StyleSheet.create({
   friday: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   fridayTitle: { fontFamily: fonts.display, fontSize: 24 },
   fridayAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52 },
+  ayahRow: { overflow: "hidden", borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  ayahLine: { fontFamily: fonts.display, fontSize: 16, color: "#F7F3E8", marginTop: 1 },
   dailyWrap: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
   daily: { padding: 18, gap: 8, overflow: "hidden" },
   dailyTop: { flexDirection: "row", alignItems: "center", gap: 8 },
