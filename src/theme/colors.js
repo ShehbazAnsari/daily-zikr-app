@@ -131,3 +131,20 @@ export const surahColors = {
   yusuf: { day: { tint: "#D4F2F6", accent: "#2F8A96", soft: "#EAF9FB" }, night: { tint: "#162C31", accent: "#8DD6E0", soft: "#0F1F23" } },
   inshiqaq: { day: { tint: "#F5F1CF", accent: "#9A8C2E", soft: "#FBF9E6" }, night: { tint: "#2C2A16", accent: "#DED38A", soft: "#1D1C0F" } },
 };
+
+// Quran tab: a mushaf look, deep maroon binding with antique gold on
+// parchment by day, wine-black by night.
+export const quranPalettes = {
+  day: {
+    bg: "#F8F0E3", band: "#5B1A24", card: "#FFFBF4", cardBorder: "#E8CFA6",
+    ink: "#4A121C", sub: "#7A6058", goldText: "#8A6A2B", track: "#F0E1CC", rule: "#E3C99A",
+    pattern: "#B8893E", patternOpacity: 0.22, nav: "#5B1A24", navIdle: "#D9B3AA",
+    accent: "#6E2230", hero: "#5B1A24", heroSub: "#EBD3CC",
+  },
+  night: {
+    bg: "#170A0D", band: "#2A0E14", card: "#26121A", cardBorder: "#4A2630",
+    ink: "#F5E9DA", sub: "#C2A8A2", goldText: "#D8B866", track: "#3A1C24", rule: "#4A2630",
+    pattern: "#C9A24D", patternOpacity: 0.14, nav: "#26121A", navIdle: "#B8958F",
+    accent: "#7A2A38", hero: "#3A1520", heroSub: "#D9C1BB",
+  },
+};
