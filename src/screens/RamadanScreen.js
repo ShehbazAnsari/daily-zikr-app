@@ -1,30 +1,25 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useApp } from "../state/AppState";
-import { addOwedFasts, makeUpFast, setFast, toggleJuz } from "../state/logic";
+import { addOwedFasts, localDate, makeUpFast, setFast, toggleJuz, toggleTaraweeh } from "../state/logic";
+import { LinearGradient } from "expo-linear-gradient";
+import Tabs from "../components/Tabs";
 import { toHijri } from "../hijri";
-import { RAMADAN_DUAS, untilRamadan } from "../ramadan";
-import { JUZ, SURAH_LIST } from "../data/quran";
-import { fmtTime, prayerDay } from "../prayer";
+import { RAMADAN_DUAS, ramadanHome, untilRamadan } from "../ramadan";
+import { JUZ } from "../data/quran";
+import { fmtLeft, fmtTime } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
-import { ChevronIcon, CoinsIcon } from "../components/Icons";
+import { CheckIcon, ChevronIcon, CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
-import { RamadanTracker } from "../components/PrayerTracker";
+import { DaySheet, RamadanTracker } from "../components/PrayerTracker";
 
-const NEXT = { "": "f", f: "m", m: "e", e: "" };
-const MARK = {
-  f: { label: "Fasted", short: "✓" },
-  m: { label: "Missed", short: "✕" },
-  e: { label: "Excused", short: "E" },
-};
-
-export default function RamadanScreen({ navigation }) {
+export default function RamadanScreen({ navigation, route }) {
   const { state, update, duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -34,16 +29,24 @@ export default function RamadanScreen({ navigation }) {
   const next = useMemo(() => (inRamadan ? null : untilRamadan(now, state.hijriOffset)), [inRamadan, now, state.hijriOffset]);
   // During and after Ramadan show this year's; before it, the coming one.
   const year = inRamadan || h.month > 9 ? h.year : next ? next.year : h.year;
-  const fasts = state.fasts[year] || Array.from({ length: 30 }, () => "");
-  const juzDone = state.khatam[year] || Array.from({ length: 30 }, () => false);
-  const today = inRamadan ? h.day : null;
+  const [tab, setTab] = useState(route?.params?.tab || "today");
+  const [dayOpen, setDayOpen] = useState(false);
+
+  const fasts = state.fasts[year] || [];
   const fasted = fasts.filter((f) => f === "f").length;
-  const readJuz = juzDone.filter(Boolean).length;
+  const readJuz = (state.khatam[year] || []).filter(Boolean).length;
+  const tarDone = (state.taraweeh[year] || []).filter(Boolean).length;
   const left = Math.max(0, state.qaza.owed - state.qaza.done);
-  const times = prayerDay(state.prayer, now);
-  const sehri = times && times.find((t) => t.key === "fajr");
-  const iftar = times && times.find((t) => t.key === "maghrib");
-  const cell = Math.floor((w - 40 - 32 - 5 * 8) / 6); // 6 a row inside the card
+  const R = inRamadan ? ramadanHome(state, now) : null;
+  const clock = R ? R.clock : null;
+  const day = inRamadan ? h.day : null;
+
+  const tabs = [
+    { key: "today", label: inRamadan ? t("Today") : t("Get ready") },
+    { key: "days", label: t("30 days") },
+    { key: "qaza", label: t("Qaza"), badge: left ? String(Math.min(left, 99)) : null },
+    { key: "duas", label: t("Duas") },
+  ];
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -51,132 +54,179 @@ export default function RamadanScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} />
-        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -22 }}>
-          <View style={[styles.hero, { backgroundColor: colors.hero }]}>
-            {inRamadan && sehri && iftar ? (
-              <View style={styles.heroRow}>
-                <View style={styles.heroCell}>
-                  <Text style={styles.heroOver}>{t("Sehri ends")}</Text>
-                  <Text style={styles.heroBig}>{fmtTime(sehri.time)}</Text>
+
+        {/* The hero: where the fasting day stands, or how long until Ramadan. */}
+        <View style={{ width: w, paddingHorizontal: 20, marginTop: -22 }}>
+          <View style={styles.hero}>
+            <LinearGradient colors={["#134A3D", "#0C2F35", "#161A3C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
+            <View style={styles.heroFrame} pointerEvents="none" />
+            {inRamadan && clock ? (
+              <>
+                <Text style={styles.heroOver}>{clock.stage === "fasting" ? t("Iftar in") : clock.stage === "sehri" ? t("Sehri ends in") : t("Next sehri ends in")}</Text>
+                <Text style={styles.heroBig}>{fmtLeft(clock.minutesLeft || 0)}</Text>
+                <View style={styles.heroRow}>
+                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Sehri ends")}</Text><Text style={styles.heroTime}>{fmtTime(clock.sehri)}</Text></View>
+                  <View style={styles.heroRule} />
+                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Iftar")}</Text><Text style={styles.heroTime}>{fmtTime(clock.iftar)}</Text></View>
                 </View>
-                <View style={styles.heroRule} />
-                <View style={styles.heroCell}>
-                  <Text style={styles.heroOver}>{t("Iftar")}</Text>
-                  <Text style={styles.heroBig}>{fmtTime(iftar.time)}</Text>
-                </View>
-              </View>
+              </>
             ) : (
               <>
                 <Text style={styles.heroOver}>{inRamadan ? t("Ramadan Mubarak") : t("Get ready")}</Text>
-                <Text style={styles.heroTitle}>
-                  {inRamadan ? t("Set your city for sehri and iftar times") : next ? t("About {n} days to Ramadan", { n: next.days }) : t("Ramadan")}
-                </Text>
-                <Text style={[styles.heroSub, { color: colors.heroSub }]}>
-                  {inRamadan ? t("Duas → Prayer times. Sehri ends at Fajr and iftar is at Maghrib.") : t("Make up any missed fasts before it begins, and plan to read one juz a day.")}
-                </Text>
+                <Text style={styles.heroTitle}>{inRamadan ? t("Set your city for sehri and iftar times") : next ? t("About {n} days to Ramadan", { n: next.days }) : t("Ramadan")}</Text>
+                {inRamadan ? (
+                  <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={t("Set your city")} style={styles.heroBtn}>
+                    <Text style={styles.heroBtnText}>{t("Set your city")} ›</Text>
+                  </PressableScale>
+                ) : null}
               </>
             )}
-            <View style={styles.statsRow}>
-              <Text style={[styles.heroSub, { color: colors.heroSub }]}>{t("{n}/30 fasts", { n: fasted })}</Text>
-              <Text style={[styles.heroSub, { color: colors.heroSub }]}>{t("{n}/30 juz read", { n: readJuz })}</Text>
-              <Text style={[styles.heroSub, { color: colors.heroSub }]}>{t("{n} to make up", { n: left })}</Text>
-            </View>
-          </View>
-
-          <RamadanTracker year={year} width={w} />
-
-          <PressableScale onPress={() => navigation.navigate("Zakat")} accessibilityLabel={t("Zakat calculator")}
-            style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: gold.base }]}>
-            <View style={[styles.zakatIcon, { backgroundColor: colors.iconBg }]}><CoinsIcon color={colors.iconInk} size={22} /></View>
-            <View style={styles.flex}>
-              <Text style={[styles.h, { color: colors.ink, fontSize: 20 }]}>{t("Zakat calculator")}</Text>
-              <Text style={[styles.small, { color: colors.sub }]}>{t("Many pay their zakat in Ramadan. Work it out in a minute.")}</Text>
-            </View>
-            <ChevronIcon color={colors.goldText} size={18} />
-          </PressableScale>
-
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.h, { color: colors.ink }]}>{t("Duas of Ramadan")}</Text>
-            {[RAMADAN_DUAS.iftar, RAMADAN_DUAS.qadr, RAMADAN_DUAS.takbeer].map((d, i) => (
-              <View key={d.ref} style={[styles.duaBlock, i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }]}>
-                <Text style={[styles.duaTitle, { color: colors.goldText }]}>{t(d.title)}</Text>
-                <Text style={[styles.duaArabic, { color: colors.ink }]}>{d.arabic}</Text>
-                <Text style={[styles.small, { color: colors.ink, fontStyle: "italic" }]}>{d.translit}</Text>
-                <Text style={[styles.small, { color: colors.sub }]}>{t(d.meaning)}</Text>
-                <Text style={[styles.small, { color: colors.goldText }]}>{d.ref}</Text>
-              </View>
-            ))}
-          </View>
-
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.h, { color: colors.ink }]}>{t("Fasts")}</Text>
-            <Text style={[styles.small, { color: colors.sub }]}>{t("Tap a day: fasted, then missed, then excused (travel, illness, pregnancy, nursing). Missed and excused days are added to fasts to make up.")}</Text>
-            <View style={styles.grid}>
-              {fasts.map((f, i) => {
-                const isToday = today === i + 1;
-                const bg = f === "f" ? gold.base : f === "m" ? "#B8566A" : f === "e" ? "#6E5A8E" : colors.track;
-                return (
-                  <PressableScale
-                    key={i}
-                    onPress={() => update((s) => setFast(s, year, i + 1, NEXT[f]))}
-                    accessibilityLabel={`${t("Day {n}", { n: i + 1 })}: ${f ? t(MARK[f].label) : t("not marked")}. ${t("Tap to change")}`}
-                    style={[styles.day, { width: cell, height: cell, backgroundColor: bg, borderColor: isToday ? gold.bright : "transparent" }]}
-                  >
-                    <Text style={[styles.dayNum, { color: f ? "#FFFFFF" : colors.sub }, f === "f" && { color: "#1D1031" }]}>{i + 1}</Text>
-                    {f ? <Text style={[styles.dayMark, f === "f" && { color: "#1D1031" }]}>{MARK[f].short}</Text> : null}
-                  </PressableScale>
-                );
-              })}
-            </View>
-            <View style={styles.legend}>
-              {[["f", gold.base], ["m", "#B8566A"], ["e", "#6E5A8E"]].map(([k, c]) => (
-                <View key={k} style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: c }]} />
-                  <Text style={[styles.small, { color: colors.sub }]}>{t(MARK[k].label)}</Text>
-                </View>
+            <View style={styles.stats}>
+              {[[t("Fasts"), `${fasted}/30`], [t("Taraweeh"), `${tarDone}`], [t("Juz"), `${readJuz}/30`]].map(([l, v]) => (
+                <View key={l} style={styles.stat}><Text style={styles.statV}>{v}</Text><Text style={styles.statL}>{l}</Text></View>
               ))}
             </View>
           </View>
+        </View>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.h, { color: colors.ink }]}>{t("Fasts to make up (qaza)")}</Text>
-            <View style={styles.qazaRow}>
-              <Counter label={t("Owed")} value={state.qaza.owed} colors={colors} onMinus={() => update((s) => addOwedFasts(s, -1))} onPlus={() => update((s) => addOwedFasts(s, 1))} />
-              <Counter label={t("Made up")} value={state.qaza.done} colors={colors} onMinus={() => update((s) => makeUpFast(s, -1))} onPlus={() => update((s) => makeUpFast(s, 1))} />
-            </View>
-            <Text style={[styles.big, { color: left ? colors.ink : colors.goldText }]}>{left ? t("{n} left", { n: left }) : t("All made up, alhamdulillah")}</Text>
-            <Text style={[styles.small, { color: colors.sub }]}>{t("Add fasts missed in earlier years with “Owed”. Ask a scholar about fidya if you cannot fast.")}</Text>
-          </View>
+        <View style={{ width: w, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 6, backgroundColor: colors.bg }}>
+          <Tabs tabs={tabs} value={tab} onChange={setTab} dark={night} />
+        </View>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Text style={[styles.h, { color: colors.ink }]}>{t("Quran in 30 days")}</Text>
-            <Text style={[styles.small, { color: colors.sub }]}>{t("One juz a day finishes the Quran in Ramadan. Tick each juz when you read it.")}</Text>
-            {JUZ.map((j) => {
-              const on = juzDone[j.n - 1];
-              const isToday = today === j.n;
-              return (
-                <PressableScale
-                  key={j.n}
-                  onPress={() => update((s) => toggleJuz(s, year, j.n))}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: on }}
-                  accessibilityLabel={`${t("Juz {n}", { n: j.n })}, ${j.name}${isToday ? `, ${t("today")}` : ""}`}
-                  style={[styles.juz, { borderColor: isToday ? gold.base : colors.rule }, isToday && { backgroundColor: night ? "rgba(233,200,119,0.08)" : "rgba(201,162,77,0.10)" }]}
-                >
-                  <View style={[styles.tick, { borderColor: on ? gold.base : colors.cardBorder, backgroundColor: on ? gold.base : "transparent" }]}>
-                    {on ? <Text style={styles.tickMark}>✓</Text> : null}
-                  </View>
-                  <View style={styles.flex}>
-                    <Text style={[styles.juzName, { color: colors.ink }]}>{t("Juz {n}", { n: j.n })} · {j.name}{isToday ? `  · ${t("today")}` : ""}</Text>
-                    <Text style={[styles.small, { color: colors.sub }]}>{t("From {name}", { name: `${t(SURAH_LIST[j.surah - 1].name)} ${j.surah}:${j.ayah}` })}</Text>
-                  </View>
-                </PressableScale>
-              );
-            })}
-          </View>
+        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 6 }}>
+          {tab === "today" ? (
+            inRamadan ? (
+              <TodayTab year={year} day={day} R={R} colors={colors} night={night} onDay={() => setDayOpen(true)} onDuas={() => setTab("duas")} />
+            ) : (
+              <ReadyTab left={left} colors={colors} hasCity={state.prayer.lat !== null} navigation={navigation} onQaza={() => setTab("qaza")} />
+            )
+          ) : null}
+
+          {tab === "days" ? (
+            <>
+              <RamadanTracker year={year} width={w - 4} />
+              <Text style={[styles.hint, { color: colors.sub }]}>{t("Tap any day to fill in its namaz, fast, taraweeh and juz.")}</Text>
+            </>
+          ) : null}
+
+          {tab === "qaza" ? (
+            <>
+              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
+                <Text style={[styles.over, { color: colors.goldText }]}>{t("Fasts to make up (qaza)")}</Text>
+                <Text style={[styles.big, { color: left ? colors.ink : colors.goldText }]}>{left ? t("{n} left", { n: left }) : t("All made up, alhamdulillah")}</Text>
+                <View style={styles.qazaRow}>
+                  <Counter label={t("Owed")} value={state.qaza.owed} colors={colors} onMinus={() => update((s) => addOwedFasts(s, -1))} onPlus={() => update((s) => addOwedFasts(s, 1))} />
+                  <Counter label={t("Made up")} value={state.qaza.done} colors={colors} onMinus={() => update((s) => makeUpFast(s, -1))} onPlus={() => update((s) => makeUpFast(s, 1))} />
+                </View>
+                <Text style={[styles.small, { color: colors.sub }]}>{t("Fasts marked missed or excused in the 30 days are added here by themselves. Add fasts from earlier years with “Owed”. Ask a scholar about fidya if you cannot fast.")}</Text>
+              </View>
+              <PressableScale onPress={() => navigation.navigate("Zakat")} accessibilityLabel={t("Zakat calculator")}
+                style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: gold.base }]}>
+                <View style={[styles.zakatIcon, { backgroundColor: colors.hero }]}><CoinsIcon color={gold.bright} size={22} /></View>
+                <View style={styles.flex}>
+                  <Text style={[styles.h, { color: colors.ink, fontSize: 20 }]}>{t("Zakat calculator")}</Text>
+                  <Text style={[styles.small, { color: colors.sub }]}>{t("Many pay their zakat in Ramadan. Work it out in a minute.")}</Text>
+                </View>
+                <ChevronIcon color={colors.goldText} size={18} />
+              </PressableScale>
+            </>
+          ) : null}
+
+          {tab === "duas" ? (
+            [RAMADAN_DUAS.iftar, RAMADAN_DUAS.qadr, RAMADAN_DUAS.takbeer].map((d) => (
+              <View key={d.ref} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
+                <Text style={[styles.over, { color: colors.goldText }]}>{t(d.title)}</Text>
+                <Text style={[styles.duaArabic, { color: colors.arabic || colors.ink }]}>{d.arabic}</Text>
+                <Text style={[styles.small, { color: colors.goldText, fontStyle: "italic" }]}>{d.translit}</Text>
+                <Text style={[styles.small, { color: colors.sub }]}>{t(d.meaning)}</Text>
+                <Text style={[styles.ref, { color: colors.goldText }]}>{d.ref}</Text>
+              </View>
+            ))
+          ) : null}
         </View>
       </ScrollView>
+      {inRamadan ? <DaySheet date={dayOpen ? localDate(now) : null} ramadan={{ year, day }} onClose={() => setDayOpen(false)} /> : null}
     </View>
+  );
+}
+
+// In Ramadan: today's four things, each one big tap.
+function TodayTab({ year, day, R, colors, night, onDay, onDuas }) {
+  const { state, update, now } = useApp();
+  const today = localDate(now);
+  const fast = (state.fasts[year] || [])[day - 1] || "";
+  const tar = !!(state.taraweeh[year] || [])[day - 1];
+  const juz = !!(state.khatam[year] || [])[day - 1];
+  const prayed = state.prayed.date === today ? state.prayed.done.filter(Boolean).length : 0;
+  const j = JUZ[day - 1];
+  const dua = R && R.qadrNight ? RAMADAN_DUAS.qadr : RAMADAN_DUAS.iftar;
+  const items = [
+    { key: "fast", on: fast === "f", over: t("Roza"), title: fast === "f" ? t("Fasting today") : fast === "m" ? t("Missed") : fast === "e" ? t("Excused") : t("I'm fasting today"), ar: "صَوْم",
+      onPress: () => update((s) => setFast(s, year, day, fast === "f" ? "" : "f")) },
+    { key: "taraweeh", on: tar, over: t("Taraweeh"), title: tar ? t("Prayed") : t("Tap when prayed"), ar: "تَرَاوِيح",
+      onPress: () => update((s) => toggleTaraweeh(s, year, day)) },
+    { key: "juz", on: juz, over: t("Juz {n}", { n: day }), title: j ? j.name : "", ar: "جُزْء",
+      onPress: () => update((s) => toggleJuz(s, year, day)) },
+    { key: "namaz", on: prayed === 5, over: t("Namaz"), title: t("{n}/5 prayed", { n: prayed }), ar: "صَلَاة", onPress: onDay, open: true },
+  ];
+  return (
+    <>
+      <Text style={[styles.section, { color: colors.ink }]}>{t("Today's checklist")}</Text>
+      <View style={styles.grid}>
+        {items.map((it) => (
+          <PressableScale key={it.key} onPress={it.onPress} accessibilityRole={it.open ? "button" : "checkbox"} accessibilityState={it.open ? undefined : { checked: it.on }}
+            accessibilityLabel={`${it.over}: ${it.title}`} style={[styles.tile, it.on ? styles.tileOn : { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            {it.on ? <LinearGradient colors={["#F3D98F", "#E2BC5E", "#C99A3C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+            <View style={[styles.tileFrame, { borderColor: it.on ? "rgba(255,255,255,0.45)" : night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
+            <View style={styles.tileTop}>
+              <View style={[styles.check, it.on ? styles.checkOn : { borderColor: colors.goldText }]}>
+                {it.on ? <CheckIcon size={14} color="#1D1031" /> : it.open ? <ChevronIcon size={14} color={colors.goldText} /> : null}
+              </View>
+              <Text style={[styles.tileAr, { color: it.on ? "#5A3B12" : colors.goldText }]}>{it.ar}</Text>
+            </View>
+            <View>
+              <Text style={[styles.tileOver, { color: it.on ? "#5A3B12" : colors.goldText }]}>{it.over}</Text>
+              <Text style={[styles.tileTitle, { color: it.on ? "#1D1031" : colors.ink }]} numberOfLines={2}>{it.title}</Text>
+            </View>
+          </PressableScale>
+        ))}
+      </View>
+      <Text style={[styles.hint, { color: colors.sub }]}>{t("Tap a box to tick it. Namaz opens the day, where you can also mark a missed fast.")}</Text>
+      <PressableScale onPress={onDuas} accessibilityLabel={t(dua.title)} style={[styles.card, { backgroundColor: colors.card, borderColor: gold.base }]}>
+        <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
+        <Text style={[styles.over, { color: colors.goldText }]}>{t(dua.title)}</Text>
+        <Text style={[styles.duaArabic, { color: colors.arabic || colors.ink }]} numberOfLines={2}>{dua.arabic}</Text>
+        <Text style={[styles.small, { color: colors.sub }]} numberOfLines={2}>{t(dua.meaning)}</Text>
+      </PressableScale>
+    </>
+  );
+}
+
+// Before Ramadan: a short list of things to get ready.
+function ReadyTab({ left, colors, hasCity, navigation, onQaza }) {
+  const rows = [
+    { key: "qaza", title: left ? t("{n} fasts to make up", { n: left }) : t("No fasts to make up"), sub: t("Make up missed fasts before Ramadan begins."), go: onQaza, done: !left },
+    { key: "city", title: hasCity ? t("City set for sehri and iftar") : t("Set your city"), sub: t("Sehri and iftar times and reminders need it."), go: () => navigation.navigate("Prayer"), done: hasCity },
+    { key: "zakat", title: t("Zakat calculator"), sub: t("Many pay their zakat in Ramadan. Work it out in a minute."), go: () => navigation.navigate("Zakat"), done: false },
+  ];
+  return (
+    <>
+      <Text style={[styles.section, { color: colors.ink }]}>{t("Get ready")}</Text>
+      {rows.map((r) => (
+        <PressableScale key={r.key} onPress={r.go} accessibilityLabel={r.title} style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: r.done ? gold.base : colors.cardBorder }]}>
+          <View style={[styles.check, r.done ? styles.checkOn : { borderColor: colors.goldText }]}>{r.done ? <CheckIcon size={14} color="#1D1031" /> : null}</View>
+          <View style={styles.flex}>
+            <Text style={[styles.h, { color: colors.ink, fontSize: 19 }]}>{r.title}</Text>
+            <Text style={[styles.small, { color: colors.sub }]}>{r.sub}</Text>
+          </View>
+          <ChevronIcon color={colors.goldText} size={18} />
+        </PressableScale>
+      ))}
+      <Text style={[styles.hint, { color: colors.sub }]}>{t("Plan to read one juz a day: tick each one in 30 days.")}</Text>
+    </>
   );
 }
 
@@ -198,40 +248,49 @@ function Counter({ label, value, onMinus, onPlus, colors }) {
 }
 
 const styles = StyleSheet.create({
-  duaBlock: { paddingVertical: 12, gap: 6 },
-  zakatRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  zakatIcon: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  duaTitle: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
-  duaArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, textAlign: "right", writingDirection: "rtl" },
   flex: { flex: 1 },
-  hero: { borderRadius: 24, padding: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 6 },
-  heroRow: { flexDirection: "row", alignItems: "center" },
-  heroCell: { flex: 1, alignItems: "center" },
-  heroRule: { width: 1, height: 44, backgroundColor: "rgba(255,255,255,0.18)" },
-  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
-  heroBig: { fontFamily: fonts.display, fontSize: 30, color: "#F7F3E8" },
+  hero: { borderRadius: 26, padding: 18, overflow: "hidden", borderWidth: 1, borderColor: "rgba(201,162,77,0.7)", gap: 4, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  heroFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 21, borderWidth: 1, borderColor: "rgba(233,200,119,0.25)" },
+  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.bright },
+  heroBig: { fontFamily: fonts.displaySemi, fontSize: 36, color: "#F7F3E8" },
   heroTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8" },
-  heroSub: { fontFamily: fonts.bodyMedium, fontSize: 13 },
-  statsRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)" },
-  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
+  heroRow: { flexDirection: "row", alignItems: "center", marginTop: 4 },
+  heroCell: { flex: 1 },
+  heroRule: { width: 1, height: 34, backgroundColor: "rgba(233,200,119,0.35)", marginHorizontal: 12 },
+  heroLabel: { fontFamily: fonts.bodySemi, fontSize: 11, color: "#BFD3CB" },
+  heroTime: { fontFamily: fonts.display, fontSize: 22, color: gold.bright },
+  heroBtn: { alignSelf: "flex-start", marginTop: 8, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: gold.bright, justifyContent: "center" },
+  heroBtnText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: "#0B2230" },
+  stats: { flexDirection: "row", gap: 8, marginTop: 12 },
+  stat: { flex: 1, borderRadius: 14, paddingVertical: 7, alignItems: "center", backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(233,200,119,0.28)" },
+  statV: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
+  statL: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: gold.soft },
+  section: { fontFamily: fonts.display, fontSize: 22 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  tile: { width: "48.3%", height: 132, borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
+  tileOn: { borderColor: gold.bright },
+  tileFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
+  tileTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tileAr: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 36 },
+  tileOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
+  tileTitle: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22, marginTop: 2 },
+  check: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  checkOn: { backgroundColor: "#FFF8E6", borderColor: "#FFF8E6" },
+  hint: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center" },
+  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 8, overflow: "hidden" },
+  innerFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
+  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   h: { fontFamily: fonts.display, fontSize: 22 },
-  big: { fontFamily: fonts.display, fontSize: 22, textAlign: "center" },
+  big: { fontFamily: fonts.display, fontSize: 28 },
   small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  day: { borderRadius: 12, alignItems: "center", justifyContent: "center", borderWidth: 2 },
-  dayNum: { fontFamily: fonts.bodyBold, fontSize: 14 },
-  dayMark: { fontFamily: fonts.bodyBold, fontSize: 11, color: "#FFFFFF" },
-  legend: { flexDirection: "row", gap: 16, justifyContent: "center" },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  ref: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  duaArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, textAlign: "right", writingDirection: "rtl" },
+  zakatRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  zakatIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },
   qazaRow: { flexDirection: "row", gap: 10 },
   counter: { flex: 1, borderRadius: 16, borderWidth: 1, padding: 10, alignItems: "center", gap: 6 },
   counterRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   counterValue: { fontFamily: fonts.display, fontSize: 26, minWidth: 34, textAlign: "center" },
   stepBtn: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   stepText: { fontFamily: fonts.bodyBold, fontSize: 18 },
-  juz: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 8, borderBottomWidth: 1, borderRadius: 10 },
-  juzName: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
-  tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  tickMark: { fontFamily: fonts.bodyBold, fontSize: 13, color: "#1D1031" },
 });

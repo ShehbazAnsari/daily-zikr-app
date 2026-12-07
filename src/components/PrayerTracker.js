@@ -2,11 +2,11 @@
 // 30-night view with prayers, fasts, taraweeh and juz. Tap any day (today or
 // earlier) to fill it in.
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { doneOf, localDate, prayerMonth, setFast, setPrayedOn, toggleTaraweeh, fullDaysStreak } from "../state/logic";
+import { doneOf, localDate, prayerMonth, setFast, setPrayedOn, toggleJuz, toggleTaraweeh, fullDaysStreak } from "../state/logic";
 import { ramadanTracker } from "../ramadan";
 import { PRAYERS } from "../prayer";
 import { fonts } from "../theme/fonts";
@@ -45,18 +45,29 @@ function BigRing({ size, pct, track }) {
 // Fill in one day: the five prayers, and in Ramadan the fast and taraweeh.
 export function DaySheet({ date, ramadan, onClose }) {
   const { state, update, now } = useApp();
+  const { height } = useWindowDimensions();
   const today = localDate(now);
   if (!date) return <Sheet tone="duas" visible={false} onClose={onClose} title="" />;
   const mask = date === today && state.prayed.date === today ? state.prayed.done.reduce((m, v, i) => (v ? m | (1 << i) : m), 0) : state.prayLog[date] || 0;
   const done = doneOf(mask);
   const n = done.filter(Boolean).length;
   const rows = FIVE.map((p, i) => ({ key: p.key, label: t(p.label), arabic: p.arabic, on: done[i], toggle: () => update((s) => setPrayedOn(s, date, i, !done[i], today)) }));
+  const fast = ramadan ? (state.fasts[ramadan.year] || [])[ramadan.day - 1] || "" : "";
+  const extra = [];
   if (ramadan) {
-    const fasted = (state.fasts[ramadan.year] || [])[ramadan.day - 1] === "f";
     const tar = !!(state.taraweeh[ramadan.year] || [])[ramadan.day - 1];
-    rows.push({ key: "fast", label: t("Fasted"), arabic: "صَوْم", on: fasted, toggle: () => update((s) => setFast(s, ramadan.year, ramadan.day, fasted ? "" : "f")) });
-    rows.push({ key: "taraweeh", label: t("Taraweeh"), arabic: "تَرَاوِيح", on: tar, toggle: () => update((s) => toggleTaraweeh(s, ramadan.year, ramadan.day)) });
+    const juz = !!(state.khatam[ramadan.year] || [])[ramadan.day - 1];
+    extra.push({ key: "taraweeh", label: t("Taraweeh"), arabic: "تَرَاوِيح", on: tar, toggle: () => update((s) => toggleTaraweeh(s, ramadan.year, ramadan.day)) });
+    extra.push({ key: "juz", label: t("Read Juz {n}", { n: ramadan.day }), arabic: "جُزْء", on: juz, toggle: () => update((s) => toggleJuz(s, ramadan.year, ramadan.day)) });
   }
+  const tick = (r) => (
+    <PressableScale key={r.key} onPress={r.toggle} accessibilityRole="checkbox" accessibilityState={{ checked: r.on }} accessibilityLabel={r.label}
+      style={[sheet.row, r.on && sheet.rowOn]}>
+      <View style={[sheet.box, r.on && sheet.boxOn]}>{r.on ? <CheckIcon size={14} color="#1D1031" /> : null}</View>
+      <Text style={[sheet.label, r.on && { color: "#1D1031" }]}>{r.label}</Text>
+      <Text style={[sheet.ar, r.on && { color: "#4A2A66" }]}>{r.arabic}</Text>
+    </PressableScale>
+  );
   return (
     <Sheet
       tone="duas"
@@ -65,16 +76,29 @@ export function DaySheet({ date, ramadan, onClose }) {
       title={ramadan ? `${t("Ramadan")} ${ramadan.day} · ${fmtDay(date)}` : fmtDay(date)}
       subtitle={t("{n}/5 prayed", { n })}
     >
+      <ScrollView style={{ maxHeight: height * 0.64 }} showsVerticalScrollIndicator={false}>
       <View style={{ gap: 8 }}>
-        {rows.map((r) => (
-          <PressableScale key={r.key} onPress={r.toggle} accessibilityRole="checkbox" accessibilityState={{ checked: r.on }} accessibilityLabel={r.label}
-            style={[sheet.row, r.on && sheet.rowOn]}>
-            <View style={[sheet.box, r.on && sheet.boxOn]}>{r.on ? <CheckIcon size={14} color="#1D1031" /> : null}</View>
-            <Text style={[sheet.label, r.on && { color: "#1D1031" }]}>{r.label}</Text>
-            <Text style={[sheet.ar, r.on && { color: "#4A2A66" }]}>{r.arabic}</Text>
-          </PressableScale>
-        ))}
+        {ramadan ? <Text style={sheet.section}>{t("Namaz")}</Text> : null}
+        {rows.map(tick)}
+        {ramadan ? (
+          <>
+            <Text style={sheet.section}>{t("Fast")}</Text>
+            <View style={sheet.fastRow}>
+              {[["f", t("Fasted")], ["m", t("Missed")], ["e", t("Excused")]].map(([k, label]) => (
+                <PressableScale key={k} accessibilityRole="radio" accessibilityState={{ checked: fast === k }} accessibilityLabel={`${t("Fast")}: ${label}`}
+                  onPress={() => update((s) => setFast(s, ramadan.year, ramadan.day, fast === k ? "" : k))}
+                  style={[sheet.fastOpt, fast === k && (k === "f" ? sheet.rowOn : k === "m" ? sheet.missOn : sheet.excOn)]}>
+                  <Text style={[sheet.fastText, fast === k && { color: k === "f" ? "#1D1031" : "#FFFFFF" }]}>{label}</Text>
+                </PressableScale>
+              ))}
+            </View>
+            <Text style={sheet.note}>{t("Missed and excused fasts are added to the fasts to make up.")}</Text>
+            <Text style={sheet.section}>{t("Night and Quran")}</Text>
+            {extra.map(tick)}
+          </>
+        ) : null}
       </View>
+      </ScrollView>
     </Sheet>
   );
 }
@@ -201,8 +225,9 @@ export function RamadanTracker({ year, width }) {
               <Text style={[s.rNum, d.count === 5 && { color: "#1D1031" }]}>{d.day}</Text>
             </View>
             <View style={s.marks}>
-              <Moon on={d.fast === "f"} />
+              <Moon on={d.fast === "f"} miss={d.fast === "m" || d.fast === "e"} />
               <View style={[s.dot, d.taraweeh && s.dotOn]} />
+              <View style={[s.dia, d.juz && s.dotOn]} />
             </View>
           </PressableScale>
         ))}
@@ -211,6 +236,7 @@ export function RamadanTracker({ year, width }) {
         <Text style={s.legendText}>{t("Ring: five prayers")}</Text>
         <View style={s.legendItem}><Moon on /><Text style={s.legendText}>{t("Fasted")}</Text></View>
         <View style={s.legendItem}><View style={[s.dot, s.dotOn]} /><Text style={s.legendText}>{t("Taraweeh")}</Text></View>
+        <View style={s.legendItem}><View style={[s.dia, s.dotOn]} /><Text style={s.legendText}>{t("Juz")}</Text></View>
       </View>
       <DaySheet date={open ? open.date : null} ramadan={open ? { year, day: open.day } : null} onClose={() => setOpen(null)} />
       <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="ramadan" data={{ r, hijri: toHijri(now, state.hijriOffset) }} />
@@ -218,9 +244,9 @@ export function RamadanTracker({ year, width }) {
   );
 }
 
-const Moon = ({ on }) => (
+const Moon = ({ on, miss }) => (
   <Svg width={10} height={10} viewBox="0 0 10 10">
-    <Path d="M6.8 1.2A4 4 0 1 0 8.8 7.6 3.2 3.2 0 1 1 6.8 1.2z" fill={on ? gold.bright : "rgba(255,255,255,0.18)"} />
+    <Path d="M6.8 1.2A4 4 0 1 0 8.8 7.6 3.2 3.2 0 1 1 6.8 1.2z" fill={on ? gold.bright : miss ? "#E08A9B" : "rgba(255,255,255,0.18)"} />
   </Svg>
 );
 
@@ -257,6 +283,7 @@ const s = StyleSheet.create({
   rNum: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F7F3E8" },
   marks: { flexDirection: "row", alignItems: "center", gap: 5, height: 10 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.18)" },
+  dia: { width: 6, height: 6, transform: [{ rotate: "45deg" }], backgroundColor: "rgba(255,255,255,0.18)" },
   dotOn: { backgroundColor: gold.bright },
   legend: { flexDirection: "row", justifyContent: "center", flexWrap: "wrap", gap: 14 },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
@@ -269,5 +296,12 @@ const sheet = StyleSheet.create({
   box: { width: 24, height: 24, borderRadius: 8, borderWidth: 1.5, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
   boxOn: { backgroundColor: "#F7F3E8", borderColor: "#F7F3E8" },
   label: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 16, color: "#F7F3E8" },
+  section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.soft, marginTop: 6 },
+  fastRow: { flexDirection: "row", gap: 8 },
+  fastOpt: { flex: 1, height: 50, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
+  fastText: { fontFamily: fonts.bodySemi, fontSize: 14.5, color: "#F7F3E8" },
+  missOn: { backgroundColor: "#B8566A", borderColor: "#B8566A" },
+  excOn: { backgroundColor: "#6E5A8E", borderColor: "#8D7AB0" },
+  note: { fontFamily: fonts.body, fontSize: 12, color: "#CDBEDC", marginTop: -2 },
   ar: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 36, color: gold.bright },
 });
