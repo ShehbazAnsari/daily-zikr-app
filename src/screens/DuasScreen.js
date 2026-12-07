@@ -19,6 +19,8 @@ import { toHijri } from "../hijri";
 import { ramadanPhase } from "../ramadan";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
+import { favDuaItems } from "../state/logic";
+import { FavStar } from "./AdhkarScreen";
 
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
@@ -36,6 +38,7 @@ export default function DuasScreen({ navigation }) {
   const hijri = toHijri(now, state.hijriOffset);
   const ramadanSub = hijri.month === 9 ? t("Day {n}: fasts and one juz a day", { n: hijri.day }) : t("Fast tracker, qaza and a 30-day khatam");
 
+  const saved = favDuaItems(state).length;
   const zr = zakatCalc(state.zakat);
   const zakatSub = zr.due ? t("{amount} due this year", { amount: fmtMoney(zr.zakat, state.zakat.currency) }) : t("Calculator for cash, gold and silver");
 
@@ -139,6 +142,21 @@ export default function DuasScreen({ navigation }) {
             </PressableScale>
           </Animated.View>
 
+          {saved ? (
+            <Animated.View entering={FadeInDown.delay(80).duration(340)}>
+              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "favs" })} accessibilityLabel={`${t("My duas")}. ${saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}`}
+                style={[styles.favRow, { backgroundColor: colors.card, borderColor: gold.base + "AA" }]}>
+                <View style={[styles.favIcon, { backgroundColor: colors.hero }]}><FavStar on size={20} color={gold.bright} /></View>
+                <View style={styles.flex}>
+                  <Text style={[styles.favTitle, { color: colors.ink }]}>{t("My duas")}</Text>
+                  <Text style={[styles.cardSub, { color: colors.sub }]}>{saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}</Text>
+                </View>
+                <Text style={[styles.favAr, { color: colors.arabic }]}>أَدْعِيَتِي</Text>
+                <ChevronIcon color={colors.goldText} size={18} />
+              </PressableScale>
+            </Animated.View>
+          ) : null}
+
           <View style={styles.grid}>
             {tiles.map((s, i) => {
               const Icon = s.icon;
@@ -191,6 +209,10 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.display, fontSize: 15, color: "rgba(247,243,232,0.6)" },
   shareBtn: { height: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   shareText: { fontFamily: fonts.bodySemi, fontSize: 14 },
+  favRow: { borderRadius: 22, borderWidth: 1.2, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  favIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },
+  favTitle: { fontFamily: fonts.display, fontSize: 20 },
+  favAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 40 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.3%" },
   cellWide: { width: "100%" },
