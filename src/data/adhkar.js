@@ -347,7 +347,7 @@ ADHKAR.friday = [
     meaning: "“Send many blessings on me on Friday, for your blessings are shown to me.” Use the Tasbeeh tab to count.",
     count: 100,
     source: "Abu Dawud 1047",
-    open: { tab: "Tasbeeh" },
+    open: { tab: "Tasbeeh", zikr: "salawat" },
   },
   {
     id: "friday-hour",
