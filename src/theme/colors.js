@@ -116,7 +116,13 @@ export const duasPalettes = {
 
 // Tasbeeh: always a night-sky theme; night mode only deepens it
 export const tasbeehPalettes = {
-  day: { skyTop: "#1E2A5C", skyBottom: "#0A0F2B", button: "#1C2756", nav: "#161F48" },
+  // Day: dawn over the masjid, pearl sand into soft lavender, with the
+  // midnight-indigo counter kept as the jewel in the middle.
+  day: {
+    day: true, skyTop: "#FBF3E3", skyBottom: "#DFE3F3", button: "#1C2556", nav: "#1C2556",
+    ink: "#1C2556", sub: "#59618E", panel: "rgba(28,37,86,0.06)", line: "rgba(169,131,58,0.5)",
+    arabic: "#8A6A2B", beadOff: "rgba(169,131,58,0.32)", beadOn: "#B98A2E", track: "rgba(169,131,58,0.22)", pattern: 0.24,
+  },
   night: { skyTop: "#161F48", skyBottom: "#06091D", button: "#18214C", nav: "#11183A" },
 };
 
