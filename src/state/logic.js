@@ -44,6 +44,7 @@ export const initialState = (today = localDate()) => ({
   khatam: {}, // Hijri year -> juz read in Ramadan (30 booleans)
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
+  feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
@@ -218,6 +219,7 @@ export function sanitize(raw, today = localDate()) {
   out.adhkar = { date: today, counts };
   out.favDuas = cleanFavDuas(raw.favDuas);
   out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
+  out.feel = cleanFeel(raw.feel);
 
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
@@ -807,3 +809,12 @@ export function prayQaza(state, i, today = localDate()) {
   return markActive({ ...state, qazaSalah: { left, made: q.made + 1 } }, today);
 }
 export const qazaLeft = (state) => state.qazaSalah.left.reduce((a, b) => a + b, 0);
+
+// How a Tasbeeh tap feels: vibration and an optional bead sound.
+export const HAPTICS = ["off", "light", "strong"];
+export const SOUNDS = ["off", "bead", "soft"];
+export function cleanFeel(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: SOUNDS.includes(r.sound) ? r.sound : "off" };
+}
+export const setFeel = (state, patch) => ({ ...state, feel: cleanFeel({ ...state.feel, ...patch }) });

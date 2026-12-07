@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import * as Haptics from "expo-haptics";
 import Animated, {
   FadeIn,
   ZoomIn,
@@ -15,7 +14,8 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { addCustom, freeProgress, removeCustom, resetCounter, tap as tapLogic, visibleStreak } from "../state/logic";
+import { addCustom, freeProgress, removeCustom, resetCounter, setFeel, tap as tapLogic, visibleStreak } from "../state/logic";
+import { doneFeel, tapFeel } from "../feel";
 import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -50,6 +50,8 @@ export default function TasbeehScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [picker, setPicker] = useState(false);
   const [goalSheet, setGoalSheet] = useState(false);
+  const [feelSheet, setFeelSheet] = useState(false);
+  const feel = state.feel;
   const target = tb.target;
   const fp = freeProgress(tb.freeCount, target, LOOP);
   const flashTimer = useRef(null);
@@ -92,7 +94,10 @@ export default function TasbeehScreen() {
   const countStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
 
   const onTap = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    tapFeel(feel);
+    // A full loop of 33 beads (short of the goal) gets a firmer tick.
+    const nextCount = tb.freeCount + 1;
+    if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
     update((s) => tapLogic(s).state);
   };
@@ -109,7 +114,7 @@ export default function TasbeehScreen() {
       clearTimeout(flashTimer.current);
       flashTimer.current = setTimeout(() => setFlash(null), 450);
     }
-    if (phaseUp || roundUp) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (phaseUp || roundUp) doneFeel(state.feel, true);
     if (roundUp) setDone(true);
     prev.current = { phase: tb.phase, rounds: state.today.rounds, mode: tb.mode };
   }, [tb.phase, tb.mode, state.today.rounds, fatima]);
@@ -137,6 +142,7 @@ export default function TasbeehScreen() {
 
       <ScrollView scrollEnabled={!fitsScreen} bounces={!fitsScreen} contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <Text style={[styles.title, D.title]} accessibilityRole="header">{t("Tasbeeh")}</Text>
+        <View style={styles.modeRow}>
         <View style={[styles.modeSwitch, D.panel]} accessibilityRole="tablist">
           {[["fatima", t("Tasbeeh-e-Fatima")], ["free", t("Zikr counter")]].map(([m, label]) => (
             <PressableScale
@@ -149,6 +155,10 @@ export default function TasbeehScreen() {
               <Text style={[styles.modeText, { color: tb.mode === m ? "#141A3A" : day ? tc.sub : "#CAC6E2" }]}>{label}</Text>
             </PressableScale>
           ))}
+        </View>
+          <PressableScale onPress={() => setFeelSheet(true)} accessibilityLabel={t("Sound and vibration")} style={[styles.feelBtn, D.panel]}>
+            <FeelIcon feel={feel} color={day ? gold.deep : gold.soft} />
+          </PressableScale>
         </View>
 
         {fatima ? (
@@ -288,6 +298,7 @@ export default function TasbeehScreen() {
         onPicked={() => setPicker(false)}
       />
       <GoalSheet visible={goalSheet} onClose={() => setGoalSheet(false)} target={target} update={update} />
+      <FeelSheet visible={feelSheet} onClose={() => setFeelSheet(false)} feel={feel} update={update} />
 
       <Modal transparent visible={confirmReset} animationType="fade" onRequestClose={() => setConfirmReset(false)}>
         <View style={styles.overlay}>
@@ -521,6 +532,68 @@ function GoalSheet({ visible, onClose, target, update }) {
   );
 }
 
+// A speaker when the beads make a sound, a buzzing phone when they only
+// vibrate, and a quiet phone when both are off.
+function FeelIcon({ feel, color, size = 22 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      {feel.sound !== "off" ? (
+        <>
+          <Path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          <Path d="M15.5 9a4 4 0 0 1 0 6" />
+          <Path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+        </>
+      ) : (
+        <>
+          <Rect x={8} y={4} width={8} height={16} rx={2} />
+          {feel.haptic !== "off" ? (
+            <>
+              <Path d="M4.5 9v6" />
+              <Path d="M19.5 9v6" />
+            </>
+          ) : (
+            <Path d="M4 4l16 16" />
+          )}
+        </>
+      )}
+    </Svg>
+  );
+}
+
+// Choose how a tap feels: vibration strength and a bead sound. Picking an
+// option plays it once so you can hear and feel it.
+function FeelSheet({ visible, onClose, feel, update }) {
+  const pick = (patch) => {
+    const next = { ...feel, ...patch };
+    update((s) => setFeel(s, patch));
+    tapFeel(next);
+  };
+  const Group = ({ title, k, options }) => (
+    <>
+      <Text style={sheetStyles.fieldLabel}>{title}</Text>
+      <View style={sheetStyles.feelRow}>
+        {options.map(([v, label, sub]) => {
+          const on = feel[k] === v;
+          return (
+            <PressableScale key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}: ${label}`}
+              onPress={() => pick({ [k]: v })} style={[sheetStyles.feelOpt, on && sheetStyles.goalOn]}>
+              <Text style={[sheetStyles.feelName, on && { color: "#141A3A" }]}>{label}</Text>
+              <Text style={[sheetStyles.goalSub, on && { color: "#141A3A" }]} numberOfLines={1}>{sub}</Text>
+            </PressableScale>
+          );
+        })}
+      </View>
+    </>
+  );
+  return (
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Sound and vibration")} subtitle={t("How each tap feels")}>
+      <Group title={t("Vibration")} k="haptic" options={[["off", t("Off"), t("silent")], ["light", t("Light"), t("soft tick")], ["strong", t("Strong"), t("firm knock")]]} />
+      <Group title={t("Sound")} k="sound" options={[["off", t("Off"), t("silent")], ["bead", t("Bead"), t("wooden click")], ["soft", t("Soft"), t("gentle tick")]]} />
+      <Text style={sheetStyles.note}>{t("Sounds follow your phone's silent switch. A finished round plays a soft chime when sound is on.")}</Text>
+    </Sheet>
+  );
+}
+
 // Hanging lanterns at the screen edges, a crescent, and a mihrab arch
 // framing the counter. Kept clear of the title and chips.
 function Decor({ width, top, day }) {
@@ -573,7 +646,9 @@ const dayStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   title: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
-  modeSwitch: { flexDirection: "row", padding: 4, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)", marginTop: 10 },
+  modeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+  feelBtn: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
+  modeSwitch: { flexDirection: "row", padding: 4, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
   modeBtn: { height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: "center" },
   modeBtnOn: { backgroundColor: gold.base },
   modeText: { fontFamily: fonts.bodySemi, fontSize: 12 },
@@ -663,6 +738,9 @@ const sheetStyles = StyleSheet.create({
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
   goal: { width: "31%", flexGrow: 1, height: 70, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" },
   goalOn: { backgroundColor: gold.bright, borderColor: gold.bright },
+  feelRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
+  feelOpt: { flex: 1, height: 62, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  feelName: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
   goalNum: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#B8B3D6" },
   note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#B8B3D6", marginTop: 12, marginBottom: 4 },
