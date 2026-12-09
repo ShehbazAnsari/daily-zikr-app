@@ -12,11 +12,19 @@ describe("welcome screen", () => {
     expect(splash.dark.backgroundColor).toBe(WELCOME.bg);
   });
 
-  test("native splash draws the medallion at the welcome's size, from the same file", () => {
-    expect(splash.imageWidth).toBe(WELCOME.markWidth);
-    expect(splash.dark.image).toBe(splash.image);
+  test("start loader keeps the turning star and the Barakah line, on the splash plum", () => {
     const src = fs.readFileSync(path.join(__dirname, "../src/components/Welcome.js"), "utf8");
-    expect(src).toContain(`require("../../${splash.image.replace("./", "")}")`);
+    expect(src).toMatch(/<Spinner size=\{84\}/);
+    expect(src).toContain("Preparing your Quran and zikr");
+    expect(src).toMatch(/backgroundColor: WELCOME.bg/);
+  });
+
+  test("every loader waits one second, not one and a half", () => {
+    const { LOADER_MIN_MS } = require("../src/welcome");
+    expect(LOADER_MIN_MS).toBe(1000);
+    const reader = fs.readFileSync(path.join(__dirname, "../src/screens/ReaderScreen.js"), "utf8");
+    expect(reader).toMatch(/setTimeout\(\(\) => setMinShown\(true\), LOADER_MIN_MS\)/);
+    expect(reader).not.toMatch(/1500/);
   });
 
   test("splash image is square, so it sits in the Android 12 circle", () => {
@@ -33,7 +41,7 @@ describe("welcome screen", () => {
   test("fades are short enough to feel smooth, not slow", () => {
     expect(WELCOME.nativeFadeMs).toBeLessThanOrEqual(500);
     expect(WELCOME.outMs).toBeLessThanOrEqual(600);
-    expect(WELCOME.minMs).toBeLessThanOrEqual(2000);
+    expect(WELCOME.minMs).toBe(1000);
   });
 
   test("App hides the native splash once the welcome's medallion is shown", () => {
