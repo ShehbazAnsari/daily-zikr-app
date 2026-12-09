@@ -39,7 +39,7 @@
       "package": "com.shehbaazansari.zikrdaily",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0F4536"
+        "backgroundColor": "#3E2258"
       },
       "allowBackup": false,
       "permissions": [
@@ -70,12 +70,12 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 230,
+          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#041712",
+          "backgroundColor": "#24123A",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#041712"
+            "backgroundColor": "#24123A"
           }
         }
       ],

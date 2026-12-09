@@ -4,7 +4,7 @@
 import math, sys
 BG = {
   "emerald": ("#2A7A5F", "#0F4536", "#041712"),
-  "plum":    ("#7A4A9E", "#3A2152", "#140A20"),
+  "plum":    ("#8A55AE", "#3E2258", "#12081D"),
   "night":   ("#2B3A78", "#151D44", "#070A1C"),
 }
 def defs(t):
@@ -34,8 +34,25 @@ def calli(cx, cy, size):
     return (f'<text x="{cx}" y="{cy:.1f}" text-anchor="middle" font-family="Amiri" font-size="{size:.1f}" '
             f'fill="url(#goldv)" filter="url(#sh)">بَرَكَة</text>')
 
+def sparkle(x, y, r):
+    pts = []
+    for k in range(8):
+        a = math.pi/4*k - math.pi/2; rr = r if k % 2 == 0 else r*0.28
+        pts.append(f"{x+rr*math.cos(a):.1f},{y+rr*math.sin(a):.1f}")
+    return f'<path d="M{" L".join(pts)} Z" fill="#FFF3CC"/>'
+
+def lattice(w, h, step, op=0.06):
+    o = []
+    for j in range(-1, int(h/step)+2):
+        for i in range(-1, int(w/step)+2):
+            x = i*step + (step/2 if j % 2 else 0); y = j*step
+            o.append(f'<path d="{star8(x, y, step*0.22)}" fill="none" stroke="#F0CF7A" stroke-opacity="{op}" stroke-width="{step*0.012:.1f}"/>')
+    return "".join(o)
+
 def medallion(cx, cy, R, beads=True):
-    o = [f'<circle cx="{cx}" cy="{cy}" r="{R*1.25:.1f}" fill="url(#glow)"/>']
+    o = [f'<circle cx="{cx}" cy="{cy}" r="{R*1.3:.1f}" fill="url(#glow)"/>']
+    o.append(f'<circle cx="{cx}" cy="{cy}" r="{R*1.15:.1f}" fill="none" stroke="url(#gold)" stroke-opacity="0.45" stroke-width="{R*0.008:.1f}"/>')
+    o.append(f'<circle cx="{cx}" cy="{cy}" r="{R*1.01:.1f}" fill="none" stroke="url(#gold)" stroke-opacity="0.3" stroke-width="{R*0.006:.1f}"/>')
     if beads:  # 99 tiny beads: the full tasbeeh, quiet
         for k in range(99):
             a = 2*math.pi*k/99
@@ -50,6 +67,9 @@ def medallion(cx, cy, R, beads=True):
     for k in range(8):
         a = -math.pi/2 + math.pi/4*k
         o.append(f'<circle cx="{cx+R*0.84*math.cos(a):.1f}" cy="{cy+R*0.84*math.sin(a):.1f}" r="{R*0.025:.1f}" fill="url(#gold)"/>')
+    for k in range(8):
+        a = -math.pi/2 + math.pi/4*k
+        o.append(sparkle(cx+R*1.15*math.cos(a+math.pi/8), cy+R*1.15*math.sin(a+math.pi/8), R*0.045))
     o.append(calli(cx, cy + R*0.17, R*0.62))
     return "".join(o)
 
@@ -81,7 +101,7 @@ def svg(w, h, t, body, bg=True):
 
 def icon(t, kind="medallion", s=1024):
     c = s/2
-    body = medallion(c, c, s*0.33) if kind == "medallion" else arch(c, c*1.02, s*0.34)
+    body = lattice(s, s, s/6) + (medallion(c, c, s*0.33) if kind == "medallion" else arch(c, c*1.02, s*0.34))
     return svg(s, s, t, body)
 def adaptive(t, kind="medallion", s=1024):
     c = s/2
@@ -97,3 +117,9 @@ if __name__ == "__main__":
     for t in BG:
         for k in ("medallion", "arch"):
             open(f"{out}/icon-{k}-{t}.svg", "w").write(icon(t, k))
+
+def mark(t, s=1024):
+    """Medallion alone, sized for the Android 12+ splash circle; the app's
+    welcome screen shows the same picture at the same place, then adds the name."""
+    c = s/2
+    return svg(s, s, t, medallion(c, c, s*0.27), bg=False)
