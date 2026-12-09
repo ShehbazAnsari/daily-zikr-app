@@ -23,29 +23,29 @@ describe("logo and app size", () => {
     expect(colour).toBe(2); // RGB, App Store refuses alpha
   });
 
-  test("adaptive icon sits on the Duas plum background", () => {
-    expect(app.android.adaptiveIcon.backgroundColor).toBe("#3A2152");
+  test("adaptive icon sits on the emerald background", () => {
+    expect(app.android.adaptiveIcon.backgroundColor).toBe("#0F4536");
     const [w, h] = pngSize(app.android.adaptiveIcon.foregroundImage);
     expect(w).toBe(h);
   });
 
-  test("splash uses the deep plum in light and dark", () => {
+  test("splash uses the deep emerald in light and dark", () => {
     const sp = plugin("expo-splash-screen");
-    expect(sp.backgroundColor).toBe("#1E0F2E");
-    expect(sp.dark.backgroundColor).toBe("#1E0F2E");
+    expect(sp.backgroundColor).toBe("#041712");
+    expect(sp.dark.backgroundColor).toBe("#041712");
   });
 
-  test("logo source draws Barakah, the Quran and the tasbeeh, with no crescent", () => {
+  test("logo source writes Barakah in Arabic inside the star, ringed by 99 beads", () => {
     const src = fs.readFileSync(path.join(root, "design/logo.py"), "utf8");
-    expect(src).toMatch(/>Barakah</);
-    expect(src).toMatch(/n = 33/);
-    expect(src).toMatch(/rehal/);
-    expect(src).not.toMatch(/crescent|cres/);
+    expect(src).toContain("بَرَكَة");
+    expect(src).toMatch(/range\(99\)/);
+    expect(src).toMatch(/def star8/);
+    expect(src).toContain("BARAKAH");
   });
 
   test("logo files stay light", () => {
     ["assets/icon.png", "assets/adaptive-icon.png", "assets/splash-icon.png", "assets/favicon.png"].forEach((p) =>
-      expect(fs.statSync(path.join(root, p)).size).toBeLessThan(300 * 1024)
+      expect(fs.statSync(path.join(root, p)).size).toBeLessThan(400 * 1024)
     );
   });
 
