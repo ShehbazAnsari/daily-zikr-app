@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { View, useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -10,7 +10,7 @@ import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import AppNavigator from "./navigation/AppNavigator";
 import Welcome from "./src/components/Welcome";
-import { WELCOME, welcomeDone } from "./src/welcome";
+import { WELCOME, welcomeColors, welcomeDone } from "./src/welcome";
 import PreviewBar from "./src/components/PreviewBar";
 import { AppStateProvider, useApp } from "./src/state/AppState";
 import { askPermission, syncReminders } from "./src/notifications";
@@ -58,6 +58,7 @@ function Root() {
     Manrope_600SemiBold,
     Manrope_700Bold,
   });
+  const startBg = welcomeColors(useColorScheme()).bg;
   const ready = !!(loaded && (fontsLoaded || fontError));
   // The welcome stays at least WELCOME.minMs so it can be seen, and until
   // everything has loaded, whichever is later; then it fades into the app.
@@ -78,7 +79,7 @@ function Root() {
   }, [hide]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: ready ? colors.bg : WELCOME.bg }}>
+    <View style={{ flex: 1, backgroundColor: ready ? colors.bg : startBg }}>
       <StatusBar style="light" />
       {ready ? (
         <>

@@ -7,16 +7,24 @@ const app = require("../app.json").expo;
 const splash = app.plugins.find((p) => Array.isArray(p) && p[0] === "expo-splash-screen")[1];
 
 describe("welcome screen", () => {
-  test("native splash uses the welcome's plum, light and dark", () => {
-    expect(splash.backgroundColor).toBe(WELCOME.bg);
-    expect(splash.dark.backgroundColor).toBe(WELCOME.bg);
+  test("native splash is cream by day and emerald at night, like the start loader", () => {
+    expect(splash.backgroundColor).toBe(WELCOME.day.bg);
+    expect(splash.backgroundColor).toBe("#FFF2D5");
+    expect(splash.dark.backgroundColor).toBe(WELCOME.night.bg);
   });
 
-  test("start loader keeps the turning star and the Barakah line, on the splash plum", () => {
+  test("start loader picks its colours from the phone's light or dark setting", () => {
+    const { welcomeColors } = require("../src/welcome");
+    expect(welcomeColors("light")).toBe(WELCOME.day);
+    expect(welcomeColors(null)).toBe(WELCOME.day);
+    expect(welcomeColors("dark")).toBe(WELCOME.night);
+  });
+
+  test("start loader keeps the turning star and the Barakah line, on the splash colour", () => {
     const src = fs.readFileSync(path.join(__dirname, "../src/components/Welcome.js"), "utf8");
     expect(src).toMatch(/<Spinner size=\{84\}/);
     expect(src).toContain("Preparing your Quran and zikr");
-    expect(src).toMatch(/backgroundColor: WELCOME.bg/);
+    expect(src).toMatch(/backgroundColor: c.bg/);
   });
 
   test("every loader waits one second, not one and a half", () => {
