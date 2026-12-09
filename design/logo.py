@@ -123,3 +123,13 @@ def mark(t, s=1024):
     welcome screen shows the same picture at the same place, then adds the name."""
     c = s/2
     return svg(s, s, t, medallion(c, c, s*0.27), bg=False)
+
+def badge(t, s=1024):
+    """Splash mark: the medallion on a round jewel of its own colour, with a
+    gold rim, so it sits as well on the cream day splash as on the night one."""
+    c = s/2; R = s*0.25
+    body = (f'<circle cx="{c}" cy="{c}" r="{R*1.42:.1f}" fill="url(#bg)"/>'
+            f'<circle cx="{c}" cy="{c}" r="{R*1.42:.1f}" fill="none" stroke="url(#gold)" stroke-width="{s*0.012:.1f}"/>'
+            f'<circle cx="{c}" cy="{c}" r="{R*1.36:.1f}" fill="none" stroke="url(#gold)" stroke-opacity="0.4" stroke-width="{s*0.004:.1f}"/>'
+            + medallion(c, c, R))
+    return svg(s, s, t, body, bg=False)

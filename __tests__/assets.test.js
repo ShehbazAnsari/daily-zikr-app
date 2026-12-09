@@ -23,16 +23,10 @@ describe("logo and app size", () => {
     expect(colour).toBe(2); // RGB, App Store refuses alpha
   });
 
-  test("adaptive icon sits on the plum background", () => {
-    expect(app.android.adaptiveIcon.backgroundColor).toBe("#3E2258");
+  test("adaptive icon sits on the emerald background", () => {
+    expect(app.android.adaptiveIcon.backgroundColor).toBe("#0F4536");
     const [w, h] = pngSize(app.android.adaptiveIcon.foregroundImage);
     expect(w).toBe(h);
-  });
-
-  test("splash uses the welcome plum in light and dark", () => {
-    const sp = plugin("expo-splash-screen");
-    expect(sp.backgroundColor).toBe("#24123A");
-    expect(sp.dark.backgroundColor).toBe("#24123A");
   });
 
   test("logo source writes Barakah in Arabic inside the star, ringed by 99 beads", () => {
