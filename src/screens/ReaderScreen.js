@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LOADER_MIN_MS } from "../welcome";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -46,7 +47,7 @@ export default function ReaderScreen({ route, navigation }) {
   const [ready, setReady] = useState(false);
   const [minShown, setMinShown] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setMinShown(true), 1500);
+    const id = setTimeout(() => setMinShown(true), LOADER_MIN_MS);
     return () => clearTimeout(id);
   }, []);
   const onReady = useCallback((i) => {

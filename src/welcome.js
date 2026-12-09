@@ -4,10 +4,13 @@
 export const WELCOME = {
   bg: "#24123A", // deep plum, from the Duas palette
   markWidth: 200, // dp: app.json expo-splash-screen imageWidth
-  minMs: 1400, // the welcome stays at least this long, so it can be read
+  minMs: 1000, // every loader stays at least this long, so it can be read
   nativeFadeMs: 350, // native splash fades onto the identical welcome
   outMs: 450, // welcome fades into the app
 };
+
+// Every loader in the app (welcome, surah reader) waits this long at least.
+export const LOADER_MIN_MS = WELCOME.minMs;
 
 // The welcome leaves once the app is ready and it has been seen long enough.
 export function welcomeDone({ ready, elapsed }) {
