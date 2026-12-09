@@ -169,3 +169,11 @@ export const CoinsIcon = ({ size = 26, color }) => (
     <Path d="M15 13.5c3.3 0 6-1.3 6-3" />
   </Svg>
 );
+// Two open hands raised in dua.
+export const DuaHandsIcon = ({ size = 26, color }) => (
+  <Svg {...base(size, color, 1.6)}>
+    <Path d="M10.5 21v-5.5L6 10.2a1.4 1.4 0 012.1-1.9l2.4 2.6V4.6a1.25 1.25 0 012.5 0" />
+    <Path d="M13.5 21v-5.5l4.5-5.3a1.4 1.4 0 00-2.1-1.9l-2.4 2.6" />
+    <Path d="M12 4.6V15" />
+  </Svg>
+);

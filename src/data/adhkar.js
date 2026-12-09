@@ -2,6 +2,8 @@
 // Quranic text is Uthmani script; translations are plain-English meanings.
 // `count` = how many times to say it. `open` lets a card jump to a screen.
 
+import { SUNNAH_DUAS, SUNNAH_SETS } from "./sunnah";
+
 const AYATUL_KURSI = {
   id: "kursi",
   title: "Ayat al-Kursi",
@@ -366,3 +368,7 @@ ADHKAR.friday = [
     source: "Bukhari 883",
   },
 ];
+
+// Everyday sunnah duas (eating, travel, sleep…), one set per topic.
+Object.assign(ADHKAR, SUNNAH_DUAS);
+Object.assign(ADHKAR_SETS, SUNNAH_SETS);
