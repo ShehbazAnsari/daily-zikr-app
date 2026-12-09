@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -9,13 +9,18 @@ import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
 import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond";
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import AppNavigator from "./navigation/AppNavigator";
-import { Spinner } from "./src/components/Loader";
+import Welcome from "./src/components/Welcome";
+import { WELCOME, welcomeDone } from "./src/welcome";
 import PreviewBar from "./src/components/PreviewBar";
 import { AppStateProvider, useApp } from "./src/state/AppState";
 import { askPermission, syncReminders } from "./src/notifications";
 import { syncWidget } from "./src/widgetSync";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// The native splash fades onto the welcome screen, which looks the same.
+try {
+  SplashScreen.setOptions({ duration: WELCOME.nativeFadeMs, fade: true });
+} catch {}
 
 // Keeps phone reminders in step with the settings and with today's reading.
 function ReminderSync() {
@@ -53,35 +58,36 @@ function Root() {
     Manrope_600SemiBold,
     Manrope_700Bold,
   });
-  const ready = loaded && (fontsLoaded || fontError);
-  // The welcome loader stays at least 1.5 seconds so it can be seen and read,
-  // and until everything has loaded, whichever is later.
-  const [minShown, setMinShown] = useState(false);
+  const ready = !!(loaded && (fontsLoaded || fontError));
+  // The welcome stays at least WELCOME.minMs so it can be seen, and until
+  // everything has loaded, whichever is later; then it fades into the app.
+  const [elapsed, setElapsed] = useState(0);
+  const [gone, setGone] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setMinShown(true), 1500);
+    const id = setTimeout(() => setElapsed(WELCOME.minMs), WELCOME.minMs);
     return () => clearTimeout(id);
   }, []);
+  const leaving = welcomeDone({ ready, elapsed });
 
+  // Hide the native splash only once our identical medallion is on screen
+  // (with a safety net), so there is never a blank frame between them.
+  const hide = useCallback(() => SplashScreen.hideAsync().catch(() => {}), []);
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
-  }, []);
+    const id = setTimeout(hide, 800);
+    return () => clearTimeout(id);
+  }, [hide]);
 
-  if (!ready || !minShown) {
-    // Shown for a moment while fonts and saved progress load (system font on purpose).
-    return (
-      <View style={{ flex: 1, backgroundColor: "#FFF2D5", alignItems: "center", justifyContent: "center", gap: 12 }}>
-        <Spinner size={84} color="#B8892F" />
-        <Text style={{ fontSize: 22, fontWeight: "600", color: "#0F3D33" }}>Barakah</Text>
-        <Text style={{ fontSize: 14, color: "#5C5A4F" }}>Preparing your Quran and zikr…</Text>
-      </View>
-    );
-  }
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <View style={{ flex: 1, backgroundColor: ready ? colors.bg : WELCOME.bg }}>
       <StatusBar style="light" />
-      <ReminderSync />
-      <AppNavigator />
-      <PreviewBar />
+      {ready ? (
+        <>
+          <ReminderSync />
+          <AppNavigator />
+          <PreviewBar />
+        </>
+      ) : null}
+      {gone ? null : <Welcome leaving={leaving} onMarkShown={hide} onGone={() => setGone(true)} />}
     </View>
   );
 }
