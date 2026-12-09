@@ -135,7 +135,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
             <View style={styles.titleRow}>
               <Flourish f={f} />
-              <Text style={[styles.title, { fontSize: 38 * f, lineHeight: 42 * f }]} accessibilityRole="header">Barakah</Text>
+              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Barakah</Text>
               <Flourish f={f} flip />
             </View>
             {R.phase === "pre" ? (
@@ -358,7 +358,8 @@ const styles = StyleSheet.create({
   chipText: { color: "#F2E3B8", fontSize: 12, fontFamily: fonts.bodySemi },
   roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
   bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
-  title: { fontFamily: fonts.displaySemi, fontSize: 38, lineHeight: 42, color: "#F7F3E8" },
+  // the wordmark: Alex Brush in soft gold, with a faint glow
+  title: { fontFamily: fonts.brand, fontSize: 46, lineHeight: 56, color: "#F3D58A", paddingHorizontal: 6, textShadowColor: "rgba(240,200,110,0.35)", textShadowRadius: 10 },
   dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
   greeting: { fontFamily: fonts.bodyMedium, fontSize: 12.5, letterSpacing: 0.3, color: "#E3D6B0" },
   prePill: { height: 28, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", backgroundColor: "rgba(201,162,77,0.16)", justifyContent: "center" },

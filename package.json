@@ -11,6 +11,7 @@
     "doctor": "npx expo-doctor"
   },
   "dependencies": {
+    "@expo-google-fonts/alex-brush": "^0.4.1",
     "@expo-google-fonts/amiri-quran": "^0.4.1",
     "@expo-google-fonts/cormorant-garamond": "^0.4.1",
     "@expo-google-fonts/manrope": "^0.4.3",

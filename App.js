@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
+import { AlexBrush_400Regular } from "@expo-google-fonts/alex-brush";
 import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond";
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import AppNavigator from "./navigation/AppNavigator";
@@ -51,6 +52,7 @@ function Root() {
   const { loaded, colors } = useApp();
   const [fontsLoaded, fontError] = useFonts({
     AmiriQuran_400Regular,
+    AlexBrush_400Regular,
     CormorantGaramond_600SemiBold,
     CormorantGaramond_700Bold,
     Manrope_400Regular,
