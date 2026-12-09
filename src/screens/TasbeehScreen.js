@@ -588,7 +588,7 @@ function FeelSheet({ visible, onClose, feel, update }) {
   return (
     <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Sound and vibration")} subtitle={t("How each tap feels")}>
       <Group title={t("Vibration")} k="haptic" options={[["off", t("Off"), t("silent")], ["light", t("Light"), t("soft tick")], ["strong", t("Strong"), t("firm knock")]]} />
-      <Group title={t("Sound")} k="sound" options={[["off", t("Off"), t("silent")], ["bead", t("Bead"), t("wooden click")], ["soft", t("Soft"), t("gentle tick")]]} />
+      <Group title={t("Sound")} k="sound" options={[["off", t("Off"), t("silent")], ["soft", t("Tick"), t("counter click")], ["bead", t("Bead"), t("bead clack")]]} />
       <Text style={sheetStyles.note}>{t("Sounds follow your phone's silent switch. A finished round plays a soft chime when sound is on.")}</Text>
     </Sheet>
   );

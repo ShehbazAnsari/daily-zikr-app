@@ -1249,4 +1249,7 @@ export default [
   /* 1244 */ "Intention for the fast",
   /* 1245 */ "I intend to keep tomorrow's fast of the month of Ramadan. The intention is in the heart; these words are a common way to say it.",
   /* 1246 */ "Glory be to Allah and praise be to Him; glory be to Allah, the Most Great. Two words light on the tongue, heavy on the scale.",
+  /* 1247 */ "Tick",
+  /* 1248 */ "counter click",
+  /* 1249 */ "bead clack",
 ];
