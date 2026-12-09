@@ -24,6 +24,8 @@ describe("welcome screen", () => {
     const src = fs.readFileSync(path.join(__dirname, "../src/components/Welcome.js"), "utf8");
     expect(src).toMatch(/<Spinner size=\{84\}/);
     expect(src).toContain("Preparing your Quran and zikr");
+    expect(src).toContain("assets/brand/barakah-day.png");
+    expect(src).toContain("assets/brand/barakah-night.png");
     expect(src).toMatch(/backgroundColor: c.bg/);
   });
 
@@ -56,5 +58,16 @@ describe("welcome screen", () => {
     const src = fs.readFileSync(path.join(__dirname, "../App.js"), "utf8");
     expect(src).toMatch(/onMarkShown=\{hide\}/);
     expect(src).toMatch(/setOptions\(\{ duration: WELCOME.nativeFadeMs, fade: true \}\)/);
+  });
+});
+
+describe("Barakah wordmark", () => {
+  test("Home header writes Barakah in Alex Brush", () => {
+    const { fonts } = require("../src/theme/fonts");
+    expect(fonts.brand).toBe("AlexBrush_400Regular");
+    const home = fs.readFileSync(path.join(__dirname, "../src/screens/HomeScreen.js"), "utf8");
+    expect(home).toMatch(/title: \{ fontFamily: fonts.brand/);
+    const app = fs.readFileSync(path.join(__dirname, "../App.js"), "utf8");
+    expect(app).toMatch(/AlexBrush_400Regular,/);
   });
 });
