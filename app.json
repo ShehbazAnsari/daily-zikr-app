@@ -38,8 +38,8 @@
     "android": {
       "package": "com.shehbaazansari.zikrdaily",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon1.png",
-        "backgroundColor": "#FFF2D5"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F4536"
       },
       "allowBackup": false,
       "permissions": [
@@ -70,9 +70,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 220,
+          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#FFF2D5",
+          "backgroundColor": "#0B2A23",
           "dark": {
             "image": "./assets/splash-icon.png",
             "backgroundColor": "#0A1A17"
@@ -91,7 +91,11 @@
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "usesCleartextTraffic": false
+            "usesCleartextTraffic": false,
+            "buildArchs": [
+              "armeabi-v7a",
+              "arm64-v8a"
+            ]
           }
         }
       ],
