@@ -23,10 +23,24 @@ describe("logo and app size", () => {
     expect(colour).toBe(2); // RGB, App Store refuses alpha
   });
 
-  test("adaptive icon sits on the emerald background", () => {
-    expect(app.android.adaptiveIcon.backgroundColor).toBe("#0F4536");
+  test("adaptive icon sits on the Duas plum background", () => {
+    expect(app.android.adaptiveIcon.backgroundColor).toBe("#3A2152");
     const [w, h] = pngSize(app.android.adaptiveIcon.foregroundImage);
     expect(w).toBe(h);
+  });
+
+  test("splash uses the deep plum in light and dark", () => {
+    const sp = plugin("expo-splash-screen");
+    expect(sp.backgroundColor).toBe("#1E0F2E");
+    expect(sp.dark.backgroundColor).toBe("#1E0F2E");
+  });
+
+  test("logo source draws Barakah, the Quran and the tasbeeh, with no crescent", () => {
+    const src = fs.readFileSync(path.join(root, "design/logo.py"), "utf8");
+    expect(src).toMatch(/>Barakah</);
+    expect(src).toMatch(/n = 33/);
+    expect(src).toMatch(/rehal/);
+    expect(src).not.toMatch(/crescent|cres/);
   });
 
   test("logo files stay light", () => {
