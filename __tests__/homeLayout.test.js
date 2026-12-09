@@ -22,3 +22,15 @@ describe("Home fits one screen", () => {
     expect(L.tileH).toBeGreaterThanOrEqual(96);
   });
 });
+
+describe("Home on tablets", () => {
+  const insets = { top: 24, bottom: 16 };
+  for (const [w, h] of [[800, 1280], [834, 1194], [1024, 1366], [1280, 800]]) {
+    it(`${w}x${h}: fills the screen without scrolling`, () => {
+      const L = homeLayout(h, insets, false, true);
+      expect(L.fits).toBe(true);
+      const used = L.bandH - L.overlap + L.cardH + L.rowH + 2 * L.tileH + 12 + L.tabSpace;
+      expect(h - used).toBeLessThan(140); // little or no empty gap
+    });
+  }
+});

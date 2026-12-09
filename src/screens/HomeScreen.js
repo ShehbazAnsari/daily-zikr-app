@@ -34,14 +34,15 @@ export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const w = Math.min(width, MAX_W);
+  const tablet = Math.min(width, height) >= 600;
+  const w = Math.min(width, tablet ? 760 : MAX_W);
   // Home always fits one screen on every phone, small or tall: each part
   // takes a share of the height that is left after the status bar and the
   // tab bar, and fonts scale with it.
   // Ramadan mode: from 14 days before, through the month, to 3 Shawwal.
   const R = ramadanHome(state, now);
   const big = R.phase === "ramadan" || R.phase === "eid";
-  const L = homeLayout(height, insets, big);
+  const L = homeLayout(height, insets, big, tablet);
   const { f } = L;
   const bandH = L.bandH;
 
