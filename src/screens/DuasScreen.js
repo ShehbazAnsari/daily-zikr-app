@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
+import { SUNNAH_TOPICS } from "../data/sunnah";
 import { nameOfTheDay } from "../data/names";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
@@ -11,7 +12,7 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
-import { BedIcon, ChevronIcon, ChildIcon, ClockIcon, FamilyIcon, LanternIcon, CoinsIcon, NamesIcon, ShareIcon, StarMark, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { DuaHandsIcon, BedIcon, ChevronIcon, ChildIcon, ClockIcon, FamilyIcon, LanternIcon, CoinsIcon, NamesIcon, ShareIcon, StarMark, SunriseIcon, SunsetIcon } from "../components/Icons";
 import { dailyItem } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
@@ -56,6 +57,7 @@ export default function DuasScreen({ navigation }) {
     { key: "morning", icon: SunriseIcon, title: ADHKAR_SETS.morning.title, sub: done("morning"), go: () => navigation.navigate("Adhkar", { set: "morning" }) },
     { key: "evening", icon: SunsetIcon, title: ADHKAR_SETS.evening.title, sub: done("evening"), go: () => navigation.navigate("Adhkar", { set: "evening" }) },
     { key: "sleep", icon: BedIcon, title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
+    { key: "sunnah", icon: DuaHandsIcon, title: "Sunnah & duas", sub: t("{n} topics · eating, sleep, travel and more", { n: SUNNAH_TOPICS.length }), go: () => navigation.navigate("Sunnah") },
     { key: "names", icon: NamesIcon, title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
     { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
     { key: "family", icon: FamilyIcon, title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },

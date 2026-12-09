@@ -107,7 +107,7 @@ export default function AdhkarScreen({ route, navigation }) {
   );
 }
 
-function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, ts = 1 }) {
+export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, ts = 1 }) {
   const done = n >= d.count;
   const pop = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
