@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   headerInner: { paddingHorizontal: 20, alignItems: "center" },
   topRow: { width: "100%", flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   chip: { height: 40, paddingLeft: 10, paddingRight: 14, borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", flexDirection: "row", alignItems: "center", gap: 8 },
-  chipText: { color: "#F2E3B8", fontSize: 12, fontFamily: fonts.bodySemi },
+  chipText: { color: "#F2E3B8", fontSize: 12, fontFamily: fonts.bodySemi, textAlign: "center" },
   roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
   bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
   // the wordmark: Alex Brush in soft gold, with a faint glow

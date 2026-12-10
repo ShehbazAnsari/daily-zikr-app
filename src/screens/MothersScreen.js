@@ -191,9 +191,9 @@ function DueSheet({ visible, onClose, due, onSave }) {
 
 const sheet = StyleSheet.create({
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4, backgroundColor: "rgba(255,255,255,0.10)" },
-  segBtn: { flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  segBtn: { flex: 1, minHeight: 40, paddingHorizontal: 6, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   segOn: { backgroundColor: "#E9C877" },
-  segText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#F3E3E6" },
+  segText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#F3E3E6", textAlign: "center" },
   pick: { flexDirection: "row", justifyContent: "center", gap: 14, marginVertical: 14 },
   col: { alignItems: "center", gap: 6, minWidth: 78 },
   stepBtn: { width: 48, height: 40, borderRadius: 12, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center" },

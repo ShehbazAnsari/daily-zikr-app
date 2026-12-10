@@ -162,7 +162,7 @@ const st = StyleSheet.create({
   over: { fontFamily: fonts.bodySemi, color: gold.soft, letterSpacing: 1, textTransform: "uppercase" },
   title: { fontFamily: fonts.display, color: "#F7F3E8", textAlign: "center" },
   pill: { borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", backgroundColor: "rgba(201,162,77,0.14)", justifyContent: "center" },
-  pillText: { fontFamily: fonts.bodySemi, color: "#F2E3B8" },
+  pillText: { fontFamily: fonts.bodySemi, color: "#F2E3B8", textAlign: "center" },
   stat: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: "rgba(233,200,119,0.3)" },
   statV: { fontFamily: fonts.bodyBold, color: "#F7F3E8" },
   statL: { fontFamily: fonts.bodySemi, color: gold.soft },
@@ -170,5 +170,5 @@ const st = StyleSheet.create({
   brand: { fontFamily: fonts.displaySemi, color: "#F7F3E8" },
   footSub: { fontFamily: fonts.body, color: gold.soft, marginTop: 1 },
   btn: { alignSelf: "stretch", height: 50, borderRadius: 16, backgroundColor: gold.bright, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
-  btnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
+  btnText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230", textAlign: "center" },
 });
