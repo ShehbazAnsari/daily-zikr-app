@@ -15,6 +15,7 @@ import PressableScale from "../components/PressableScale";
 import { BackIcon, ShieldIcon } from "../components/Icons";
 import { LANGS, t } from "../i18n";
 import Lux, { shade } from "../components/Lux";
+import FitText from "../components/FitText";
 
 const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 
@@ -23,6 +24,8 @@ export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
+  // Three language chips to a row inside the card (20 side padding, 16 card padding, 8 gaps).
+  const langW = Math.floor((w - 40 - 32 - 16) / 3);
   const [allowed, setAllowed] = useState(true);
   const [note, setNote] = useState("");
   const [restoring, setRestoring] = useState(false);
@@ -60,8 +63,8 @@ export default function SettingsScreen({ navigation }) {
         <View style={{ width: w, paddingHorizontal: 20, gap: 14 }}>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Text style={[styles.overline, { color: colors.goldText }]}>Language · भाषा · زبان</Text>
-            <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
+            <Text style={[styles.overline, { color: colors.goldText }]}>{state.lang === "en" ? "Language" : `${t("Language")} · Language`}</Text>
+            <View style={styles.langGrid} accessibilityRole="radiogroup">
               {LANGS.map(([k, label]) => {
                 const on = state.lang === k;
                 return (
@@ -71,9 +74,13 @@ export default function SettingsScreen({ navigation }) {
                     accessibilityState={{ checked: on }}
                     accessibilityLabel={label}
                     onPress={() => update((s) => setLanguage(s, k))}
-                    style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
+                    style={[
+                      styles.langChip,
+                      { width: langW, backgroundColor: colors.track, borderColor: "transparent" },
+                      on && { backgroundColor: night ? "#2F6656" : "#0F3D33", borderColor: gold.base },
+                    ]}
                   >
-                    <Text style={[styles.segText, { color: on ? "#F2E3B8" : colors.sub, fontSize: 14 }]}>{label}</Text>
+                    <FitText style={[styles.langText, { color: on ? "#F2E3B8" : colors.ink }]} numberOfLines={1}>{label}</FitText>
                   </PressableScale>
                 );
               })}
@@ -303,6 +310,9 @@ const styles = StyleSheet.create({
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   segText: { fontFamily: fonts.bodySemi, fontSize: 13 },
+  langGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  langChip: { height: 42, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  langText: { fontFamily: fonts.bodySemi, fontSize: 13.5 },
   small: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
   warn: { borderWidth: 1, borderRadius: 12, padding: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },

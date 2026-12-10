@@ -1417,4 +1417,5 @@ export default [
   /* 1412 */ "{n} topics · eating, sleep, travel and more",
   /* 1413 */ "{n} duas · {m} sunnahs",
   /* 1414 */ "Full bedtime adhkar",
+  /* 1415 */ "Language",
 ];

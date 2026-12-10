@@ -181,7 +181,7 @@ export default function DuasScreen({ navigation }) {
                       {s.rest ? <View style={[styles.soonBadge, { borderColor: colors.goldText }]}><Text style={[styles.soonText, { color: colors.goldText }]}>{t("Soon")}</Text></View> : <ChevronIcon color={colors.goldText} size={16} />}
                     </View>
                     <View>
-                      <FitText style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.8}>{t(s.title)}</FitText>
+                      <FitText style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.72}>{t(s.title)}</FitText>
                       <FitText style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</FitText>
                     </View>
                   </PressableScale>
