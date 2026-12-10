@@ -1235,7 +1235,7 @@ export default [
   /* 1231 */ "Atur kota Anda untuk melihat waktu",
   /* 1232 */ "Sebelum Subuh",
   /* 1233 */ "Saat Magrib",
-  /* 1234 */ "Dua kalimat ringan, berat di timbangan",
+  /* 1234 */ "Berat di timbangan",
   /* 1235 */ "Salat & Tarawih",
   /* 1236 */ "Tarawih ✓",
   /* 1237 */ "Tertinggal {n}",

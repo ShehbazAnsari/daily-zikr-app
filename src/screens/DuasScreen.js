@@ -145,7 +145,7 @@ export default function DuasScreen({ navigation }) {
               <View><StarMark size={22} color={gold.bright} /></View>
               <View style={styles.flex}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
-                <FitText style={styles.ayahLine} numberOfLines={2} minimumFontScale={0.85}>{t(daily.meaning)}</FitText>
+                <FitText style={styles.ayahLine} numberOfLines={3} minimumFontScale={0.8}>{t(daily.meaning)}</FitText>
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
