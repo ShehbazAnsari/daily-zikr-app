@@ -18,6 +18,7 @@ import PressableScale from "../components/PressableScale";
 import { CheckIcon, ChevronIcon, CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
 import { DaySheet, RamadanTracker } from "../components/PrayerTracker";
+import FitText from "../components/FitText";
 
 export default function RamadanScreen({ navigation, route }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -190,7 +191,7 @@ function TodayTab({ year, day, R, colors, night, onDay, onDuas, onPara }) {
             </View>
             <View>
               <Text style={[styles.tileOver, { color: it.on ? "#5A3B12" : colors.goldText }]}>{it.over}</Text>
-              <Text style={[styles.tileTitle, { color: it.on ? "#1D1031" : colors.ink }]} numberOfLines={2}>{it.title}</Text>
+              <FitText style={[styles.tileTitle, { color: it.on ? "#1D1031" : colors.ink }]} numberOfLines={2}>{it.title}</FitText>
             </View>
           </PressableScale>
         ))}
@@ -199,8 +200,9 @@ function TodayTab({ year, day, R, colors, night, onDay, onDuas, onPara }) {
       <PressableScale onPress={onDuas} accessibilityLabel={t(dua.title)} style={[styles.card, { backgroundColor: colors.card, borderColor: gold.base }]}>
         <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
         <Text style={[styles.over, { color: colors.goldText }]}>{t(dua.title)}</Text>
-        <Text style={[styles.duaArabic, { color: colors.arabic || colors.ink }]} numberOfLines={2}>{dua.arabic}</Text>
-        <Text style={[styles.small, { color: colors.sub }]} numberOfLines={2}>{t(dua.meaning)}</Text>
+        {/* the whole dua, never cut */}
+        <Text style={[styles.duaArabic, { color: colors.arabic || colors.ink }]}>{dua.arabic}</Text>
+        <Text style={[styles.small, { color: colors.sub }]}>{t(dua.meaning)}</Text>
       </PressableScale>
     </>
   );

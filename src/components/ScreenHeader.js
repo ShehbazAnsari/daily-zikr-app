@@ -7,6 +7,7 @@ import { BackIcon } from "./Icons";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
+import FitText from "./FitText";
 
 // Emerald header band with a title, its Arabic, and an optional back button.
 export default function ScreenHeader({ title, arabic, sub, onBack, color, height = 128 }) {
@@ -23,10 +24,10 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
           </PressableScale>
         ) : null}
         <View style={styles.flex}>
-          <Text style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
-          {sub ? <Text style={styles.sub} numberOfLines={1}>{sub}</Text> : null}
+          <FitText style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={1}>{title}</FitText>
+          {sub ? <FitText style={styles.sub} numberOfLines={2} minimumFontScale={0.85}>{sub}</FitText> : null}
         </View>
-        {arabic ? <Text style={styles.arabic} numberOfLines={1}>{arabic}</Text> : null}
+        {arabic ? <FitText style={styles.arabic} numberOfLines={1}>{arabic}</FitText> : null}
       </View>
     </View>
   );

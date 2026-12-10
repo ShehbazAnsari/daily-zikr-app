@@ -15,6 +15,7 @@ import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
 import { BookIcon, CheckIcon, ChevronIcon, ShareIcon } from "./Icons";
 import { t } from "../i18n";
+import FitText from "./FitText";
 
 const BG = ["#134A3D", "#0C2F35", "#161A3C"];
 const INK = "#F7F3E8";
@@ -37,7 +38,7 @@ function Pill({ on, label, onPress, a11y, h }) {
       <View style={[styles.box, on ? { backgroundColor: "#1D1031", borderColor: "#1D1031" } : { borderColor: gold.soft }]}>
         {on ? <CheckIcon size={11} color={gold.bright} /> : null}
       </View>
-      <Text style={[styles.pillText, { color: on ? "#1D1031" : INK }]} numberOfLines={1}>{label}</Text>
+      <FitText style={[styles.pillText, { color: on ? "#1D1031" : INK }]} numberOfLines={1}>{label}</FitText>
     </PressableScale>
   );
 }
@@ -52,7 +53,7 @@ function Reading({ reading, h }) {
       </View>
       <View style={styles.flex}>
         <Text style={styles.readOver}>{reading.over}</Text>
-        <Text style={styles.readTitle} numberOfLines={1}>{reading.title}</Text>
+        <FitText style={styles.readTitle} numberOfLines={1}>{reading.title}</FitText>
       </View>
       <ChevronIcon color={gold.soft} size={18} />
       <View style={styles.readTrack} pointerEvents="none">
@@ -120,14 +121,14 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
         <View style={[styles.inner, compact && { paddingVertical: 11 }]} pointerEvents="box-none">
           <View pointerEvents="none">
             <Text style={styles.over}>{`${t("Ramadan")} ${r.day} · ${r.year} ${t("AH")}`}</Text>
-            <Text style={[styles.big, { fontSize: (compact ? 21 : 24) * Math.min(Math.max(f, 0.9), 1) }]} numberOfLines={1} adjustsFontSizeToFit>{big}</Text>
+            <FitText style={[styles.big, { fontSize: (compact ? 21 : 24) * Math.min(Math.max(f, 0.9), 1) }]} numberOfLines={1}>{big}</FitText>
           </View>
           <View style={styles.subRow} pointerEvents="box-none">
             {sub ? (
-              <Text style={[styles.sub, styles.flex]} numberOfLines={1} pointerEvents="none">{sub}</Text>
+              <FitText style={[styles.sub, styles.flex]} numberOfLines={1} pointerEvents="none">{sub}</FitText>
             ) : (
               <PressableScale onPress={onCity} accessibilityLabel={t("Set your city for sehri and iftar times")} style={styles.flex}>
-                <Text style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>{t("Set city for sehri & iftar ›")}</Text>
+                <FitText style={[styles.sub, { color: gold.soft }]} numberOfLines={1}>{t("Set city for sehri & iftar ›")}</FitText>
               </PressableScale>
             )}
             <PressableScale onPress={() => setDua(true)} accessibilityLabel={qadr ? t("Dua for Laylatul Qadr") : t("Dua at iftar")} style={styles.duaChip}>
@@ -156,11 +157,11 @@ export function EidCard({ e, h, f, fasted, reading, onOpen }) {
         <View pointerEvents="none">
           <Text style={styles.over}>{`${e.day} ${t("Shawwal")} ${e.year} · ${t("Eid al-Fitr")}`}</Text>
           <Text style={[styles.big, { fontSize: (compact ? 22 : 26) * Math.min(Math.max(f, 0.9), 1) }]}>{t("Eid Mubarak")}</Text>
-          <Text style={[styles.sub, { marginLeft: 4 }]} numberOfLines={1}>
+          <FitText style={[styles.sub, { marginLeft: 4 }]} numberOfLines={1}>
             {fasted ? t("You fasted {n} of 30 · Six Shawwal fasts next", { n: fasted }) : "Taqabbal Allahu minna wa minkum"}
-          </Text>
+          </FitText>
         </View>
-        <Text style={[styles.takbeer, compact && { fontSize: 14, lineHeight: 24 }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6} pointerEvents="none">{RAMADAN_DUAS.takbeer.arabic}</Text>
+        <FitText style={[styles.takbeer, compact && { fontSize: 14, lineHeight: 24 }]} numberOfLines={2} minimumFontScale={0.6} pointerEvents="none">{RAMADAN_DUAS.takbeer.arabic}</FitText>
         <Reading reading={reading} h={compact ? 42 : 48} />
       </View>
     </Shell>

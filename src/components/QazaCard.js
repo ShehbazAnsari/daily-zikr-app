@@ -12,6 +12,7 @@ import { gold } from "../theme/colors";
 import { t } from "../i18n";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
+import FitText from "./FitText";
 
 const ARABIC = ["ٱلْفَجْر", "ٱلظُّهْر", "ٱلْعَصْر", "ٱلْمَغْرِب", "ٱلْعِشَاء", "ٱلْوِتْر"];
 const fmt = (n) => n.toLocaleString("en-IN");
@@ -67,7 +68,7 @@ export default function QazaCard() {
                   accessibilityLabel={t("{name}: {n} left. Tap when you pray one", { name: t(name), n })}
                   style={[st.cell, !n && st.cellDone]}>
                   <Text style={st.cellAr}>{ARABIC[i]}</Text>
-                  <Text style={[st.cellN, !n && { color: "#1D1031" }]} numberOfLines={1} adjustsFontSizeToFit>{n ? fmt(n) : "✓"}</Text>
+                  <FitText style={[st.cellN, !n && { color: "#1D1031" }]} numberOfLines={1}>{n ? fmt(n) : "✓"}</FitText>
                   <Text style={[st.cellName, !n && { color: "#1D1031" }]}>{t(name)}</Text>
                 </PressableScale>
               );

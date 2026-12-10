@@ -21,6 +21,7 @@ import { ramadanPhase } from "../ramadan";
 import QazaCard from "../components/QazaCard";
 import Tabs from "../components/Tabs";
 import Lux, { shade } from "../components/Lux";
+import FitText from "../components/FitText";
 
 export default function PrayerScreen({ navigation }) {
   const { state, update, duas: colors, night, now } = useApp();
@@ -267,7 +268,7 @@ function SettingRow({ label, value, colors, onPress }) {
   return (
     <PressableScale onPress={onPress} accessibilityLabel={`${label}: ${value}. ${t("Tap to change")}`} style={[styles.setting, { borderColor: colors.rule }]}>
       <Text style={[styles.label, { color: colors.goldText }]}>{label}</Text>
-      <Text style={[styles.settingValue, { color: colors.ink }]} numberOfLines={1}>{value}</Text>
+      <FitText style={[styles.settingValue, { color: colors.ink }]} numberOfLines={1}>{value}</FitText>
       <Text style={[styles.change, { color: colors.goldText }]}>{t("Change")}</Text>
     </PressableScale>
   );

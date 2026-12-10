@@ -16,6 +16,7 @@ import { JUZ, SURAH_LIST } from "../data/quran";
 import { READ_GOALS, readingWeek, setReadGoal } from "../state/logic";
 import { getLang, t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
+import FitText from "../components/FitText";
 
 const MAX_W = 560;
 
@@ -63,7 +64,7 @@ export default function QuranScreen({ navigation }) {
           </View>
           <View style={styles.flex}>
             <Text style={[styles.name, { color: colors.ink }]}>{t(s.name)}</Text>
-            <Text style={[styles.meta, { color: colors.sub }]} numberOfLines={2}>{meta}</Text>
+            <FitText style={[styles.meta, { color: colors.sub }]} numberOfLines={2}>{meta}</FitText>
             <View style={styles.progRow}>
               <View style={[styles.prog, { backgroundColor: sc.accent + "26" }]}>
                 <View style={[styles.progFill, { width: `${Math.round(((saved + 1) / total) * 100)}%`, backgroundColor: sc.accent }]} />

@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import PressableScale from "./PressableScale";
+import FitText from "./FitText";
 
 export default function Tabs({ tabs, value, onChange, dark = false, style }) {
   return (
@@ -14,7 +15,7 @@ export default function Tabs({ tabs, value, onChange, dark = false, style }) {
         return (
           <PressableScale key={tb.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tb.label}
             onPress={() => onChange(tb.key)} style={[st.tab, on && st.on]} scaleTo={0.97}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[st.text, { color: on ? "#1D1031" : dark ? "#E9DFF2" : "#5B4A6E" }]}>{tb.label}</Text>
+            <FitText numberOfLines={1} style={[st.text, { color: on ? "#1D1031" : dark ? "#E9DFF2" : "#5B4A6E" }]}>{tb.label}</FitText>
             {tb.badge ? <View style={[st.badge, on && { backgroundColor: "#1D1031" }]}><Text style={[st.badgeText, on && { color: gold.bright }]}>{tb.badge}</Text></View> : null}
           </PressableScale>
         );

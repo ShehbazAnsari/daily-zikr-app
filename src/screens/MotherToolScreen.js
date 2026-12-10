@@ -11,6 +11,7 @@ import { PetalPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon, CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
+import FitText from "../components/FitText";
 
 export const TOOLS = {
   practices: { title: "Daily practices", arabic: "اَعْمَالٌ يَوْمِيَّةٌ", sub: "Duas and good deeds, ticked off each day" },
@@ -40,8 +41,8 @@ export default function MotherToolScreen({ route, navigation }) {
           <BackIcon color={m.ink} />
         </PressableScale>
         <View style={styles.flex}>
-          <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t(tk.title)}</Text>
-          <Text style={[styles.small, { color: m.sub }]} numberOfLines={1}>{t(tk.sub)}</Text>
+          <FitText style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t(tk.title)}</FitText>
+          <FitText style={[styles.small, { color: m.sub }]} numberOfLines={1}>{t(tk.sub)}</FitText>
         </View>
         <Text style={[styles.titleAr, { color: m.rose }]}>{t(tk.arabic)}</Text>
       </View>

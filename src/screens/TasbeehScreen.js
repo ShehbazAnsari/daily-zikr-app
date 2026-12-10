@@ -24,6 +24,7 @@ import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
+import FitText from "../components/FitText";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -183,8 +184,8 @@ export default function TasbeehScreen() {
               <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} style={[styles.pickerBtn, styles.flex, D.picker]}>
                 <View style={styles.flex}>
                   <Text style={[styles.pickerOver, D.over]}>{zikr.custom ? t("Your dua") : t("Your zikr")}</Text>
-                  <Text style={[styles.pickerTitle, D.ink]} numberOfLines={1}>{tz(zikr.title, zikr)}</Text>
-                  <Text style={[styles.pickerLabel, D.sub]} numberOfLines={1}>{zikr.label}</Text>
+                  <FitText style={[styles.pickerTitle, D.ink]} numberOfLines={1}>{tz(zikr.title, zikr)}</FitText>
+                  <FitText style={[styles.pickerLabel, D.sub]} numberOfLines={1}>{zikr.label}</FitText>
                 </View>
                 <View style={styles.changePill}>
                   <Text style={styles.changeText}>{t("Change")}</Text>
@@ -207,7 +208,7 @@ export default function TasbeehScreen() {
           <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
           </Text>
-          <Text style={[styles.meaning, D.sub]} numberOfLines={2}>{meaning}</Text>
+          <FitText style={[styles.meaning, D.sub]} numberOfLines={2}>{meaning}</FitText>
         </Animated.View>
 
         <View style={{ width: ring, height: ring, marginTop: 8 }}>
@@ -583,7 +584,7 @@ function FeelSheet({ visible, onClose, feel, update }) {
             <PressableScale key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}: ${label}`}
               onPress={() => pick({ [k]: v })} style={[sheetStyles.feelOpt, on && sheetStyles.goalOn]}>
               <Text style={[sheetStyles.feelName, on && { color: "#141A3A" }]}>{label}</Text>
-              <Text style={[sheetStyles.goalSub, on && { color: "#141A3A" }]} numberOfLines={1}>{sub}</Text>
+              <FitText style={[sheetStyles.goalSub, on && { color: "#141A3A" }]} numberOfLines={1}>{sub}</FitText>
             </PressableScale>
           );
         })}

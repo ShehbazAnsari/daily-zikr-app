@@ -12,6 +12,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
+import FitText from "../components/FitText";
 
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
@@ -53,9 +54,9 @@ export default function NamesScreen({ navigation }) {
                   style={[styles.cell, { width: cellW, backgroundColor: colors.tile, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
                 >
                   <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
-                  <Text style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} adjustsFontSizeToFit>{n.arabic}</Text>
-                  <Text style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>{n.name}</Text>
-                  <Text style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={2}>{t(n.meaning)}</Text>
+                  <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.5}>{n.arabic}</FitText>
+                  <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.6}>{n.name}</FitText>
+                  <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.85}>{t(n.meaning)}</FitText>
                 </PressableScale>
               </Animated.View>
             ))}
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
   todayMeaning: { fontFamily: fonts.bodyMedium, fontSize: 14, color: "#CFE0D8", textAlign: "center" },
   lead: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center", paddingHorizontal: 8 },
   grid: { flexDirection: "row-reverse", flexWrap: "wrap" },
-  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 146 },
+  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 158 },
   num: { fontFamily: fonts.quran, fontSize: 13, lineHeight: 22 },
   cellAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44 },
   cellName: { fontFamily: fonts.bodyBold, fontSize: 12.5 },

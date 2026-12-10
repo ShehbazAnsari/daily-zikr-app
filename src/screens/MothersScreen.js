@@ -19,6 +19,7 @@ import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
 import { setDue } from "../state/logic";
 import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
+import FitText from "../components/FitText";
 
 const MAX_W = 560;
 
@@ -90,10 +91,10 @@ export default function MothersScreen({ navigation }) {
                 <PressableScale onPress={() => navigation.navigate("MotherTool", { tool: k })} accessibilityLabel={`${t(tk.title)}. ${t(tk.sub)}`}
                   style={[styles.tool, { backgroundColor: m.card, borderColor: motherNight ? m.border : "#EBCFC9" }]}>
                   <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEA"} frame={motherNight ? "rgba(217,154,164,0.22)" : "rgba(183,110,121,0.25)"} radius={20} />
-                  <Text style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{tk.arabic}</Text>
+                  <FitText style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{tk.arabic}</FitText>
                   <View>
-                    <Text style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t(tk.title)}</Text>
-                    <Text style={[styles.sub, { color: m.sub }]} numberOfLines={2}>{t(tk.sub)}</Text>
+                    <FitText style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t(tk.title)}</FitText>
+                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={2}>{t(tk.sub)}</FitText>
                   </View>
                 </PressableScale>
               </Animated.View>
@@ -118,9 +119,9 @@ export default function MothersScreen({ navigation }) {
                   </View>
                   <View style={styles.flex}>
                     <Text style={[styles.name, { color: m.ink }]}>{t(s.name)}</Text>
-                    <Text style={[styles.sub, { color: m.sub }]} numberOfLines={2}>
+                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={2}>
                       {t(s.note)}{saved > 0 ? ` · ${t("on page {n}", { n: saved + 1 })}` : ""}
-                    </Text>
+                    </FitText>
                   </View>
                   <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
                 </PressableScale>
