@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   progText: { fontFamily: fonts.bodySemi, fontSize: 11, minWidth: 34, textAlign: "right" },
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, minHeight: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  segText: { fontFamily: fonts.bodySemi, fontSize: 13 },
+  segText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
   soonCard: { borderRadius: 22, borderWidth: 1, padding: 18, gap: 6 },
   soonOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   soonTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8" },

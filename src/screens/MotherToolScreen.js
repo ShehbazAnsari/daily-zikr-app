@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   link: { fontFamily: fonts.bodySemi, fontSize: 13 },
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, minHeight: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  segText: { fontFamily: fonts.bodySemi, fontSize: 13 },
+  segText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
   input: { height: 46, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 16 },
   bagRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 9, borderBottomWidth: 1 },
   bagText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 14 },

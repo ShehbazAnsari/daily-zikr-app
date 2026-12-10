@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   pill: { position: "absolute", left: 0, top: 6, bottom: 6, borderRadius: 20, borderWidth: 1 },
   item: { flex: 1, height: 58, alignItems: "center", justifyContent: "center", gap: 2 },
-  label: { fontSize: 10.5 },
+  label: { fontSize: 10.5, textAlign: "center" },
   dot: { width: 4, height: 4, borderRadius: 2, marginTop: 1 },
 });
 

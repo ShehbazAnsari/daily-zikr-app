@@ -181,7 +181,7 @@ const st = StyleSheet.create({
   cellName: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#CDBEDC" },
   hint: { fontFamily: fonts.body, fontSize: 12, color: "#CDBEDC", textAlign: "center", marginTop: -4 },
   btn: { height: 48, borderRadius: 16, backgroundColor: gold.bright, alignItems: "center", justifyContent: "center" },
-  btnText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1D1031" },
+  btnText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1D1031", textAlign: "center" },
   sh: { fontFamily: fonts.display, fontSize: 21, color: "#F7F3E8" },
   shSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: "#CDBEDC", marginTop: 2 },
   steps: { flexDirection: "row", gap: 8, marginTop: 12 },

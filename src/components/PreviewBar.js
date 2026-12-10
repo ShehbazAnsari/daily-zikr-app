@@ -60,7 +60,7 @@ export default function PreviewBar() {
 
 const styles = StyleSheet.create({
   chip: { height: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: "#1D1031", borderWidth: 1, borderColor: "#E9C877", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 8, elevation: 8 },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#F2E3B8" },
+  chipText: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#F2E3B8", textAlign: "center" },
   panel: { width: 250, marginBottom: 8, borderRadius: 18, padding: 8, backgroundColor: "#1D1031", borderWidth: 1, borderColor: "#E9C877", shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 14, elevation: 10 },
   head: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: "#E9C877", paddingHorizontal: 10, paddingVertical: 6 },
   row: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10 },
