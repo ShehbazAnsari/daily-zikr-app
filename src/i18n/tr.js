@@ -1235,7 +1235,7 @@ export default [
   /* 1231 */ "Vakitler için şehrinizi seçin",
   /* 1232 */ "İmsaktan önce",
   /* 1233 */ "Akşam vaktinde",
-  /* 1234 */ "Dile hafif, mizanda ağır iki söz",
+  /* 1234 */ "Mizanda ağır",
   /* 1235 */ "Namaz ve Teravih",
   /* 1236 */ "Teravih ✓",
   /* 1237 */ "{n} geride",

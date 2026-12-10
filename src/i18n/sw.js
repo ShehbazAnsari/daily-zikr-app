@@ -1235,7 +1235,7 @@ export default [
   /* 1231 */ "Weka mji wako kwa nyakati",
   /* 1232 */ "Kabla ya Alfajiri",
   /* 1233 */ "Wakati wa Magharibi",
-  /* 1234 */ "Maneno mawili mepesi, mazito kwenye mizani",
+  /* 1234 */ "Mazito kwenye mizani",
   /* 1235 */ "Swala na Tarawehe",
   /* 1236 */ "Tarawehe ✓",
   /* 1237 */ "Nyuma kwa {n}",

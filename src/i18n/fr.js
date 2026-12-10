@@ -1235,7 +1235,7 @@ export default [
   /* 1231 */ "Choisissez votre ville pour les horaires",
   /* 1232 */ "Avant le Fajr",
   /* 1233 */ "Au Maghrib",
-  /* 1234 */ "Deux paroles légères, lourdes dans la balance",
+  /* 1234 */ "Lourdes dans la balance",
   /* 1235 */ "Prière & Tarawih",
   /* 1236 */ "Tarawih ✓",
   /* 1237 */ "{n} de retard",

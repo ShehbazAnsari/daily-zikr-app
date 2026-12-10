@@ -1235,7 +1235,7 @@ export default [
   /* 1231 */ "Stadt für Zeiten festlegen",
   /* 1232 */ "Vor Fajr",
   /* 1233 */ "Zu Maghrib",
-  /* 1234 */ "Zwei leichte Worte, schwer auf der Waage",
+  /* 1234 */ "Schwer auf der Waage",
   /* 1235 */ "Gebet & Tarawih",
   /* 1236 */ "Tarawih ✓",
   /* 1237 */ "{n} zurück",
