@@ -17,6 +17,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
+import FitText from "../components/FitText";
 
 function Seg({ options, value, onChange, colors }) {
   return (
@@ -25,7 +26,7 @@ function Seg({ options, value, onChange, colors }) {
         const on = key === value;
         return (
           <PressableScale key={key} onPress={() => onChange(key)} accessibilityLabel={label} accessibilityState={{ selected: on }} style={[styles.segBtn, on && { backgroundColor: colors.hero }]}>
-            <Text style={[styles.segText, { color: on ? "#F7F3E8" : colors.sub }]} numberOfLines={1}>{label}</Text>
+            <FitText style={[styles.segText, { color: on ? "#F7F3E8" : colors.sub }]} numberOfLines={1}>{label}</FitText>
           </PressableScale>
         );
       })}
@@ -126,7 +127,7 @@ export default function ZakatScreen({ navigation }) {
               <View style={styles.heroIcon}><CoinsIcon color={gold.bright} size={20} /></View>
               <Text style={styles.heroOver}>{r.due ? t("Your zakat this year") : t("Zakat due")}</Text>
             </View>
-            <Text style={styles.heroBig} numberOfLines={1} adjustsFontSizeToFit accessibilityLiveRegion="polite">{money(r.zakat)}</Text>
+            <FitText style={styles.heroBig} numberOfLines={1} accessibilityLiveRegion="polite">{money(r.zakat)}</FitText>
             <Text style={styles.heroSub}>{status}</Text>
             {r.nisab ? (
               <View style={styles.nisabBar} accessibilityLabel={t("{n} percent of the nisab", { n: Math.round(r.progress * 100) })}>
@@ -218,7 +219,7 @@ export default function ZakatScreen({ navigation }) {
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} pointerEvents="none">
         <View style={styles.footerInner}>
           <Text style={styles.footerLabel}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</Text>
-          <Text style={styles.footerValue} numberOfLines={1}>{money(r.zakat)}</Text>
+          <FitText style={styles.footerValue} numberOfLines={1}>{money(r.zakat)}</FitText>
         </View>
       </View>
     </View>

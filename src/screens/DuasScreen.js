@@ -25,6 +25,7 @@ import Lux, { mix, shade } from "../components/Lux";
 import { favDuaItems } from "../state/logic";
 import { FavStar } from "./AdhkarScreen";
 import Sheet from "../components/Sheet";
+import FitText from "../components/FitText";
 
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
@@ -144,7 +145,7 @@ export default function DuasScreen({ navigation }) {
               <View><StarMark size={22} color={gold.bright} /></View>
               <View style={styles.flex}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
-                <Text style={styles.ayahLine} numberOfLines={1}>{t(daily.meaning)}</Text>
+                <FitText style={styles.ayahLine} numberOfLines={2} minimumFontScale={0.85}>{t(daily.meaning)}</FitText>
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
@@ -180,8 +181,8 @@ export default function DuasScreen({ navigation }) {
                       {s.rest ? <View style={[styles.soonBadge, { borderColor: colors.goldText }]}><Text style={[styles.soonText, { color: colors.goldText }]}>{t("Soon")}</Text></View> : <ChevronIcon color={colors.goldText} size={16} />}
                     </View>
                     <View>
-                      <Text style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(s.title)}</Text>
-                      <Text style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</Text>
+                      <FitText style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.8}>{t(s.title)}</FitText>
+                      <FitText style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</FitText>
                     </View>
                   </PressableScale>
                 </Animated.View>

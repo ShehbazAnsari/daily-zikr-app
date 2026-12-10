@@ -19,6 +19,7 @@ import { DayRing } from "./Rings";
 import { ShareSheet } from "./ShareCards";
 import { ShareIcon } from "./Icons";
 import { toHijri } from "../hijri";
+import FitText from "./FitText";
 
 const FIVE = PRAYERS.filter((p) => !p.notPrayer);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -68,9 +69,9 @@ export function DaySheet({ date, ramadan, onClose }) {
         {FIVE.map((p, i) => (
           <PressableScale key={p.key} onPress={() => update((st) => setPrayedOn(st, date, i, !done[i], today))} accessibilityRole="checkbox"
             accessibilityState={{ checked: done[i] }} accessibilityLabel={t(p.label)} style={[sheet.pray, done[i] && sheet.on]}>
-            <Text style={[sheet.prayAr, done[i] && { color: "#5A3B12" }]} numberOfLines={1}>{p.arabic}</Text>
+            <FitText style={[sheet.prayAr, done[i] && { color: "#5A3B12" }]} numberOfLines={1}>{p.arabic}</FitText>
             <View style={[sheet.dot, done[i] && sheet.dotOn]}>{done[i] ? <CheckIcon size={11} color="#1D1031" /> : null}</View>
-            <Text style={[sheet.prayName, done[i] && { color: "#1D1031" }]} numberOfLines={1} adjustsFontSizeToFit>{t(p.label)}</Text>
+            <FitText style={[sheet.prayName, done[i] && { color: "#1D1031" }]} numberOfLines={1}>{t(p.label)}</FitText>
           </PressableScale>
         ))}
       </View>
@@ -173,7 +174,7 @@ export function PrayerMonth({ colors, night, width }) {
 
       <View style={s.week}>
         {WEEK.map((d) => (
-          <Text key={d} style={[s.weekDay, { width: cell, color: colors.sub }]} numberOfLines={1}>{dayName(d)}</Text>
+          <FitText key={d} style={[s.weekDay, { width: cell, color: colors.sub }]} numberOfLines={1}>{dayName(d)}</FitText>
         ))}
       </View>
       <View style={s.grid}>
@@ -224,7 +225,7 @@ export function RamadanTracker({ year, width }) {
         {stats.map(([label, v]) => (
           <View key={label} style={s.rStat}>
             <Text style={s.rStatV}>{v}</Text>
-            <Text style={s.rStatL} numberOfLines={1}>{label}</Text>
+            <FitText style={s.rStatL} numberOfLines={1}>{label}</FitText>
           </View>
         ))}
       </View>
