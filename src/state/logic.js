@@ -2,6 +2,7 @@
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
+import { isLang } from "../i18n/langs";
 import { ADHKAR } from "../data/adhkar";
 import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
 
@@ -21,7 +22,7 @@ const dayBefore = (iso) => {
 export const initialState = (today = localDate()) => ({
   v: STATE_VERSION,
   theme: "auto",
-  lang: "en", // "en", "hi" (Hindi) or "ur" (Urdu)
+  lang: "en", // one of LANG_CODES in i18n/langs.js; English by default
   mothersNight: null,
   readerNight: null,
   lastRead: { kind: "surah", surah: "yaseen", page: 0 },
@@ -93,7 +94,7 @@ export function sanitize(raw, today = localDate()) {
   if (!raw || typeof raw !== "object" || raw.v !== STATE_VERSION) return base;
   const out = { ...base };
   out.theme = ["auto", "day", "night"].includes(raw.theme) ? raw.theme : base.theme;
-  out.lang = ["en", "hi", "ur"].includes(raw.lang) ? raw.lang : base.lang;
+  out.lang = isLang(raw.lang) ? raw.lang : base.lang;
   out.mothersNight = raw.mothersNight === null || typeof raw.mothersNight === "boolean" ? raw.mothersNight : null;
   out.readerNight = raw.readerNight === null || typeof raw.readerNight === "boolean" ? raw.readerNight : null;
 
@@ -787,7 +788,7 @@ export const toggleJuz = (state, year, juz) => togglePara(state, year, juz, juz)
 
 // Zakat calculator: merge what changed and keep it clean.
 export const setZakat = (state, patch) => ({ ...state, zakat: cleanZakat({ ...state.zakat, ...patch }) });
-export const setLanguage = (state, lang) => ({ ...state, lang: ["en", "hi", "ur"].includes(lang) ? lang : "en" });
+export const setLanguage = (state, lang) => ({ ...state, lang: isLang(lang) ? lang : "en" });
 
 // Saved duas ("My duas" in the Duas tab). Only keys of duas that exist are kept.
 export const MAX_FAV_DUAS = 100;
