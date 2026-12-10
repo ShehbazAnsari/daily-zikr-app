@@ -367,7 +367,7 @@ export default [
   /* 363 */ "Votre dernière page, vos comptes de tasbih, votre série et vos réglages restent sur votre appareil. Aucun compte, aucun internet, rien n'est envoyé. Les rappels sont gratuits et fonctionnent hors ligne.",
   /* 364 */ "Votre grossesse",
   /* 365 */ "Votre progression est enregistrée uniquement sur ce téléphone. Avant de changer de téléphone, partagez-vous une sauvegarde (WhatsApp, e-mail, notes) et collez-la sur le nouveau.",
-  /* 366 */ "Vos rubriques",
+  /* 366 */ "Rubriques",
   /* 367 */ "Votre zakat cette année",
   /* 368 */ "Votre dhikr",
   /* 369 */ "Zakat",
