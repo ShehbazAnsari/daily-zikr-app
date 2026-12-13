@@ -39,7 +39,7 @@ function about(px, py, w, h, inner) {
   return [{ translateX: ox }, { translateY: oy }, ...inner, { translateX: -ox }, { translateY: -oy }];
 }
 
-export default function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#FFFDF5", back = "#EFE6CF", z, onReady }) {
+function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#FFFDF5", back = "#EFE6CF", z, onReady, current }) {
   const S = 3 * Math.max(W, H);
 
   const root = useAnimatedStyle(() => {
@@ -89,6 +89,7 @@ export default function CurlPage({ index, source, pos, width: W, height: H, acce
             transition={0}
             cachePolicy="memory"
             draggable={false}
+            priority={current ? "high" : "normal"}
             onLoad={() => onReady && onReady(index)}
             onError={() => onReady && onReady(index)}
           />
@@ -99,8 +100,11 @@ export default function CurlPage({ index, source, pos, width: W, height: H, acce
         </Animated.View>
         {/* the back of the lifted paper, mirrored over the fold */}
         <Animated.View style={[styles.page, styles.flap, { width: W, height: H, backgroundColor: back, borderColor: accent }, flapPage]}>
-          <Image source={source} style={[StyleSheet.absoluteFill, { opacity: 0.13 }]} contentFit="contain" transition={0} cachePolicy="memory" draggable={false} />
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(255,255,255,0.25)" }]} />
+          {/* The back of the paper: plain, with faint ruled lines. No second copy of
+              the page image, so each page is decoded once and turning stays light. */}
+          <View style={[StyleSheet.absoluteFill, styles.lines]}>
+            {LINES.map((i) => <View key={i} style={[styles.line, { backgroundColor: accent }]} />)}
+          </View>
         </Animated.View>
       </Animated.View>
 
@@ -114,7 +118,15 @@ export default function CurlPage({ index, source, pos, width: W, height: H, acce
   );
 }
 
+// Re-render only when the page itself changes, not on every app update
+// (reading time, saved page), so a turn is never interrupted.
+export default React.memo(CurlPage);
+
+const LINES = Array.from({ length: 13 }, (_, i) => i);
+
 const styles = StyleSheet.create({
+  lines: { paddingVertical: "9%", paddingHorizontal: "8%", justifyContent: "space-between", opacity: 0.12 },
+  line: { height: 1 },
   root: { position: "absolute", left: 0, top: 0, overflow: "hidden", borderRadius: 8 },
   edge: { borderWidth: 1, borderRadius: 8, overflow: "hidden" },
   box: { position: "absolute", overflow: "hidden" },
