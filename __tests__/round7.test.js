@@ -218,3 +218,14 @@ describe("round 9b", () => {
     expect(quranProgress(6).percent).toBeLessThan(1);
   });
 });
+
+describe("round 10: the Quran page never sits under the bars", () => {
+  it("measures the top bar and bottom panel and fits the page between them", () => {
+    const s = read("src/screens/MushafScreen.js");
+    expect(s).toContain('onLayout={measure("top")}');
+    expect(s).toContain('onLayout={measure("bot")}');
+    expect(s).toMatch(/const availH = sh - topH - botH - 16;/);
+    expect(s).toMatch(/paddingTop: topH \+ 4, paddingBottom: botH \+ 4/);
+    expect(s).not.toContain("insets.bottom + 92");
+  });
+});

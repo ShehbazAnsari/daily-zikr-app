@@ -43,10 +43,18 @@ export default function MushafScreen({ route, navigation }) {
   const curRef = useRef(startPage);
 
   // The biggest page that fits between the bars.
-  const topH = insets.top + 58;
-  const botH = insets.bottom + 92;
-  const availH = sh - topH - botH - 8;
-  const pageW = Math.floor(Math.min(sw - 12, availH * PAGE_RATIO, 900));
+  // The page fits exactly between the top bar and the bottom panel. Their
+  // real heights are measured (text size, language and phone all change
+  // them); until then a safe guess keeps the page clear of both.
+  const [bars, setBars] = useState({ top: insets.top + 74, bot: insets.bottom + 150 });
+  const measure = (key) => (e) => {
+    const h = Math.ceil(e.nativeEvent.layout.height);
+    setBars((b) => (Math.abs(b[key] - h) > 1 ? { ...b, [key]: h } : b));
+  };
+  const topH = bars.top;
+  const botH = bars.bot;
+  const availH = sh - topH - botH - 16;
+  const pageW = Math.floor(Math.max(120, Math.min(sw - 16, availH * PAGE_RATIO, 900)));
   const pageH = Math.floor(pageW / PAGE_RATIO);
 
   // Save the page (a short moment after turning stops) and tick a para read in Ramadan.
@@ -123,7 +131,7 @@ export default function MushafScreen({ route, navigation }) {
     <View style={[styles.flex, { backgroundColor: night ? "#150809" : "#F3E8D2" }]}>
       <StatusBar style={night ? "light" : "dark"} />
       <StarPattern color={night ? "#C9A24D" : "#B8893E"} opacity={night ? 0.1 : 0.16} />
-      <View style={[styles.stage, { paddingTop: topH - 6, paddingBottom: botH - 6 }]}>
+      <View style={[styles.stage, { paddingTop: topH + 4, paddingBottom: botH + 4 }]}>
         <GestureDetector gesture={turn.gestures}>
           <Animated.View
             accessible
@@ -146,6 +154,7 @@ export default function MushafScreen({ route, navigation }) {
       {chrome ? (
         <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           <LinearGradient colors={night ? ["#2A0C12", "#2A0C12E6", "#2A0C1200"] : ["#4A0F1A", "#4A0F1AEE", "#4A0F1A00"]} style={[styles.top, { paddingTop: insets.top + 6 }]}>
+            <View style={styles.topMeasure} onLayout={measure("top")} pointerEvents="none" />
             <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={styles.round}>
               <BackIcon color={gold.soft} />
             </PressableScale>
@@ -159,7 +168,7 @@ export default function MushafScreen({ route, navigation }) {
             </PressableScale>
           </LinearGradient>
 
-          <View style={[styles.bottom, { paddingBottom: insets.bottom + 10, width: Math.min(sw - 20, 640) }]}>
+          <View onLayout={measure("bot")} style={[styles.bottom, { paddingBottom: insets.bottom + 10, width: Math.min(sw - 20, 640) }]}>
             <View style={[styles.panel, { backgroundColor: night ? "rgba(34,16,18,0.94)" : "rgba(255,251,240,0.96)", borderColor: gold.base + "88" }]}>
               <View style={styles.row}>
                 <PressableScale onPress={() => setIndex("surah")} accessibilityLabel={t("Choose a surah")} style={[styles.btn, { borderColor: gold.base + "99" }]}>
@@ -214,6 +223,7 @@ const styles = StyleSheet.create({
   stack: { position: "absolute", borderRadius: 8, borderWidth: 1 },
   page: { borderRadius: 6, overflow: "hidden", borderWidth: 1, backgroundColor: "#FFFFFF", shadowColor: "#3E0D16", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   nightVeil: { backgroundColor: "rgba(40,22,10,0.16)" },
+  topMeasure: { position: "absolute", left: 0, right: 0, top: 0, bottom: 12 },
   top: { position: "absolute", left: 0, right: 0, top: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingBottom: 18, gap: 10 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
   titleBox: { flex: 1, alignItems: "center" },
