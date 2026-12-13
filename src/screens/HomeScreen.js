@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { useEffect, useState } from "react";
+import { InteractionManager, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
@@ -32,6 +32,8 @@ import { prayerMarks, sunOnArc } from "../tileMath";
 
 const MAX_W = 560;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const PRELOAD_TABS = ["Quran", "Tasbeeh", "Duas", "Mothers"];
+
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
@@ -57,6 +59,27 @@ export default function HomeScreen({ navigation }) {
   const pct = inQuran ? (qPage + 1) / MUSHAF_TOTAL : startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
   const [sharing, setSharing] = useState(false);
+  // Once Home has settled, quietly prepare the other tabs one by one, so
+  // switching to them is instant instead of building them on the first tap.
+  useEffect(() => {
+    let timer;
+    const task = InteractionManager.runAfterInteractions(() => {
+      const names = PRELOAD_TABS.slice();
+      const next = () => {
+        const n = names.shift();
+        if (!n) return;
+        try {
+          navigation.preload(n);
+        } catch {}
+        timer = setTimeout(next, 350);
+      };
+      timer = setTimeout(next, 800);
+    });
+    return () => {
+      task.cancel();
+      clearTimeout(timer);
+    };
+  }, [navigation]);
   const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No
@@ -81,6 +104,9 @@ export default function HomeScreen({ navigation }) {
 
   const open = (id) => navigation.navigate("Reader", { surah: id });
   const tileW = Math.floor((w - 40) * 0.483);
+  // The Arabic at the top of a tile grows with the tile (phone to tablet).
+  const tk = Math.max(1, Math.min(1.7, Math.min(tileW, L.tileH) / 180));
+  const arF = { fontSize: 28 * tk, lineHeight: 58 * tk, paddingTop: 2 };
   const tl = colors.tiles;
 
   // Namaz tile: today's ticks and the next prayer.
@@ -115,7 +141,7 @@ export default function HomeScreen({ navigation }) {
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh}
       onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } })); navigation.navigate("Tasbeeh"); }}
       label={`${t("Tasbeeh-e-Fatima")}. ${t("Today")} ${rounds}${rounds > 0 ? `, ${t("done")}` : ""}`}
-      top={<Text style={[styles.tileArabicSm, { color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
+      top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 38 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
       art={(a) => <TasbeehArt {...a} id="tasbeeh" fill={tFill} rounds={rounds} todayLabel={t("Today")} />}
       title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Tasbeeh-e-Fatima")} />
   );
@@ -227,7 +253,7 @@ export default function HomeScreen({ navigation }) {
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
                   art={(a) => <PrayerArcArt {...a} id="namazr" marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
                 <Tile w={tileW} h={L.tileH} f={L.tf} delay={120} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
-                  top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                  top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
                   art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
                 {tasbeehTile}
                 {mulkTile}
@@ -239,19 +265,19 @@ export default function HomeScreen({ navigation }) {
                     {/* Jumu'ah: Surah Al-Kahf first, then Tasbeeh, Yaseen and Namaz. The Friday adhkar open from the Jumu'ah pill above. */}
                     <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
                       label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
-                      top={<Text style={[styles.tileArabic, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
+                      top={<Text style={[styles.tileArabic, arF, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
                       art={(a) => <CaveArt {...a} id="kahf" />} title={t("Surah Al-Kahf")}
                       sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
                     {tasbeehTile}
                     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
-                      top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                      top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
                       art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
                     {namazTile}
                   </>
                 ) : (
                   <>
                     <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
-                      top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                      top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
                       art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
                     {mulkTile}
                     {tasbeehTile}

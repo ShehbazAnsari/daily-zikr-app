@@ -45,7 +45,7 @@ export const initialState = (today = localDate()) => ({
   qazaSalah: { left: [0, 0, 0, 0, 0, 0], made: 0 }, // prayers to make up: Fajr, Dhuhr, Asr, Maghrib, Isha, Witr
   khatam: {}, // Hijri year -> 30 paras (juz): false, or the Ramadan day it was read (true = day not known)
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
-  mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [] },
+  mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
   feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
@@ -696,6 +696,26 @@ export const LETTER_MAX = 1000;
 const okTime = (v) => Number.isFinite(v) && v > 1_500_000_000_000 && v < 4_000_000_000_000;
 const longText = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
+export const MOTHER_DAYS = 14;
+
+// Tick (or untick) a surah as read today on the Mothers tab.
+export function toggleMotherSurah(state, id, today = localDate()) {
+  const list = (state.mothers.surahs || {})[today] || [];
+  const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+  return { ...state, mothers: cleanMothers({ ...state.mothers, surahs: { ...state.mothers.surahs, [today]: next } }, today) };
+}
+
+// The last seven days of ticks, oldest first.
+export function motherWeek(state, today = localDate()) {
+  const out = [];
+  let d = today;
+  for (let i = 0; i < 7; i++) {
+    out.unshift({ date: d, ids: ((state.mothers.surahs || {})[d] || []).slice(), isToday: i === 0 });
+    d = dayBefore(d);
+  }
+  return out;
+}
+
 export function cleanMothers(raw, today = localDate()) {
   const m = raw && typeof raw === "object" ? raw : {};
   const pr = m.practices || {};
@@ -714,8 +734,17 @@ export function cleanMothers(raw, today = localDate()) {
         .slice(0, 120)
     : null;
   const names = Array.isArray(m.names) ? m.names.filter((n) => typeof n === "string" && /^[A-Za-z' -]{2,30}$/.test(n)).slice(0, 100) : [];
+  // The surahs ticked each day, for the last 14 days: { "YYYY-MM-DD": ["maryam", ...] }.
+  const surahs = {};
+  if (m.surahs && typeof m.surahs === "object") {
+    for (const k of Object.keys(m.surahs).filter(isDate).sort().slice(-MOTHER_DAYS)) {
+      const ids = Array.isArray(m.surahs[k]) ? [...new Set(m.surahs[k].filter((x) => typeof x === "string" && /^[a-z]{2,20}$/.test(x)))].slice(0, 20) : [];
+      if (ids.length) surahs[k] = ids;
+    }
+  }
   return {
     due: isDate(m.due) ? m.due : null,
+    surahs,
     practices: { date: today, done },
     bag,
     names: [...new Set(names)],

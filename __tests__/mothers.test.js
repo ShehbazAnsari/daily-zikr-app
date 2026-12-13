@@ -48,7 +48,7 @@ describe("mothers tools state", () => {
 
   it("checks saved mothers data", () => {
     const m = cleanMothers({ due: "x", letters: [{ at: 1, text: "old" }, { at: T, text: "hi" }, { at: T, text: "" }], bag: [{ id: "<", text: "a" }], names: ["Ali", "<b>"] }, D1);
-    expect(m).toEqual({ due: null, practices: { date: D1, done: {} }, bag: [], names: ["Ali"], letters: [{ at: T, text: "hi" }] });
+    expect(m).toEqual({ due: null, surahs: {}, practices: { date: D1, done: {} }, bag: [], names: ["Ali"], letters: [{ at: T, text: "hi" }] });
     expect(sanitize({ ...initialState(D1), mothers: null }, D1).mothers).toEqual(initialState(D1).mothers);
   });
 

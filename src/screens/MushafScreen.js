@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState as RNAppState, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AppState as RNAppState, InteractionManager, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
@@ -21,6 +21,8 @@ import { BackIcon } from "../components/Icons";
 import FitText from "../components/FitText";
 import QuranIndex from "../components/QuranIndex";
 import { pageSource } from "../data/mushafSource";
+import { MushafLoader } from "../components/Loader";
+import { LOADER_MIN_MS } from "../welcome";
 import { t } from "../i18n";
 
 const PAGE_RATIO = 720 / 1057; // width / height of the page scans
@@ -37,6 +39,18 @@ export default function MushafScreen({ route, navigation }) {
   const fresh = state.quran.page === 0 && !(state.quran.history || []).length;
   const startPage = clampPage(Number.isInteger(route.params?.page) ? route.params.page : fresh ? FIRST_READ_PAGE : state.quran.page);
   const [cur, setCur] = useState(startPage);
+  // The pages are drawn only once the opening slide has finished, behind a
+  // loader, so opening the Quran never stutters.
+  const [mounted, setMounted] = useState(false);
+  const [minShown, setMinShown] = useState(false);
+  useEffect(() => {
+    const task = InteractionManager.runAfterInteractions(() => setMounted(true));
+    const id = setTimeout(() => setMinShown(true), LOADER_MIN_MS);
+    return () => {
+      task.cancel();
+      clearTimeout(id);
+    };
+  }, []);
   const [chrome, setChrome] = useState(true);
   const [index, setIndex] = useState(null); // "surah" | "juz" | null
   const from = useRef(startPage);
@@ -140,7 +154,7 @@ export default function MushafScreen({ route, navigation }) {
           >
             <View style={[styles.stack, { width: pageW, height: pageH, left: 6, top: 6, backgroundColor: night ? "#3A2A22" : "#E9DCC0", borderColor: gold.base + "55" }]} />
             <View style={[styles.stack, { width: pageW, height: pageH, left: 3, top: 3, backgroundColor: night ? "#4A372C" : "#F1E6CE", borderColor: gold.base + "77" }]} />
-            {window.map((i) => (
+            {mounted && window.map((i) => (
               <CurlPage key={i} index={i} current={i === cur} z={MUSHAF_TOTAL - i} pos={turn.pos} width={pageW} height={pageH}
                 accent={night ? "#8A6A2B" : "#B8893E"} paper="#FFFFFF" back={night ? "#D9CFB8" : "#EFE6CF"}>
                 <PageImage index={i} width={pageW} height={pageH} />
@@ -201,7 +215,25 @@ export default function MushafScreen({ route, navigation }) {
           goTo(p);
         }}
       />
+
+      {!(mounted && minShown) ? <OpeningCard page={startPage} night={night} /> : null}
     </View>
+  );
+}
+
+// The loader while the Quran opens, naming where it opens: the surah in
+// Arabic and English, the para and the page.
+function OpeningCard({ page, night }) {
+  const list = surahsOn(page);
+  const n = list.length ? list[list.length - 1] : 1;
+  const s = SURAH_LIST[n - 1];
+  const j = juzAt(page);
+  const atPara = JUZ_START[j - 1] === page;
+  return (
+    <MushafLoader night={night}
+      arabic={atPara ? JUZ[j - 1].arabic : s.arabic}
+      title={atPara ? `${t("Para {n}", { n: j })} · ${JUZ[j - 1].name}` : s.name}
+      facts={[[t("Para"), String(j)], [t("Page"), String(pageNo(page))], [t("Surah"), String(n)]]} />
   );
 }
 

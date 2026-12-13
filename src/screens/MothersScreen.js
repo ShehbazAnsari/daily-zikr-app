@@ -16,7 +16,7 @@ import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { TOOLS } from "./MotherToolScreen";
 import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
-import { setDue } from "../state/logic";
+import { localDate, motherWeek, setDue, toggleMotherSurah } from "../state/logic";
 import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
@@ -36,6 +36,9 @@ export default function MothersScreen({ navigation }) {
   const archH = 230;
   const preg = pregnancyInfo(state.mothers.due);
   const [editing, setEditing] = useState(false);
+  const today = localDate();
+  const week = motherWeek(state, today);
+  const readToday = week[6].ids.filter((id) => MOTHER_IDS.includes(id));
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
@@ -107,6 +110,35 @@ export default function MothersScreen({ navigation }) {
             })}
           </View>
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Surahs to read")}</Text>
+          {/* Today's surahs at a glance, and the week behind them. */}
+          <View style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
+            accessible accessibilityLabel={`${t("Today")}: ${t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}`}>
+            <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEB"} frame={m.rose + "33"} radius={20} />
+            <View style={styles.trackTop}>
+              <View style={styles.flex}>
+                <Text style={[styles.trackOver, { color: m.rose }]}>{t("Today")}</Text>
+                <Text style={[styles.trackBig, { color: m.ink }]}>{t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}</Text>
+                <Text style={[styles.sub, { color: m.sub }]}>{t("Tick each surah when you finish it")}</Text>
+              </View>
+              <View style={[styles.ring, { borderColor: m.rose + "44" }]}>
+                <Text style={[styles.ringText, { color: m.rose }]}>{`${Math.round((readToday.length / MOTHER_IDS.length) * 100)}%`}</Text>
+              </View>
+            </View>
+            <View style={styles.weekRow}>
+              {week.map((d) => {
+                const n = d.ids.filter((id) => MOTHER_IDS.includes(id)).length;
+                const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${d.date}T12:00:00`).getDay()];
+                return (
+                  <View key={d.date} style={styles.weekCell}>
+                    <View style={[styles.weekBar, { backgroundColor: m.rose + "22", borderColor: d.isToday ? m.rose : "transparent" }]}>
+                      <View style={[styles.weekFill, { height: `${Math.round((n / MOTHER_IDS.length) * 100)}%`, backgroundColor: n === MOTHER_IDS.length ? "#C9A24D" : m.rose }]} />
+                    </View>
+                    <FitText style={[styles.weekLabel, { color: d.isToday ? m.rose : m.sub }]} numberOfLines={1}>{t(wd)}</FitText>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
           {MOTHER_IDS.map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
@@ -129,6 +161,12 @@ export default function MothersScreen({ navigation }) {
                     </FitText>
                   </View>
                   <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
+                  <PressableScale onPress={() => update((st) => toggleMotherSurah(st, id, today))} hitSlop={8}
+                    accessibilityRole="checkbox" accessibilityState={{ checked: readToday.includes(id) }}
+                    accessibilityLabel={`${t(s.name)}: ${readToday.includes(id) ? t("Read today") : t("Mark as read today")}`}
+                    style={[styles.tick, readToday.includes(id) ? { backgroundColor: sc.accent, borderColor: sc.accent } : { borderColor: sc.accent + "88" }]}>
+                    {readToday.includes(id) ? <Text style={styles.tickMark}>✓</Text> : null}
+                  </PressableScale>
                 </PressableScale>
               </Animated.View>
             );
@@ -231,6 +269,19 @@ const styles = StyleSheet.create({
   dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 40, textAlign: "center", writingDirection: "rtl", marginTop: 2 },
   duaMeaning: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, textAlign: "center" },
   card: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  tracker: { overflow: "hidden", borderRadius: 20, borderWidth: 1.2, padding: 16, gap: 14 },
+  trackTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  trackOver: { fontFamily: fonts.bodySemi, fontSize: 11.5, letterSpacing: 0.6 },
+  trackBig: { fontFamily: fonts.display, fontSize: 22 },
+  ring: { width: 58, height: 58, borderRadius: 29, borderWidth: 3, alignItems: "center", justifyContent: "center" },
+  ringText: { fontFamily: fonts.bodyBold, fontSize: 14 },
+  weekRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
+  weekCell: { flex: 1, alignItems: "center", gap: 4 },
+  weekBar: { width: "70%", maxWidth: 26, height: 40, borderRadius: 8, borderWidth: 1.2, overflow: "hidden", justifyContent: "flex-end" },
+  weekFill: { width: "100%", borderRadius: 6 },
+  weekLabel: { fontFamily: fonts.bodyMedium, fontSize: 10.5 },
+  tick: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.6, alignItems: "center", justifyContent: "center" },
+  tickMark: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginTop: -1 },
   badge: { width: 44, height: 44, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   badgeText: { fontFamily: fonts.display, fontSize: 20 },
   name: { fontFamily: fonts.display, fontSize: 19 },

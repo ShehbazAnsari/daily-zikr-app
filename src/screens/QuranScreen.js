@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -23,6 +23,8 @@ import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
 
 const MAX_W = 560;
 
+const FIRST_ROWS = 14;
+
 export default function QuranScreen({ navigation }) {
   const { state, update, quran: colors, night } = useApp();
   const insets = useSafeAreaInsets();
@@ -40,6 +42,14 @@ export default function QuranScreen({ navigation }) {
   const hereSurah = started ? surahAt(qPage) : 0;
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
+  // A long list is drawn in two steps: the first rows at once, the rest a
+  // moment later, so switching to it never stalls.
+  const [allRows, setAllRows] = useState(false);
+  useEffect(() => {
+    setAllRows(false);
+    const id = setTimeout(() => setAllRows(true), 120);
+    return () => clearTimeout(id);
+  }, [list, part]);
   const surahs = useMemo(
     () => (q ? SURAH_LIST.filter((x) => x.name.toLowerCase().replace(/[-']/g, "").includes(q.replace(/[-']/g, "")) || String(x.n) === q || x.meaning.toLowerCase().includes(q)) : SURAH_LIST),
     [q]
@@ -175,7 +185,7 @@ export default function QuranScreen({ navigation }) {
                     accessibilityLabel={t("Search surahs")}
                     autoCorrect={false}
                   />
-                  {surahs.map((x) => (
+                  {surahs.slice(0, allRows ? undefined : FIRST_ROWS).map((x) => (
                     <SurahRow key={x.n} x={x} tone={tone} here={x.n === hereSurah}
                       onPress={() => navigation.navigate("Mushaf", { page: x.n === hereSurah ? qPage : SURAH_START[x.n - 1] })} />
                   ))}

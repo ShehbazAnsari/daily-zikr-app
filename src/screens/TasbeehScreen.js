@@ -74,7 +74,7 @@ export default function TasbeehScreen() {
   // fits without scrolling on any phone.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
   const tall = sh - insets.top - insets.bottom >= 760;
-  const fixed = fatima ? 392 : tall ? 446 : 404; // title, switch, chips or picker, Arabic, buttons
+  const fixed = (fatima ? 392 : tall ? 446 : 404) + 50; // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
   const ring = Math.floor(Math.max(140, Math.min(big ? 460 : 320, sw - 70, sh - insets.top - tabSpace - fixed)));
@@ -214,6 +214,27 @@ export default function TasbeehScreen() {
 
         {/* The words, the ring and the buttons sit in the middle of the free space, so big screens look full. */}
         <View style={styles.middle}>
+        {/* Every dhikr one tap away: Tasbeeh-e-Fatima first, then the rest. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickWrap} contentContainerStyle={styles.quick}>
+          <PressableScale onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } }))}
+            accessibilityState={{ selected: fatima }} accessibilityLabel={t("Tasbeeh-e-Fatima")}
+            style={[styles.quickChip, fatima ? styles.quickOn : D.panel]}>
+            <Text style={[styles.quickAr, { color: fatima ? "#141A3A" : day ? gold.deep : gold.bright }]}>33 · 33 · 34</Text>
+            <FitText style={[styles.quickText, { color: fatima ? "#141A3A" : idleInk }]} numberOfLines={1}>{t("Tasbeeh-e-Fatima")}</FitText>
+          </PressableScale>
+          {ZIKR_LIST.map((z) => {
+            const on = !fatima && tb.zikr === z.id;
+            return (
+              <PressableScale key={z.id} accessibilityState={{ selected: on }} accessibilityLabel={`${t(z.title)}. ${z.label}`}
+                onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "free", zikr: z.id, freeCount: s.tasbeeh.zikr === z.id ? s.tasbeeh.freeCount : 0 } }))}
+                style={[styles.quickChip, on ? styles.quickOn : D.panel]}>
+                <FitText style={[styles.quickAr, { color: on ? "#141A3A" : day ? gold.deep : gold.bright }]} numberOfLines={1}>{z.arabic.split(" ").slice(0, 3).join(" ")}</FitText>
+                <FitText style={[styles.quickText, { color: on ? "#141A3A" : idleInk }]} numberOfLines={1}>{t(z.title)}</FitText>
+              </PressableScale>
+            );
+          })}
+        </ScrollView>
+
         <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 128 }]}>
           <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
@@ -733,6 +754,12 @@ const styles = StyleSheet.create({
   arabicLong: { fontSize: 27, lineHeight: 56 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#CAC6E2", textAlign: "center" },
+  quickWrap: { flexGrow: 0, alignSelf: "stretch", marginTop: 8 },
+  quick: { paddingHorizontal: 20, gap: 8 },
+  quickChip: { height: 42, minWidth: 96, maxWidth: 170, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 12, justifyContent: "center", alignItems: "center" },
+  quickOn: { backgroundColor: gold.bright, borderColor: gold.bright },
+  quickAr: { fontFamily: fonts.quran, fontSize: 12.5, lineHeight: 20 },
+  quickText: { fontFamily: fonts.bodySemi, fontSize: 10.5, marginTop: -2 },
   ripple: { position: "absolute", borderWidth: 2, borderColor: gold.bright },
   virtue: { fontFamily: fonts.display, fontSize: 15, lineHeight: 21, color: "#E8D6B0", textAlign: "center", fontStyle: "italic" },
   tapBtn: { overflow: "hidden", position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },

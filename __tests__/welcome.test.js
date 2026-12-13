@@ -23,7 +23,7 @@ describe("welcome screen", () => {
   test("start loader keeps the turning star and the Barakah line, on the splash colour", () => {
     const src = fs.readFileSync(path.join(__dirname, "../src/components/Welcome.js"), "utf8");
     expect(src).toMatch(/<Spinner size=\{84\}/);
-    expect(src).toContain("Preparing your Quran and zikr");
+    expect(src).toContain("Your daily companion for Quran, dhikr and prayer");
     expect(src).toContain("assets/brand/barakah-day.png");
     expect(src).toContain("assets/brand/barakah-night.png");
     expect(src).toMatch(/backgroundColor: c.bg/);
