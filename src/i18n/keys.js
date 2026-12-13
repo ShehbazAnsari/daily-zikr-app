@@ -1530,4 +1530,8 @@ export default [
   /* 1525 */ "Choose a part of your day to see its duas and sunnahs.",
   /* 1526 */ "Next topic",
   /* 1527 */ "All topics",
+  /* 1528 */ "This week",
+  /* 1529 */ "Silent",
+  /* 1530 */ "taps",
+  /* 1531 */ "times",
 ];

@@ -1529,4 +1529,8 @@ export default [
   /* 1525 */ "Wähle einen Teil deines Tages, um seine Duas und Sunnas zu sehen.",
   /* 1526 */ "Nächstes Thema",
   /* 1527 */ "Alle Themen",
+  /* 1528 */ "Diese Woche",
+  /* 1529 */ "Lautlos",
+  /* 1530 */ "Tipps",
+  /* 1531 */ "Mal",
 ];

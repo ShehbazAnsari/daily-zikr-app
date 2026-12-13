@@ -1529,4 +1529,8 @@ export default [
   /* 1525 */ "Choisissez un moment de votre journée pour voir ses douas et sunnas.",
   /* 1526 */ "Sujet suivant",
   /* 1527 */ "Tous les sujets",
+  /* 1528 */ "Cette semaine",
+  /* 1529 */ "Silencieux",
+  /* 1530 */ "touches",
+  /* 1531 */ "fois",
 ];

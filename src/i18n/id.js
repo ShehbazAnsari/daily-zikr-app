@@ -1529,4 +1529,8 @@ export default [
   /* 1525 */ "Pilih bagian hari Anda untuk melihat doa dan sunnahnya.",
   /* 1526 */ "Topik berikutnya",
   /* 1527 */ "Semua topik",
+  /* 1528 */ "Minggu ini",
+  /* 1529 */ "Senyap",
+  /* 1530 */ "ketukan",
+  /* 1531 */ "kali",
 ];
