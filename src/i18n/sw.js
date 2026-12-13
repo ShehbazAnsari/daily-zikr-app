@@ -1529,4 +1529,8 @@ export default [
   /* 1525 */ "Chagua sehemu ya siku yako kuona dua na sunna zake.",
   /* 1526 */ "Mada inayofuata",
   /* 1527 */ "Mada zote",
+  /* 1528 */ "Wiki hii",
+  /* 1529 */ "Kimya",
+  /* 1530 */ "miguso",
+  /* 1531 */ "mara",
 ];

@@ -48,3 +48,14 @@ describe("Sunnah & duas topics are all visible", () => {
     expect(src).toContain('t("Next topic")');
   });
 });
+
+describe("tasbeeh controls", () => {
+  it("vibration sits at the bottom beside Reset, with names under both", () => {
+    const src = read("src/screens/TasbeehScreen.js");
+    expect(src).not.toContain("feelCorner");
+    const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"));
+    expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
+    expect(bottom).toContain('t("Vibration")');
+    expect(bottom).toContain("<WeekStars week={week} day={day} small />");
+  });
+});

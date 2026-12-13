@@ -1529,4 +1529,8 @@ export default [
   /* 1525 */ "Gününüzün bir bölümünü seçin, dualarını ve sünnetlerini görün.",
   /* 1526 */ "Sonraki konu",
   /* 1527 */ "Tüm konular",
+  /* 1528 */ "Bu hafta",
+  /* 1529 */ "Sessiz",
+  /* 1530 */ "dokunuş",
+  /* 1531 */ "kez",
 ];
