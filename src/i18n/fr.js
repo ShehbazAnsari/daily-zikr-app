@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "Les œuvres les plus aimées sont les plus régulières, même petites (Bukhari 6464). Deux minutes ce soir ?",
   /* 1489 */ "Gardez votre série de {n} jours",
   /* 1490 */ "Vous êtes allé si loin. Quelques minutes de lecture suffisent à continuer, InshaAllah.",
+  /* 1491 */ "Progression dans le Coran",
+  /* 1492 */ "Juz {n} sur 30",
+  /* 1493 */ "Terminé {n}×",
 ];

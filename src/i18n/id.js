@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "Amal yang paling dicintai adalah yang paling konsisten, walau sedikit (Bukhari 6464). Dua menit malam ini?",
   /* 1489 */ "Pertahankan rangkaian {n} hari Anda",
   /* 1490 */ "Anda sudah sejauh ini. Beberapa menit membaca akan menjaganya, InsyaAllah.",
+  /* 1491 */ "Kemajuan Al-Quran",
+  /* 1492 */ "Juz {n} dari 30",
+  /* 1493 */ "Selesai {n}×",
 ];

@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "Die beliebtesten Taten sind die beständigsten, auch wenn sie klein sind (Bukhari 6464). Zwei Minuten heute Abend?",
   /* 1489 */ "Halte deine Serie von {n} Tagen",
   /* 1490 */ "Du bist schon so weit gekommen. Ein paar Minuten Lesen halten sie am Leben, InshaAllah.",
+  /* 1491 */ "Fortschritt im Koran",
+  /* 1492 */ "Juz {n} von 30",
+  /* 1493 */ "{n}× abgeschlossen",
 ];

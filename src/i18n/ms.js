@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "Amalan paling disukai ialah yang berterusan, walaupun sedikit (Bukhari 6464). Dua minit malam ini?",
   /* 1489 */ "Kekalkan rentetan {n} hari anda",
   /* 1490 */ "Anda sudah sejauh ini. Beberapa minit membaca akan mengekalkannya, InsyaAllah.",
+  /* 1491 */ "Kemajuan Al-Quran",
+  /* 1492 */ "Juzuk {n} daripada 30",
+  /* 1493 */ "Selesai {n}×",
 ];

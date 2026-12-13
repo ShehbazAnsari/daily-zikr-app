@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "Las obras más amadas son las más constantes, aunque sean pequeñas (Bujari 6464). ¿Dos minutos esta noche?",
   /* 1489 */ "Mantén tu racha de {n} días",
   /* 1490 */ "Has llegado muy lejos. Unos minutos de lectura la mantienen, InshaAllah.",
+  /* 1491 */ "Progreso en el Corán",
+  /* 1492 */ "Yuz {n} de 30",
+  /* 1493 */ "Completado {n}×",
 ];

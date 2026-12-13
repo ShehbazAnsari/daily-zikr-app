@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "En sevimli amel, az da olsa devamlı olandır (Buhârî 6464). Bu gece iki dakika?",
   /* 1489 */ "{n} günlük serinizi koruyun",
   /* 1490 */ "Buraya kadar geldiniz. Birkaç dakikalık okuma onu sürdürür, inşallah.",
+  /* 1491 */ "Kur'an ilerlemesi",
+  /* 1492 */ "30 cüzden {n}. cüz",
+  /* 1493 */ "{n} kez tamamlandı",
 ];
