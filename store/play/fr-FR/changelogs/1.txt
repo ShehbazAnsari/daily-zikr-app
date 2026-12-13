@@ -1,0 +1,1 @@
+Première version : le Coran complet avec tajwid, compteur de tasbih, heures de prière, douas et adhkar, suivi du Ramadan et un espace pour les futures mamans.

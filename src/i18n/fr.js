@@ -1517,4 +1517,7 @@ export default [
   /* 1513 */ "{n} sourates lues",
   /* 1514 */ "{n} jours avec les cinq",
   /* 1515 */ "{n} dhikr et vos propres douas",
+  /* 1516 */ "Écrivez-nous",
+  /* 1517 */ "Une erreur dans le texte, une idée ou une demande de dua ? Nous lisons chaque message.",
+  /* 1518 */ "Politique de confidentialité",
 ];

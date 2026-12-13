@@ -1517,4 +1517,7 @@ export default [
   /* 1513 */ "{n} surah dibaca",
   /* 1514 */ "{n} hari kelimanya dibaca",
   /* 1515 */ "{n} zikir & doa Anda sendiri",
+  /* 1516 */ "Hubungi kami",
+  /* 1517 */ "Ada salah ketik, ide, atau titip doa? Kami membaca setiap pesan.",
+  /* 1518 */ "Kebijakan privasi",
 ];

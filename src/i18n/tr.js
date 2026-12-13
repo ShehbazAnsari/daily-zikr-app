@@ -1517,4 +1517,7 @@ export default [
   /* 1513 */ "{n} sure okundu",
   /* 1514 */ "{n} gün beşi de okundu",
   /* 1515 */ "{n} zikir ve kendi dualarınız",
+  /* 1516 */ "Bize yazın",
+  /* 1517 */ "Metinde bir hata, bir fikir ya da dua isteği mi? Her mesajı okuyoruz.",
+  /* 1518 */ "Gizlilik politikası",
 ];
