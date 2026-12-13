@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Tuandikie",
   /* 1517 */ "Kosa katika maandishi, wazo au ombi la dua? Tunasoma kila ujumbe.",
   /* 1518 */ "Sera ya faragha",
+  /* 1519 */ "Kihesabu",
+  /* 1520 */ "Dua yoyote, hesabu tu",
+  /* 1521 */ "Kihesabu rahisi",
+  /* 1522 */ "Dua yako ya kila siku",
+  /* 1523 */ "Soma dua yoyote unayoijua kwa moyo na gusa mara moja kila mara.",
+  /* 1524 */ "Kila mguso ni mmoja zaidi. Hesabu yako inahifadhiwa.",
+  /* 1525 */ "Chagua sehemu ya siku yako kuona dua na sunna zake.",
+  /* 1526 */ "Mada inayofuata",
+  /* 1527 */ "Mada zote",
 ];

@@ -51,7 +51,7 @@ export const initialState = (today = localDate()) => ({
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
   feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
-  tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
+  tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0 }, // plain*: the simple counter for any dua
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
   reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
@@ -202,12 +202,15 @@ export function sanitize(raw, today = localDate()) {
   const t = raw.tasbeeh || {};
   const phase = int(t.phase, 0, FATIMA_PHASES.length - 1, 0);
   out.tasbeeh = {
-    mode: t.mode === "free" ? "free" : "fatima",
+    mode: TASBEEH_MODES.includes(t.mode) ? t.mode : "fatima",
     phase,
     count: int(t.count, 0, FATIMA_PHASES[phase].limit - 1, 0),
     zikr: known(t.zikr) ? t.zikr : ZIKRS[0].id,
     freeCount: int(t.freeCount, 0, 100_000_000, 0),
     target: int(t.target, 0, MAX_GOAL, FREE_TARGET),
+    plain: int(t.plain, 0, 100_000_000, 0),
+    plainTarget: int(t.plainTarget, 0, MAX_GOAL, 0),
+    plainTotal: int(t.plainTotal, 0, 1_000_000_000, 0),
   };
 
   const d = raw.today || {};
@@ -591,6 +594,16 @@ export function tap(state, today = localDate()) {
 function tapInner(state, today) {
   let s = rollDay(state, today);
   const t = s.tasbeeh;
+  if (t.mode === "count") {
+    // The simple counter: any dua the user knows by heart, just counted.
+    const plain = t.plain + 1;
+    s = { ...s, tasbeeh: { ...t, plain, plainTotal: t.plainTotal + 1 } };
+    if (t.plainTarget > 0 && plain % t.plainTarget === 0) {
+      s = markActive({ ...s, today: { ...s.today, rounds: s.today.rounds + 1 } }, today);
+      return { state: s, event: "round" };
+    }
+    return { state: s, event: "count" };
+  }
   if (t.mode === "free") {
     const freeCount = t.freeCount + 1;
     s = { ...s, tasbeeh: { ...t, freeCount }, totals: { ...s.totals, [t.zikr]: (s.totals[t.zikr] || 0) + 1 } };
@@ -610,11 +623,14 @@ function tapInner(state, today) {
   return { state: markActive(s, today), event: "round" };
 }
 
+// The three ways to count: Tasbeeh-e-Fatima, a chosen dhikr, or a plain counter.
+export const TASBEEH_MODES = ["fatima", "free", "count"];
+
 export function resetCounter(state) {
   const t = state.tasbeeh;
   return {
     ...state,
-    tasbeeh: t.mode === "free" ? { ...t, freeCount: 0 } : { ...t, phase: 0, count: 0 },
+    tasbeeh: t.mode === "free" ? { ...t, freeCount: 0 } : t.mode === "count" ? { ...t, plain: 0 } : { ...t, phase: 0, count: 0 },
   };
 }
 

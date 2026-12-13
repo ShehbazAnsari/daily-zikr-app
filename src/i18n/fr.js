@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Écrivez-nous",
   /* 1517 */ "Une erreur dans le texte, une idée ou une demande de dua ? Nous lisons chaque message.",
   /* 1518 */ "Politique de confidentialité",
+  /* 1519 */ "Compteur",
+  /* 1520 */ "Toute doua, comptez",
+  /* 1521 */ "Compteur simple",
+  /* 1522 */ "Votre doua du jour",
+  /* 1523 */ "Récitez une doua que vous connaissez par cœur et touchez une fois à chaque fois.",
+  /* 1524 */ "Chaque toucher compte un de plus. Votre total est gardé.",
+  /* 1525 */ "Choisissez un moment de votre journée pour voir ses douas et sunnas.",
+  /* 1526 */ "Sujet suivant",
+  /* 1527 */ "Tous les sujets",
 ];

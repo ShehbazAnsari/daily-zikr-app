@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Escríbenos",
   /* 1517 */ "¿Un error en el texto, una idea o una petición de dua? Leemos cada mensaje.",
   /* 1518 */ "Política de privacidad",
+  /* 1519 */ "Contador",
+  /* 1520 */ "Cualquier dua, solo cuenta",
+  /* 1521 */ "Contador sencillo",
+  /* 1522 */ "Tu dua diaria",
+  /* 1523 */ "Recita cualquier dua que sepas de memoria y toca una vez cada vez.",
+  /* 1524 */ "Cada toque suma uno. Tu cuenta se guarda.",
+  /* 1525 */ "Elige un momento de tu día para ver sus duas y sunnas.",
+  /* 1526 */ "Siguiente tema",
+  /* 1527 */ "Todos los temas",
 ];

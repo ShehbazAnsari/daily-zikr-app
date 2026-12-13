@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Schreib uns",
   /* 1517 */ "Ein Fehler im Text, eine Idee oder eine Dua-Bitte? Wir lesen jede Nachricht.",
   /* 1518 */ "Datenschutzerklärung",
+  /* 1519 */ "Zähler",
+  /* 1520 */ "Jedes Dua, einfach zählen",
+  /* 1521 */ "Einfacher Zähler",
+  /* 1522 */ "Dein tägliches Dua",
+  /* 1523 */ "Sprich ein Dua, das du auswendig kennst, und tippe jedes Mal einmal.",
+  /* 1524 */ "Jedes Tippen zählt eins mehr. Dein Stand wird gespeichert.",
+  /* 1525 */ "Wähle einen Teil deines Tages, um seine Duas und Sunnas zu sehen.",
+  /* 1526 */ "Nächstes Thema",
+  /* 1527 */ "Alle Themen",
 ];

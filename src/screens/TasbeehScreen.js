@@ -33,6 +33,7 @@ const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
+const BTN = 0.66; // the tap circle's share of the ring: big enough to hit without looking
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -45,6 +46,7 @@ export default function TasbeehScreen() {
   const { width: sw, height: sh } = useWindowDimensions();
   const tb = state.tasbeeh;
   const fatima = tb.mode === "fatima";
+  const plainMode = tb.mode === "count"; // the simple counter for any dua
   const phase = FATIMA_PHASES[tb.phase];
   const zikr = findZikr(tb.zikr, state.customZikrs);
 
@@ -55,8 +57,8 @@ export default function TasbeehScreen() {
   const [goalSheet, setGoalSheet] = useState(false);
   const [feelSheet, setFeelSheet] = useState(false);
   const feel = state.feel;
-  const target = tb.target;
-  const fp = freeProgress(tb.freeCount, target, LOOP);
+  const target = plainMode ? tb.plainTarget : tb.target;
+  const fp = freeProgress(plainMode ? tb.plain : tb.freeCount, target, LOOP);
   const flashTimer = useRef(null);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
 
@@ -67,21 +69,21 @@ export default function TasbeehScreen() {
   const limit = fatima ? flash ?? phase.limit : target;
   const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
   const lit = fatima ? Math.round(frac * BEADS) : fp.beads;
-  const zikrTotal = state.totals[zikr.id] || 0;
+  const zikrTotal = plainMode ? tb.plainTotal : state.totals[zikr.id] || 0;
 
   // Ring geometry adapts to the screen.
   // The counter ring takes whatever height is left, so the whole screen
   // fits without scrolling on any phone.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
   const tall = sh - insets.top - insets.bottom >= 760;
-  const fixed = (fatima ? 392 : tall ? 454 : 412) + 16; // + the two-line mode buttons // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
+  const fixed = (fatima ? 392 : tall ? 454 : 412) + 26; // + the two-line mode buttons // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
-  const ring = Math.floor(Math.max(140, Math.min(big ? 460 : 320, sw - 70, sh - insets.top - tabSpace - fixed)));
+  const ring = Math.floor(Math.max(150, Math.min(big ? 480 : 336, sw - 54, sh - insets.top - tabSpace - fixed)));
   const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
-  const R = ring * 0.37;
+  const R = ring * 0.39;
   const C = 2 * Math.PI * R;
-  const beadR = ring * 0.46;
+  const beadR = ring * 0.47;
 
   const progress = useSharedValue(frac);
   useEffect(() => {
@@ -104,7 +106,7 @@ export default function TasbeehScreen() {
   const onTap = () => {
     tapFeel(feel);
     // A full loop of 33 beads (short of the goal) gets a firmer tick.
-    const nextCount = tb.freeCount + 1;
+    const nextCount = (plainMode ? tb.plain : tb.freeCount) + 1;
     if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
     ripple.value = 0;
@@ -139,9 +141,9 @@ export default function TasbeehScreen() {
     glowV.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [still, glowV]);
   const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
-  const noArabic = !fatima && !zikr.arabic; // a personal dua typed without Arabic
-  const arabic = fatima ? phase.arabic : zikr.arabic || zikr.title;
-  const meaning = fatima ? t(phase.meaning) : tz(zikr.meaning, zikr);
+  const noArabic = plainMode || (!fatima && !zikr.arabic); // a personal dua typed without Arabic, or the plain counter
+  const arabic = fatima ? phase.arabic : plainMode ? t("Counter") : zikr.arabic || zikr.title;
+  const meaning = fatima ? t(phase.meaning) : plainMode ? t("Every tap is one more. Your count is kept for you.") : tz(zikr.meaning, zikr);
   const longText = arabic.length > 30;
 
   return (
@@ -160,12 +162,18 @@ export default function TasbeehScreen() {
       <Decor width={sw} top={insets.top} day={day} />
 
       <ScrollView scrollEnabled={!fitsScreen} bounces={!fitsScreen} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 10, paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.title, D.title]} accessibilityRole="header">{t("Tasbeeh")}</Text>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, D.title]} accessibilityRole="header">{t("Tasbeeh")}</Text>
+          <PressableScale onPress={() => setFeelSheet(true)} accessibilityLabel={t("Sound and vibration")} style={[styles.feelBtn, styles.feelCorner, D.panel]}>
+            <FeelIcon feel={feel} color={day ? gold.deep : gold.soft} />
+          </PressableScale>
+        </View>
         <View style={styles.modeRow}>
         <View style={[styles.modeSwitch, D.panel]} accessibilityRole="tablist">
           {[
             ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
             ["free", t("Zikr counter"), t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })],
+            ["count", t("Counter"), t("Any dua, just count")],
           ].map(([m, label, sub]) => {
             const on = tb.mode === m;
             // While on Tasbeeh-e-Fatima, the Zikr counter glows softly, so
@@ -187,9 +195,6 @@ export default function TasbeehScreen() {
             );
           })}
         </View>
-          <PressableScale onPress={() => setFeelSheet(true)} accessibilityLabel={t("Sound and vibration")} style={[styles.feelBtn, D.panel]}>
-            <FeelIcon feel={feel} color={day ? gold.deep : gold.soft} />
-          </PressableScale>
         </View>
 
         {fatima ? (
@@ -205,6 +210,23 @@ export default function TasbeehScreen() {
                 </View>
               );
             })}
+          </View>
+        ) : plainMode ? (
+          <View style={styles.freeBox}>
+            <View style={styles.targetRow}>
+              <View style={[styles.pickerBtn, styles.flex, D.picker]}>
+                <View style={styles.flex}>
+                  <Text style={[styles.pickerOver, D.over]}>{t("Simple counter")}</Text>
+                  <FitText style={[styles.pickerTitle, D.ink]} numberOfLines={1}>{t("Your daily dua")}</FitText>
+                  <Text style={[styles.pickerLabel, D.sub]}>{t("Recite any dua you know by heart and tap once each time.")}</Text>
+                </View>
+              </View>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`} style={[styles.goalBtn, D.panel]}>
+                <Text style={[styles.pickerOver, D.over]}>{t("Goal")}</Text>
+                <Text style={[styles.goalValue, D.ink]}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
+                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={day ? gold.deep : gold.soft} size={14} /></View>
+              </PressableScale>
+            </View>
           </View>
         ) : (
           <View style={styles.freeBox}>
@@ -295,16 +317,16 @@ export default function TasbeehScreen() {
               transform={`rotate(-90 ${ring / 2} ${ring / 2})`}
             />
           </Svg>
-          <Animated.View pointerEvents="none" style={[styles.ripple, { width: ring * 0.6, height: ring * 0.6, borderRadius: ring * 0.3, left: ring * 0.2, top: ring * 0.2 }, rippleStyle]} />
+          <Animated.View pointerEvents="none" style={[styles.ripple, { width: ring * BTN, height: ring * BTN, borderRadius: ring * BTN / 2, left: ring * (1 - BTN) / 2, top: ring * (1 - BTN) / 2 }, rippleStyle]} />
           <PressableScale
             onPress={onTap}
             haptic={false}
             scaleTo={0.94}
             accessibilityLabel={`${t("Count")}. ${count} / ${limit}`}
-            style={[styles.tapBtn, { width: ring * 0.6, height: ring * 0.6, borderRadius: ring * 0.3, left: ring * 0.2, top: ring * 0.2, backgroundColor: tc.button }]}
+            style={[styles.tapBtn, { width: ring * BTN, height: ring * BTN, borderRadius: ring * BTN / 2, left: ring * (1 - BTN) / 2, top: ring * (1 - BTN) / 2, backgroundColor: tc.button }]}
           >
-            <Pearl size={ring * 0.6} base={tc.button} />
-            <Animated.Text style={[styles.count, { fontSize: ring * 0.23 }, countStyle]}>{count}</Animated.Text>
+            <Pearl size={ring * BTN} base={tc.button} />
+            <Animated.Text style={[styles.count, { fontSize: ring * 0.25 }, countStyle]}>{count}</Animated.Text>
             <Text style={styles.of}>{fatima ? `${t("of {n}", { n: limit })} · ${t("tap")}` : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit")}</Text>
             {!fatima && (target === 0 || target > LOOP) ? (
               <Text style={styles.loop}>{fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop })}</Text>
@@ -357,7 +379,7 @@ export default function TasbeehScreen() {
         update={update}
         onPicked={() => setPicker(false)}
       />
-      <GoalSheet visible={goalSheet} onClose={() => setGoalSheet(false)} target={target} update={update} />
+      <GoalSheet visible={goalSheet} onClose={() => setGoalSheet(false)} target={target} update={update} plain={plainMode} />
       <FeelSheet visible={feelSheet} onClose={() => setFeelSheet(false)} feel={feel} update={update} />
 
       <Modal transparent visible={confirmReset} animationType="fade" onRequestClose={() => setConfirmReset(false)}>
@@ -528,7 +550,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
 }
 
 // Choose how many counts make one round, or count with no limit.
-function GoalSheet({ visible, onClose, target, update }) {
+function GoalSheet({ visible, onClose, target, update, plain }) {
   const [custom, setCustom] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
@@ -538,7 +560,7 @@ function GoalSheet({ visible, onClose, target, update }) {
     }
   }, [visible]);
   const choose = (n) => {
-    update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, target: n, freeCount: 0 } }));
+    update((s) => ({ ...s, tasbeeh: plain ? { ...s.tasbeeh, plainTarget: n, plain: 0 } : { ...s.tasbeeh, target: n, freeCount: 0 } }));
     onClose();
   };
   const setOwn = () => {
@@ -706,10 +728,12 @@ const dayStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   title: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
-  modeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
+  modeRow: { flexDirection: "row", alignItems: "center", marginTop: 8, width: "100%", maxWidth: 560, paddingHorizontal: 16 },
   feelBtn: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
-  modeSwitch: { flexDirection: "row", padding: 4, gap: 4, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
-  modeBtn: { height: 48, minWidth: 128, maxWidth: 190, paddingHorizontal: 16, borderRadius: 20, justifyContent: "center", alignItems: "center" },
+  modeSwitch: { flex: 1, flexDirection: "row", padding: 4, gap: 4, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
+  modeBtn: { flex: 1, height: 48, maxWidth: 190, paddingHorizontal: 8, borderRadius: 20, justifyContent: "center", alignItems: "center" },
+  titleRow: { width: "100%", maxWidth: 560, alignItems: "center", justifyContent: "center", paddingHorizontal: 20, minHeight: 46 },
+  feelCorner: { position: "absolute", right: 20, top: 0 },
   modeGlow: { ...StyleSheet.absoluteFillObject, borderRadius: 20, borderWidth: 1.4, borderColor: gold.bright },
   modeSub: { fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 1 },
   modeBtnOn: { backgroundColor: gold.base },
