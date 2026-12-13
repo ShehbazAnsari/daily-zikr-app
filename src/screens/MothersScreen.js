@@ -20,6 +20,10 @@ import { setDue } from "../state/logic";
 import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
+import ArtTile from "../components/ArtTile";
+import { BagArt, BloomArt, CalmArt, CradleArt, LetterArt, NameTagArt } from "../components/SceneArt";
+
+const MOTHER_ART = { practices: BloomArt, calm: CalmArt, letters: LetterArt, names: NameTagArt, bag: BagArt, after: CradleArt };
 
 const MAX_W = 560;
 
@@ -86,21 +90,22 @@ export default function MothersScreen({ navigation }) {
 
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
           <View style={styles.tools}>
-            {Object.entries(TOOLS).map(([k, tk], i) => (
-              <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
-                <PressableScale onPress={() => navigation.navigate("MotherTool", { tool: k })} accessibilityLabel={`${t(tk.title)}. ${t(tk.sub)}`}
-                  style={[styles.tool, { backgroundColor: m.card, borderColor: motherNight ? m.border : "#EBCFC9" }]}>
-                  <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEA"} frame={motherNight ? "rgba(217,154,164,0.22)" : "rgba(183,110,121,0.25)"} radius={20} />
-                  <FitText style={[styles.toolAr, { color: m.rose }]} numberOfLines={1}>{tk.arabic}</FitText>
-                  <View>
-                    <FitText style={[styles.toolTitle, { color: m.ink }]} numberOfLines={1}>{t(tk.title)}</FitText>
-                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={2}>{t(tk.sub)}</FitText>
-                  </View>
-                </PressableScale>
-              </Animated.View>
-            ))}
+            {Object.entries(TOOLS).map(([k, tk], i) => {
+              const Art = MOTHER_ART[k];
+              const ink = motherNight ? "#F2C3CB" : "#9A4A58";
+              const tone = motherNight
+                ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
+                : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
+              return (
+                <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
+                  <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
+                    art={(a) => <Art {...a} id={`m${k}`} ink={ink} />}
+                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#E9C877" : "#A8792E" }]} numberOfLines={1}>{tk.arabic}</FitText>}
+                    title={t(tk.title)} sub={t(tk.sub)} />
+                </Animated.View>
+              );
+            })}
           </View>
-
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Surahs to read")}</Text>
           {MOTHER_IDS.map((id, i) => {
             const s = SURAHS[id];
@@ -219,7 +224,7 @@ const styles = StyleSheet.create({
   tools: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   toolWrap: { width: "48.4%" },
   tool: { overflow: "hidden", height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
-  toolAr: { fontFamily: fonts.quran, fontSize: 16, lineHeight: 32, textAlign: "right" },
+  toolAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 34, textAlign: "left", maxWidth: "58%", paddingTop: 2 },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },

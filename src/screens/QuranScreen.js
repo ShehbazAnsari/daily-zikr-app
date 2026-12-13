@@ -18,7 +18,8 @@ import { getLang, t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import QuranContinue from "../components/QuranContinue";
-import { JUZ_START, SURAH_START, pageNo } from "../data/mushaf";
+import { JUZ_START, MUSHAF_TOTAL, SURAH_START, juzAt, juzRange, surahAt } from "../data/mushaf";
+import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
 
 const MAX_W = 560;
 
@@ -29,9 +30,14 @@ export default function QuranScreen({ navigation }) {
   const w = Math.min(width, MAX_W);
   const bandH = 140 + insets.top;
 
-  // Opens on the full Quran when that is what was read last.
-  const [part, setPart] = useState(state.lastRead.kind === "quran" ? "full" : "selected");
-  const [list, setList] = useState("surah");
+  // The full Quran comes first, and inside it the paras (most people read by para).
+  const [part, setPart] = useState("full");
+  const [list, setList] = useState("juz");
+  const tone = listTones(night);
+  const qPage = Math.min(state.quran.page, MUSHAF_TOTAL - 1);
+  const started = state.quran.page > 0 || (state.quran.history || []).length > 0;
+  const hereJuz = started ? juzAt(qPage) : 0;
+  const hereSurah = started ? surahAt(qPage) : 0;
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const surahs = useMemo(
@@ -143,7 +149,7 @@ export default function QuranScreen({ navigation }) {
           <Segment
             value={part}
             onChange={setPart}
-            options={[["selected", t("Selected surahs")], ["full", t("Full Quran")]]}
+            options={[["full", t("Full Quran")], ["selected", t("Selected surahs")]]}
             colors={colors}
             night={night}
           />
@@ -157,7 +163,7 @@ export default function QuranScreen({ navigation }) {
           ) : (
             <>
               <QuranContinue state={state} night={night} colors={colors} onOpen={(p) => navigation.navigate("Mushaf", { page: p })} />
-              <Segment value={list} onChange={setList} options={[["surah", t("Surah")], ["juz", t("Juz (Para)")]]} colors={colors} night={night} small />
+              <Segment value={list} onChange={setList} options={[["juz", t("Para")], ["surah", t("Surah")]]} colors={colors} night={night} small />
               {list === "surah" ? (
                 <>
                   <TextInput
@@ -170,41 +176,22 @@ export default function QuranScreen({ navigation }) {
                     autoCorrect={false}
                   />
                   {surahs.map((x) => (
-                    <PressableScale
-                      key={x.n}
-                      onPress={() => navigation.navigate("Mushaf", { page: SURAH_START[x.n - 1] })}
-                      accessibilityLabel={`${x.n}. ${x.name}, ${t(x.meaning)}, ${t("{n} ayahs", { n: x.ayahs })}, ${t(x.place)}`}
-                      style={[styles.qRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-                    >
-                      <View style={[styles.num, { borderColor: gold.base }]}>
-                        <Text style={[styles.numText, { color: colors.goldText }]}>{x.n}</Text>
-                      </View>
-                      <View style={styles.flex}>
-                        <Text style={[styles.qName, { color: colors.ink }]}>{x.name}</Text>
-                        <Text style={[styles.meta, { color: colors.sub }]}>{`${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`}</Text>
-                      </View>
-                      <Text style={[styles.qArabic, { color: colors.goldText }]}>{x.arabic}</Text>
-                    </PressableScale>
+                    <SurahRow key={x.n} x={x} tone={tone} here={x.n === hereSurah}
+                      onPress={() => navigation.navigate("Mushaf", { page: x.n === hereSurah ? qPage : SURAH_START[x.n - 1] })} />
                   ))}
                   {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center" }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
                 </>
               ) : (
-                JUZ.map((j) => (
-                  <PressableScale
-                    key={j.n}
-                    onPress={() => navigation.navigate("Mushaf", { page: JUZ_START[j.n - 1] })}
-                    accessibilityLabel={`${t("Juz {n}", { n: j.n })}, ${j.name}, ${t("Starts at {where}", { where: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}`}
-                    style={[styles.qRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
-                  >
-                    <View style={[styles.num, { borderColor: gold.base }]}>
-                      <Text style={[styles.numText, { color: colors.goldText }]}>{j.n}</Text>
-                    </View>
-                    <View style={styles.flex}>
-                      <Text style={[styles.qName, { color: colors.ink }]}>{j.name}</Text>
-                      <Text style={[styles.meta, { color: colors.sub }]}>{t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}</Text>
-                    </View>
-                  </PressableScale>
-                ))
+                JUZ.map((j) => {
+                  const [a, b] = juzRange(j.n);
+                  const here = j.n === hereJuz;
+                  return (
+                    <ParaRow key={j.n} j={j} arabic={j.arabic} tone={tone} here={here} pages={b - a + 1}
+                      inPara={here ? (qPage - a + 1) / (b - a + 1) : 0}
+                      from={t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
+                      onPress={() => navigation.navigate("Mushaf", { page: here ? qPage : JUZ_START[j.n - 1] })} />
+                  );
+                })
               )}
             </>
           )}

@@ -132,7 +132,7 @@ export function ramadanAlerts(state, from = new Date(), days = 7) {
     const maghrib = day.find((t) => t.key === "maghrib");
     const sehriAt = fajr && new Date(fajr.time.getTime() - SEHRI_MINUTES * 60000);
     if (sehriAt && sehriAt > from) {
-      out.push({ at: sehriAt, kind: "sehri", title: `${t("Sehri")} · ${t("{m} min left", { m: SEHRI_MINUTES })}`, body: t("Ramadan {n}: sehri ends at Fajr. Eat, drink and make your intention.", { n: h.day }) });
+      out.push({ at: sehriAt, kind: "sehri", title: `${t("Sehri")} · ${t("{m} min left", { m: SEHRI_MINUTES })}`, body: t("Ramadan {n}: there is barakah in sehri (Bukhari 1923). Eat, drink and make your intention before Fajr.", { n: h.day }) });
     }
     if (maghrib && maghrib.time > from) {
       out.push({ at: maghrib.time, kind: "iftar", title: `${t("Iftar")} · ${t("Ramadan")} ${h.day}`, body: `${RAMADAN_DUAS.iftar.arabic}\n${t(RAMADAN_DUAS.iftar.meaning)}` });

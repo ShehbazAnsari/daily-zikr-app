@@ -26,6 +26,7 @@ export const initialState = (today = localDate()) => ({
   mothersNight: null,
   readerNight: null,
   lastRead: { kind: "surah", surah: "yaseen", page: 0 },
+  lastReadAt: null, // when any Quran page (a surah or the full Quran) was last read, for the "come back" reminder
   pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])), // page within each selected surah
   finished: {}, // surah id -> the day its last page was reached
   quran: { page: 0, far: 0, mark: null, bookmarks: [], khatams: 0, history: [] }, // full Quran (Quran Majeed tab)
@@ -49,7 +50,7 @@ export const initialState = (today = localDate()) => ({
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true },
+  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
@@ -128,6 +129,7 @@ export function sanitize(raw, today = localDate()) {
   if (lr.kind === "quran") out.lastRead = { kind: "quran", surah: null, page: int(lr.page, 0, QURAN_MAX_PAGE, 0) };
   else if (isSurahId(lr.surah)) out.lastRead = { kind: "surah", surah: lr.surah, page: int(lr.page, 0, SURAHS[lr.surah].pages.length - 1, 0) };
   else out.lastRead = base.lastRead;
+  out.lastReadAt = Number.isFinite(raw.lastReadAt) && raw.lastReadAt > 0 && raw.lastReadAt < 4102444800000 ? raw.lastReadAt : null;
 
   const h = raw.habit || {};
   out.habit =
@@ -250,6 +252,7 @@ export function sanitize(raw, today = localDate()) {
     nudge: bool(r.nudge, true),
     friday: bool(r.friday, true),
     ramadan: bool(r.ramadan, true),
+    quran: bool(r.quran, true),
   };
   return out;
 }
@@ -299,13 +302,14 @@ export const streakFreezesLeft = (state, today = localDate()) => freezesLeft(sta
 
 export const surahPages = (id) => SURAHS[id].pages.length;
 
-export function openPage(state, surah, page, today = localDate()) {
+export function openPage(state, surah, page, today = localDate(), at = Date.now()) {
   if (!isSurahId(surah)) return state;
   const p = Math.max(0, Math.min(surahPages(surah) - 1, page | 0));
   let next = rollDay(state, today);
   next = {
     ...next,
     lastRead: { kind: "surah", surah, page: p },
+    lastReadAt: at,
     pages: { ...next.pages, [surah]: p },
     finished: p === surahPages(surah) - 1 ? { ...next.finished, [surah]: today } : next.finished,
     today: { ...next.today, read: true },
@@ -326,12 +330,13 @@ export function resumePage(state, surah, today = localDate()) {
 // Reading the full Quran: one place to continue from, separate from the selected surahs.
 export const QURAN_MAX_PAGE = 1000;
 
-export function openQuranPage(state, page, total = QURAN_MAX_PAGE + 1, today = localDate()) {
+export function openQuranPage(state, page, total = QURAN_MAX_PAGE + 1, today = localDate(), at = Date.now()) {
   const p = Math.max(0, Math.min(Math.min(total, QURAN_MAX_PAGE + 1) - 1, page | 0));
   let next = rollDay(state, today);
   next = {
     ...next,
     lastRead: { kind: "quran", surah: null, page: p },
+    lastReadAt: at,
     // The khatam moves on only while reading in order (a jump elsewhere is a visit, not progress).
     quran: { ...next.quran, page: p, far: p > (next.quran.far || 0) && p - (next.quran.far || 0) <= 3 ? p : next.quran.far || 0 },
     today: { ...next.today, read: true },

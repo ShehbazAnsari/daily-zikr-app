@@ -128,6 +128,13 @@ export const SURAH_LIST = LIST.map(([name, arabic, meaning, ayahs, place], i) =>
 
 export const surahName = (n) => (SURAH_LIST[n - 1] ? SURAH_LIST[n - 1].name : "");
 
+// The para names as printed in the mushaf (the opening words of each para).
+const JUZ_ARABIC = [
+  "الٓمّٓ", "سَيَقُولُ", "تِلْكَ ٱلرُّسُلُ", "لَنْ تَنَالُوا", "وَٱلْمُحْصَنَاتُ", "لَا يُحِبُّ ٱللَّهُ", "وَإِذَا سَمِعُوا", "وَلَوْ أَنَّنَا", "قَالَ ٱلْمَلَأُ", "وَٱعْلَمُوا",
+  "يَعْتَذِرُونَ", "وَمَا مِنْ دَآبَّةٍ", "وَمَا أُبَرِّئُ", "رُبَمَا", "سُبْحَانَ ٱلَّذِي", "قَالَ أَلَمْ", "ٱقْتَرَبَ", "قَدْ أَفْلَحَ", "وَقَالَ ٱلَّذِينَ", "أَمَّنْ خَلَقَ",
+  "ٱتْلُ مَا أُوحِيَ", "وَمَنْ يَقْنُتْ", "وَمَا لِيَ", "فَمَنْ أَظْلَمُ", "إِلَيْهِ يُرَدُّ", "حٰمٓ", "قَالَ فَمَا خَطْبُكُمْ", "قَدْ سَمِعَ ٱللَّهُ", "تَبَارَكَ ٱلَّذِي", "عَمَّ",
+];
+
 // The 30 juz (para), by the ayah each begins with, and their common names.
 export const JUZ = [
   [1, 1, "Alif Lam Mim"], [2, 142, "Sayaqul"], [2, 253, "Tilkar Rusul"], [3, 93, "Lan Tanalu"], [4, 24, "Wal Muhsanat"],
@@ -136,4 +143,4 @@ export const JUZ = [
   [18, 75, "Qal Alam"], [21, 1, "Iqtaraba"], [23, 1, "Qad Aflaha"], [25, 21, "Wa Qalalladhina"], [27, 56, "Amman Khalaq"],
   [29, 46, "Utlu Ma Uhiya"], [33, 31, "Wa Man Yaqnut"], [36, 28, "Wa Mali"], [39, 32, "Faman Azlam"], [41, 47, "Ilayhi Yuraddu"],
   [46, 1, "Ha Mim"], [51, 31, "Qala Fama Khatbukum"], [58, 1, "Qad Sami'allah"], [67, 1, "Tabarakalladhi"], [78, 1, "Amma Yatasa'alun"],
-].map(([surah, ayah, name], i) => ({ n: i + 1, surah, ayah, name }));
+].map(([surah, ayah, name], i) => ({ n: i + 1, surah, ayah, name, arabic: JUZ_ARABIC[i] }));

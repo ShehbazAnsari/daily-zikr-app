@@ -12,7 +12,9 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
-import { DuaHandsIcon, BedIcon, ChevronIcon, ChildIcon, ClockIcon, FamilyIcon, LanternIcon, CoinsIcon, NamesIcon, ShareIcon, StarMark, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { ChevronIcon, ClockIcon, ShareIcon, StarMark } from "../components/Icons";
+import ArtTile from "../components/ArtTile";
+import { CoinsArt, DomeArt, DuskArt, FanousArt, HomeArt, KidsArt, NamesArt, SleepArt, SunriseArt } from "../components/SceneArt";
 import { dailyItem } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
@@ -21,7 +23,7 @@ import { ramadanPhase, untilRamadan } from "../ramadan";
 import Popup from "../components/Popup";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
-import Lux, { mix, shade } from "../components/Lux";
+import Lux, { shade } from "../components/Lux";
 import { favDuaItems } from "../state/logic";
 import { FavStar } from "./AdhkarScreen";
 import Sheet from "../components/Sheet";
@@ -55,15 +57,15 @@ export default function DuasScreen({ navigation }) {
   };
 
   const sections = [
-    { key: "morning", icon: SunriseIcon, title: ADHKAR_SETS.morning.title, sub: done("morning"), go: () => navigation.navigate("Adhkar", { set: "morning" }) },
-    { key: "evening", icon: SunsetIcon, title: ADHKAR_SETS.evening.title, sub: done("evening"), go: () => navigation.navigate("Adhkar", { set: "evening" }) },
-    { key: "sleep", icon: BedIcon, title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
-    { key: "sunnah", icon: DuaHandsIcon, title: "Sunnah & duas", sub: t("{n} topics · eating, sleep, travel and more", { n: SUNNAH_TOPICS.length }), go: () => navigation.navigate("Sunnah") },
-    { key: "names", icon: NamesIcon, title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
-    { key: "kids", icon: ChildIcon, title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
-    { key: "family", icon: FamilyIcon, title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
-    { key: "ramadan", icon: LanternIcon, title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
-    { key: "zakat", icon: CoinsIcon, title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
+    { key: "morning", art: SunriseArt, tone: ["#E79A74", "#8E3F63"], title: ADHKAR_SETS.morning.title, sub: done("morning"), go: () => navigation.navigate("Adhkar", { set: "morning" }) },
+    { key: "evening", art: DuskArt, tone: ["#6A4488", "#22163C"], title: ADHKAR_SETS.evening.title, sub: done("evening"), go: () => navigation.navigate("Adhkar", { set: "evening" }) },
+    { key: "sleep", art: SleepArt, tone: ["#24406A", "#0B1629"], title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
+    { key: "sunnah", art: DomeArt, tone: ["#1F6150", "#0B2D25"], title: "Sunnah & duas", sub: t("{n} topics · eating, sleep, travel and more", { n: SUNNAH_TOPICS.length }), go: () => navigation.navigate("Sunnah") },
+    { key: "names", art: (a) => <NamesArt {...a} arabic={name.arabic} />, tone: ["#6A1E30", "#2A0A13"], title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
+    { key: "kids", art: KidsArt, tone: ["#2C8C8C", "#123F4A"], title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
+    { key: "family", art: HomeArt, tone: ["#8C5A3A", "#3A2216"], title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
+    { key: "ramadan", art: FanousArt, tone: ["#4A2A6A", "#1A0E2C"], title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
+    { key: "zakat", art: CoinsArt, tone: ["#3F5A2A", "#16240E"], title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
   ];
   if (eveningFirst) [sections[0], sections[1]] = [sections[1], sections[0]];
   // From 14 days before Ramadan until the end of Eid, Ramadan and Zakat come
@@ -169,22 +171,20 @@ export default function DuasScreen({ navigation }) {
 
           <View style={styles.grid}>
             {tiles.map((s, i) => {
-              const Icon = s.icon;
+              const Art = s.art;
+              const tone = {
+                bg: night ? [shade(s.tone[0], -0.18), shade(s.tone[1], -0.1)] : s.tone,
+                border: "rgba(201,162,77,0.55)",
+                frame: "rgba(233,200,119,0.28)",
+                ink: "#FBF4E4",
+                sub: "rgba(251,244,228,0.8)",
+              };
               return (
-                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide, s.rest && { opacity: 0.6 }]}>
-                  <PressableScale onPress={s.go} accessibilityLabel={`${t(s.title)}. ${t(s.sub)}`} style={[styles.card, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
-                    <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : mix(colors.card, colors.iconBg, 0.9)} frame={night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.32)"} radius={22} />
-                    <View style={styles.cardTop}>
-                      <View style={[styles.iconWrap, { backgroundColor: colors.hero }]}>
-                        <Icon color={gold.bright} size={22} />
-                      </View>
-                      {s.rest ? <View style={[styles.soonBadge, { borderColor: colors.goldText }]}><Text style={[styles.soonText, { color: colors.goldText }]}>{t("Soon")}</Text></View> : <ChevronIcon color={colors.goldText} size={16} />}
-                    </View>
-                    <View>
-                      <FitText style={[styles.cardTitle, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.72}>{t(s.title)}</FitText>
-                      <FitText style={[styles.cardSub, { color: colors.sub }]} numberOfLines={2}>{t(s.sub)}</FitText>
-                    </View>
-                  </PressableScale>
+                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
+                  <ArtTile tone={tone} onPress={s.go} label={`${t(s.title)}. ${t(s.sub)}`} dim={s.rest}
+                    art={(a) => <Art {...a} id={`d${s.key}`} />}
+                    top={s.rest ? <View style={[styles.soonBadge, { borderColor: gold.soft }]}><Text style={[styles.soonText, { color: gold.soft }]}>{t("Soon")}</Text></View> : null}
+                    title={t(s.title)} sub={t(s.sub)} />
                 </Animated.View>
               );
             })}
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.display, fontSize: 15, color: "rgba(247,243,232,0.6)" },
   shareBtn: { height: 46, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   shareText: { fontFamily: fonts.bodySemi, fontSize: 14 },
-  soonBadge: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  soonBadge: { alignSelf: "flex-start", borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
   soonText: { fontFamily: fonts.bodySemi, fontSize: 10.5, letterSpacing: 0.5 },
   favRow: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   favIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },

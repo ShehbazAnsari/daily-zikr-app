@@ -1,5 +1,6 @@
 // Prayer times, worked out on the phone (no internet) with the
 // open-source `adhan` library, from the saved location and settings.
+import { invite } from "./invites";
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes } from "adhan";
 import { t, t as tr } from "./i18n";
 
@@ -83,7 +84,8 @@ export function prayerAlerts(state, from = new Date()) {
       .forEach((t) => {
         const i = prayers.findIndex((x) => x.key === t.key);
         if (p.notify[i] && t.time > from) {
-          out.push({ at: t.time, key: t.key, title: `${t.label} · ${t.arabic}`, body: p.place ? tr("It's time for {name} in {place}. Allahu Akbar.", { name: t.label, place: p.place }) : tr("It's time for {name}. Allahu Akbar.", { name: t.label }) });
+          // A warm invitation, a different one for each prayer of the day.
+          out.push({ at: t.time, key: t.key, ...invite("prayer", t.time, { name: t.label, arabic: t.arabic }, i) });
         }
       });
   }

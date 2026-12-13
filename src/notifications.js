@@ -8,6 +8,10 @@ import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramada
 import { t } from "./i18n";
 import { FALLBACK, fridayHourAlert, fridayHourText } from "./jumuah";
 import { WAQIAH_FALLBACK, waqiahAlerts } from "./waqiah";
+import { daysSince, invite, quranInviteAt } from "./invites";
+import { MUSHAF_TOTAL, pageNo } from "./data/mushaf";
+import { pageTitle } from "./quranWords";
+import { SURAHS } from "./data/surahs";
 
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
@@ -24,6 +28,7 @@ export const WAQIAH = { key: "waqiah", title: "Surah Al-Waqiah after Maghrib", w
 export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM, and an hour before Maghrib", weekday: 6, hour: 9, minute: 0,
   body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
 export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: "{n} min before sehri ends · at iftar with the dua", vars: { n: SEHRI_MINUTES } };
+export const QURAN = { key: "quran", title: "Come back to the Quran", when: "If a day passes without reading · 7:30 PM" };
 export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
 
 let configured = false;
@@ -83,17 +88,20 @@ export async function syncReminders(state) {
   await ensureChannel();
   await Notifications.cancelAllScheduledNotificationsAsync();
 
+  // Each reminder's words take turns day by day (see invites.js); the
+  // schedule is rebuilt whenever the app opens, so the turn moves on.
+  const now = new Date();
   for (const r of REMINDERS) {
     if (!state.reminders[r.key]) continue;
     await Notifications.scheduleNotificationAsync({
-      content: { title: t(r.title), body: t(r.body) },
+      content: invite(r.key, now),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
     });
   }
 
   if (state.reminders.waqiah) {
     const times = waqiahAlerts(state);
-    const content = { title: t(WAQIAH.title), body: t(WAQIAH.body) };
+    const content = invite("waqiah", now);
     if (times.length) {
       for (const at of times) {
         await Notifications.scheduleNotificationAsync({ content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL } });
@@ -108,7 +116,7 @@ export async function syncReminders(state) {
 
   if (state.reminders.friday) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: t(FRIDAY.title), body: t(FRIDAY.body) },
+      content: invite("friday", now),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FRIDAY.weekday, hour: FRIDAY.hour, minute: FRIDAY.minute, channelId: CHANNEL },
     });
     // The hour of acceptance: an hour before this city's Maghrib, or 5:30 PM
@@ -141,27 +149,38 @@ export async function syncReminders(state) {
     if (state.today.read || at <= new Date()) at.setDate(at.getDate() + 1);
     const streak = visibleStreak(state);
     await Notifications.scheduleNotificationAsync({
-      content: {
-        title: t("You haven't read today"),
-        body: streak > 0
-          ? t("Two minutes for Surah Mulk? Keep your {n}-day streak going.", { n: streak })
-          : t("Two minutes for Surah Mulk before sleep?"),
-      },
+      content: invite("nudge", at, { n: streak }),
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
     });
   }
+
+  // Come back to the Quran: once, two days after the last reading.
+  if (state.reminders.quran) {
+    const c = quranInvite(state, now);
+    if (c) await Notifications.scheduleNotificationAsync({ content: c.content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: c.at, channelId: CHANNEL } });
+  }
+}
+
+// Where the person left off, in words, for the "come back" invite.
+export function lastPlace(state) {
+  const lr = state.lastRead;
+  if (lr.kind === "quran") return `${pageTitle(Math.min(lr.page, MUSHAF_TOTAL - 1))}, ${t("Page {n}", { n: pageNo(Math.min(lr.page, MUSHAF_TOTAL - 1)) })}`;
+  const s = SURAHS[lr.surah];
+  return `${t(s.name)}, ${t("Page {n} of {m}", { n: lr.page + 1, m: s.pages.length })}`;
+}
+
+export function quranInvite(state, now = new Date()) {
+  const at = quranInviteAt(state.lastReadAt, now);
+  if (!at) return null;
+  return { at, content: invite("quran", at, { n: daysSince(state.lastReadAt, at), where: lastPlace(state) }) };
 }
 
 // "Preview a reminder" in Settings: a real notification a few seconds later.
 export async function previewReminder(state) {
   if (Platform.OS === "web") return false;
   if (!(await askPermission())) return false;
-  const streak = visibleStreak(state);
   await Notifications.scheduleNotificationAsync({
-    content: {
-      title: t("You haven't read Surah Mulk tonight"),
-      body: streak > 0 ? t("Two minutes before sleep? Your {n}-day streak is waiting.", { n: streak }) : t("Two minutes before sleep?"),
-    },
+    content: invite("mulk", new Date()),
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL },
   });
   return true;
