@@ -21,7 +21,7 @@ describe("simple counter", () => {
   it("is the third choice on the Tasbeeh tab, and the tap circle is bigger", () => {
     const src = read("src/screens/TasbeehScreen.js");
     expect(src).toContain('["count", t("Counter"), t("Any dua, just count")]');
-    expect(src).toMatch(/const BTN = 0\.6[5-9]/);
+    expect(src).toMatch(/const BTN = 0\.(6[5-9]|7\d)/);
   });
 });
 
@@ -56,6 +56,25 @@ describe("tasbeeh controls", () => {
     const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"));
     expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
     expect(bottom).toContain('t("Vibration")');
-    expect(bottom).toContain("<WeekStars week={week} day={day} small />");
+    expect(bottom).toContain('t("All time")');
+    expect(bottom).toContain("{allTime.toLocaleString()}");
+  });
+});
+
+describe("one tap circle and one total for all three counters", () => {
+  it("keeps the same space for every mode and a big centred button", () => {
+    const src = read("src/screens/TasbeehScreen.js");
+    expect(src).toContain("const fixed = 446;");
+    expect(src).toMatch(/const BTN = 0\.7\d/);
+    expect(src).not.toMatch(/height: fatima \? 104 : 136/);
+  });
+  it("counts every tap from every mode in one all-time number", () => {
+    let s = initialState("2026-12-14");
+    s = tap(s, "2026-12-14").state; // Fatima
+    s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "free" } }, "2026-12-14").state;
+    s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } }, "2026-12-14").state;
+    expect(s.tasbeehTotal).toBe(3);
+    const old = { ...JSON.parse(JSON.stringify(s)) }; delete old.tasbeehTotal;
+    expect(sanitize(old, "2026-12-14").tasbeehTotal).toBe(2); // dhikr + counter, from before
   });
 });
