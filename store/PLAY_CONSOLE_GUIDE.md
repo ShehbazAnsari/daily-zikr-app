@@ -36,9 +36,9 @@ Texts for every language are in `store/play/<locale>/`; screenshots and graphics
 - Translations: Store listing → **Manage translations → Add your own translations** → tick hi-IN, ur, ar, bn-BD, id, ms, tr-TR, fa, fr-FR, ru-RU, sw, es-ES, de-DE, ta-IN, then paste each from `store/play/<locale>/`.
 - App icon: `store/graphics/icon-512.png` (512 × 512).
 - Feature graphic: `store/graphics/feature-<locale>.png` (1024 × 500).
-- Phone screenshots: `store/graphics/phone/<locale>/` (7 per language, 1080 × 1920). Upload the matching folder for each translation.
-- Tablet screenshots (7-inch and 10-inch): `store/graphics/tablet/en-US/`.
-- Video: optional; you can upload the reel to YouTube and paste the link.
+- Phone screenshots: `store/graphics/phone/<locale>/` (7 per language, 1080 × 1920 JPEG, in upload order 1–7). Upload the matching folder for each translation; captions are in that language.
+- Tablet screenshots (7-inch and 10-inch): `store/graphics/tablet/en-US/` (6 shots, 1600 × 2560). The same set works for both sizes.
+- Video: optional. Upload the reel to YouTube (unlisted is fine) and paste the link.
 
 ## 4. App content (Policy → App content)
 
