@@ -26,6 +26,8 @@ import { LOADER_MIN_MS } from "../welcome";
 import { t } from "../i18n";
 
 const PAGE_RATIO = 720 / 1057; // width / height of the page scans
+export const PAGE_WAIT_MAX_MS = 6000; // the longest the loader waits for a page picture
+const PAPER = "#FBF5E6"; // warm paper under the scan, never a bare white sheet
 
 // The full Quran, page by page, right to left like a printed mushaf.
 // Pages turn with the same paper curl as the surah reader; only the page in
@@ -51,6 +53,21 @@ export default function MushafScreen({ route, navigation }) {
       clearTimeout(id);
     };
   }, []);
+  // The loader stays up until the page you asked for has really been drawn,
+  // so a para never opens on a blank white sheet. A page that never reports
+  // (a broken file) lets the loader go after a few seconds anyway.
+  const loaded = useRef(new Set());
+  const [waitFor, setWaitFor] = useState(startPage);
+  const onPageLoad = useCallback((i) => {
+    loaded.current.add(i);
+    // one more frame, so the decoded picture is on screen before the loader fades
+    requestAnimationFrame(() => setWaitFor((w) => (w === i ? null : w)));
+  }, []);
+  useEffect(() => {
+    if (waitFor === null) return undefined;
+    const id = setTimeout(() => setWaitFor(null), PAGE_WAIT_MAX_MS);
+    return () => clearTimeout(id);
+  }, [waitFor]);
   const [chrome, setChrome] = useState(true);
   const [index, setIndex] = useState(null); // "surah" | "juz" | null
   const from = useRef(startPage);
@@ -127,6 +144,7 @@ export default function MushafScreen({ route, navigation }) {
         update((s) => addQuranSitting(s, a, was));
       }
       if (Math.abs(target - was) > 1) from.current = target;
+      if (!loaded.current.has(target)) setWaitFor(target);
       turn.goTo(target);
     },
     [update, turn.goTo]
@@ -156,8 +174,8 @@ export default function MushafScreen({ route, navigation }) {
             <View style={[styles.stack, { width: pageW, height: pageH, left: 3, top: 3, backgroundColor: night ? "#4A372C" : "#F1E6CE", borderColor: gold.base + "77" }]} />
             {mounted && window.map((i) => (
               <CurlPage key={i} index={i} current={i === cur} z={MUSHAF_TOTAL - i} pos={turn.pos} width={pageW} height={pageH}
-                accent={night ? "#8A6A2B" : "#B8893E"} paper="#FFFFFF" back={night ? "#D9CFB8" : "#EFE6CF"}>
-                <PageImage index={i} width={pageW} height={pageH} />
+                accent={night ? "#8A6A2B" : "#B8893E"} paper={PAPER} back={night ? "#D9CFB8" : "#EFE6CF"}>
+                <PageImage index={i} width={pageW} height={pageH} onReady={onPageLoad} />
                 {night ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightVeil]} /> : null}
               </CurlPage>
             ))}
@@ -216,7 +234,7 @@ export default function MushafScreen({ route, navigation }) {
         }}
       />
 
-      {!(mounted && minShown) ? <OpeningCard page={startPage} night={night} /> : null}
+      {!(mounted && minShown) || waitFor !== null ? <OpeningCard page={waitFor ?? startPage} night={night} /> : null}
     </View>
   );
 }
@@ -239,12 +257,14 @@ function OpeningCard({ page, night }) {
 
 // One page's picture. On phones each page is its own file; the web preview packs
 // ten to a picture and shows the right tenth.
-const PageImage = React.memo(function PageImage({ index, width, height }) {
+// It tells the screen once its picture has loaded (or failed), so the loader knows when to go.
+const PageImage = React.memo(function PageImage({ index, width, height, onReady }) {
   const { source, slot, count } = pageSource(index);
+  const done = onReady ? () => onReady(index) : undefined;
   if (count === 1) {
-    return <Image source={source} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} cachePolicy="memory" recyclingKey={String(index)} draggable={false} />;
+    return <Image source={source} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} cachePolicy="memory" recyclingKey={String(index)} draggable={false} onLoad={done} onError={done} />;
   }
-  return <Image source={source} style={{ position: "absolute", left: 0, top: -slot * height, width, height: height * count }} contentFit="fill" transition={0} cachePolicy="memory" draggable={false} />;
+  return <Image source={source} style={{ position: "absolute", left: 0, top: -slot * height, width, height: height * count }} contentFit="fill" transition={0} cachePolicy="memory" draggable={false} onLoad={done} onError={done} />;
 });
 
 export const clampPage = (p) => Math.max(0, Math.min(MUSHAF_TOTAL - 1, Number.isInteger(p) ? p : 0));
