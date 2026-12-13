@@ -10,9 +10,20 @@ import { gold } from "../theme/colors";
 import { t } from "../i18n";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
+import { useNavigation } from "@react-navigation/native";
+import { JUZ_START } from "../data/mushaf";
 
 export default function ParaSheet({ visible, onClose, year, day }) {
   const { state, update } = useApp();
+  const navigation = useNavigation();
+  // Open the full Quran at the next para (or where you stopped inside it).
+  const readNow = () => {
+    const n = ps.next || 1;
+    const p = state.quran.page;
+    const inside = p >= JUZ_START[n - 1] && (n === 30 || p < JUZ_START[n]);
+    onClose();
+    navigation.navigate("Mushaf", { page: inside ? p : JUZ_START[n - 1] });
+  };
   const { height } = useWindowDimensions();
   const arr = state.khatam[year] || [];
   const ps = paraStats(state, year, day);
@@ -54,6 +65,11 @@ export default function ParaSheet({ visible, onClose, year, day }) {
         </PressableScale>
       </View>
 
+      <PressableScale onPress={readNow} accessibilityLabel={t("Open Para {n} in the Quran", { n: ps.next || 1 })} style={st.open}>
+        <Text style={st.openText}>{`${t("Open Para {n} in the Quran", { n: ps.next || 1 })} ›`}</Text>
+      </PressableScale>
+      <Text style={st.note}>{t("A para you read to its last page in the Quran tab is ticked here by itself.")}</Text>
+
       <Text style={st.section}>{t("All 30 paras")}</Text>
       <View style={st.grid}>
         {JUZ.map((j) => {
@@ -89,6 +105,8 @@ const st = StyleSheet.create({
   plus: { flex: 1, height: 60, borderRadius: 18, backgroundColor: gold.bright, alignItems: "center", justifyContent: "center" },
   plusText: { fontFamily: fonts.bodyBold, fontSize: 16, color: "#0B2230" },
   plusSub: { fontFamily: fonts.body, fontSize: 11.5, color: "#3D3517" },
+  open: { marginTop: 10, minHeight: 46, borderRadius: 16, borderWidth: 1, borderColor: gold.bright, alignItems: "center", justifyContent: "center", paddingHorizontal: 12, backgroundColor: "rgba(233,200,119,0.1)" },
+  openText: { fontFamily: fonts.bodySemi, fontSize: 14, color: "#F7F3E8", textAlign: "center" },
   section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.soft, marginTop: 18, marginBottom: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   cell: { width: "15%", flexGrow: 1, height: 46, borderRadius: 13, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },

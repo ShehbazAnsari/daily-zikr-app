@@ -11,6 +11,8 @@ import { fullDaysStreak, localDate, resumePage, setFast, visibleStreak } from ".
 import { adhkarNow, isFriday, ramadanDuaNow } from "../homeTiles";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { fridayHourAlert } from "../jumuah";
+import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
+import { pageTitle } from "../components/QuranContinue";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { DaySheet } from "../components/PrayerTracker";
 import ParaSheet from "../components/ParaSheet";
@@ -48,9 +50,12 @@ export default function HomeScreen({ navigation }) {
   const bandH = L.bandH;
 
   const last = state.lastRead;
-  const lastSurah = SURAHS[last.surah];
-  const startAgain = last.page === lastSurah.pages.length - 1 && resumePage(state, last.surah) === 0;
-  const pct = startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
+  // Continue reading shows whatever was read last: a single surah or the full Quran.
+  const inQuran = last.kind === "quran";
+  const lastSurah = inQuran ? null : SURAHS[last.surah];
+  const qPage = Math.min(state.quran.page, MUSHAF_TOTAL - 1);
+  const startAgain = !inQuran && last.page === lastSurah.pages.length - 1 && resumePage(state, last.surah) === 0;
+  const pct = inQuran ? (qPage + 1) / MUSHAF_TOTAL : startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
   const [sharing, setSharing] = useState(false);
   const [paraOpen, setParaOpen] = useState(false);
@@ -59,12 +64,12 @@ export default function HomeScreen({ navigation }) {
   // greeting here, so Bismillah and Barakah read clearly on their own (the
   // Ramadan, Eid and Jumu'ah cards carry their own greetings).
   const greeting = `${t(WEEKDAYS[now.getDay()])} · ${formatHijri(R.hijri)}`;
-  const name = t(lastSurah.name);
-  const pageOf = t("Page {n} of {m}", { n: last.page + 1, m: lastSurah.pages.length });
+  const name = inQuran ? pageTitle(qPage) : t(lastSurah.name);
+  const pageOf = inQuran ? t("Page {n}", { n: pageNo(qPage) }) : t("Page {n} of {m}", { n: last.page + 1, m: lastSurah.pages.length });
   const continueA11y = startAgain ? t("{name} finished. Read again from page 1", { name }) : `${t("Continue reading")} ${name}, ${pageOf}`;
   const reading = {
-    onPress: () => open(last.surah),
-    over: startAgain ? t("Finished · MashaAllah") : t("Continue reading"),
+    onPress: () => (inQuran ? navigation.navigate("Mushaf", { page: qPage }) : open(last.surah)),
+    over: inQuran ? t("Quran Majeed · Continue reading") : startAgain ? t("Finished · MashaAllah") : t("Continue reading"),
     title: startAgain ? `${name} · ${t("Read again")}` : `${name} · ${pageOf}`,
     pct,
     a11y: continueA11y,
@@ -89,6 +94,7 @@ export default function HomeScreen({ navigation }) {
   // Adhkar tile: morning until Asr, evening after. Fridays: Surah Al-Kahf.
   const adhkar = adhkarNow(state, now);
   const adhkarDone = ADHKAR[adhkar].filter((d) => (state.adhkar.counts[`${adhkar}:${d.id}`] || 0) >= d.count).length;
+  const fridayDone = ADHKAR.friday.filter((d) => (state.adhkar.counts[`friday:${d.id}`] || 0) >= d.count).length;
   const fridayHour = friday ? fridayHourAlert(state, new Date(now.getFullYear(), now.getMonth(), now.getDate())) : null;
   // Ramadan tiles.
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
@@ -115,6 +121,13 @@ export default function HomeScreen({ navigation }) {
         </PressableScale>
       }
       art={<MoonArt color={tl.mulk.art} />} artStyle={styles.tileArtLow} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+  );
+
+  const namazTile = (
+    <Tile h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")} keepTop
+      label={`${t("Namaz")}. ${namazTitle}. ${namazSub}`}
+      top={<Dots done={prayed} friday={friday} />}
+      art={null} title={namazTitle} sub={namazSub} />
   );
 
   return (
@@ -174,7 +187,7 @@ export default function HomeScreen({ navigation }) {
               <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
             ) : (
             <PressableScale
-              onPress={() => open(last.surah)}
+              onPress={reading.onPress}
               accessibilityLabel={continueA11y}
               style={[styles.continue, { height: L.cardH, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}
             >
@@ -203,7 +216,7 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.rule, { backgroundColor: colors.rule }]} />
               <View style={[styles.diamond, { backgroundColor: gold.base }]} />
             </View>
-            <PressableScale onPress={() => (streak > 0 ? setSharing(true) : open(last.surah))}
+            <PressableScale onPress={() => (streak > 0 ? setSharing(true) : reading.onPress())}
               accessibilityLabel={streak > 0 ? `${t("{n}-day streak", { n: streak })}. ${t("Share your streak")}` : t("Start a streak today")}
               style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
               <FlameIcon color={gold.base} />
@@ -229,25 +242,36 @@ export default function HomeScreen({ navigation }) {
               </>
             ) : (
               <>
-                <Tile h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
-                  top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
-                  art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
-                {mulkTile}
-                <Tile h={L.tileH} f={L.tf} delay={180} c={tl.namaz} onPress={() => navigation.navigate("Prayer")} keepTop
-                  label={`${t("Namaz")}. ${namazTitle}. ${namazSub}`}
-                  top={<Dots done={prayed} friday={friday} />}
-                  art={null} title={namazTitle} sub={namazSub} />
                 {friday ? (
-                  <Tile h={L.tileH} f={L.tf} delay={240} c={tl.kahf} onPress={() => navigation.navigate("Adhkar", { set: "friday" })}
-                    label={`${t("Surah Al-Kahf")}. ${t("Jumu'ah Mubarak")}`}
-                    top={<Text style={[styles.tileArabicSm, { color: tl.kahf.art }]}>سُورَةُ ٱلْكَهْف</Text>}
-                    art={<MoonArt color={tl.kahf.art} />} artStyle={styles.tileArtLow} title={t("Surah Al-Kahf")}
-                    sub={fridayHour ? `${t("Salawat")} · ${t("dua hour {time}", { time: fmtTime(fridayHour.at) })}` : `${t("Salawat")} · ${t("the hour of acceptance")}`} />
+                  <>
+                    {/* Jumu'ah: Surah Al-Kahf first, then the Friday adhkar, Yaseen and Namaz. */}
+                    <Tile h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
+                      label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
+                      top={<Text style={[styles.tileArabicSm, { color: tl.kahf.art }]}>سُورَةُ ٱلْكَهْف</Text>}
+                      art={<MoonArt color={tl.kahf.art} />} artStyle={styles.tileArtLow} title={t("Surah Al-Kahf")}
+                      sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
+                    <Tile h={L.tileH} f={L.tf} delay={120} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: "friday" })}
+                      label={`${t("Sunnah of Friday")}. ${t("{n} of {m} done today", { n: fridayDone, m: ADHKAR.friday.length })}`}
+                      top={<View><FitText style={[styles.tileArabicSm, { color: tl.adhkar.art, textAlign: "right" }]} numberOfLines={1}>{ADHKAR_SETS.friday.arabic}</FitText><View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.round((fridayDone / ADHKAR.friday.length) * 100)}%` }]} /></View></View>}
+                      art={null} title={t("Sunnah of Friday")}
+                      sub={fridayHour ? `${t("Salawat")} · ${t("dua hour {time}", { time: fmtTime(fridayHour.at) })}` : `${t("Salawat")} · ${t("the hour of acceptance")}`} />
+                    <Tile h={L.tileH} f={L.tf} delay={180} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                      top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                      art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+                    {namazTile}
+                  </>
                 ) : (
-                  <Tile h={L.tileH} f={L.tf} delay={240} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: adhkar })}
-                    label={`${t(ADHKAR_SETS[adhkar].title)}. ${t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })}`}
-                    top={<View><FitText style={[styles.tileArabicSm, { color: tl.adhkar.art, textAlign: "right" }]} numberOfLines={1}>{ADHKAR_SETS[adhkar].arabic}</FitText><View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.round((adhkarDone / ADHKAR[adhkar].length) * 100)}%` }]} /></View></View>}
-                    art={null} title={t(ADHKAR_SETS[adhkar].title)} sub={t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })} />
+                  <>
+                    <Tile h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                      top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
+                      art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+                    {mulkTile}
+                    {namazTile}
+                    <Tile h={L.tileH} f={L.tf} delay={240} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: adhkar })}
+                      label={`${t(ADHKAR_SETS[adhkar].title)}. ${t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })}`}
+                      top={<View><FitText style={[styles.tileArabicSm, { color: tl.adhkar.art, textAlign: "right" }]} numberOfLines={1}>{ADHKAR_SETS[adhkar].arabic}</FitText><View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.round((adhkarDone / ADHKAR[adhkar].length) * 100)}%` }]} /></View></View>}
+                      art={null} title={t(ADHKAR_SETS[adhkar].title)} sub={t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })} />
+                  </>
                 )}
               </>
             )}

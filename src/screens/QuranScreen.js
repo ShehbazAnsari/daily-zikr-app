@@ -17,6 +17,8 @@ import { READ_GOALS, readingWeek, setReadGoal } from "../state/logic";
 import { getLang, t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
+import QuranContinue from "../components/QuranContinue";
+import { JUZ_START, SURAH_START, pageNo } from "../data/mushaf";
 
 const MAX_W = 560;
 
@@ -27,10 +29,10 @@ export default function QuranScreen({ navigation }) {
   const w = Math.min(width, MAX_W);
   const bandH = 140 + insets.top;
 
-  const [part, setPart] = useState("selected");
+  // Opens on the full Quran when that is what was read last.
+  const [part, setPart] = useState(state.lastRead.kind === "quran" ? "full" : "selected");
   const [list, setList] = useState("surah");
   const [query, setQuery] = useState("");
-  const [soon, setSoon] = useState(null);
   const q = query.trim().toLowerCase();
   const surahs = useMemo(
     () => (q ? SURAH_LIST.filter((x) => x.name.toLowerCase().replace(/[-']/g, "").includes(q.replace(/[-']/g, "")) || String(x.n) === q || x.meaning.toLowerCase().includes(q)) : SURAH_LIST),
@@ -154,13 +156,7 @@ export default function QuranScreen({ navigation }) {
             </>
           ) : (
             <>
-              <View style={[styles.soonCard, { borderColor: gold.base + "88", backgroundColor: colors.hero }]}>
-                <Text style={styles.soonOver}>{t("Coming soon")}</Text>
-                <Text style={styles.soonTitle}>{t("The full Quran, in the same script")}</Text>
-                <Text style={styles.soonBody}>
-                  {t("All 114 surahs with their own bookmarks, “continue where you stopped” and khatam progress. The pages are being prepared.")}
-                </Text>
-              </View>
+              <QuranContinue state={state} night={night} colors={colors} onOpen={(p) => navigation.navigate("Mushaf", { page: p })} />
               <Segment value={list} onChange={setList} options={[["surah", t("Surah")], ["juz", t("Juz (Para)")]]} colors={colors} night={night} small />
               {list === "surah" ? (
                 <>
@@ -176,7 +172,7 @@ export default function QuranScreen({ navigation }) {
                   {surahs.map((x) => (
                     <PressableScale
                       key={x.n}
-                      onPress={() => setSoon({ title: x.name, sub: `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}` })}
+                      onPress={() => navigation.navigate("Mushaf", { page: SURAH_START[x.n - 1] })}
                       accessibilityLabel={`${x.n}. ${x.name}, ${t(x.meaning)}, ${t("{n} ayahs", { n: x.ayahs })}, ${t(x.place)}`}
                       style={[styles.qRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                     >
@@ -196,7 +192,7 @@ export default function QuranScreen({ navigation }) {
                 JUZ.map((j) => (
                   <PressableScale
                     key={j.n}
-                    onPress={() => setSoon({ title: `${t("Juz {n}", { n: j.n })} · ${j.name}`, sub: t("Starts at {where}", { where: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` }) })}
+                    onPress={() => navigation.navigate("Mushaf", { page: JUZ_START[j.n - 1] })}
                     accessibilityLabel={`${t("Juz {n}", { n: j.n })}, ${j.name}, ${t("Starts at {where}", { where: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}`}
                     style={[styles.qRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}
                   >
@@ -234,14 +230,6 @@ export default function QuranScreen({ navigation }) {
           ))}
         </View>
         <Text style={styles.sheetText}>{t("Start small and keep it every day. “The most beloved deeds to Allah are the most consistent, even if small.” (Bukhari 6464)")}</Text>
-      </Sheet>
-      <Sheet tone="mushaf" visible={!!soon} onClose={() => setSoon(null)} title={soon ? soon.title : ""} subtitle={soon ? soon.sub : ""}>
-        <Text style={styles.sheetText}>
-          {t("The full Quran pages are being added in the same script as the selected surahs. This will open here soon, in sha Allah.")}
-        </Text>
-        <PressableScale onPress={() => setSoon(null)} style={styles.sheetBtn} accessibilityLabel={t("OK")}>
-          <Text style={styles.sheetBtnText}>{t("OK")}</Text>
-        </PressableScale>
       </Sheet>
     </View>
   );

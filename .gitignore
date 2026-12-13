@@ -43,3 +43,7 @@ coverage/
 .env.*
 google-services.json
 GoogleService-Info.plist
+
+# Web preview only: rebuilt by scripts/mushaf_web.py
+assets/mushaf-web/
+src/data/mushafSource.web.js

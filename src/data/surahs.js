@@ -36,6 +36,68 @@ export const SURAHS = {
       require("../../assets/pages/mulk/04.webp"),
     ],
   },
+  waqiah: {
+    id: "waqiah",
+    no: 56,
+    name: "Surah Al-Waqiah",
+    arabic: "الواقعة",
+    number: "٥٦",
+    note: "After Maghrib",
+    group: "daily",
+    pages: [
+      require("../../assets/pages/waqiah/01.webp"),
+      require("../../assets/pages/waqiah/02.webp"),
+      require("../../assets/pages/waqiah/03.webp"),
+      require("../../assets/pages/waqiah/04.webp"),
+      require("../../assets/pages/waqiah/05.webp"),
+      require("../../assets/pages/waqiah/06.webp"),
+    ],
+  },
+  kahf: {
+    id: "kahf",
+    no: 18,
+    name: "Surah Al-Kahf",
+    arabic: "الكهف",
+    number: "١٨",
+    note: "Every Friday (Jumu'ah)",
+    group: "daily",
+    pages: [
+      require("../../assets/pages/kahf/01.webp"),
+      require("../../assets/pages/kahf/02.webp"),
+      require("../../assets/pages/kahf/03.webp"),
+      require("../../assets/pages/kahf/04.webp"),
+      require("../../assets/pages/kahf/05.webp"),
+      require("../../assets/pages/kahf/06.webp"),
+      require("../../assets/pages/kahf/07.webp"),
+      require("../../assets/pages/kahf/08.webp"),
+      require("../../assets/pages/kahf/09.webp"),
+      require("../../assets/pages/kahf/10.webp"),
+      require("../../assets/pages/kahf/11.webp"),
+      require("../../assets/pages/kahf/12.webp"),
+      require("../../assets/pages/kahf/13.webp"),
+      require("../../assets/pages/kahf/14.webp"),
+      require("../../assets/pages/kahf/15.webp"),
+      require("../../assets/pages/kahf/16.webp"),
+      require("../../assets/pages/kahf/17.webp"),
+      require("../../assets/pages/kahf/18.webp"),
+    ],
+  },
+  rahman: {
+    id: "rahman",
+    no: 55,
+    name: "Surah Ar-Rahman",
+    arabic: "الرحمن",
+    number: "٥٥",
+    note: "A favourite surah",
+    group: "daily",
+    pages: [
+      require("../../assets/pages/rahman/01.webp"),
+      require("../../assets/pages/rahman/02.webp"),
+      require("../../assets/pages/rahman/03.webp"),
+      require("../../assets/pages/rahman/04.webp"),
+      require("../../assets/pages/rahman/05.webp"),
+    ],
+  },
   fatiha: {
     id: "fatiha",
     no: 1,
@@ -133,7 +195,7 @@ export const SURAHS = {
   },
 };
 
-export const DAILY_IDS = ["yaseen", "mulk"];
+export const DAILY_IDS = ["yaseen", "mulk", "waqiah", "kahf", "rahman"];
 export const MOTHER_IDS = ["fatiha", "luqman", "maryam", "yusuf", "inshiqaq"];
 export const ALL_IDS = [...DAILY_IDS, ...MOTHER_IDS];
 
@@ -152,6 +214,24 @@ export const SURAH_INFO = {
     ayahs: 30,
     place: "Makki",
     about: "All power belongs to Allah, who created death and life to test who does best. The Prophet ﷺ said a surah of thirty verses will intercede for its reader until he is forgiven (Abu Dawud, Tirmidhi).",
+  },
+  waqiah: {
+    meaning: "The Inevitable Event",
+    ayahs: 96,
+    place: "Makki",
+    about: "Describes the Last Day and the three groups people will be in: the foremost, the people of the right and the people of the left. Many read it every night after Maghrib.",
+  },
+  kahf: {
+    meaning: "The Cave",
+    ayahs: 110,
+    place: "Makki",
+    about: "Four stories: the young men of the cave, the owner of two gardens, Musa and Khidr, and Dhul-Qarnayn. The Prophet ﷺ said whoever reads it on Friday has a light between the two Fridays (Hakim, Bayhaqi).",
+  },
+  rahman: {
+    meaning: "The Most Merciful",
+    ayahs: 78,
+    place: "Madani",
+    about: "Lists Allah's blessings in creation and in Paradise, asking again and again: “So which of the favours of your Lord will you deny?”",
   },
   fatiha: {
     meaning: "The Opening",
