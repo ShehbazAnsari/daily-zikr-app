@@ -33,7 +33,7 @@ const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
-const BTN = 0.66; // the tap circle's share of the ring: big enough to hit without looking
+const BTN = 0.72; // the tap circle's share of the ring: big enough to hit without looking
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -69,21 +69,22 @@ export default function TasbeehScreen() {
   const limit = fatima ? flash ?? phase.limit : target;
   const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
   const lit = fatima ? Math.round(frac * BEADS) : fp.beads;
-  const zikrTotal = plainMode ? tb.plainTotal : state.totals[zikr.id] || 0;
 
   // Ring geometry adapts to the screen.
   // The counter ring takes whatever height is left, so the whole screen
   // fits without scrolling on any phone.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
   const tall = sh - insets.top - insets.bottom >= 760;
-  const fixed = (fatima ? 392 : tall ? 454 : 412) + 42; // + the two-line mode buttons // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
+  // The same space is kept for every mode (title, switch, chips or card,
+  // words, bottom row), so the tap circle is exactly as big on all three tabs.
+  const fixed = 446;
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
   const ring = Math.floor(Math.max(150, Math.min(big ? 480 : 336, sw - 54, sh - insets.top - tabSpace - fixed)));
   const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
-  const R = ring * 0.39;
+  const R = ring * 0.405;
   const C = 2 * Math.PI * R;
-  const beadR = ring * 0.47;
+  const beadR = ring * 0.475;
 
   const progress = useSharedValue(frac);
   useEffect(() => {
@@ -134,7 +135,7 @@ export default function TasbeehScreen() {
   const streak = visibleStreak(state);
   const week = tasbeehWeek(state, localDate());
   const todayTaps = week[6].n;
-  const weekDays = week.filter((d) => d.r > 0 || d.n > 0).length;
+  const allTime = state.tasbeehTotal || 0; // all three counters together
   const still = useReducedMotion();
   const glowV = useSharedValue(0);
   useEffect(() => {
@@ -244,13 +245,12 @@ export default function TasbeehScreen() {
                 <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={day ? gold.deep : gold.soft} size={14} /></View>
               </PressableScale>
             </View>
-            {tall ? <Text style={[styles.howTo, D.sub]}>{t("Tap the circle each time you say it. Every 33 taps the beads start a new loop.")}</Text> : null}
           </View>
         )}
 
         {/* The words, the ring and the buttons sit in the middle of the free space, so big screens look full. */}
         <View style={styles.middle}>
-        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 136 }]}>
+        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={styles.arabicBox}>
           <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
           </Text>
@@ -333,11 +333,11 @@ export default function TasbeehScreen() {
         {/* Reset and Sound & vibration sit either side of today's numbers, each with its name under it. */}
         <View style={styles.bottomRow}>
           <PressableScale onPress={() => setConfirmReset(true)} style={[styles.sideBtn, D.panel]} accessibilityLabel={t("Reset counter")}>
-            <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><ResetIcon size={18} color={day ? gold.deep : gold.soft} /></View>
+            <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><ResetIcon size={15} color={day ? gold.deep : gold.soft} /></View>
             <FitText style={[styles.sideText, D.ink]} numberOfLines={1}>{t("Reset")}</FitText>
           </PressableScale>
           <View style={[styles.stats, D.panel]} accessible
-            accessibilityLabel={`${fatima ? t("Today") : t("All time")} ${(fatima ? todayTaps : zikrTotal)}. ${t("This week")} ${weekDays}/7. ${t("Streak")} ${streak === 1 ? t("1 day") : t("{n} days", { n: streak })}.`}>
+            accessibilityLabel={`${t("Today")} ${todayTaps}. ${t("All time")} ${allTime}. ${t("Streak")} ${streak === 1 ? t("1 day") : t("{n} days", { n: streak })}.`}>
             <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
               <Defs>
                 <LinearGradient id="statsBg" x1="0" y1="0" x2="0" y2="1">
@@ -345,26 +345,29 @@ export default function TasbeehScreen() {
                   <Stop offset="1" stopColor={day ? "#F6EBD2" : "#141A3A"} stopOpacity={day ? 0.85 : 0.9} />
                 </LinearGradient>
               </Defs>
-              <Rect x={0} y={0} width="100%" height="100%" rx={18} fill="url(#statsBg)" />
+              <Rect x={0} y={0} width="100%" height="100%" rx={16} fill="url(#statsBg)" />
             </Svg>
             <View pointerEvents="none" style={[styles.statsFrame, { borderColor: day ? "rgba(169,131,58,0.35)" : "rgba(233,200,119,0.25)" }]} />
             <View style={styles.statCol}>
-              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{fatima ? t("Today") : t("All time")}</FitText>
-              <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{(fatima ? todayTaps : zikrTotal).toLocaleString()}</FitText>
-              <FitText style={[styles.statSmall, D.sub]} numberOfLines={1}>{fatima ? t("taps") : t("times")}</FitText>
+              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Today")}</FitText>
+              <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{todayTaps.toLocaleString()}</FitText>
+            </View>
+            <View style={[styles.statRule, { backgroundColor: day ? "rgba(169,131,58,0.3)" : "rgba(233,200,119,0.22)" }]} />
+            <View style={styles.statCol}>
+              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("All time")}</FitText>
+              <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{allTime.toLocaleString()}</FitText>
             </View>
             <View style={[styles.statRule, { backgroundColor: day ? "rgba(169,131,58,0.3)" : "rgba(233,200,119,0.22)" }]} />
             <View style={styles.statCol}>
               <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Streak")}</FitText>
               <View style={styles.streakRow}>
-                <FlameIcon size={15} color={day ? gold.deep : gold.bright} />
+                <FlameIcon size={13} color={day ? gold.deep : gold.bright} />
                 <Text style={[styles.statBig, D.num]}>{streak}</Text>
               </View>
-              <WeekStars week={week} day={day} small />
             </View>
           </View>
           <PressableScale onPress={() => setFeelSheet(true)} style={[styles.sideBtn, D.panel]} accessibilityLabel={t("Sound and vibration")}>
-            <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><FeelIcon feel={feel} size={19} color={day ? gold.deep : gold.soft} /></View>
+            <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><FeelIcon feel={feel} size={16} color={day ? gold.deep : gold.soft} /></View>
             <FitText style={[styles.sideText, D.ink]} numberOfLines={1}>{feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}</FitText>
           </PressableScale>
         </View>
@@ -786,7 +789,7 @@ const styles = StyleSheet.create({
   zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
   zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#ADA8D2" },
   middle: { flexGrow: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
-  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 10, height: 104, justifyContent: "center" },
+  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 6, height: 112, justifyContent: "center" },
   arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 95, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
   arabicLong: { fontSize: 26, lineHeight: 64 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
@@ -796,17 +799,17 @@ const styles = StyleSheet.create({
   tapBtn: { overflow: "hidden", position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   count: { fontFamily: fonts.display, color: "#F7F3E8" },
   of: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2", marginTop: 2 },
-  bottomRow: { flexDirection: "row", alignItems: "stretch", gap: 8, paddingHorizontal: 16, marginTop: 16, alignSelf: "center", maxWidth: 560, width: "100%" },
-  sideBtn: { width: 68, height: 72, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center", gap: 4 },
-  sideIcon: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  sideText: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: "#F7F3E8", textAlign: "center" },
-  stats: { flex: 1, height: 72, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", flexDirection: "row", alignItems: "center", paddingHorizontal: 6, overflow: "hidden" },
-  statsFrame: { position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 15, borderWidth: 1 },
+  bottomRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 46, marginTop: 14, alignSelf: "center", maxWidth: 560, width: "100%" },
+  sideBtn: { width: 54, height: 60, borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center", gap: 4 },
+  sideIcon: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  sideText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: "#F7F3E8", textAlign: "center" },
+  stats: { flex: 1, height: 60, borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", flexDirection: "row", alignItems: "center", paddingHorizontal: 6, overflow: "hidden" },
+  statsFrame: { position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 13, borderWidth: 1 },
   statCol: { flex: 1, alignItems: "center", gap: 1 },
   weekCol: { alignItems: "center", gap: 3, paddingHorizontal: 4 },
-  statRule: { width: 1, height: 40 },
+  statRule: { width: 1, height: 32 },
   statOver: { fontFamily: fonts.bodySemi, fontSize: 9.5, letterSpacing: 0.6, color: gold.soft, textTransform: "uppercase", textAlign: "center" },
-  statBig: { fontFamily: fonts.display, fontSize: 22, lineHeight: 26, color: gold.bright, textAlign: "center" },
+  statBig: { fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: gold.bright, textAlign: "center" },
   statSmall: { fontFamily: fonts.body, fontSize: 10.5, color: "#CAC6E2", textAlign: "center" },
   streakRow: { flexDirection: "row", alignItems: "center", gap: 3 },
   overlay: { flex: 1, backgroundColor: "rgba(4,14,20,0.7)", alignItems: "center", justifyContent: "center", padding: 24 },
@@ -949,32 +952,3 @@ function Mote({ x, size, delay, dur, ring, color }) {
   );
 }
 
-// The week of light: seven stars, oldest on the left. A full star for a day
-// with a finished round, a soft one for a day with some tasbeeh, a ring around today.
-function WeekStars({ week, day, small }) {
-  const lit = day ? gold.deep : gold.bright;
-  const star = (cx, cy, r) => {
-    const pts = [];
-    for (let i = 0; i < 16; i++) {
-      const a = (Math.PI / 8) * i - Math.PI / 2;
-      const rr = i % 2 ? r * 0.55 : r;
-      pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`);
-    }
-    return `M${pts.join("L")}Z`;
-  };
-  const W = small ? 84 : 126;
-  const step = W / 7;
-  return (
-    <Svg width={W} height={small ? 14 : 24}>
-      {week.map((d, i) => {
-        const cx = step * i + step / 2;
-        return (
-          <React.Fragment key={d.date}>
-            {d.isToday ? <Circle cx={cx} cy={small ? 7 : 12} r={small ? 6.5 : 9.5} fill="none" stroke={lit} strokeOpacity={0.6} strokeWidth={1} /> : null}
-            <Path d={star(cx, small ? 7 : 12, small ? 4.6 : 7)} fill={d.r > 0 ? lit : d.n > 0 ? lit : "none"} fillOpacity={d.r > 0 ? 1 : 0.35} stroke={lit} strokeOpacity={0.55} strokeWidth={0.8} />
-          </React.Fragment>
-        );
-      })}
-    </Svg>
-  );
-}

@@ -182,7 +182,7 @@ describe("round 8: no tap turns, tasbeeh week of light", () => {
 
   it("the tasbeeh screen has the turning rosette, rising light and the week of light", () => {
     const s = read("src/screens/TasbeehScreen.js");
-    ["<Mandala ", "<Mote ", "<WeekStars ", "beadGlow", "useReducedMotion"].forEach((k) => expect(s).toContain(k));
+    ["<Mandala ", "<Mote ", "beadGlow", "useReducedMotion"].forEach((k) => expect(s).toContain(k));
   });
 });
 

@@ -57,6 +57,7 @@ export const initialState = (today = localDate()) => ({
   reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
+  tasbeehTotal: 0, // every tap on the Tasbeeh tab, all three counters together
   tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last 14 days, for the week of light
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
@@ -212,6 +213,10 @@ export function sanitize(raw, today = localDate()) {
     plainTarget: int(t.plainTarget, 0, MAX_GOAL, 0),
     plainTotal: int(t.plainTotal, 0, 1_000_000_000, 0),
   };
+  // One all-time number for the whole Tasbeeh tab. Saved data from before it
+  // existed starts from the dhikr totals and the simple counter.
+  const counted = Object.values(totals).reduce((a, n) => a + n, 0) + out.tasbeeh.plainTotal;
+  out.tasbeehTotal = int(raw.tasbeehTotal, 0, 2_000_000_000, Math.min(2_000_000_000, counted));
 
   const d = raw.today || {};
   out.today =
@@ -588,7 +593,8 @@ export function tasbeehWeek(state, today = localDate()) {
 // screen can pick the right haptic and celebration.
 export function tap(state, today = localDate()) {
   const res = tapInner(state, today);
-  return { ...res, state: logTasbeeh(res.state, today, res.event === "round") };
+  const s = { ...res.state, tasbeehTotal: (res.state.tasbeehTotal || 0) + 1 };
+  return { ...res, state: logTasbeeh(s, today, res.event === "round") };
 }
 
 function tapInner(state, today) {
