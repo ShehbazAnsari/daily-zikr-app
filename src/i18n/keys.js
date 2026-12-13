@@ -1493,4 +1493,7 @@ export default [
   /* 1488 */ "The most beloved deeds are the most consistent, even if small (Bukhari 6464). Two minutes tonight?",
   /* 1489 */ "Keep your {n}-day streak",
   /* 1490 */ "You've come so far. A few minutes of reading keeps it going, InshaAllah.",
+  /* 1491 */ "Quran progress",
+  /* 1492 */ "Para {n} of 30",
+  /* 1493 */ "Completed {n}×",
 ];

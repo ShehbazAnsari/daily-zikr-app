@@ -1492,4 +1492,7 @@ export default [
   /* 1488 */ "Amali zinazopendwa zaidi ni zenye kudumu, hata kama ni chache (Bukhari 6464). Dakika mbili usiku huu?",
   /* 1489 */ "Dumisha mfululizo wako wa siku {n}",
   /* 1490 */ "Umefika mbali. Dakika chache za kusoma zitaiendeleza, InshaAllah.",
+  /* 1491 */ "Maendeleo ya Qur'ani",
+  /* 1492 */ "Juzuu {n} kati ya 30",
+  /* 1493 */ "Imekamilika mara {n}",
 ];
