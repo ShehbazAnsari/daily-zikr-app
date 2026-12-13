@@ -16,7 +16,7 @@ import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { TOOLS } from "./MotherToolScreen";
 import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
-import { localDate, motherWeek, setDue, toggleMotherSurah } from "../state/logic";
+import { localDate, motherDays, setDue, toggleMotherSurah } from "../state/logic";
 import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
@@ -37,8 +37,12 @@ export default function MothersScreen({ navigation }) {
   const preg = pregnancyInfo(state.mothers.due);
   const [editing, setEditing] = useState(false);
   const today = localDate();
-  const week = motherWeek(state, today);
-  const readToday = week[6].ids.filter((id) => MOTHER_IDS.includes(id));
+  // With a due date, the row shows the days of this pregnancy week (day 1 to
+  // 7 of week N); without one, the last seven days.
+  const weekStart = preg ? shiftDay(today, -preg.days) : shiftDay(today, -6);
+  const week = motherDays(state, weekStart, 7, today);
+  const readToday = ((state.mothers.surahs || {})[today] || []).filter((id) => MOTHER_IDS.includes(id));
+  const [monthOpen, setMonthOpen] = useState(false);
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
@@ -111,12 +115,12 @@ export default function MothersScreen({ navigation }) {
           </View>
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Surahs to read")}</Text>
           {/* Today's surahs at a glance, and the week behind them. */}
-          <View style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
-            accessible accessibilityLabel={`${t("Today")}: ${t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}`}>
+          <PressableScale onPress={() => setMonthOpen(true)} style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
+            accessibilityLabel={`${t("Today")}: ${t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}. ${t("See the month")}`}>
             <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEB"} frame={m.rose + "33"} radius={20} />
             <View style={styles.trackTop}>
               <View style={styles.flex}>
-                <Text style={[styles.trackOver, { color: m.rose }]}>{t("Today")}</Text>
+                <Text style={[styles.trackOver, { color: m.rose }]}>{preg ? `${t("Week {n}", { n: preg.week })} · ${t("Today")}` : t("Today")}</Text>
                 <Text style={[styles.trackBig, { color: m.ink }]}>{t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}</Text>
                 <Text style={[styles.sub, { color: m.sub }]}>{t("Tick each surah when you finish it")}</Text>
               </View>
@@ -126,6 +130,15 @@ export default function MothersScreen({ navigation }) {
             </View>
             <View style={styles.weekRow}>
               {week.map((d) => {
+                if (d.future) {
+                  const wdF = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${d.date}T12:00:00`).getDay()];
+                  return (
+                    <View key={d.date} style={[styles.weekCell, { opacity: 0.4 }]}>
+                      <View style={[styles.weekBar, { backgroundColor: m.rose + "12", borderColor: "transparent", borderStyle: "dashed" }]} />
+                      <FitText style={[styles.weekLabel, { color: m.sub }]} numberOfLines={1}>{t(wdF)}</FitText>
+                    </View>
+                  );
+                }
                 const n = d.ids.filter((id) => MOTHER_IDS.includes(id)).length;
                 const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${d.date}T12:00:00`).getDay()];
                 return (
@@ -138,7 +151,8 @@ export default function MothersScreen({ navigation }) {
                 );
               })}
             </View>
-          </View>
+            <Text style={[styles.seeMonth, { color: m.rose }]}>{t("See the month")} ›</Text>
+          </PressableScale>
           {MOTHER_IDS.map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
@@ -173,8 +187,70 @@ export default function MothersScreen({ navigation }) {
           })}
         </View>
       </ScrollView>
+      <MonthSheet visible={monthOpen} onClose={() => setMonthOpen(false)} state={state} today={today} preg={preg} />
       <DueSheet visible={editing} onClose={() => setEditing(false)} due={state.mothers.due} onSave={(d) => update((s) => setDue(s, d))} />
     </View>
+  );
+}
+
+const shiftDay = (iso, n) => {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return isoDate(d);
+};
+const MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// The month of surah ticks: each day a small cup that fills with the surahs
+// read, gold when all were read. Two months back can be seen.
+function MonthSheet({ visible, onClose, state, today, preg }) {
+  // The sheet is always deep rose, so its colours are fixed and light.
+  const m = { ink: "#F7E6E3", sub: "#EBC9CF", rose: "#F2B8C6" };
+  const [back, setBack] = useState(0); // 0 = this month, 1 = last month
+  const t0 = new Date(`${today}T12:00:00`);
+  const first = new Date(t0.getFullYear(), t0.getMonth() - back, 1, 12);
+  const daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const days = motherDays(state, isoDate(first), daysIn, today);
+  const read = (d) => d.ids.filter((id) => MOTHER_IDS.includes(id)).length;
+  const full = days.filter((d) => read(d) === MOTHER_IDS.length).length;
+  const total = days.reduce((n, d) => n + read(d), 0);
+  const lead = first.getDay(); // empty cells before the 1st (weeks start on Sunday)
+  const cells = [...Array.from({ length: lead }, () => null), ...days];
+  return (
+    <Sheet tone="mothers" visible={visible} onClose={() => { setBack(0); onClose(); }} title={`${t(MONTH_FULL[first.getMonth()])} ${first.getFullYear()}`}>
+      <View style={styles.monthNav}>
+        <PressableScale onPress={() => setBack(1)} disabled={back === 1} accessibilityLabel={t("Last month")} style={[styles.monthBtn, { borderColor: m.rose + "66", opacity: back === 1 ? 0.35 : 1 }]}>
+          <Text style={[styles.monthBtnText, { color: m.rose }]}>‹</Text>
+        </PressableScale>
+        <View style={styles.flex}>
+          <Text style={[styles.monthSum, { color: m.ink }]}>{t("{n} surahs read", { n: total })}</Text>
+          <Text style={[styles.sub, { color: m.sub, textAlign: "center" }]}>{t("{n} days with all five", { n: full })}{preg ? ` · ${t("Week {n}", { n: preg.week })}` : ""}</Text>
+        </View>
+        <PressableScale onPress={() => setBack(0)} disabled={back === 0} accessibilityLabel={t("This month")} style={[styles.monthBtn, { borderColor: m.rose + "66", opacity: back === 0 ? 0.35 : 1 }]}>
+          <Text style={[styles.monthBtnText, { color: m.rose }]}>›</Text>
+        </PressableScale>
+      </View>
+      <View style={styles.monthHead}>
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((w) => (
+          <FitText key={w} style={[styles.monthWd, { color: m.sub }]} numberOfLines={1}>{t(w)}</FitText>
+        ))}
+      </View>
+      <View style={styles.monthGrid}>
+        {cells.map((d, i) => {
+          if (!d) return <View key={`e${i}`} style={styles.monthCell} />;
+          const n = read(d);
+          const all = n === MOTHER_IDS.length;
+          return (
+            <View key={d.date} style={[styles.monthCell, { opacity: d.future ? 0.35 : 1 }]}
+              accessible accessibilityLabel={`${Number(d.date.slice(8))}: ${t("{n} of {m} read", { n, m: MOTHER_IDS.length })}`}>
+              <View style={[styles.monthCup, { borderColor: d.isToday ? m.rose : m.rose + "33", backgroundColor: m.rose + "12" }]}>
+                <View style={[styles.monthFill, { height: `${Math.round((n / MOTHER_IDS.length) * 100)}%`, backgroundColor: all ? "#C9A24D" : m.rose + "CC" }]} />
+                <Text style={[styles.monthDay, { color: n >= 3 ? "#FFFFFF" : m.ink }]}>{Number(d.date.slice(8))}</Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </Sheet>
   );
 }
 
@@ -269,6 +345,18 @@ const styles = StyleSheet.create({
   dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 48, textAlign: "center", writingDirection: "rtl", marginTop: 2 },
   duaMeaning: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, textAlign: "center" },
   card: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  seeMonth: { fontFamily: fonts.bodySemi, fontSize: 12.5, textAlign: "right", marginTop: -4 },
+  monthNav: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
+  monthBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  monthBtnText: { fontSize: 22, lineHeight: 26, fontFamily: fonts.bodySemi },
+  monthSum: { fontFamily: fonts.display, fontSize: 20, textAlign: "center" },
+  monthHead: { flexDirection: "row", marginBottom: 6 },
+  monthWd: { flex: 1, textAlign: "center", fontFamily: fonts.bodyMedium, fontSize: 11 },
+  monthGrid: { flexDirection: "row", flexWrap: "wrap" },
+  monthCell: { width: `${100 / 7}%`, padding: 3, alignItems: "center" },
+  monthCup: { width: "100%", maxWidth: 46, aspectRatio: 1, borderRadius: 12, borderWidth: 1.2, overflow: "hidden", justifyContent: "flex-end" },
+  monthFill: { width: "100%" },
+  monthDay: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, textAlign: "center", textAlignVertical: "center", lineHeight: 40, fontFamily: fonts.bodySemi, fontSize: 13 },
   tracker: { overflow: "hidden", borderRadius: 20, borderWidth: 1.2, padding: 16, gap: 14 },
   trackTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   trackOver: { fontFamily: fonts.bodySemi, fontSize: 11.5, letterSpacing: 0.6 },

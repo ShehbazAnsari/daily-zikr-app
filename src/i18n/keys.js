@@ -1512,4 +1512,10 @@ export default [
   /* 1507 */ "Fewer options",
   /* 1508 */ "Business, shares, gold purity and nisab",
   /* 1509 */ "Gold purity & nisab",
+  /* 1510 */ "See the month",
+  /* 1511 */ "Last month",
+  /* 1512 */ "This month",
+  /* 1513 */ "{n} surahs read",
+  /* 1514 */ "{n} days with all five",
+  /* 1515 */ "{n} dhikr & your own duas",
 ];

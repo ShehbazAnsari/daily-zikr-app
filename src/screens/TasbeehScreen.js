@@ -74,7 +74,7 @@ export default function TasbeehScreen() {
   // fits without scrolling on any phone.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
   const tall = sh - insets.top - insets.bottom >= 760;
-  const fixed = (fatima ? 392 : tall ? 454 : 412) + 58; // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
+  const fixed = (fatima ? 392 : tall ? 454 : 412) + 16; // + the two-line mode buttons // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
   const ring = Math.floor(Math.max(140, Math.min(big ? 460 : 320, sw - 70, sh - insets.top - tabSpace - fixed)));
@@ -133,6 +133,12 @@ export default function TasbeehScreen() {
   const week = tasbeehWeek(state, localDate());
   const todayTaps = week[6].n;
   const still = useReducedMotion();
+  const glowV = useSharedValue(0);
+  useEffect(() => {
+    if (still) return;
+    glowV.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
+  }, [still, glowV]);
+  const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
   const noArabic = !fatima && !zikr.arabic; // a personal dua typed without Arabic
   const arabic = fatima ? phase.arabic : zikr.arabic || zikr.title;
   const meaning = fatima ? t(phase.meaning) : tz(zikr.meaning, zikr);
@@ -157,17 +163,29 @@ export default function TasbeehScreen() {
         <Text style={[styles.title, D.title]} accessibilityRole="header">{t("Tasbeeh")}</Text>
         <View style={styles.modeRow}>
         <View style={[styles.modeSwitch, D.panel]} accessibilityRole="tablist">
-          {[["fatima", t("Tasbeeh-e-Fatima")], ["free", t("Zikr counter")]].map(([m, label]) => (
-            <PressableScale
-              key={m}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tb.mode === m }}
-              onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
-              style={[styles.modeBtn, tb.mode === m && styles.modeBtnOn]}
-            >
-              <Text style={[styles.modeText, { color: tb.mode === m ? "#141A3A" : day ? tc.sub : "#CAC6E2" }]}>{label}</Text>
-            </PressableScale>
-          ))}
+          {[
+            ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
+            ["free", t("Zikr counter"), t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })],
+          ].map(([m, label, sub]) => {
+            const on = tb.mode === m;
+            // While on Tasbeeh-e-Fatima, the Zikr counter glows softly, so
+            // nobody misses that every other dhikr is one tap away.
+            const invite = m === "free" && !on;
+            return (
+              <PressableScale
+                key={m}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${label}. ${sub}`}
+                onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
+                style={[styles.modeBtn, on && styles.modeBtnOn]}
+              >
+                {invite && !still ? <Animated.View pointerEvents="none" style={[styles.modeGlow, inviteGlow]} /> : null}
+                <FitText style={[styles.modeText, { color: on ? "#141A3A" : invite ? gold.bright : day ? tc.sub : "#CAC6E2" }]} numberOfLines={1}>{label}</FitText>
+                <FitText style={[styles.modeSub, { color: on ? "#3A2F14" : invite ? gold.soft : day ? tc.sub : "#A9A5C6" }]} numberOfLines={1}>{sub}</FitText>
+              </PressableScale>
+            );
+          })}
         </View>
           <PressableScale onPress={() => setFeelSheet(true)} accessibilityLabel={t("Sound and vibration")} style={[styles.feelBtn, D.panel]}>
             <FeelIcon feel={feel} color={day ? gold.deep : gold.soft} />
@@ -214,27 +232,6 @@ export default function TasbeehScreen() {
 
         {/* The words, the ring and the buttons sit in the middle of the free space, so big screens look full. */}
         <View style={styles.middle}>
-        {/* Every dhikr one tap away: Tasbeeh-e-Fatima first, then the rest. */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickWrap} contentContainerStyle={styles.quick}>
-          <PressableScale onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } }))}
-            accessibilityState={{ selected: fatima }} accessibilityLabel={t("Tasbeeh-e-Fatima")}
-            style={[styles.quickChip, fatima ? styles.quickOn : D.panel]}>
-            <Text style={[styles.quickAr, { color: fatima ? "#141A3A" : day ? gold.deep : gold.bright }]}>33 · 33 · 34</Text>
-            <FitText style={[styles.quickText, { color: fatima ? "#141A3A" : idleInk }]} numberOfLines={1}>{t("Tasbeeh-e-Fatima")}</FitText>
-          </PressableScale>
-          {ZIKR_LIST.map((z) => {
-            const on = !fatima && tb.zikr === z.id;
-            return (
-              <PressableScale key={z.id} accessibilityState={{ selected: on }} accessibilityLabel={`${t(z.title)}. ${z.label}`}
-                onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "free", zikr: z.id, freeCount: s.tasbeeh.zikr === z.id ? s.tasbeeh.freeCount : 0 } }))}
-                style={[styles.quickChip, on ? styles.quickOn : D.panel]}>
-                <FitText style={[styles.quickAr, { color: on ? "#141A3A" : day ? gold.deep : gold.bright }]} numberOfLines={1}>{z.arabic.split(" ").slice(0, 3).join(" ")}</FitText>
-                <FitText style={[styles.quickText, { color: on ? "#141A3A" : idleInk }]} numberOfLines={1}>{t(z.title)}</FitText>
-              </PressableScale>
-            );
-          })}
-        </ScrollView>
-
         <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 136 }]}>
           <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
@@ -711,8 +708,10 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   modeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
   feelBtn: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
-  modeSwitch: { flexDirection: "row", padding: 4, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
-  modeBtn: { height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: "center" },
+  modeSwitch: { flexDirection: "row", padding: 4, gap: 4, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
+  modeBtn: { height: 48, minWidth: 128, maxWidth: 190, paddingHorizontal: 16, borderRadius: 20, justifyContent: "center", alignItems: "center" },
+  modeGlow: { ...StyleSheet.absoluteFillObject, borderRadius: 20, borderWidth: 1.4, borderColor: gold.bright },
+  modeSub: { fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 1 },
   modeBtnOn: { backgroundColor: gold.base },
   modeText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   chips: { flexDirection: "row", gap: 8, paddingHorizontal: 24, marginTop: 16, alignSelf: "center", maxWidth: 560, width: "100%" },
@@ -754,12 +753,6 @@ const styles = StyleSheet.create({
   arabicLong: { fontSize: 26, lineHeight: 64 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#CAC6E2", textAlign: "center" },
-  quickWrap: { flexGrow: 0, alignSelf: "stretch", marginTop: 8 },
-  quick: { paddingHorizontal: 20, gap: 8 },
-  quickChip: { height: 50, minWidth: 96, maxWidth: 170, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 12, justifyContent: "center", alignItems: "center" },
-  quickOn: { backgroundColor: gold.bright, borderColor: gold.bright },
-  quickAr: { fontFamily: fonts.quran, fontSize: 12.5, lineHeight: 32 },
-  quickText: { fontFamily: fonts.bodySemi, fontSize: 10.5, marginTop: -2 },
   ripple: { position: "absolute", borderWidth: 2, borderColor: gold.bright },
   virtue: { fontFamily: fonts.display, fontSize: 15, lineHeight: 21, color: "#E8D6B0", textAlign: "center", fontStyle: "italic" },
   tapBtn: { overflow: "hidden", position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },

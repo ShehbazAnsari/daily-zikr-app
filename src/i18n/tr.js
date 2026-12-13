@@ -1511,4 +1511,10 @@ export default [
   /* 1507 */ "Daha az seçenek",
   /* 1508 */ "Ticaret, hisseler, altın ayarı ve nisap",
   /* 1509 */ "Altın ayarı ve nisap",
+  /* 1510 */ "Ayı gör",
+  /* 1511 */ "Geçen ay",
+  /* 1512 */ "Bu ay",
+  /* 1513 */ "{n} sure okundu",
+  /* 1514 */ "{n} gün beşi de okundu",
+  /* 1515 */ "{n} zikir ve kendi dualarınız",
 ];

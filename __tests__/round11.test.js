@@ -48,7 +48,7 @@ describe("Mothers surah tracker", () => {
     const s = read("src/screens/MothersScreen.js");
     expect(s).toContain("toggleMotherSurah(st, id, today)");
     expect(s).toContain('accessibilityRole="checkbox"');
-    expect(s).toContain("motherWeek(state, today)");
+    expect(s).toContain("motherDays(state, weekStart, 7, today)");
   });
 });
 
@@ -67,10 +67,11 @@ describe("Home, Tasbeeh, Quran and Zakat", () => {
     expect(s).toContain("const arF =");
   });
 
-  it("every dhikr is one tap away on the Tasbeeh tab", () => {
+  it("the Zikr counter is shown clearly, with how many dhikr it holds", () => {
     const s = read("src/screens/TasbeehScreen.js");
-    expect(s).toContain("{ZIKR_LIST.map((z) => {");
-    expect(s).toContain('mode: "free", zikr: z.id');
+    expect(s).toContain('t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })');
+    expect(s).toContain("const invite = m === \"free\" && !on;");
+    expect(s).not.toContain("quickChip");
   });
 
   it("opening the full Quran shows a loader and draws pages after the slide", () => {

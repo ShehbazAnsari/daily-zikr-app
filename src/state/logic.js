@@ -18,6 +18,10 @@ const dayBefore = (iso) => {
   const [y, m, d] = iso.split("-").map(Number);
   return localDate(new Date(y, m - 1, d - 1));
 };
+const dayAfter = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return localDate(new Date(y, m - 1, d + 1));
+};
 
 export const initialState = (today = localDate()) => ({
   v: STATE_VERSION,
@@ -696,13 +700,24 @@ export const LETTER_MAX = 1000;
 const okTime = (v) => Number.isFinite(v) && v > 1_500_000_000_000 && v < 4_000_000_000_000;
 const longText = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
-export const MOTHER_DAYS = 14;
+export const MOTHER_DAYS = 62; // two months, for the month view
 
 // Tick (or untick) a surah as read today on the Mothers tab.
 export function toggleMotherSurah(state, id, today = localDate()) {
   const list = (state.mothers.surahs || {})[today] || [];
   const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
   return { ...state, mothers: cleanMothers({ ...state.mothers, surahs: { ...state.mothers.surahs, [today]: next } }, today) };
+}
+
+// The ticks for `n` days starting at `from` (YYYY-MM-DD), oldest first.
+export function motherDays(state, from, n, today = localDate()) {
+  const out = [];
+  let d = from;
+  for (let i = 0; i < n; i++) {
+    out.push({ date: d, ids: ((state.mothers.surahs || {})[d] || []).slice(), isToday: d === today, future: d > today });
+    d = dayAfter(d);
+  }
+  return out;
 }
 
 // The last seven days of ticks, oldest first.

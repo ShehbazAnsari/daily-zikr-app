@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Path } from "react-native-svg";
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
-import * as Haptics from "expo-haptics";
+import { countPulse } from "../feel";
 import { useApp } from "../state/AppState";
 import { countDua, favDuaItems, isFavDua, toggleFavDua } from "../state/logic";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
@@ -113,7 +113,7 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   const press = () => {
     if (done) return;
-    Haptics.impactAsync(n + 1 === d.count ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    countPulse(n + 1 === d.count);
     pop.value = withSequence(withTiming(1.12, { duration: 80 }), withTiming(1, { duration: 160 }));
     onCount();
   };

@@ -1511,4 +1511,10 @@ export default [
   /* 1507 */ "Lebih sedikit opsi",
   /* 1508 */ "Usaha, saham, kadar emas, dan nisab",
   /* 1509 */ "Kadar emas & nisab",
+  /* 1510 */ "Lihat sebulan",
+  /* 1511 */ "Bulan lalu",
+  /* 1512 */ "Bulan ini",
+  /* 1513 */ "{n} surah dibaca",
+  /* 1514 */ "{n} hari kelimanya dibaca",
+  /* 1515 */ "{n} zikir & doa Anda sendiri",
 ];

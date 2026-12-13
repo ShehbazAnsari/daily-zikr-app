@@ -1511,4 +1511,10 @@ export default [
   /* 1507 */ "Weniger Optionen",
   /* 1508 */ "Geschäft, Aktien, Goldfeinheit und Nisab",
   /* 1509 */ "Goldfeinheit & Nisab",
+  /* 1510 */ "Monat ansehen",
+  /* 1511 */ "Letzter Monat",
+  /* 1512 */ "Dieser Monat",
+  /* 1513 */ "{n} Suren gelesen",
+  /* 1514 */ "{n} Tage mit allen fünf",
+  /* 1515 */ "{n} Dhikr & eigene Duas",
 ];

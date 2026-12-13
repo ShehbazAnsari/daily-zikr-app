@@ -1511,4 +1511,10 @@ export default [
   /* 1507 */ "Moins d'options",
   /* 1508 */ "Commerce, actions, pureté de l'or et nisab",
   /* 1509 */ "Pureté de l'or et nisab",
+  /* 1510 */ "Voir le mois",
+  /* 1511 */ "Mois dernier",
+  /* 1512 */ "Ce mois-ci",
+  /* 1513 */ "{n} sourates lues",
+  /* 1514 */ "{n} jours avec les cinq",
+  /* 1515 */ "{n} dhikr et vos propres douas",
 ];

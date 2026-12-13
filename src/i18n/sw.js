@@ -1511,4 +1511,10 @@ export default [
   /* 1507 */ "Chaguo chache",
   /* 1508 */ "Biashara, hisa, usafi wa dhahabu na nisabu",
   /* 1509 */ "Usafi wa dhahabu na nisabu",
+  /* 1510 */ "Ona mwezi",
+  /* 1511 */ "Mwezi uliopita",
+  /* 1512 */ "Mwezi huu",
+  /* 1513 */ "Sura {n} zimesomwa",
+  /* 1514 */ "Siku {n} zote tano",
+  /* 1515 */ "Dhikri {n} na dua zako",
 ];

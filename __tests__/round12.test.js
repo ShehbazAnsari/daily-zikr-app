@@ -1,0 +1,65 @@
+const fs = require("fs");
+const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
+import { initialState, motherDays, sanitize, toggleMotherSurah, MOTHER_DAYS } from "../src/state/logic";
+
+describe("tasbeeh vibration", () => {
+  it("Android uses the vibration motor, which works even with touch vibration off", () => {
+    const s = read("src/feel.js");
+    expect(s).toContain("Vibration.vibrate(ms)");
+    expect(s).toMatch(/if \(android\) buzz\(feel\.haptic === "strong" \? PULSE\.strong : PULSE\.light\)/);
+    expect(read("app.json")).toContain("android.permission.VIBRATE");
+    expect(read("src/screens/AdhkarScreen.js")).toContain("countPulse(");
+  });
+});
+
+describe("Mothers month and pregnancy week", () => {
+  it("keeps two months of ticks and lays out any span of days", () => {
+    expect(MOTHER_DAYS).toBeGreaterThanOrEqual(62);
+    let s = initialState("2026-12-14");
+    s = toggleMotherSurah(s, "maryam", "2026-11-20");
+    s = toggleMotherSurah(s, "yusuf", "2026-12-14");
+    const back = sanitize(JSON.parse(JSON.stringify(s)), "2026-12-14");
+    expect(back.mothers.surahs["2026-11-20"]).toEqual(["maryam"]);
+    const dec = motherDays(back, "2026-12-01", 31, "2026-12-14");
+    expect(dec).toHaveLength(31);
+    expect(dec[13]).toEqual({ date: "2026-12-14", ids: ["yusuf"], isToday: true, future: false });
+    expect(dec[14].future).toBe(true);
+    expect(dec[30].date).toBe("2026-12-31");
+    const nov = motherDays(back, "2026-11-01", 30, "2026-12-14");
+    expect(nov[19].ids).toEqual(["maryam"]);
+  });
+
+  it("the week row follows the pregnancy week, and a tap opens the month", () => {
+    const s = read("src/screens/MothersScreen.js");
+    expect(s).toContain("const weekStart = preg ? shiftDay(today, -preg.days) : shiftDay(today, -6);");
+    expect(s).toContain('t("Week {n}", { n: preg.week })} · ${t("Today")}');
+    expect(s).toContain("<MonthSheet");
+    expect(s).toContain("onPress={() => setMonthOpen(true)}");
+  });
+});
+
+describe("Tasbeeh and tabs", () => {
+  it("no row of chips; the Zikr counter glows softly while on Tasbeeh-e-Fatima", () => {
+    const s = read("src/screens/TasbeehScreen.js");
+    expect(s).not.toContain("quickChip");
+    expect(s).toContain("{invite && !still ? <Animated.View pointerEvents=\"none\" style={[styles.modeGlow, inviteGlow]} /> : null}");
+  });
+
+  it("tabs fade and rise gently with an eased timing", () => {
+    const s = read("navigation/AppNavigator.js");
+    expect(s).toContain("sceneStyleInterpolator: tabScene");
+    expect(s).toContain("duration: 240, easing: Easing.out(Easing.cubic)");
+  });
+});
+
+describe("store listing in 15 languages", () => {
+  it("every localised title fits 30 characters and every short description 80", () => {
+    const rows = read("STORE_LISTING.md").split("\n").filter((l) => /^\| [A-Z][a-z]+ \| [a-z]{2}/.test(l));
+    expect(rows).toHaveLength(15);
+    rows.forEach((l) => {
+      const [, , title, short] = l.split(" | ").map((x) => x.replace(/^\| |\s*\|$/g, ""));
+      expect([...title].length).toBeLessThanOrEqual(30);
+      expect([...short].length).toBeLessThanOrEqual(80);
+    });
+  });
+});
