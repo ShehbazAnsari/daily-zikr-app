@@ -6,8 +6,8 @@ import { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } fro
 export const TURN_MS = 460;
 
 // The page turn shared by the surah reader and the full Quran: drag right to
-// turn forward (a right-to-left book), tap the left third for the next page
-// and the right third for the one before, pinch to zoom. `pos` drives the
+// turn forward (a right-to-left book), drag left to go back, pinch to zoom.
+// Turning is by swipe only, never by tap. `pos` drives the
 // curl of each CurlPage; `setCur` is told the page once a turn has settled.
 export function usePageTurn({ total, initial, setCur, pageW, pageH, onMiddleTap }) {
   const pos = useSharedValue(initial);
@@ -75,14 +75,13 @@ export function usePageTurn({ total, initial, setCur, pageW, pageH, onMiddleTap 
       if (target !== base) runOnJS(tick)();
     });
 
-  // Fires at once (no waiting for a double tap), and never after a swipe.
-  const tapTurn = Gesture.Tap()
+  // A tap never turns the page (a slow reader's accidental touch must not
+  // lose their place). In the full Quran a tap shows or hides the controls.
+  const tap = Gesture.Tap()
     .maxDistance(10)
-    .onEnd((e) => {
+    .onEnd(() => {
       if (zoom.value > 1.01) return;
-      if (e.x < pageW * 0.33) runOnJS(goTo)(Math.round(pos.value) + 1);
-      else if (e.x > pageW * 0.67) runOnJS(goTo)(Math.round(pos.value) - 1);
-      else runOnJS(middle)();
+      runOnJS(middle)();
     });
 
   // Two fingers to zoom in on the text; let go near 1x to snap back.
@@ -101,7 +100,7 @@ export function usePageTurn({ total, initial, setCur, pageW, pageH, onMiddleTap 
       }
     });
 
-  const gestures = Gesture.Simultaneous(pinch, Gesture.Exclusive(pan, tapTurn));
+  const gestures = Gesture.Simultaneous(pinch, Gesture.Exclusive(pan, tap));
   const zoomStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: panX.value }, { translateY: panY.value }, { scale: zoom.value }],
   }));

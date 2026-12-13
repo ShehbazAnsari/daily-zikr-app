@@ -148,3 +148,40 @@ describe("Home, Duas, Mothers and Tasbeeh", () => {
     expect(s).toContain("(Bukhari 3705)");
   });
 });
+
+import { tap as tapCount, tasbeehWeek, cleanTasbeehDays } from "../src/state/logic";
+
+describe("round 8: no tap turns, tasbeeh week of light", () => {
+  it("a tap never turns a page; only a swipe does", () => {
+    const s = read("src/components/usePageTurn.js");
+    expect(s).not.toMatch(/runOnJS\(goTo\)/);
+    expect(s).not.toContain("pageW * 0.33");
+    ["src/screens/MushafScreen.js", "src/screens/ReaderScreen.js"].forEach((p) => expect(read(p)).not.toContain("tap left"));
+  });
+
+  it("every tap is counted for the day, and a finished round too", () => {
+    let s = { ...initialState("2026-12-13"), tasbeeh: { ...initialState().tasbeeh, mode: "fatima", phase: 0, count: 0 } };
+    for (let i = 0; i < 100; i++) s = tapCount(s, "2026-12-13").state;
+    expect(s.tasbeehDays["2026-12-13"]).toEqual({ n: 100, r: 1 });
+    s = tapCount(s, "2026-12-14").state;
+    expect(s.tasbeehDays["2026-12-14"]).toEqual({ n: 1, r: 0 });
+  });
+
+  it("the week runs oldest to today, and only 14 days are kept", () => {
+    const days = {};
+    for (let d = 1; d <= 20; d++) days[`2026-12-${String(d).padStart(2, "0")}`] = { n: d, r: d % 2 };
+    const clean = cleanTasbeehDays(days);
+    expect(Object.keys(clean)).toHaveLength(14);
+    expect(clean["2026-12-01"]).toBeUndefined();
+    const w = tasbeehWeek({ tasbeehDays: clean }, "2026-12-20");
+    expect(w.map((d) => d.date)).toEqual(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
+    expect(w[6]).toEqual({ date: "2026-12-20", n: 20, r: 0, isToday: true });
+    expect(cleanTasbeehDays({ bad: { n: 3 }, "2026-12-01": { n: -4, r: "x" } })).toEqual({ "2026-12-01": { n: 0, r: 0 } });
+    expect(sanitize({ v: 1, tasbeehDays: { "2026-12-02": { n: 5, r: 1 } } }).tasbeehDays).toEqual({ "2026-12-02": { n: 5, r: 1 } });
+  });
+
+  it("the tasbeeh screen has the turning rosette, rising light and the week of light", () => {
+    const s = read("src/screens/TasbeehScreen.js");
+    ["<Mandala ", "<Mote ", "<WeekStars ", "beadGlow", "useReducedMotion"].forEach((k) => expect(s).toContain(k));
+  });
+});

@@ -53,6 +53,7 @@ export const initialState = (today = localDate()) => ({
   reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
+  tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last 14 days, for the week of light
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
   prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
@@ -192,6 +193,7 @@ export function sanitize(raw, today = localDate()) {
     }
   }
   out.totals = totals;
+  out.tasbeehDays = cleanTasbeehDays(raw.tasbeehDays);
 
   const t = raw.tasbeeh || {};
   const phase = int(t.phase, 0, FATIMA_PHASES.length - 1, 0);
@@ -545,9 +547,44 @@ export function toggleTaraweeh(state, year, day) {
   return { ...state, taraweeh: { ...state.taraweeh, [year]: arr } };
 }
 
+// The tasbeeh record of the last 14 days: taps and finished rounds per day.
+export const TASBEEH_DAYS = 14;
+export function cleanTasbeehDays(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  const keys = Object.keys(raw).filter(isDate).sort().slice(-TASBEEH_DAYS);
+  for (const k of keys) {
+    const v = raw[k] || {};
+    out[k] = { n: int(v.n, 0, 1000000, 0), r: int(v.r, 0, 9999, 0) };
+  }
+  return out;
+}
+function logTasbeeh(s, today, round) {
+  const d = s.tasbeehDays || {};
+  const cur = d[today] || { n: 0, r: 0 };
+  return { ...s, tasbeehDays: cleanTasbeehDays({ ...d, [today]: { n: cur.n + 1, r: cur.r + (round ? 1 : 0) } }) };
+}
+
+// The last seven days, oldest first, for the week of light on the Tasbeeh screen.
+export function tasbeehWeek(state, today = localDate()) {
+  const out = [];
+  let d = today;
+  for (let i = 0; i < 7; i++) {
+    const v = (state.tasbeehDays || {})[d] || { n: 0, r: 0 };
+    out.unshift({ date: d, n: v.n, r: v.r, isToday: i === 0 });
+    d = dayBefore(d);
+  }
+  return out;
+}
+
 // One tap on the counter. Returns the new state and what happened, so the
 // screen can pick the right haptic and celebration.
 export function tap(state, today = localDate()) {
+  const res = tapInner(state, today);
+  return { ...res, state: logTasbeeh(res.state, today, res.event === "round") };
+}
+
+function tapInner(state, today) {
   let s = rollDay(state, today);
   const t = s.tasbeeh;
   if (t.mode === "free") {
