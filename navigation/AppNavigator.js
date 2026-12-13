@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -38,7 +38,9 @@ function MainTabs() {
   return (
     <Tabs.Navigator
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, animation: "fade", lazy: true }}
+      // freezeOnBlur: tabs you are not looking at wait to redraw until you come back,
+      // so a tap in Settings or a tasbeeh count only redraws the screen in front.
+      screenOptions={{ headerShown: false, animation: "fade", lazy: true, freezeOnBlur: true }}
     >
       <Tabs.Screen name="Home" component={HomeScreen} />
       <Tabs.Screen name="Quran" component={QuranScreen} />
@@ -52,12 +54,16 @@ function MainTabs() {
 export default function AppNavigator() {
   const { colors, night } = useApp();
   const base = night ? DarkTheme : DefaultTheme;
-  const theme = { ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } };
+  const theme = useMemo(
+    () => ({ ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } }),
+    [base, colors],
+  );
   return (
     <NavigationContainer theme={theme}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
+          freezeOnBlur: true,
           animation: "slide_from_right",
           animationDuration: 280,
           gestureEnabled: true,

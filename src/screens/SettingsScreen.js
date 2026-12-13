@@ -16,6 +16,7 @@ import { BackIcon, ShieldIcon } from "../components/Icons";
 import { LANGS, t } from "../i18n";
 import Lux, { shade } from "../components/Lux";
 import FitText from "../components/FitText";
+import useQuickPick from "../components/useQuickPick";
 
 const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 
@@ -24,8 +25,13 @@ export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
-  // Three language chips to a row inside the card (20 side padding, 16 card padding, 8 gaps).
-  const langW = Math.floor((w - 40 - 32 - 16) / 3);
+  // Three language chips to a row, sized from the grid's real width so phones and tablets match.
+  const [gridW, setGridW] = useState(0);
+  // Taps light up at once; the app-wide change follows a frame later.
+  const [langPick, chooseLang] = useQuickPick(state.lang, (k) => update((s) => setLanguage(s, k)));
+  const [themePick, chooseTheme] = useQuickPick(state.theme, (k) => setTheme(k));
+  const [scalePick, chooseScale] = useQuickPick(state.textScale, (v) => update((s) => setTextScale(s, v)));
+  const langW = gridW > 0 ? Math.floor((gridW - 16) / 3) - 0.5 : Math.floor((w - 40 - 32 - 16) / 3);
   const [allowed, setAllowed] = useState(true);
   const [note, setNote] = useState("");
   const [restoring, setRestoring] = useState(false);
@@ -64,16 +70,16 @@ export default function SettingsScreen({ navigation }) {
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             <Text style={[styles.overline, { color: colors.goldText }]}>{state.lang === "en" ? "Language" : `${t("Language")} · Language`}</Text>
-            <View style={styles.langGrid} accessibilityRole="radiogroup">
+            <View style={styles.langGrid} accessibilityRole="radiogroup" onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
               {LANGS.map(([k, label]) => {
-                const on = state.lang === k;
+                const on = langPick === k;
                 return (
                   <PressableScale
                     key={k}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
                     accessibilityLabel={label}
-                    onPress={() => update((s) => setLanguage(s, k))}
+                    onPress={() => chooseLang(k)}
                     style={[
                       styles.langChip,
                       { width: langW, backgroundColor: colors.track, borderColor: "transparent" },
@@ -93,13 +99,13 @@ export default function SettingsScreen({ navigation }) {
             <Text style={[styles.overline, { color: colors.goldText }]}>{t("Appearance")}</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
               {[["day", t("Day")], ["night", t("Night")], ["auto", t("Auto by time")]].map(([k, label]) => {
-                const on = state.theme === k;
+                const on = themePick === k;
                 return (
                   <PressableScale
                     key={k}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
-                    onPress={() => setTheme(k)}
+                    onPress={() => chooseTheme(k)}
                     style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
                   >
                     <Text style={[styles.segText, { color: on ? "#F2E3B8" : colors.sub }]}>{label}</Text>
@@ -110,14 +116,14 @@ export default function SettingsScreen({ navigation }) {
             <Text style={[styles.overline, { color: colors.goldText, marginTop: 6 }]}>{t("Text size for duas")}</Text>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
               {TEXT_SCALES.map((v, i) => {
-                const on = state.textScale === v;
+                const on = scalePick === v;
                 return (
                   <PressableScale
                     key={v}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
                     accessibilityLabel={t(["Normal text", "Large text", "Extra large text"][i])}
-                    onPress={() => update((s) => setTextScale(s, v))}
+                    onPress={() => chooseScale(v)}
                     style={[styles.segBtn, on && { backgroundColor: night ? "#2F6656" : "#0F3D33" }]}
                   >
                     <Text style={[styles.segText, { color: on ? "#F2E3B8" : colors.sub, fontSize: 13 * v }]}>{["Aa", "Aa+", "Aa++"][i]}</Text>
