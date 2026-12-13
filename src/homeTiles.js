@@ -38,3 +38,23 @@ export function ramadanDuaNow(state, now = new Date(), qadrNight = false) {
 }
 
 export const isFriday = (now = new Date()) => now.getDay() === 5;
+
+// The part of the day for the Duas tab: "morning" from Fajr until Asr,
+// "evening" from Asr until Isha, "night" from Isha until Fajr.
+export function duasPeriod(state, now = new Date()) {
+  const m = marks(state, now);
+  if (now >= m.isha || now < m.fajr) return "night";
+  return now < m.asr ? "morning" : "evening";
+}
+
+// The order of the Duas tiles for that part of the day. In Ramadan season
+// Ramadan always comes first; otherwise it rests at the end after Zakat.
+const DUAS_ORDER = {
+  morning: ["morning", "sunnah", "names", "family", "kids", "evening", "sleep"],
+  evening: ["evening", "sunnah", "names", "family", "kids", "morning", "sleep"],
+  night: ["sleep", "evening", "sunnah", "names", "family", "kids", "morning"],
+};
+export function duasOrder(period, season) {
+  const order = DUAS_ORDER[period] || DUAS_ORDER.morning;
+  return season ? ["ramadan", ...order, "zakat"] : [...order, "zakat", "ramadan"];
+}

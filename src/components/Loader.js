@@ -122,6 +122,27 @@ export function SurahLoader({ surah, info, colors, night }) {
   );
 }
 
+// Card shown while the full Quran opens: the surah and para you are going to,
+// in Arabic and English, with the page.
+export function MushafLoader({ arabic, title, facts, night }) {
+  const accent = night ? "#E9C877" : "#7A1F2B";
+  const ink = night ? "#F4E9D3" : "#3E0D16";
+  const sub = night ? "#CDB892" : "#7A6248";
+  return (
+    <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(320)} style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: night ? "#1D0A0D" : "#F7EEDC" }]}>
+      <View style={[cardStyles.card, { backgroundColor: night ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.9)", borderColor: accent + "88" }]}>
+        <Spinner color={accent} size={78} />
+        <Text style={[cardStyles.arabic, { color: accent }]} numberOfLines={1} adjustsFontSizeToFit>{arabic}</Text>
+        <Text style={[cardStyles.name, { color: ink, textAlign: "center" }]}>{title}</Text>
+        <View style={cardStyles.facts}>
+          {facts.map(([label, value]) => <Fact key={label} label={label} value={value} color={accent} ink={ink} />)}
+        </View>
+        <Text style={[cardStyles.wait, { color: sub }]}>{t("Opening the pages…")}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
 function Fact({ label, value, color, ink }) {
   return (
     <View style={[cardStyles.fact, { borderColor: color + "66" }]}>

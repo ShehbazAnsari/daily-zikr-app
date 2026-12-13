@@ -271,8 +271,8 @@ export function PrayerArcArt({ w, h, id, marks, sun }) {
         return (
           <G key={i}>
             {m.next ? <Circle cx={p.x} cy={p.y} r={r * 2} fill={`url(#${id}n)`} /> : null}
-            <Circle cx={p.x} cy={p.y} r={r} fill={m.done ? GOLD : "#0B2230"} stroke={m.next ? "#FFF0C4" : GOLD} strokeOpacity={m.done || m.next ? 1 : 0.65} strokeWidth={m.next ? 1.6 : 1.1} />
-            <SvgText x={p.x} y={p.y + r * 0.36} fontSize={r * 0.98} fontWeight="700" fill={m.done ? "#0B2230" : GOLD} textAnchor="middle">{m.letter}</SvgText>
+            <Circle cx={p.x} cy={p.y} r={r} fill={m.done ? GOLD : "rgba(0,0,0,0.42)"} stroke={m.next ? "#FFF0C4" : GOLD} strokeOpacity={m.done || m.next ? 1 : 0.65} strokeWidth={m.next ? 1.6 : 1.1} />
+            <SvgText x={p.x} y={p.y + r * 0.36} fontSize={r * 0.98} fontWeight="700" fill={m.done ? "#3A0F1C" : GOLD} textAnchor="middle">{m.letter}</SvgText>
           </G>
         );
       })}
@@ -308,8 +308,8 @@ export function TasbeehArt({ w, h, id, fill, rounds, todayLabel }) {
     <Svg width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }}>
       <Defs>
         <RadialGradient id={`${id}g`} cx={cx} cy={cy} r={r * 1.9} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#9FD9C4" stopOpacity={0.22} />
-          <Stop offset="1" stopColor="#9FD9C4" stopOpacity={0} />
+          <Stop offset="0" stopColor="#F2C6E8" stopOpacity={0.22} />
+          <Stop offset="1" stopColor="#F2C6E8" stopOpacity={0} />
         </RadialGradient>
       </Defs>
       <Circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#${id}g)`} />
@@ -325,7 +325,7 @@ export function TasbeehArt({ w, h, id, fill, rounds, todayLabel }) {
         return <Circle key={i} cx={cx + (r + 9 * k) * Math.cos(a)} cy={cy + (r + 9 * k) * Math.sin(a)} r={1.5 * k} fill={GOLD} fillOpacity={0.55} />;
       })}
       <SvgText x={cx} y={cy + 3 * k} fontSize={18 * k} fontWeight="700" fill="#FFF3CF" textAnchor="middle">{String(rounds)}</SvgText>
-      <SvgText x={cx} y={cy + 14 * k} fontSize={8 * k} fill="#CFE3EC" textAnchor="middle">{todayLabel}</SvgText>
+      <SvgText x={cx} y={cy + 14 * k} fontSize={8 * k} fill="#EBD9F0" textAnchor="middle">{todayLabel}</SvgText>
           </Svg>
   );
 }

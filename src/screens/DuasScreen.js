@@ -14,6 +14,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ClockIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
+import { duasOrder, duasPeriod } from "../homeTiles";
 import { CoinsArt, DomeArt, DuskArt, FanousArt, HomeArt, KidsArt, NamesArt, SleepArt, SunriseArt } from "../components/SceneArt";
 import { dailyItem } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
@@ -36,8 +37,6 @@ export default function DuasScreen({ navigation }) {
   const w = Math.min(width, 560);
   const status = prayerStatus(state.prayer, now);
   const name = nameOfTheDay(now);
-  const hour = now.getHours();
-  const eveningFirst = hour >= 15 || hour < 4;
 
   const daily = dailyItem(now);
   const cardRef = useRef(null);
@@ -67,7 +66,6 @@ export default function DuasScreen({ navigation }) {
     { key: "ramadan", art: FanousArt, tone: ["#4A2A6A", "#1A0E2C"], title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
     { key: "zakat", art: CoinsArt, tone: ["#3F5A2A", "#16240E"], title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
   ];
-  if (eveningFirst) [sections[0], sections[1]] = [sections[1], sections[0]];
   // From 14 days before Ramadan until the end of Eid, Ramadan and Zakat come
   // first; the rest of the year they wait at the end.
   const season = ramadanPhase(now, state.hijriOffset).phase !== "none";
@@ -81,9 +79,8 @@ export default function DuasScreen({ navigation }) {
     ram.sub = until.days === 1 ? t("Ramadan in 1 day") : t("Ramadan in {n} days", { n: until.days });
     ram.go = () => setSoon(true);
   }
-  const tiles = season
-    ? [...sections.filter((x) => x.key === "ramadan" || x.key === "zakat"), ...sections.filter((x) => x.key !== "ramadan" && x.key !== "zakat")]
-    : sections;
+  // Morning, evening or night decides which duas come first (see homeTiles.js).
+  const tiles = duasOrder(duasPeriod(state, now), season).map((k) => sections.find((x) => x.key === k));
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>

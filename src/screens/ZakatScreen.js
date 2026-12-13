@@ -100,6 +100,8 @@ export default function ZakatScreen({ navigation }) {
   const nisabWt = z.unit === "tola" ? `${(NISAB_G[z.nisab] / 11.6638).toFixed(1)} ${t("tola")}` : `${NISAB_G[z.nisab]} g`;
   const metal = z.nisab === "gold" ? t("gold") : t("silver");
   const anything = r.assets > 0 || z.debts > 0;
+  // Advanced fields stay folded unless something is already filled in there.
+  const [more, setMore] = useState(!!(z.business || z.investments || z.owed || z.other));
 
   let status;
   if (r.nisabNeedsPrice) status = t("Add today's {metal} price to check the nisab", { metal });
@@ -146,7 +148,14 @@ export default function ZakatScreen({ navigation }) {
             {r.missingPrice ? <Text style={styles.heroWarn}>{t("Add the gold or silver price below so your metal is counted.")}</Text> : null}
           </Animated.View>
 
-          <Section title={t("Today's rates")} sub={t("Check your local jeweller or a bullion site")} colors={colors} delay={40}>
+          <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={40} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
+            <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
+            <Field colors={colors} label={t("Bank, UPI & wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
+            <Field colors={colors} label={t("Gold")} hint={t("Total weight, jewellery too")} suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
+            <Field colors={colors} label={t("Silver")} hint={t("Total weight")} suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
+          </Section>
+
+          <Section title={`2 · ${t("Today's price")}`} sub={t("Ask your jeweller, or check online")} colors={colors} delay={80}>
             <View style={styles.chips}>
               {CURRENCIES.map((c) => (
                 <PressableScale key={c} onPress={() => set({ currency: c })} accessibilityLabel={`${t("Currency")} ${c}`} accessibilityState={{ selected: c === cur }}
@@ -158,43 +167,51 @@ export default function ZakatScreen({ navigation }) {
             <Seg colors={colors} value={z.unit} onChange={(v) => set({ unit: v })} options={[["g", t("Grams")], ["tola", t("Tola")]]} />
             <Field colors={colors} label={t("Gold price (24K)")} hint={per} prefix={cur} value={z.goldPrice} onChange={(v) => set({ goldPrice: v })} />
             <Field colors={colors} label={t("Silver price")} hint={per} prefix={cur} value={z.silverPrice} onChange={(v) => set({ silverPrice: v })} />
-            <Text style={[styles.label, { color: colors.ink }]}>{t("Nisab measured by")}</Text>
-            <Seg colors={colors} value={z.nisab} onChange={(v) => set({ nisab: v })} options={[["silver", `${t("Silver")} · 612 g`], ["gold", `${t("Gold")} · 87.5 g`]]} />
-            <Text style={[styles.small, { color: colors.sub }]}>
-              {t("Most scholars in South Asia advise silver when your wealth is a mix of cash, gold and other things: it is lower, so more people pay and the poor gain more.")}
-            </Text>
           </Section>
 
-          <Section title={t("Cash & savings")} colors={colors} delay={80} total={r.cash ? money(r.cash) : null}>
-            <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
-            <Field colors={colors} label={t("Bank, UPI & wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
-          </Section>
-
-          <Section title={t("Gold & silver")} sub={t("Jewellery included, worn or not (Hanafi)")} colors={colors} delay={120} total={r.goldValue + r.silverValue ? money(r.goldValue + r.silverValue) : null}>
-            <Field colors={colors} label={t("Gold")} hint={t("Total weight")} suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
-            <View style={styles.karatRow}>
-              <Text style={[styles.fieldHint, { color: colors.sub }]}>{t("Purity")}</Text>
-              {KARATS.map((k) => (
-                <PressableScale key={k} onPress={() => set({ karat: k })} accessibilityLabel={`${k}K`} accessibilityState={{ selected: z.karat === k }}
-                  style={[styles.karat, { borderColor: z.karat === k ? gold.base : colors.cardBorder, backgroundColor: z.karat === k ? gold.bright : "transparent" }]}>
-                  <Text style={[styles.chipText, { color: z.karat === k ? "#1D1031" : colors.ink }]}>{k}K</Text>
-                </PressableScale>
-              ))}
-            </View>
-            <Field colors={colors} label={t("Silver")} hint={t("Total weight")} suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
-          </Section>
-
-          <Section title={t("Business & investments")} colors={colors} delay={160} total={r.trade ? money(r.trade) : null}>
-            <Field colors={colors} label={t("Stock for sale")} hint={t("Goods in your shop, at selling price")} prefix={cur} value={z.business} onChange={(v) => set({ business: v })} />
-            <Field colors={colors} label={t("Shares, funds & crypto")} hint={t("Today's market value")} prefix={cur} value={z.investments} onChange={(v) => set({ investments: v })} />
-            <Field colors={colors} label={t("Money owed to you")} hint={t("Loans you expect to get back")} prefix={cur} value={z.owed} onChange={(v) => set({ owed: v })} />
-            <Field colors={colors} label={t("Other")} hint={t("Property or plots bought to resell")} prefix={cur} value={z.other} onChange={(v) => set({ other: v })} />
-          </Section>
-
-          <Section title={t("Take away")} sub={t("Only what you must pay now")} colors={colors} delay={200} total={z.debts ? `− ${money(z.debts)}` : null}>
+          <Section title={`3 · ${t("What you owe")}`} sub={t("Only what you must pay now")} colors={colors} delay={120} total={z.debts ? `− ${money(z.debts)}` : null}>
             <Field colors={colors} label={t("Debts & bills due")} hint={t("Loan instalments, rent and bills due now")} prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
             <Text style={[styles.small, { color: colors.sub }]}>{t("Your home, car, clothes and things you use are not counted.")}</Text>
           </Section>
+
+          {/* Business, shares, gold purity and the nisab rule: folded away until needed. */}
+          <PressableScale onPress={() => setMore((x) => !x)} accessibilityState={{ expanded: more }}
+            accessibilityLabel={more ? t("Fewer options") : t("More options")}
+            style={[styles.moreBtn, { borderColor: colors.cardBorder, backgroundColor: colors.card }]}>
+            <View style={styles.flex}>
+              <Text style={[styles.h, { color: colors.ink }]}>{more ? t("Fewer options") : t("More options")}</Text>
+              <Text style={[styles.small, { color: colors.sub }]}>{t("Business, shares, gold purity and nisab")}</Text>
+            </View>
+            <Text style={[styles.moreArrow, { color: colors.goldText }]}>{more ? "−" : "+"}</Text>
+          </PressableScale>
+
+          {more ? (
+            <>
+              <Section title={t("Gold purity & nisab")} colors={colors} delay={0}>
+                <View style={styles.karatRow}>
+                  <Text style={[styles.fieldHint, { color: colors.sub }]}>{t("Purity")}</Text>
+                  {KARATS.map((k) => (
+                    <PressableScale key={k} onPress={() => set({ karat: k })} accessibilityLabel={`${k}K`} accessibilityState={{ selected: z.karat === k }}
+                      style={[styles.karat, { borderColor: z.karat === k ? gold.base : colors.cardBorder, backgroundColor: z.karat === k ? gold.bright : "transparent" }]}>
+                      <Text style={[styles.chipText, { color: z.karat === k ? "#1D1031" : colors.ink }]}>{k}K</Text>
+                    </PressableScale>
+                  ))}
+                </View>
+                <Text style={[styles.label, { color: colors.ink }]}>{t("Nisab measured by")}</Text>
+                <Seg colors={colors} value={z.nisab} onChange={(v) => set({ nisab: v })} options={[["silver", `${t("Silver")} · 612 g`], ["gold", `${t("Gold")} · 87.5 g`]]} />
+                <Text style={[styles.small, { color: colors.sub }]}>
+                  {t("Most scholars in South Asia advise silver when your wealth is a mix of cash, gold and other things: it is lower, so more people pay and the poor gain more.")}
+                </Text>
+              </Section>
+
+              <Section title={t("Business & investments")} colors={colors} delay={0} total={r.trade ? money(r.trade) : null}>
+                <Field colors={colors} label={t("Stock for sale")} hint={t("Goods in your shop, at selling price")} prefix={cur} value={z.business} onChange={(v) => set({ business: v })} />
+                <Field colors={colors} label={t("Shares, funds & crypto")} hint={t("Today's market value")} prefix={cur} value={z.investments} onChange={(v) => set({ investments: v })} />
+                <Field colors={colors} label={t("Money owed to you")} hint={t("Loans you expect to get back")} prefix={cur} value={z.owed} onChange={(v) => set({ owed: v })} />
+                <Field colors={colors} label={t("Other")} hint={t("Property or plots bought to resell")} prefix={cur} value={z.other} onChange={(v) => set({ other: v })} />
+              </Section>
+            </>
+          ) : null}
 
           <Section title={t("Who receives zakat")} sub={t("Surah At-Tawbah 9:60")} colors={colors} delay={240}>
             {RECIPIENTS.map((rc, i) => (
@@ -227,6 +244,8 @@ export default function ZakatScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  moreBtn: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 14, gap: 10 },
+  moreArrow: { fontFamily: fonts.display, fontSize: 28, lineHeight: 30 },
   flex: { flex: 1 },
   heroWrap: { borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", padding: 18, gap: 6, overflow: "hidden", shadowColor: "#1B1030", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 8, backgroundColor: "#2E1A44" },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 10 },
