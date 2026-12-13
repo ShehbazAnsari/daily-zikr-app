@@ -141,6 +141,9 @@ export const tasbeehPalettes = {
 export const surahColors = {
   yaseen: { day: { tint: "#DBEBCF", accent: "#4F7D47", soft: "#EEF5E7" }, night: { tint: "#1B2E22", accent: "#9CC58F", soft: "#13221A" } },
   mulk: { day: { tint: "#F4ECD3", accent: "#9A7A2E", soft: "#FAF5E6" }, night: { tint: "#2E2817", accent: "#E0C47A", soft: "#1E1B10" } },
+  waqiah: { day: { tint: "#F2E6D3", accent: "#9A6B3A", soft: "#FAF3EA" }, night: { tint: "#2D2217", accent: "#E2B98A", soft: "#1D1610" } },
+  kahf: { day: { tint: "#F6DCE6", accent: "#A2506E", soft: "#FCEFF4" }, night: { tint: "#321C25", accent: "#EBA3BF", soft: "#21131A" } },
+  rahman: { day: { tint: "#F1EBD2", accent: "#8E7A35", soft: "#F9F6E9" }, night: { tint: "#2A2716", accent: "#DCCB86", soft: "#1B1A0F" } },
   fatiha: { day: { tint: "#F3EFD8", accent: "#9C8545", soft: "#FBF9EE" }, night: { tint: "#2B281B", accent: "#DCCB8E", soft: "#1C1A12" } },
   luqman: { day: { tint: "#DBE9D0", accent: "#5B7F4E", soft: "#EEF5E8" }, night: { tint: "#1C2D20", accent: "#A6C996", soft: "#132017" } },
   maryam: { day: { tint: "#FCD4E2", accent: "#B85C82", soft: "#FDEBF2" }, night: { tint: "#33202A", accent: "#F0A8C4", soft: "#22151C" } },

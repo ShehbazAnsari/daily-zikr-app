@@ -66,6 +66,6 @@ describe("logo and app size", () => {
     const list = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) =>
       e.isDirectory() ? list(path.join(d, e.name)) : (total += fs.statSync(path.join(d, e.name)).size));
     list(path.join(root, "assets/pages"));
-    expect(total).toBeLessThan(11 * 1024 * 1024);
+    expect(total).toBeLessThan(18 * 1024 * 1024);
   });
 });

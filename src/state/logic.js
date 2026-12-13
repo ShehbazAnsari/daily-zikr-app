@@ -28,7 +28,7 @@ export const initialState = (today = localDate()) => ({
   lastRead: { kind: "surah", surah: "yaseen", page: 0 },
   pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])), // page within each selected surah
   finished: {}, // surah id -> the day its last page was reached
-  quran: { page: 0, mark: null, bookmarks: [], khatams: 0 }, // full Quran (pages added later)
+  quran: { page: 0, far: 0, mark: null, bookmarks: [], khatams: 0, history: [] }, // full Quran (Quran Majeed tab)
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   readGoal: 10, // minutes of Quran a day
@@ -49,7 +49,7 @@ export const initialState = (today = localDate()) => ({
   tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET },
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, tasbeeh: true, nudge: true, friday: true, ramadan: true },
+  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
@@ -109,6 +109,8 @@ export function sanitize(raw, today = localDate()) {
       .filter((m, i, all) => all.findIndex((c) => c.surah === m.surah && c.ayah === m.ayah) === i)
       .slice(0, MAX_BOOKMARKS),
     khatams: int(q.khatams, 0, 10_000, 0),
+    far: int(q.far, 0, QURAN_MAX_PAGE, 0),
+    history: cleanHistory(q.history),
   };
 
   const pages = {};
@@ -243,6 +245,7 @@ export function sanitize(raw, today = localDate()) {
   out.reminders = {
     yaseen: bool(r.yaseen, true),
     mulk: bool(r.mulk, true),
+    waqiah: bool(r.waqiah, true),
     tasbeeh: bool(r.tasbeeh, true),
     nudge: bool(r.nudge, true),
     friday: bool(r.friday, true),
@@ -329,7 +332,8 @@ export function openQuranPage(state, page, total = QURAN_MAX_PAGE + 1, today = l
   next = {
     ...next,
     lastRead: { kind: "quran", surah: null, page: p },
-    quran: { ...next.quran, page: p },
+    // The khatam moves on only while reading in order (a jump elsewhere is a visit, not progress).
+    quran: { ...next.quran, page: p, far: p > (next.quran.far || 0) && p - (next.quran.far || 0) <= 3 ? p : next.quran.far || 0 },
     today: { ...next.today, read: true },
   };
   return markActive(next, today);
@@ -356,7 +360,38 @@ export function toggleBookmark(state, surah, ayah, page = 0) {
 }
 
 export function countKhatam(state) {
-  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0 }, lastRead: { kind: "quran", surah: null, page: 0 } };
+  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0, far: 0 }, lastRead: { kind: "quran", surah: null, page: 0 } };
+}
+
+// The last five places the Quran was read: one entry per sitting (from the
+// page it opened on to the page it was left on). A sitting that ends where
+// the newest one ended replaces it, so the list stays useful.
+export const MAX_QURAN_HISTORY = 5;
+export function cleanHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((h) => h && Number.isInteger(h.to) && Number.isInteger(h.from) && Number.isFinite(h.at))
+    .map((h) => ({
+      from: Math.max(0, Math.min(QURAN_MAX_PAGE, h.from)),
+      to: Math.max(0, Math.min(QURAN_MAX_PAGE, h.to)),
+      at: Math.max(0, Math.min(4102444800000, Math.floor(h.at))),
+    }))
+    .slice(0, MAX_QURAN_HISTORY);
+}
+export function addQuranSitting(state, from, to, at = Date.now()) {
+  if (!Number.isInteger(from) || !Number.isInteger(to)) return state;
+  const entry = cleanHistory([{ from, to, at }])[0];
+  if (!entry) return state;
+  const old = (state.quran.history || []).filter((h) => h.to !== entry.to);
+  return { ...state, quran: { ...state.quran, history: [entry, ...old].slice(0, MAX_QURAN_HISTORY) } };
+}
+// Ramadan: a para read to its last page in the full Quran is ticked in the khatam tracker.
+export function markParaRead(state, year, n, day) {
+  if (!okYear(year) || !Number.isInteger(n) || n < 1 || n > 30) return state;
+  const arr = paraArr(state, year);
+  if (arr[n - 1]) return state;
+  arr[n - 1] = paraDay(day);
+  return setParas(state, year, arr);
 }
 
 // Hasanat are ten for every letter recited (Tirmidhi 2910). A mushaf page holds

@@ -7,6 +7,7 @@ import { prayerAlerts } from "./prayer";
 import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramadan";
 import { t } from "./i18n";
 import { FALLBACK, fridayHourAlert, fridayHourText } from "./jumuah";
+import { WAQIAH_FALLBACK, waqiahAlerts } from "./waqiah";
 
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
@@ -18,6 +19,8 @@ export const REMINDERS = [
   { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:00 PM", hour: 21, minute: 0,
     body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34." },
 ];
+export const WAQIAH = { key: "waqiah", title: "Surah Al-Waqiah after Maghrib", when: "Every evening · after Maghrib",
+  body: "Surah Al-Waqiah after Maghrib: 6 pages. Your page is saved where you left it." };
 export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM, and an hour before Maghrib", weekday: 6, hour: 9, minute: 0,
   body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
 export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: "{n} min before sehri ends · at iftar with the dua", vars: { n: SEHRI_MINUTES } };
@@ -86,6 +89,21 @@ export async function syncReminders(state) {
       content: { title: t(r.title), body: t(r.body) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
     });
+  }
+
+  if (state.reminders.waqiah) {
+    const times = waqiahAlerts(state);
+    const content = { title: t(WAQIAH.title), body: t(WAQIAH.body) };
+    if (times.length) {
+      for (const at of times) {
+        await Notifications.scheduleNotificationAsync({ content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL } });
+      }
+    } else {
+      await Notifications.scheduleNotificationAsync({
+        content,
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: WAQIAH_FALLBACK.hour, minute: WAQIAH_FALLBACK.minute, channelId: CHANNEL },
+      });
+    }
   }
 
   if (state.reminders.friday) {

@@ -9,6 +9,7 @@ import QuranScreen from "../src/screens/QuranScreen";
 import TasbeehScreen from "../src/screens/TasbeehScreen";
 import MothersScreen from "../src/screens/MothersScreen";
 import ReaderScreen from "../src/screens/ReaderScreen";
+import MushafScreen from "../src/screens/MushafScreen";
 import SettingsScreen from "../src/screens/SettingsScreen";
 import DuasScreen from "../src/screens/DuasScreen";
 import AdhkarScreen from "../src/screens/AdhkarScreen";
@@ -73,6 +74,7 @@ export default function AppNavigator() {
       >
         <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="Mushaf" component={MushafScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false, gestureEnabled: false }} />
         <Stack.Screen name="Settings" component={Settings} />
         <Stack.Screen name="Adhkar" component={Adhkar} />
         <Stack.Screen name="Names" component={Names} />

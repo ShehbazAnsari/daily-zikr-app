@@ -47,7 +47,7 @@ describe("full Quran reading", () => {
 
   it("checks saved Quran data", () => {
     const s = sanitize({ ...initialState(D1), quran: { page: 99999, mark: { surah: 0, ayah: 1 }, bookmarks: [{ surah: 2, ayah: 5, page: 3 }, { surah: "a" }, { surah: 2, ayah: 5 }], khatams: -1 } }, D1);
-    expect(s.quran).toEqual({ page: 0, mark: null, bookmarks: [{ surah: 2, ayah: 5, page: 3 }], khatams: 0 });
+    expect(s.quran).toEqual({ page: 0, far: 0, mark: null, bookmarks: [{ surah: 2, ayah: 5, page: 3 }], khatams: 0, history: [] });
   });
 });
 
