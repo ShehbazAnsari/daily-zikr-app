@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Easing } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -35,13 +36,34 @@ const Sunnah = withSwipeBack(SunnahScreen);
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
+// Switching tabs: the new tab fades in while rising a few pixels, eased out,
+// so the change is soft on the eyes and never jumps.
+export const TAB_TRANSITION = {
+  animation: "timing",
+  config: { duration: 240, easing: Easing.out(Easing.cubic) },
+};
+export const tabScene = ({ current }) => ({
+  sceneStyle: {
+    opacity: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }),
+    transform: [{ translateY: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-6, 0, 10] }) }],
+  },
+});
+const TAB_OPTIONS = {
+  headerShown: false,
+  lazy: true,
+  freezeOnBlur: true,
+  animation: "fade",
+  transitionSpec: TAB_TRANSITION,
+  sceneStyleInterpolator: tabScene,
+};
+
 function MainTabs() {
   return (
     <Tabs.Navigator
       tabBar={(props) => <TabBar {...props} />}
       // freezeOnBlur: tabs you are not looking at wait to redraw until you come back,
       // so a tap in Settings or a tasbeeh count only redraws the screen in front.
-      screenOptions={{ headerShown: false, animation: "fade", lazy: true, freezeOnBlur: true }}
+      screenOptions={TAB_OPTIONS}
     >
       <Tabs.Screen name="Home" component={HomeScreen} />
       <Tabs.Screen name="Quran" component={QuranScreen} />

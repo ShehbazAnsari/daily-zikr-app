@@ -51,3 +51,27 @@ Turkish, Persian, French, Russian, Swahili, Spanish, German and Tamil.
 ## Keywords (App Store, 100 max)
 
 `quran,tasbeeh,namaz,dua,adhkar,azkar,prayer times,salah,muslim,islam,yaseen,mulk,zikr,ramadan`
+
+## Localised titles and short descriptions (Play Console > Store listing > Manage translations)
+
+Each title is 30 characters or less and each short description 80 or less, checked by a test.
+
+| Language | Play code | Title | Short description |
+|---|---|---|---|
+| English | en-US | Barakah: Quran, Tasbeeh, Namaz | Full Quran with tajweed, Tasbeeh counter, Namaz times, Duas & daily adhkar. |
+| Hindi | hi-IN | Barakah: क़ुरआन, तस्बीह, नमाज़ | तजवीद वाला पूरा क़ुरआन, तस्बीह काउंटर, नमाज़ के वक़्त, दुआएँ और रोज़ के अज़कार। |
+| Urdu | ur | Barakah: قرآن، تسبیح، نماز | تجوید کے ساتھ مکمل قرآن، تسبیح کاؤنٹر، نماز کے اوقات، دعائیں اور روزانہ اذکار۔ |
+| Arabic | ar | بركة: قرآن، تسبيح، صلاة | القرآن كاملًا بالتجويد، عدّاد التسبيح، مواقيت الصلاة، الأدعية والأذكار اليومية. |
+| Bengali | bn-BD | Barakah: কুরআন, তাসবিহ, নামাজ | তাজবীদসহ পূর্ণ কুরআন, তাসবিহ কাউন্টার, নামাজের সময়, দোয়া ও দৈনিক আজকার। |
+| Indonesian | id | Barakah: Quran, Tasbih, Salat | Al-Quran lengkap bertajwid, tasbih digital, jadwal salat, doa & zikir harian. |
+| Malay | ms | Barakah: Quran, Tasbih, Solat | Al-Quran lengkap bertajwid, pengira tasbih, waktu solat, doa & zikir harian. |
+| Turkish | tr-TR | Barakah: Kur'an, Tesbih, Namaz | Tecvidli tam Kur'an, tesbih sayacı, namaz vakitleri, dualar ve günlük zikirler. |
+| Persian | fa | برکت: قرآن، تسبیح، نماز | قرآن کامل با تجوید، شمارندهٔ تسبیح، اوقات نماز، دعاها و اذکار روزانه. |
+| French | fr-FR | Barakah: Coran, Tasbih, Prière | Coran complet avec tajwid, tasbih, heures de prière, douas et adhkar du jour. |
+| Russian | ru-RU | Barakah: Коран, Тасбих, Намаз | Весь Коран с таджвидом, счётчик тасбиха, время намаза, дуа и ежедневные азкары. |
+| Swahili | sw | Barakah: Qur'ani, Tasbihi | Qur'ani kamili na tajwidi, tasbihi, nyakati za swala, dua na adhkar kila siku. |
+| Spanish | es-ES | Barakah: Corán, Tasbih, Salat | Corán completo con tajwid, tasbih, horarios de oración, duas y adhkar diarios. |
+| German | de-DE | Barakah: Koran, Tasbih, Gebet | Ganzer Koran mit Tadschwid, Tasbih-Zähler, Gebetszeiten, Duas & tägliche Adhkar. |
+| Tamil | ta-IN | Barakah: குர்ஆன், தஸ்பீஹ் | தஜ்வீதுடன் முழு குர்ஆன், தஸ்பீஹ் கவுண்டர், தொழுகை நேரங்கள், துஆக்கள், அத்கார். |
+
+For the full description in other languages, Play Console's "Translate" service can start from the English text above; have a native speaker check it before publishing.
