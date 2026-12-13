@@ -17,6 +17,7 @@ import { LANGS, t } from "../i18n";
 import Lux, { shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import useQuickPick from "../components/useQuickPick";
+import { PRIVACY_URL, SUPPORT_EMAIL, mailtoLink } from "../contact";
 
 const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 
@@ -263,6 +264,17 @@ export default function SettingsScreen({ navigation }) {
                 {t("Your last page, tasbeeh counts, streak and settings stay on your device. No account, no internet, nothing uploaded. Reminders are free and work offline.")}
               </Text>
             </View>
+          </View>
+
+          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, gap: 10 }]}>
+            <Text style={[styles.rowTitle, { color: colors.ink }]}>{t("Write to us")}</Text>
+            <Text style={[styles.small, { color: colors.sub }]}>{t("A mistake in the text, an idea or a dua request? We read every message.")}</Text>
+            <PressableScale accessibilityLabel={`${t("Write to us")}: ${SUPPORT_EMAIL}`} onPress={() => Linking.openURL(mailtoLink("Barakah")).catch(() => {})} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
+              <Text style={[styles.previewText, { color: colors.ink }]}>{SUPPORT_EMAIL}</Text>
+            </PressableScale>
+            <PressableScale accessibilityLabel={t("Privacy policy")} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
+              <Text style={[styles.previewText, { color: colors.ink }]}>{t("Privacy policy")}</Text>
+            </PressableScale>
           </View>
         </View>
       </ScrollView>

@@ -1517,4 +1517,7 @@ export default [
   /* 1513 */ "Sura {n} zimesomwa",
   /* 1514 */ "Siku {n} zote tano",
   /* 1515 */ "Dhikri {n} na dua zako",
+  /* 1516 */ "Tuandikie",
+  /* 1517 */ "Kosa katika maandishi, wazo au ombi la dua? Tunasoma kila ujumbe.",
+  /* 1518 */ "Sera ya faragha",
 ];

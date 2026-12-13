@@ -1,29 +1,75 @@
-# Privacy policy
+# Privacy policy — Barakah
 
-_Last updated: 6 December 2026_
+_Last updated: 14 December 2026_
 
-This app ("Barakah: Daily Zikr & Quran") is made by Shehbaz Ansari.
+Barakah ("Barakah: Quran, Tasbeeh, Namaz") is a free app made by Shehbaz Ansari,
+an independent developer in India. This policy explains what happens to your
+information when you use the app on Android or iPhone.
 
-## What the app collects
+## In short
 
-Nothing. The app does not collect, send or share any personal data.
+The app collects nothing. There is no account, no sign-in, no ads, no analytics
+and no tracking. Everything you do in the app stays on your own phone.
 
-- No account or sign-in.
-- No internet connection is used. The app has no analytics, ads or tracking.
-- Your reading progress, adhkar counts, prayer-time settings, and pregnancy tools (due date, letters to baby, saved names, hospital bag) (last page of each surah), tasbeeh counts, streak and settings are saved only on your own phone. They are deleted when you uninstall the app.
+## What is saved, and where
 
-## Location
+The app saves the following **only on your device**, so it can remember your place:
 
-Location is optional and is used only for prayer times. The nearest city in the app's own list is used to choose the usual calculation method for your country, also on the phone. If you tap "Use my location", the app asks your phone for your position once, rounds it to about 1 km, and saves it only on your phone. It is never sent anywhere, and the app never tracks you in the background. You can pick a city from a list instead and never share your location at all.
+- Your last Quran page and surah pages, your recent readings and reading time
+- Tasbeeh and adhkar counts, your streak and your daily goals
+- Prayer-time settings (city or rounded location, calculation method) and prayers you mark as prayed
+- For expecting mothers: due date, surahs read, letters to baby, saved names and hospital bag list
+- Ramadan and Zakat entries
+- App settings such as language, theme, text size and reminders
 
-## Notifications
+None of this is sent to us or to anyone else. It is deleted when you uninstall the app.
+Android backups of the app's data are switched off.
 
-If you allow notifications, reminders are scheduled on your phone itself. No server is involved. You can turn each reminder off in the app's Settings, or turn off notifications for the app in your phone's settings.
+## Location (optional)
+
+Location is used only to work out prayer times, on the phone. If you tap
+"Use my location", the app asks your phone for your position once, rounds it to
+about 1 km and saves it only on your phone. It is never sent anywhere, and the app
+never uses location in the background. You can pick a city from the list instead
+and never share your location at all.
+
+## Notifications (optional)
+
+Reminders (prayer, Yaseen, Mulk, Tasbeeh, Friday, Ramadan, Quran) are scheduled
+on your phone itself. No server is involved. You can turn each one off in the
+app's Settings, or turn off notifications for the app in your phone's settings.
+
+## Backups you share yourself
+
+If you choose "Share a backup", the app creates a text message of your progress and
+opens your phone's share sheet. Where it goes is entirely your choice. The app
+does not upload it.
+
+## Internet
+
+The app does not need the internet and does not send data over the network.
+Opening the store page, this policy or an email link uses your phone's own browser
+or email app.
+
+## Third parties
+
+There are no third-party SDKs for advertising, analytics or crash reporting in the
+app. We do not sell, share or rent any data, because we do not collect any.
 
 ## Children
 
-The app does not knowingly collect any information from anyone, including children.
+The app is a general audience app and is not designed for children. It does not
+knowingly collect any information from anyone, including children.
+
+## Your choices
+
+Because your data never leaves your phone, you are always in control: change or
+clear it inside the app, or uninstall the app to delete all of it.
+
+## Changes
+
+If this policy changes, the new version will be posted here with a new date.
 
 ## Contact
 
-Questions about this policy: [YOUR EMAIL]
+Questions, corrections or requests: **shehbaz2499@gmail.com**
