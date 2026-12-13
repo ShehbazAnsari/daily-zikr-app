@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Bize yazın",
   /* 1517 */ "Metinde bir hata, bir fikir ya da dua isteği mi? Her mesajı okuyoruz.",
   /* 1518 */ "Gizlilik politikası",
+  /* 1519 */ "Sayaç",
+  /* 1520 */ "Herhangi bir dua, sadece say",
+  /* 1521 */ "Basit sayaç",
+  /* 1522 */ "Günlük duanız",
+  /* 1523 */ "Ezbere bildiğiniz duayı okuyun, her seferinde bir kez dokunun.",
+  /* 1524 */ "Her dokunuş bir tane daha. Sayınız saklanır.",
+  /* 1525 */ "Gününüzün bir bölümünü seçin, dualarını ve sünnetlerini görün.",
+  /* 1526 */ "Sonraki konu",
+  /* 1527 */ "Tüm konular",
 ];

@@ -31,7 +31,7 @@ describe("saved data is checked before use", () => {
     expect(s.pages.mulk).toBe(0);
     expect(s.pages.evil).toBeUndefined();
     expect(s.lastRead).toEqual({ kind: "surah", surah: "yaseen", page: 0 });
-    expect(s.tasbeeh).toEqual({ mode: "fatima", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0, target: 100 });
+    expect(s.tasbeeh).toEqual({ mode: "fatima", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0, target: 100, plain: 0, plainTarget: 0, plainTotal: 0 });
     expect(s.today).toEqual({ date: D1, rounds: 0, read: false });
     expect(s.streak).toEqual({ count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 });
     expect(s.reminders.yaseen).toBe(true);

@@ -1,0 +1,50 @@
+const fs = require("fs");
+const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
+import { initialState, resetCounter, sanitize, tap } from "../src/state/logic";
+import { waqiahNow } from "../src/homeTiles";
+
+describe("simple counter", () => {
+  it("counts any dua, keeps an all-time total, and finishes a goal as a round", () => {
+    let s = initialState("2026-12-14");
+    s = { ...s, tasbeeh: { ...s.tasbeeh, mode: "count", plainTarget: 3 } };
+    for (let i = 0; i < 3; i++) s = tap(s, "2026-12-14").state;
+    expect(s.tasbeeh.plain).toBe(3);
+    expect(s.tasbeeh.plainTotal).toBe(3);
+    expect(s.today.rounds).toBe(1);
+    s = resetCounter(s);
+    expect(s.tasbeeh.plain).toBe(0);
+    expect(s.tasbeeh.plainTotal).toBe(3);
+    const back = sanitize(JSON.parse(JSON.stringify(s)), "2026-12-14");
+    expect(back.tasbeeh.mode).toBe("count");
+    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, mode: "hack" } }, "2026-12-14").tasbeeh.mode).toBe("fatima");
+  });
+  it("is the third choice on the Tasbeeh tab, and the tap circle is bigger", () => {
+    const src = read("src/screens/TasbeehScreen.js");
+    expect(src).toContain('["count", t("Counter"), t("Any dua, just count")]');
+    expect(src).toMatch(/const BTN = 0\.6[5-9]/);
+  });
+});
+
+describe("Waqiah between Maghrib and Isha", () => {
+  const st = initialState("2026-12-14"); // no city: Maghrib 18:00, Isha 20:00
+  it("shows only in that window", () => {
+    expect(waqiahNow(st, new Date(2026, 11, 14, 17, 59))).toBe(false);
+    expect(waqiahNow(st, new Date(2026, 11, 14, 18, 30))).toBe(true);
+    expect(waqiahNow(st, new Date(2026, 11, 14, 20, 1))).toBe(false);
+  });
+  it("Home swaps the Yaseen tile for Waqiah", () => {
+    const src = read("src/screens/HomeScreen.js");
+    expect(src).toContain('const surahTile = waqiah ? (');
+    expect(src).toContain('open("waqiah")');
+  });
+});
+
+describe("Sunnah & duas topics are all visible", () => {
+  it("opens on a grid of every topic, with a next-topic link", () => {
+    const src = read("src/screens/SunnahScreen.js");
+    expect(src).toContain("SUNNAH_TOPICS.map((x, i)");
+    expect(src).toContain("<ArtTile");
+    expect(src).not.toContain("horizontal\n");
+    expect(src).toContain('t("Next topic")');
+  });
+});

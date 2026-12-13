@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Hubungi kami",
   /* 1517 */ "Ada kesilapan teks, idea atau permintaan doa? Kami membaca setiap mesej.",
   /* 1518 */ "Dasar privasi",
+  /* 1519 */ "Pengira",
+  /* 1520 */ "Apa-apa doa, kira sahaja",
+  /* 1521 */ "Pengira ringkas",
+  /* 1522 */ "Doa harian anda",
+  /* 1523 */ "Baca doa yang anda hafal dan ketik sekali setiap kali.",
+  /* 1524 */ "Setiap ketikan tambah satu. Kiraan anda disimpan.",
+  /* 1525 */ "Pilih satu bahagian hari anda untuk melihat doa dan sunnahnya.",
+  /* 1526 */ "Topik seterusnya",
+  /* 1527 */ "Semua topik",
 ];

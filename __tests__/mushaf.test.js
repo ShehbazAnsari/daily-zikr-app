@@ -137,7 +137,7 @@ describe("Kahf, Waqiah and Rahman", () => {
   it("on Friday Home shows Al-Kahf first, then Tasbeeh, Yaseen and Namaz", () => {
     const src = fs.readFileSync(path.join(root, "src/screens/HomeScreen.js"), "utf8");
     const fri = src.slice(src.indexOf("{friday ? ("), src.indexOf(") : (", src.indexOf("{friday ? (")));
-    const order = ['open("kahf")', "{tasbeehTile}", 'open("yaseen")', "{namazTile}"].map((k) => fri.indexOf(k));
+    const order = ['open("kahf")', "{tasbeehTile}", "{surahTile}", "{namazTile}"].map((k) => fri.indexOf(k));
     order.forEach((i) => expect(i).toBeGreaterThan(-1));
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });

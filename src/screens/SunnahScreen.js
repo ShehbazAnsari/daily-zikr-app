@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -14,57 +14,64 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { BedIcon, ChevronIcon } from "../components/Icons";
 import Lux, { shade } from "../components/Lux";
+import ArtTile from "../components/ArtTile";
+import { DomeArt, DuskArt, HomeArt, SleepArt } from "../components/SceneArt";
 import { DuaCard } from "./AdhkarScreen";
 import { t } from "../i18n";
 
-// Sunnah & duas: one topic at a time (eating, travel, sleep…). Chips along the
-// top choose the topic; below it come its duas, which count and save like any
-// adhkar, then its sunnahs, each with the hadith it comes from.
+// Sunnah & duas opens on a grid of every topic (eating, travel, sleep…), each a
+// big picture tile with its Arabic name and how many duas and sunnahs it holds,
+// so nothing hides off screen. A tap opens the topic: its duas, which count and
+// save like any adhkar, then its sunnahs, each with the hadith it comes from.
+// At the end of a topic, the next one is one tap away.
 export default function SunnahScreen({ route, navigation }) {
   const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
-  const topic = sunnahTopic(route.params?.topic);
+  const [picked, setPicked] = useState(route.params?.topic || null);
+  const topic = sunnahTopic(picked);
   const duas = ADHKAR[topic.set];
   const counts = state.adhkar.counts;
   const scroll = useRef(null);
 
   const choose = (key) => {
-    navigation.setParams({ topic: key });
-    scroll.current?.scrollTo({ y: 0, animated: true });
+    setPicked(key);
+    scroll.current?.scrollTo({ y: 0, animated: false });
   };
+  // Back from a topic goes to the grid, unless the topic was opened directly.
+  const back = () => (picked && !route.params?.topic ? choose(null) : navigation.goBack());
+  const at = SUNNAH_TOPICS.findIndex((x) => x.key === topic.key);
+  const next = SUNNAH_TOPICS[(at + 1) % SUNNAH_TOPICS.length];
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} />
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ width, marginTop: -20, flexGrow: 0 }}
-          contentContainerStyle={[styles.chips, { paddingHorizontal: Math.max(18, (width - w) / 2 + 18) }]}
-          accessibilityRole="tablist"
-        >
-          {SUNNAH_TOPICS.map((x) => {
-            const on = x.key === topic.key;
-            return (
-              <PressableScale
-                key={x.key}
-                onPress={() => choose(x.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[styles.chip, { backgroundColor: on ? colors.accent : colors.card, borderColor: on ? gold.base : colors.cardBorder }]}
-              >
-                <Text style={[styles.chipText, { color: on ? "#F2E3B8" : colors.ink }]}>{t(x.title)}</Text>
-              </PressableScale>
-            );
-          })}
-        </ScrollView>
-
+        {!picked ? (
+          <View style={{ width: w, paddingHorizontal: 18, marginTop: -16 }}>
+            <Text style={[styles.intro, { color: colors.sub }]}>{t("Choose a part of your day to see its duas and sunnahs.")}</Text>
+            <View style={styles.grid}>
+              {SUNNAH_TOPICS.map((x, i) => {
+                const Art = TOPIC_ART[x.key];
+                const base = TOPIC_TONES[i % TOPIC_TONES.length];
+                const tone = { bg: night ? [shade(base[0], -0.18), shade(base[1], -0.1)] : base, border: "rgba(201,162,77,0.55)", frame: "rgba(233,200,119,0.28)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.82)" };
+                const sub = t("{n} duas · {m} sunnahs", { n: ADHKAR[x.set].length, m: x.sunnahs.length });
+                return (
+                  <Animated.View key={x.key} entering={FadeInDown.delay(30 * i).duration(300)} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
+                    <ArtTile tone={tone} height={124} onPress={() => choose(x.key)} label={`${t(x.title)}. ${sub}`}
+                      art={Art ? (a) => <Art {...a} id={`st${x.key}`} /> : null}
+                      top={<Text style={styles.tileAr}>{x.arabic}</Text>}
+                      title={t(x.title)} sub={sub} />
+                  </Animated.View>
+                );
+              })}
+            </View>
+          </View>
+        ) : (
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <Animated.View key={topic.key} entering={FadeIn.duration(260)} style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.14)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={24} />
@@ -112,7 +119,19 @@ export default function SunnahScreen({ route, navigation }) {
               </View>
             ))}
           </Animated.View>
+
+          <PressableScale onPress={() => choose(next.key)} accessibilityRole="button" accessibilityLabel={`${t("Next topic")}: ${t(next.title)}`} style={[styles.link, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={styles.flex}>
+              <Text style={[styles.nextOver, { color: colors.goldText }]}>{t("Next topic")}</Text>
+              <Text style={[styles.linkText, { color: colors.ink }]}>{t(next.title)}</Text>
+            </View>
+            <ChevronIcon color={gold.base} size={18} />
+          </PressableScale>
+          <PressableScale onPress={() => choose(null)} accessibilityRole="button" style={[styles.allBtn, { borderColor: gold.base }]}>
+            <Text style={[styles.linkText, { color: colors.ink, textAlign: "center" }]}>{t("All topics")}</Text>
+          </PressableScale>
         </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -128,11 +147,23 @@ function SectionLabel({ text, colors }) {
   );
 }
 
+// A drawn picture for the topics that have one; the rest show their Arabic name large.
+const TOPIC_ART = { sleep: SleepArt, home: HomeArt, masjid: DomeArt, travel: DuskArt };
+const TOPIC_TONES = [
+  ["#1F6150", "#0B2D25"], ["#8C5A3A", "#3A2216"], ["#24406A", "#0B1629"], ["#2C6E6E", "#0F3236"],
+  ["#6A1E30", "#2A0A13"], ["#6A4488", "#22163C"], ["#3F5A2A", "#16240E"], ["#1C2E5E", "#0A1230"],
+  ["#2C8C8C", "#123F4A"], ["#8E3F63", "#3A1428"], ["#4A3219", "#1E140A"],
+];
+
 const styles = StyleSheet.create({
+  intro: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, textAlign: "center", marginBottom: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  cell: { width: "48.5%" },
+  cellWide: { width: "100%" },
+  tileAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, marginTop: -12, marginBottom: -12, color: "#F2D58A", textAlign: "left", alignSelf: "flex-start" },
+  nextOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.6 },
+  allBtn: { height: 48, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
-  chips: { gap: 8, paddingVertical: 4 },
-  chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
   hero: { borderRadius: 24, padding: 20, alignItems: "center", gap: 4, overflow: "hidden" },
   heroAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, color: gold.bright },
   heroTitle: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8", textAlign: "center" },
@@ -143,7 +174,7 @@ const styles = StyleSheet.create({
   labelText: { fontFamily: fonts.display, fontSize: 22 },
   labelLine: { flex: 1, height: 1, opacity: 0.5 },
   labelDot: { width: 7, height: 7, backgroundColor: gold.base, transform: [{ rotate: "45deg" }] },
-  link: { flexDirection: "row", alignItems: "center", gap: 10, height: 52, borderRadius: 18, borderWidth: 1, paddingHorizontal: 16 },
+  link: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, paddingVertical: 8, borderRadius: 18, borderWidth: 1, paddingHorizontal: 16 },
   linkText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 14 },
   list: { borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 4, overflow: "hidden" },
   row: { flexDirection: "row", gap: 12, paddingVertical: 13 },

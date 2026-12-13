@@ -16,6 +16,7 @@ function marks(state, now) {
   return {
     fajr: get("fajr") || at(now, 5),
     asr: get("asr") || at(now, 15, 30),
+    maghrib: get("maghrib") || at(now, 18),
     isha: get("isha") || at(now, 20),
     hasCity: !!day,
   };
@@ -38,6 +39,13 @@ export function ramadanDuaNow(state, now = new Date(), qadrNight = false) {
 }
 
 export const isFriday = (now = new Date()) => now.getDay() === 5;
+
+// From Maghrib until Isha, Surah Al-Waqiah takes Surah Yaseen's place on Home:
+// the time it is traditionally read. Times come from the city when one is set.
+export function waqiahNow(state, now = new Date()) {
+  const m = marks(state, now);
+  return now >= m.maghrib && now < m.isha;
+}
 
 // The part of the day for the Duas tab: "morning" from Fajr until Asr,
 // "evening" from Asr until Isha, "night" from Isha until Fajr.

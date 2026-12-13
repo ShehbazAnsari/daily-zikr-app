@@ -1521,4 +1521,13 @@ export default [
   /* 1516 */ "Write to us",
   /* 1517 */ "A mistake in the text, an idea or a dua request? We read every message.",
   /* 1518 */ "Privacy policy",
+  /* 1519 */ "Counter",
+  /* 1520 */ "Any dua, just count",
+  /* 1521 */ "Simple counter",
+  /* 1522 */ "Your daily dua",
+  /* 1523 */ "Recite any dua you know by heart and tap once each time.",
+  /* 1524 */ "Every tap is one more. Your count is kept for you.",
+  /* 1525 */ "Choose a part of your day to see its duas and sunnahs.",
+  /* 1526 */ "Next topic",
+  /* 1527 */ "All topics",
 ];

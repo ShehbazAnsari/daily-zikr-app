@@ -1520,4 +1520,13 @@ export default [
   /* 1516 */ "Hubungi kami",
   /* 1517 */ "Ada salah ketik, ide, atau titip doa? Kami membaca setiap pesan.",
   /* 1518 */ "Kebijakan privasi",
+  /* 1519 */ "Penghitung",
+  /* 1520 */ "Doa apa saja, cukup hitung",
+  /* 1521 */ "Penghitung sederhana",
+  /* 1522 */ "Doa harian Anda",
+  /* 1523 */ "Baca doa yang Anda hafal dan ketuk sekali setiap kali.",
+  /* 1524 */ "Setiap ketukan tambah satu. Hitungan Anda tersimpan.",
+  /* 1525 */ "Pilih bagian hari Anda untuk melihat doa dan sunnahnya.",
+  /* 1526 */ "Topik berikutnya",
+  /* 1527 */ "Semua topik",
 ];
