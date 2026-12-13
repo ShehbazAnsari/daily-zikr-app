@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: "#E9C877", flex: 1 },
   khatams: { fontFamily: fonts.bodySemi, fontSize: 11, color: "#E9C877" },
-  ar: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 46, color: "#F2E3B8", textAlign: "right" },
+  ar: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, color: "#F2E3B8", textAlign: "right" },
   title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: "#FBF4E4" },
   meta: { fontFamily: fonts.body, fontSize: 13, color: "#E8D6B0" },
   progHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 12 },

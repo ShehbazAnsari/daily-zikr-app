@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   mid: { flex: 1 },
   name: { fontFamily: fonts.display, fontSize: 19 },
   meta: { fontFamily: fonts.body, fontSize: 12, marginTop: 1 },
-  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 38, maxWidth: "36%", textAlign: "right" },
+  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "36%", textAlign: "right" },
   hereRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 },
   track: { flex: 1, height: 5, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
   fill: { height: 5, borderRadius: 3 },

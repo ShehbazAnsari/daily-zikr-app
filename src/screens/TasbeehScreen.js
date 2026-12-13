@@ -74,7 +74,7 @@ export default function TasbeehScreen() {
   // fits without scrolling on any phone.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
   const tall = sh - insets.top - insets.bottom >= 760;
-  const fixed = (fatima ? 392 : tall ? 446 : 404) + 50; // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
+  const fixed = (fatima ? 392 : tall ? 454 : 412) + 58; // + the row of dhikr choices // title, switch, chips or picker, Arabic, buttons
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
   const ring = Math.floor(Math.max(140, Math.min(big ? 460 : 320, sw - 70, sh - insets.top - tabSpace - fixed)));
@@ -235,7 +235,7 @@ export default function TasbeehScreen() {
           })}
         </ScrollView>
 
-        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 128 }]}>
+        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={[styles.arabicBox, { height: fatima ? 104 : 136 }]}>
           <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
             {arabic}
           </Text>
@@ -744,21 +744,21 @@ const styles = StyleSheet.create({
   sheetTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8", marginBottom: 10 },
   zRow: { borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.25)", backgroundColor: "rgba(255,255,255,0.04)", padding: 14, gap: 2 },
   zRowOn: { borderColor: gold.base, backgroundColor: "rgba(201,162,77,0.14)" },
-  zArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
+  zArabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
   zTitle: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8" },
   zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
   zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#ADA8D2" },
   middle: { flexGrow: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 10, height: 104, justifyContent: "center" },
-  arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 76, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
-  arabicLong: { fontSize: 27, lineHeight: 56 },
+  arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 95, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
+  arabicLong: { fontSize: 26, lineHeight: 64 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#CAC6E2", textAlign: "center" },
   quickWrap: { flexGrow: 0, alignSelf: "stretch", marginTop: 8 },
   quick: { paddingHorizontal: 20, gap: 8 },
-  quickChip: { height: 42, minWidth: 96, maxWidth: 170, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 12, justifyContent: "center", alignItems: "center" },
+  quickChip: { height: 50, minWidth: 96, maxWidth: 170, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 12, justifyContent: "center", alignItems: "center" },
   quickOn: { backgroundColor: gold.bright, borderColor: gold.bright },
-  quickAr: { fontFamily: fonts.quran, fontSize: 12.5, lineHeight: 20 },
+  quickAr: { fontFamily: fonts.quran, fontSize: 12.5, lineHeight: 32 },
   quickText: { fontFamily: fonts.bodySemi, fontSize: 10.5, marginTop: -2 },
   ripple: { position: "absolute", borderWidth: 2, borderColor: gold.bright },
   virtue: { fontFamily: fonts.display, fontSize: 15, lineHeight: 21, color: "#E8D6B0", textAlign: "center", fontStyle: "italic" },
@@ -774,7 +774,7 @@ const styles = StyleSheet.create({
   statNum: { fontFamily: fonts.bodyBold, fontSize: 15, color: gold.bright },
   overlay: { flex: 1, backgroundColor: "rgba(4,14,20,0.7)", alignItems: "center", justifyContent: "center", padding: 24 },
   card: { width: "100%", maxWidth: 320, borderRadius: 28, backgroundColor: "#18214C", borderWidth: 1.5, borderColor: gold.base, padding: 24, alignItems: "center", gap: 8 },
-  mashaallah: { fontFamily: fonts.quran, fontSize: 30, lineHeight: 60, color: gold.bright },
+  mashaallah: { fontFamily: fonts.quran, fontSize: 30, lineHeight: 75, color: gold.bright },
   cardTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8", textAlign: "center" },
   cardText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: "#CAC6E2", textAlign: "center", marginBottom: 6 },
   cardBtn: { height: 46, paddingHorizontal: 26, borderRadius: 14, backgroundColor: gold.base, alignItems: "center", justifyContent: "center" },
@@ -793,7 +793,7 @@ const sheetStyles = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
   label: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
   total: { fontFamily: fonts.bodySemi, fontSize: 11, color: gold.soft, backgroundColor: "rgba(201,162,77,0.15)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: "hidden" },
-  arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
+  arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: gold.soft, textAlign: "right", writingDirection: "rtl" },
   meaning: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: "#B8B3D6" },
   remove: { alignSelf: "flex-start", paddingVertical: 4, paddingHorizontal: 10, borderRadius: 10, borderWidth: 1, borderColor: "rgba(229,138,138,0.6)" },
   removeText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#F0A8A8" },

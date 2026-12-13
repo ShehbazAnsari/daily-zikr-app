@@ -109,3 +109,27 @@ describe("Home, Tasbeeh, Quran and Zakat", () => {
     expect(title.startsWith("Barakah")).toBe(true);
   });
 });
+
+describe("Arabic is never cut at the top", () => {
+  // The Quran font reaches about 2.45x its size above and below the line;
+  // on Android a shorter line slices the top off (harakat, the madda).
+  it("every Quran-font style has a line at least 2.45x the letter size", () => {
+    const glob = require("path");
+    const files = [];
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".js") && files.push(`${d}/${e.name}`)));
+    walk(`${__dirname}/../src`);
+    const bad = [];
+    files.forEach((p) => {
+      const s = fs.readFileSync(p, "utf8");
+      for (const m of s.matchAll(/\{([^{}]*fonts\.quran[^{}]*)\}/g)) {
+        const fs_ = m[1].match(/fontSize:\s*([0-9.]+)(?![\w*])/);
+        const lh = m[1].match(/lineHeight:\s*([0-9.]+)(?![\w*])/);
+        if (fs_ && lh && Number(lh[1]) < Number(fs_[1]) * 2.45) bad.push(`${glob.basename(p)}: ${fs_[1]}/${lh[1]}`);
+      }
+      for (const m of s.matchAll(/fontSize: ([0-9.]+) \* (\w+), lineHeight: ([0-9.]+) \* \2/g)) {
+        if (/arabic|Ar\b|bismillah|arF|tileArabic|calmAr|dailyAr/.test(s.slice(Math.max(0, m.index - 70), m.index).split("style=").pop()) && Number(m[3]) < Number(m[1]) * 2.45) bad.push(`${glob.basename(p)}: ${m[0]}`);
+      }
+    });
+    expect(bad).toEqual([]);
+  });
+});

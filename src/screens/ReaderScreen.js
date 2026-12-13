@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 6, zIndex: 60 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   titleBox: { alignItems: "center", flex: 1 },
-  titleAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 36 },
+  titleAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50 },
   title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 22 },
   stage: { flex: 1, alignItems: "center", justifyContent: "center" },
   stack: { position: "absolute", borderRadius: 8, borderWidth: 1 },

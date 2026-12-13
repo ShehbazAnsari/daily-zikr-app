@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   chip: { height: 40, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
   hero: { borderRadius: 24, padding: 20, alignItems: "center", gap: 4, overflow: "hidden" },
-  heroAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 50, color: gold.bright },
+  heroAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, color: gold.bright },
   heroTitle: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8", textAlign: "center" },
   heroSub: { fontFamily: fonts.body, fontSize: 13, textAlign: "center" },
   heroRule: { width: 44, height: 1, backgroundColor: gold.base, opacity: 0.6, marginVertical: 6 },

@@ -106,7 +106,9 @@ export default function HomeScreen({ navigation }) {
   const tileW = Math.floor((w - 40) * 0.483);
   // The Arabic at the top of a tile grows with the tile (phone to tablet).
   const tk = Math.max(1, Math.min(1.7, Math.min(tileW, L.tileH) / 180));
-  const arF = { fontSize: 28 * tk, lineHeight: 58 * tk, paddingTop: 2 };
+  // The line is tall enough for every mark (nothing is clipped on Android),
+  // and the negative margins keep the tile's layout as compact as before.
+  const arF = { fontSize: 26 * tk, lineHeight: 66 * tk, marginTop: -10 * tk, marginBottom: -10 * tk };
   const tl = colors.tiles;
 
   // Namaz tile: today's ticks and the next prayer.
@@ -141,7 +143,7 @@ export default function HomeScreen({ navigation }) {
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh}
       onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } })); navigation.navigate("Tasbeeh"); }}
       label={`${t("Tasbeeh-e-Fatima")}. ${t("Today")} ${rounds}${rounds > 0 ? `, ${t("done")}` : ""}`}
-      top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 38 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
+      top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
       art={(a) => <TasbeehArt {...a} id="tasbeeh" fill={tFill} rounds={rounds} todayLabel={t("Today")} />}
       title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Tasbeeh-e-Fatima")} />
   );
@@ -168,7 +170,7 @@ export default function HomeScreen({ navigation }) {
                 <GearIcon color={gold.soft} />
               </PressableScale>
             </View>
-            <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 46 * f, marginTop: 2 * f }]}>{BISMILLAH}</Text>
+            <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 60 * f, marginTop: -6 * f, marginBottom: -10 * f }]}>{BISMILLAH}</Text>
             <View style={styles.titleRow}>
               <Flourish f={f} />
               <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Barakah</Text>
@@ -361,7 +363,7 @@ const styles = StyleSheet.create({
   chip: { height: 40, paddingLeft: 10, paddingRight: 14, borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", flexDirection: "row", alignItems: "center", gap: 8 },
   chipText: { color: "#F2E3B8", fontSize: 12, fontFamily: fonts.bodySemi, textAlign: "center" },
   roundBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 46, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
+  bismillah: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, color: gold.base, marginTop: 4, writingDirection: "rtl", textAlign: "center" },
   // the wordmark: Alex Brush in soft gold, with a faint glow
   title: { fontFamily: fonts.brand, fontSize: 46, lineHeight: 56, color: "#F3D58A", paddingHorizontal: 6, textShadowColor: "rgba(240,200,110,0.35)", textShadowRadius: 10 },
   dateRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
@@ -388,7 +390,7 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
   tileFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
   topNarrow: { maxWidth: "62%" },
-  tileArabicSm: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 34, textAlign: "left" },
+  tileArabicSm: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 45, textAlign: "left" },
   dots: { flexDirection: "row", gap: 4, alignSelf: "stretch" },
   dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
   dotT: { borderRadius: 6 },
@@ -396,7 +398,7 @@ const styles = StyleSheet.create({
   dotText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: "#E9C877" },
   paraN: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
   paraOf: { fontFamily: fonts.body, fontSize: 11.5, color: "#BFD6CC" },
-  tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 40, textAlign: "left" },
+  tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "left" },
   tileTitle: { fontFamily: fonts.display, fontSize: 20 },
   tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
   rounds: { fontFamily: fonts.display, fontSize: 30 },
