@@ -65,8 +65,10 @@ export default function ReaderScreen({ route, navigation }) {
   const panY = useSharedValue(0);
 
   // Save the page whenever it changes (also counts as reading today).
+  // It waits a moment so the save never lands in the middle of a page turn.
   useEffect(() => {
-    update((s) => openPage(s, surahId, cur));
+    const id = setTimeout(() => update((s) => openPage(s, surahId, cur)), 300);
+    return () => clearTimeout(id);
   }, [cur, surahId, update]);
 
   // Reading time, counted while the app is open on this screen.
@@ -79,7 +81,7 @@ export default function ReaderScreen({ route, navigation }) {
     const tickId = setInterval(() => {
       if (!active) return;
       pending += 5;
-      if (pending >= 15) {
+      if (pending >= 60) {
         const n = pending;
         pending = 0;
         update((s) => addReading(s, n));
@@ -235,6 +237,7 @@ export default function ReaderScreen({ route, navigation }) {
               <CurlPage
                 key={i}
                 index={i}
+                current={i === cur}
                 z={1000 - i}
                 source={surah.pages[i]}
                 pos={pos}
@@ -260,22 +263,29 @@ export default function ReaderScreen({ route, navigation }) {
             {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>of {total}</Text>
           </Text>
         </View>
-        <View style={styles.segs}>
-          {surah.pages.map((_, i) => (
-            <PressableScale
-              key={i}
-              haptic={false}
-              onPress={() => goTo(i)}
-              accessibilityLabel={t("Go to page {n}", { n: i + 1 })}
-              hitSlop={{ top: 14, bottom: 14 }}
-              style={[styles.seg, { backgroundColor: i <= cur ? sc.accent : sc.accent + "33" }]}
-            />
-          ))}
-        </View>
+        <Segments total={total} cur={cur} accent={sc.accent} goTo={goTo} />
       </View>
     </View>
   );
 }
+
+// One bar per page; tap one to jump there. Redraws only when the page changes.
+const Segments = React.memo(function Segments({ total, cur, accent, goTo }) {
+  return (
+    <View style={styles.segs}>
+      {Array.from({ length: total }, (_, i) => (
+        <PressableScale
+          key={i}
+          haptic={false}
+          onPress={() => goTo(i)}
+          accessibilityLabel={t("Go to page {n}", { n: i + 1 })}
+          hitSlop={{ top: 14, bottom: 14 }}
+          style={[styles.seg, { backgroundColor: i <= cur ? accent : accent + "33" }]}
+        />
+      ))}
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },

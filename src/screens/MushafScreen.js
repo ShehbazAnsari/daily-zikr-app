@@ -80,7 +80,7 @@ export default function MushafScreen({ route, navigation }) {
     const tickId = setInterval(() => {
       if (!active) return;
       pending += 5;
-      if (pending >= 15) {
+      if (pending >= 60) {
         const n = pending;
         pending = 0;
         update((s) => addReading(s, n));
@@ -227,13 +227,13 @@ export default function MushafScreen({ route, navigation }) {
 
 // One page's picture. On phones each page is its own file; the web preview packs
 // ten to a picture and shows the right tenth.
-function PageImage({ index, width, height }) {
+const PageImage = React.memo(function PageImage({ index, width, height }) {
   const { source, slot, count } = pageSource(index);
   if (count === 1) {
     return <Image source={source} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} cachePolicy="memory" recyclingKey={String(index)} draggable={false} />;
   }
   return <Image source={source} style={{ position: "absolute", left: 0, top: -slot * height, width, height: height * count }} contentFit="fill" transition={0} cachePolicy="memory" draggable={false} />;
-}
+});
 
 export const clampPage = (p) => Math.max(0, Math.min(MUSHAF_TOTAL - 1, Number.isInteger(p) ? p : 0));
 

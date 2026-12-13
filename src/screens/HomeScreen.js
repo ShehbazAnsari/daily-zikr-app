@@ -29,6 +29,8 @@ import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
+import { BeadsArt, CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt } from "../components/TileArt";
+import { prayerMarks, sunOnArc } from "../tileMath";
 
 const MAX_W = 560;
 const DUA_TILE = { sehri: "Sehri · intention", zikr: "Zikr while fasting", iftar: "Iftar dua", qadr: "Laylatul Qadr dua" };
@@ -81,6 +83,7 @@ export default function HomeScreen({ navigation }) {
     update((s) => ({ ...s, mothersNight: null, theme: s.theme === "auto" ? (night ? "day" : "night") : s.theme === "day" ? "night" : "auto" }));
 
   const open = (id) => navigation.navigate("Reader", { surah: id });
+  const tileW = Math.floor((w - 40) * 0.483);
   const tl = colors.tiles;
 
   // Namaz tile: today's ticks and the next prayer.
@@ -95,6 +98,10 @@ export default function HomeScreen({ navigation }) {
   const adhkar = adhkarNow(state, now);
   const adhkarDone = ADHKAR[adhkar].filter((d) => (state.adhkar.counts[`${adhkar}:${d.id}`] || 0) >= d.count).length;
   const fridayDone = ADHKAR.friday.filter((d) => (state.adhkar.counts[`friday:${d.id}`] || 0) >= d.count).length;
+  // Namaz tile: the five prayers on the day's arc, at today's times (or usual
+  // times until a city is set), the next one glowing and a sun for now.
+  const marks = prayerMarks(ps0, prayed, friday);
+  const sunAt = sunOnArc(ps0, now);
   const fridayHour = friday ? fridayHourAlert(state, new Date(now.getFullYear(), now.getMonth(), now.getDate())) : null;
   // Ramadan tiles.
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
@@ -111,7 +118,7 @@ export default function HomeScreen({ navigation }) {
   // Surah Mulk at night, with Tasbeeh-e-Fatima beside it.
   const fatimaDone = state.today.date === today && state.today.rounds > 0;
   const mulkTile = (
-    <Tile h={L.tileH} f={L.tf} delay={120} c={tl.mulk} onPress={() => open("mulk")} keepTop
+    <Tile w={tileW} h={L.tileH} f={L.tf} delay={120} c={tl.mulk} onPress={() => open("mulk")} keepTop
       label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}`}
       top={
         <PressableScale onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } })); navigation.navigate("Tasbeeh"); }}
@@ -120,14 +127,13 @@ export default function HomeScreen({ navigation }) {
           <FitText style={[styles.fatimaText, fatimaDone && { color: "#0B2230" }]} numberOfLines={1}>{fatimaDone ? "✓ " : "+ "}{t("Tasbeeh-e-Fatima")}</FitText>
         </PressableScale>
       }
-      art={<MoonArt color={tl.mulk.art} />} artStyle={styles.tileArtLow} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+      art={(a) => <NightArt {...a} id="mulk" />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
   );
 
   const namazTile = (
-    <Tile h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")} keepTop
-      label={`${t("Namaz")}. ${namazTitle}. ${namazSub}`}
-      top={<Dots done={prayed} friday={friday} />}
-      art={null} title={namazTitle} sub={namazSub} />
+    <Tile w={tileW} h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")}
+      label={`${t("Namaz")}. ${t("{n}/5 prayed", { n: prayedN })}. ${namazTitle}. ${namazSub}`}
+      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} />} title={namazTitle} sub={namazSub} />
   );
 
   return (
@@ -227,17 +233,16 @@ export default function HomeScreen({ navigation }) {
           <View style={styles.grid}>
             {big ? (
               <>
-                <Tile h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)} keepTop
+                <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)}
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
-                  top={<Dots done={prayed} friday={friday} taraweeh={tar} />}
-                  art={null} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
-                <Tile h={L.tileH} f={L.tf} delay={120} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                  art={(a) => <PrayerArcArt {...a} id="namazr" marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
+                <Tile w={tileW} h={L.tileH} f={L.tf} delay={120} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
                   top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
-                  art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
-                <Tile h={L.tileH} f={L.tf} delay={180} c={tl.dua} onPress={() => setDuaOpen(true)}
+                  art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+                <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.dua} onPress={() => setDuaOpen(true)}
                   label={t(rDua.title)}
-                  top={<FitText style={[styles.tileArabicSm, { color: tl.dua.art }]} numberOfLines={1}>{rDua.arabic.split(" ").slice(0, 3).join(" ")}</FitText>}
-                  art={null} title={t(DUA_TILE[duaKind])} sub={duaSub} />
+                  top={<FitText style={[styles.tileArabicSm, styles.topNarrow, { color: tl.dua.art }]} numberOfLines={1}>{rDua.arabic.split(" ").slice(0, 3).join(" ")}</FitText>}
+                  art={(a) => <LanternArt {...a} id="dua" />} title={t(DUA_TILE[duaKind])} sub={duaSub} />
                 {mulkTile}
               </>
             ) : (
@@ -245,32 +250,32 @@ export default function HomeScreen({ navigation }) {
                 {friday ? (
                   <>
                     {/* Jumu'ah: Surah Al-Kahf first, then the Friday adhkar, Yaseen and Namaz. */}
-                    <Tile h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
+                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
                       label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
-                      top={<Text style={[styles.tileArabicSm, { color: tl.kahf.art }]}>سُورَةُ ٱلْكَهْف</Text>}
-                      art={<MoonArt color={tl.kahf.art} />} artStyle={styles.tileArtLow} title={t("Surah Al-Kahf")}
+                      top={<Text style={[styles.tileArabic, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
+                      art={(a) => <CaveArt {...a} id="kahf" />} title={t("Surah Al-Kahf")}
                       sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
-                    <Tile h={L.tileH} f={L.tf} delay={120} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: "friday" })}
+                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={120} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: "friday" })}
                       label={`${t("Sunnah of Friday")}. ${t("{n} of {m} done today", { n: fridayDone, m: ADHKAR.friday.length })}`}
-                      top={<View><FitText style={[styles.tileArabicSm, { color: tl.adhkar.art, textAlign: "right" }]} numberOfLines={1}>{ADHKAR_SETS.friday.arabic}</FitText><View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.round((fridayDone / ADHKAR.friday.length) * 100)}%` }]} /></View></View>}
-                      art={null} title={t("Sunnah of Friday")}
+                      top={<FitText style={[styles.tileArabicSm, styles.topNarrow, { color: tl.adhkar.art }]} numberOfLines={1}>{ADHKAR_SETS.friday.arabic}</FitText>}
+                      art={(a) => <BeadsArt {...a} id="fri" done={fridayDone} total={ADHKAR.friday.length} />} title={t("Sunnah of Friday")}
                       sub={fridayHour ? `${t("Salawat")} · ${t("dua hour {time}", { time: fmtTime(fridayHour.at) })}` : `${t("Salawat")} · ${t("the hour of acceptance")}`} />
-                    <Tile h={L.tileH} f={L.tf} delay={180} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
                       top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
-                      art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+                      art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
                     {namazTile}
                   </>
                 ) : (
                   <>
-                    <Tile h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
                       top={<Text style={[styles.tileArabic, { color: tl.yaseen.art }]}>يسٓ</Text>}
-                      art={<ArchArt color={tl.yaseen.art} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+                      art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
                     {mulkTile}
                     {namazTile}
-                    <Tile h={L.tileH} f={L.tf} delay={240} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: adhkar })}
+                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={240} c={tl.adhkar} onPress={() => navigation.navigate("Adhkar", { set: adhkar })}
                       label={`${t(ADHKAR_SETS[adhkar].title)}. ${t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })}`}
-                      top={<View><FitText style={[styles.tileArabicSm, { color: tl.adhkar.art, textAlign: "right" }]} numberOfLines={1}>{ADHKAR_SETS[adhkar].arabic}</FitText><View style={styles.miniTrack}><View style={[styles.miniFill, { width: `${Math.round((adhkarDone / ADHKAR[adhkar].length) * 100)}%` }]} /></View></View>}
-                      art={null} title={t(ADHKAR_SETS[adhkar].title)} sub={t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })} />
+                      top={<FitText style={[styles.tileArabicSm, styles.topNarrow, { color: tl.adhkar.art }]} numberOfLines={1}>{ADHKAR_SETS[adhkar].arabic}</FitText>}
+                      art={(a) => <BeadsArt {...a} id="adhkar" done={adhkarDone} total={ADHKAR[adhkar].length} />} title={t(ADHKAR_SETS[adhkar].title)} sub={t("{n} of {m} done today", { n: adhkarDone, m: ADHKAR[adhkar].length })} />
                   </>
                 )}
               </>
@@ -290,20 +295,23 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function Tile({ c, top, art, artStyle, title, sub, onPress, label, delay, h, f, keepTop }) {
+function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop }) {
   // Short tiles (Ramadan on small phones) keep just the title and line.
   const short = h < 100;
   // Break lines between words, never inside "Al-Kahf" or between "4" and "pages".
   const nice = (x) => (typeof x === "string" ? x.replace(/-(?=\S)/g, "-\u2060").replace(/(\d+) /g, "$1\u00A0") : x);
   return (
     <Animated.View entering={FadeInDown.delay(delay).duration(380)} style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, short && !keepTop && { justifyContent: "flex-end" }]}>
+      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, (!top || (short && !keepTop)) && { justifyContent: "flex-end" }]}>
         {/* Light falls from the top left; a fine gold frame sits just inside the edge. */}
         <LinearGradient colors={[shade(c.bg, c.light ? 0.5 : 0.13), c.bg, shade(c.bg, c.light ? -0.05 : -0.18)]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         {/* A soft sheen across the top, like light on silk. */}
         <LinearGradient colors={["rgba(255,255,255,0.10)", "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.5 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <View style={[styles.tileFrame, { borderColor: c.light ? "rgba(183,110,121,0.28)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
-        <View style={[styles.tileArt, artStyle, short && { opacity: 0.35 }, { transform: [{ scale: f }] }]} pointerEvents="none">{art}</View>
+        {/* The tile's picture, drawn to its exact size. */}
+        {art ? <View style={[StyleSheet.absoluteFill, short && { opacity: 0.35 }]} pointerEvents="none">{art({ w, h })}</View> : null}
+        {/* A soft shade under the words so they read over the picture. */}
+        <LinearGradient colors={["rgba(0,0,0,0)", c.light ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.32)"]} start={{ x: 0, y: 0.45 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
         {short && !keepTop ? null : top}
         <View>
           <FitText style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{nice(title)}</FitText>
@@ -311,26 +319,6 @@ function Tile({ c, top, art, artStyle, title, sub, onPress, label, delay, h, f, 
         </View>
       </PressableScale>
     </Animated.View>
-  );
-}
-
-// Today's five prayers as small rings (J for Jumu'ah on Fridays), and in
-// Ramadan a sixth for taraweeh.
-function Dots({ done, friday, taraweeh }) {
-  const letters = ["F", friday ? "J" : "D", "A", "M", "I"];
-  const n = letters.length + (taraweeh !== undefined ? 1 : 0);
-  // The rings shrink to fit the tile, so six never run past its edge.
-  const [w, setW] = useState(0);
-  const d = w ? Math.min(20, Math.floor((w - 4 * (n - 1)) / n)) : 20;
-  const ring = { width: d, height: d, borderRadius: d / 2 };
-  const txt = { fontSize: Math.max(8, d * 0.47) };
-  return (
-    <View style={styles.dots} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      {letters.map((l, i) => (
-        <View key={l + i} style={[styles.dot, ring, done[i] && styles.dotOn]}><Text style={[styles.dotText, txt, done[i] && { color: "#0B2230" }]}>{l}</Text></View>
-      ))}
-      {taraweeh !== undefined ? <View style={[styles.dot, ring, styles.dotT, taraweeh && styles.dotOn]}><Text style={[styles.dotText, txt, taraweeh && { color: "#0B2230" }]}>T</Text></View> : null}
-    </View>
   );
 }
 
@@ -360,30 +348,6 @@ const ProgressMedal = ({ pct, size }) => {
     </View>
   );
 };
-
-const ArchArt = ({ color }) => (
-  <Svg width={90} height={110} viewBox="0 0 90 110" fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.6}>
-    <Path d="M10 110V50a35 35 0 0170 0v60" /><Path d="M22 110V54a23 23 0 0146 0v56" />
-  </Svg>
-);
-const MoonArt = ({ color }) => (
-  <Svg width={80} height={80} viewBox="0 0 80 80" fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.6}>
-    <Path d="M52 14a26 26 0 1 0 14 40 22 22 0 1 1-14-40z" /><Path d="M60 24l2 5 5 1-4 3 1 5-4-3-5 3 1-5-4-3 5-1z" />
-  </Svg>
-);
-const BeadsArt = ({ color }) => (
-  <Svg width={84} height={84} viewBox="0 0 84 84" fill={color} fillOpacity={0.7}>
-    {[[42, 12], [63, 21], [72, 42], [63, 63], [42, 72], [21, 63], [12, 42], [21, 21]].map(([x, y]) => (
-      <Circle key={`${x}-${y}`} cx={x} cy={y} r={5} />
-    ))}
-  </Svg>
-);
-const HeartArt = ({ color }) => (
-  <Svg width={80} height={80} viewBox="0 0 80 80" fill="none" stroke={color} strokeWidth={1.3} strokeOpacity={0.8}>
-    <Path d="M40 66s-24-14-24-32a12 12 0 0124-4 12 12 0 0124 4c0 18-24 32-24 32z" />
-    <Path d="M40 54s-12-7-12-16a6 6 0 0112-2 6 6 0 0112 2c0 9-12 16-12 16z" />
-  </Svg>
-);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -417,18 +381,14 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   tileWrap: { width: "48.3%" },
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
-  tileArt: { position: "absolute", right: -10, top: -10 },
-  // when the top of the tile holds a chip, the art rests low on the right instead
-  tileArtLow: { top: "auto", bottom: -34, right: -26, opacity: 0.55 },
   tileFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
+  topNarrow: { maxWidth: "62%" },
   tileArabicSm: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 34, textAlign: "left" },
   dots: { flexDirection: "row", gap: 4, alignSelf: "stretch" },
   dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
   dotT: { borderRadius: 6 },
   dotOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },
   dotText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: "#E9C877" },
-  miniTrack: { height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.15)", overflow: "hidden", marginTop: 6 },
-  miniFill: { height: 5, borderRadius: 3, backgroundColor: "#E9C877" },
   paraN: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
   paraOf: { fontFamily: fonts.body, fontSize: 11.5, color: "#BFD6CC" },
   fatima: { alignSelf: "flex-start", height: 28, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", backgroundColor: "rgba(233,200,119,0.12)", justifyContent: "center", zIndex: 2 },
