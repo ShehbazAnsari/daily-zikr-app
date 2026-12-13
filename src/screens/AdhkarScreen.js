@@ -130,7 +130,7 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
             <FavStar on={fav} color={fav ? gold.base : colors.sub} />
           </PressableScale>
         </View>
-        {d.arabic ? <Text style={[styles.arabic, { color: colors.arabic, fontSize: 24 * ts, lineHeight: 52 * ts }]}>{d.arabic}</Text> : null}
+        {d.arabic ? <Text style={[styles.arabic, { color: colors.arabic, fontSize: 24 * ts, lineHeight: 60 * ts }]}>{d.arabic}</Text> : null}
         {d.translit ? <Text style={[styles.translit, { color: colors.goldText, fontSize: 13 * ts, lineHeight: 19 * ts }]}>{d.id === "sleep-sunnah" ? t(d.translit) : d.translit}</Text> : null}
         <Text style={[styles.meaning, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{t(d.meaning)}</Text>
         {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{t(d.note)}</Text> : null}
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 20, flex: 1 },
   source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%" },
-  arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 52, textAlign: "right", writingDirection: "rtl" },
+  arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "right", writingDirection: "rtl" },
   translit: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, fontStyle: "italic" },
   meaning: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
   note: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 18 },

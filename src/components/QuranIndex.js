@@ -112,6 +112,6 @@ const styles = StyleSheet.create({
   numText: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#E9C877", textAlign: "center" },
   name: { fontFamily: fonts.display, fontSize: 17, color: "#F7EEDB" },
   meta: { fontFamily: fonts.body, fontSize: 11.5, color: "#D9C6A3" },
-  ar: { fontFamily: fonts.quran, fontSize: 18, color: "#E9C877", lineHeight: 30 },
+  ar: { fontFamily: fonts.quran, fontSize: 18, color: "#E9C877", lineHeight: 45 },
   page: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#E9C877", minWidth: 28, textAlign: "right" },
 });

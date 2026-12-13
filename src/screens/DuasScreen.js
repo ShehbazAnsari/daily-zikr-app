@@ -196,7 +196,7 @@ export default function DuasScreen({ navigation }) {
               <StarMark size={20} color={gold.bright} />
               <Text style={styles.dailyOverLight}>{t("Ayah of the day")}</Text>
             </View>
-            <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 52 * state.textScale }]}>{daily.arabic}</Text>
+            <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 63 * state.textScale }]}>{daily.arabic}</Text>
             <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(daily.meaning)}</Text>
             <View style={styles.dailyFoot}>
               <Text style={styles.dailyRef}>{daily.ref}</Text>
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   prayerOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   nextName: { fontFamily: fonts.display, fontSize: 28, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.base },
+  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: gold.base },
   nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
   mini: { flexDirection: "row", gap: 6, marginTop: 10 },
   miniCell: { flex: 1, borderRadius: 12, paddingVertical: 6, alignItems: "center", backgroundColor: "rgba(255,255,255,0.07)" },
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   miniTime: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#F7F3E8" },
   friday: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   fridayTitle: { fontFamily: fonts.display, fontSize: 24 },
-  fridayAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 52 },
+  fridayAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65 },
   ayahRow: { overflow: "hidden", borderRadius: 20, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   ayahLine: { fontFamily: fonts.display, fontSize: 16, color: "#F7F3E8", marginTop: 1 },
   dailyWrap: { borderRadius: 24, borderWidth: 1, overflow: "hidden" },
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   favRow: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, paddingVertical: 12, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   favIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },
   favTitle: { fontFamily: fonts.display, fontSize: 20 },
-  favAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 40 },
+  favAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.3%" },
   cellWide: { width: "100%" },

@@ -131,7 +131,7 @@ export default function SettingsScreen({ navigation }) {
                 );
               })}
             </View>
-            <Text style={[styles.arabicSample, { color: colors.ink, fontSize: 22 * state.textScale, lineHeight: 46 * state.textScale }]}>سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ</Text>
+            <Text style={[styles.arabicSample, { color: colors.ink, fontSize: 22 * state.textScale, lineHeight: 55 * state.textScale }]}>سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ</Text>
             <Text style={[styles.small, { color: colors.sub }]}>
               {t("Auto turns night mode on at {a} and back to day at {b}.", { a: fmt(NIGHT_FROM), b: fmt(DAY_FROM) })}
             </Text>

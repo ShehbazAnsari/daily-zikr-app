@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   top: { position: "absolute", left: 0, right: 0, top: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingBottom: 18, gap: 10 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
   titleBox: { flex: 1, alignItems: "center" },
-  titleAr: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 32, color: "#F2E3B8", textAlign: "center" },
+  titleAr: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 48, color: "#F2E3B8", textAlign: "center" },
   title: { fontFamily: fonts.display, fontSize: 16, lineHeight: 19, color: "#F7EEDB", textAlign: "center" },
   juzChip: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.2, borderColor: "#E9C877", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(233,200,119,0.12)" },
   juzSmall: { fontFamily: fonts.bodySemi, fontSize: 9, color: "#E9C877", letterSpacing: 0.6, textAlign: "center" },

@@ -39,5 +39,5 @@ const styles = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 30, color: "#F7F3E8" },
   sub: { fontFamily: fonts.body, fontSize: 12.5, color: "#CFE0D8", marginTop: 1 },
-  arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 44, color: gold.base, maxWidth: "45%" },
+  arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: gold.base, maxWidth: "45%" },
 });

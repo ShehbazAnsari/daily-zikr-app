@@ -101,7 +101,7 @@ function Practices({ m }) {
           <Tick on={!!done[p.id]} m={m} onPress={() => update((s) => togglePractice(s, p.id))} label={t(p.title)} />
           <View style={styles.flex}>
             <Text style={[styles.itemTitle, { color: m.ink }]}>{t(p.title)}</Text>
-            {p.arabic ? <Text style={[styles.arabic, { color: m.arabic, fontSize: 19 * ts, lineHeight: 40 * ts }]}>{p.arabic}</Text> : null}
+            {p.arabic ? <Text style={[styles.arabic, { color: m.arabic, fontSize: 19 * ts, lineHeight: 48 * ts }]}>{p.arabic}</Text> : null}
             <Text style={[styles.small, { color: m.sub }]}>{t(p.meaning)}{p.ref ? ` (${p.ref})` : ""}</Text>
           </View>
         </PressableScale>
@@ -123,7 +123,7 @@ function Calm({ m }) {
     <>
       <Animated.View key={i} entering={FadeIn.duration(420)} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
-        <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 56 * ts }]}>{a.arabic}</Text>
+        <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
         <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
         <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
       </Animated.View>
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
   round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 26 },
-  titleAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 34 },
+  titleAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 43 },
   card: { borderRadius: 22, borderWidth: 1, padding: 16 },
   rowCard: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
@@ -347,13 +347,13 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
   ref: { fontFamily: fonts.bodySemi, fontSize: 11.5 },
   itemTitle: { fontFamily: fonts.bodySemi, fontSize: 15 },
-  arabic: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 40, textAlign: "right", writingDirection: "rtl", marginVertical: 2 },
+  arabic: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 48, textAlign: "right", writingDirection: "rtl", marginVertical: 2 },
   note: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, borderWidth: 1, borderStyle: "dashed", borderRadius: 16, padding: 14 },
   bar: { height: 8, borderRadius: 4, overflow: "hidden" },
   barFill: { height: "100%", borderRadius: 4 },
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   calm: { alignItems: "center", gap: 12, paddingVertical: 28, minHeight: 300, justifyContent: "center" },
-  calmAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 56, textAlign: "center", writingDirection: "rtl" },
+  calmAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, textAlign: "center", writingDirection: "rtl" },
   calmText: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, textAlign: "center" },
   calmNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   calmBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },

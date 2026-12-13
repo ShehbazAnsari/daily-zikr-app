@@ -156,7 +156,7 @@ const toLatin = (s) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩
 
 const cardStyles = StyleSheet.create({
   card: { width: "100%", maxWidth: 400, borderRadius: 26, borderWidth: 1, padding: 22, alignItems: "center", gap: 6 },
-  arabic: { fontFamily: fonts.quran, fontSize: 28, lineHeight: 56, marginTop: 6 },
+  arabic: { fontFamily: fonts.quran, fontSize: 28, lineHeight: 70, marginTop: 6 },
   name: { fontFamily: fonts.display, fontSize: 26 },
   meaning: { fontFamily: fonts.bodyMedium, fontSize: 14, fontStyle: "italic" },
   facts: { flexDirection: "row", gap: 8, marginTop: 10, alignSelf: "stretch" },
