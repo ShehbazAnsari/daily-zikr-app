@@ -177,7 +177,7 @@ export default function MushafScreen({ route, navigation }) {
               <View style={[styles.track, { backgroundColor: night ? "#3A2420" : "#EEE1C4" }]} accessibilityLabel={t("{p}% of Juz {n}", { p: Math.round(inJuz * 100), n: juz })}>
                 <View style={[styles.fill, { width: `${Math.round(inJuz * 100)}%` }]} />
               </View>
-              <Text style={[styles.hint, { color: sub }]}>{t("Swipe right or tap left for next page")}</Text>
+              <Text style={[styles.hint, { color: sub }]}>{t("Swipe right for the next page.")}</Text>
             </View>
           </View>
         </Animated.View>

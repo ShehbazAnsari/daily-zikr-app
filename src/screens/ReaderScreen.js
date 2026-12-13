@@ -148,7 +148,7 @@ export default function ReaderScreen({ route, navigation }) {
       <View style={[styles.progress, { width: Math.min(sw - 32, 720), marginBottom: insets.bottom + 12, backgroundColor: night ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.85)", borderColor: sc.accent + "66" }]}>
         <View style={styles.progressTop}>
           <Text style={[styles.hint, { color: night ? "#C9D6D0" : "#5C5A4F" }]}>
-            {total === 1 ? t("Pinch with two fingers to zoom") : t("Swipe right or tap left for next page")}
+            {total === 1 ? t("Pinch with two fingers to zoom") : t("Swipe right for the next page.")}
           </Text>
           <Text style={[styles.count, { color: sc.accent }]}>
             {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>of {total}</Text>

@@ -3,8 +3,10 @@ import { Modal, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensio
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, {
+  Easing,
   FadeIn,
   ZoomIn,
+  useReducedMotion,
   useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
@@ -14,7 +16,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { addCustom, freeProgress, removeCustom, resetCounter, setFeel, tap as tapLogic, visibleStreak } from "../state/logic";
+import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek, visibleStreak } from "../state/logic";
 import { doneFeel, tapFeel } from "../feel";
 import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
@@ -128,6 +130,9 @@ export default function TasbeehScreen() {
   }, [tb.phase, tb.mode, state.today.rounds, fatima]);
 
   const streak = visibleStreak(state);
+  const week = tasbeehWeek(state, localDate());
+  const todayTaps = week[6].n;
+  const still = useReducedMotion();
   const noArabic = !fatima && !zikr.arabic; // a personal dua typed without Arabic
   const arabic = fatima ? phase.arabic : zikr.arabic || zikr.title;
   const meaning = fatima ? t(phase.meaning) : tz(zikr.meaning, zikr);
@@ -217,6 +222,8 @@ export default function TasbeehScreen() {
         </Animated.View>
 
         <View style={{ width: ring, height: ring, marginTop: 8 }}>
+          <Mandala size={ring} color={day ? gold.deep : gold.bright} still={still} />
+          {still ? null : MOTES.map((m, i) => <Mote key={i} {...m} ring={ring} color={day ? gold.base : "#F3D58A"} />)}
           <Animated.View style={[StyleSheet.absoluteFill, glow]} pointerEvents="none">
             <Svg width={ring} height={ring}>
               <Defs>
@@ -229,6 +236,20 @@ export default function TasbeehScreen() {
             </Svg>
           </Animated.View>
           <Svg width={ring} height={ring} style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Defs>
+              <RadialGradient id="beadGlow" cx="50%" cy="50%" r="50%">
+                <Stop offset="0" stopColor="#FFF0C4" stopOpacity={0.9} />
+                <Stop offset="1" stopColor="#FFF0C4" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            {lit > 0 ? (
+              <Circle
+                cx={ring / 2 + beadR * Math.cos(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
+                cy={ring / 2 + beadR * Math.sin(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
+                r={ring * 0.045}
+                fill="url(#beadGlow)"
+              />
+            ) : null}
             {Array.from({ length: BEADS }).map((_, i) => {
               const a = ((-90 + (i * 360) / BEADS) * Math.PI) / 180;
               const on = i < lit;
@@ -278,10 +299,17 @@ export default function TasbeehScreen() {
             <ResetIcon color={day ? gold.deep : gold.soft} />
             <Text style={[styles.resetText, D.ink]}>{t("Reset")}</Text>
           </PressableScale>
-          <View style={[styles.stats, D.panel]}>
-            <Text style={[styles.statText, D.sub]}>{t("Today")} <Text style={[styles.statNum, D.num]}>{state.today.rounds}</Text></Text>
-            {!fatima ? <Text style={[styles.statText, D.sub]}>{t("All time")} <Text style={[styles.statNum, D.num]}>{zikrTotal.toLocaleString()}</Text></Text> : null}
-            <Text style={[styles.statText, D.sub]}>{t("Streak")} <Text style={[styles.statNum, D.num]}>{streak === 1 ? t("1 day") : t("{n} days", { n: streak })}</Text></Text>
+          <View style={[styles.stats, D.panel]} accessible
+            accessibilityLabel={`${t("Today")} ${todayTaps}. ${t("Streak")} ${streak === 1 ? t("1 day") : t("{n} days", { n: streak })}. ${week.filter((d) => d.r > 0).length}/7`}>
+            <View style={styles.todayBox}>
+              <Text style={[styles.statText, D.sub]}>{fatima ? t("Today") : t("All time")}</Text>
+              <Text style={[styles.statNum, D.num]}>{(fatima ? todayTaps : zikrTotal).toLocaleString()}</Text>
+            </View>
+            <WeekStars week={week} day={day} />
+            <View style={styles.todayBox}>
+              <Text style={[styles.statText, D.sub]}>{t("Streak")}</Text>
+              <Text style={[styles.statNum, D.num]}>{streak}</Text>
+            </View>
           </View>
         </View>
         </View>
@@ -713,7 +741,8 @@ const styles = StyleSheet.create({
   bottomRow: { flexDirection: "row", gap: 10, paddingHorizontal: 24, marginTop: 18, alignSelf: "center", maxWidth: 560, width: "100%" },
   resetBtn: { flex: 1, height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
   resetText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#F7F3E8" },
-  stats: { flex: 2, height: 46, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(201,162,77,0.3)", flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
+  todayBox: { alignItems: "center", minWidth: 44 },
+  stats: { paddingHorizontal: 8, flex: 2.4, height: 46, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(201,162,77,0.3)", flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
   statText: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2" },
   statNum: { fontFamily: fonts.bodyBold, fontSize: 15, color: gold.bright },
   overlay: { flex: 1, backgroundColor: "rgba(4,14,20,0.7)", alignItems: "center", justifyContent: "center", padding: 24 },
@@ -793,6 +822,95 @@ function Pearl({ size, base }) {
         return <Path key={i} d={star(c + c * 0.86 * Math.cos(a), c + c * 0.86 * Math.sin(a), c * 0.05)} fill={gold.bright} fillOpacity={0.7} />;
       })}
       <Path d={`M${c * 0.45} ${c * 0.55}A${c * 0.75} ${c * 0.75} 0 0 1 ${c * 1.2} ${c * 0.28}`} stroke="#FFFFFF" strokeOpacity={0.22} strokeWidth={c * 0.06} fill="none" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+// A slow-turning eight-point star rosette behind the ring, like the
+// ceiling of a masjid. One full turn takes two minutes.
+function Mandala({ size, color, still }) {
+  const turn = useSharedValue(0);
+  useEffect(() => {
+    if (still) return;
+    turn.value = withRepeat(withTiming(360, { duration: 120000, easing: Easing.linear }), -1, false);
+  }, [still, turn]);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
+  const c = size / 2;
+  const square = (r, rot) => {
+    const pts = [0, 1, 2, 3].map((i) => {
+      const a = ((rot + i * 90) * Math.PI) / 180;
+      return `${(c + r * Math.cos(a)).toFixed(1)} ${(c + r * Math.sin(a)).toFixed(1)}`;
+    });
+    return `M${pts.join("L")}Z`;
+  };
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+      <Svg width={size} height={size}>
+        {[0.5, 0.36].map((k, i) => (
+          <React.Fragment key={k}>
+            <Path d={square(size * k, 45)} fill="none" stroke={color} strokeOpacity={i ? 0.14 : 0.1} strokeWidth={1} />
+            <Path d={square(size * k, 0)} fill="none" stroke={color} strokeOpacity={i ? 0.14 : 0.1} strokeWidth={1} />
+          </React.Fragment>
+        ))}
+        <Circle cx={c} cy={c} r={size * 0.43} fill="none" stroke={color} strokeOpacity={0.08} strokeWidth={1} strokeDasharray="2 6" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+// Specks of light that rise slowly around the ring and fade, like noor.
+const MOTES = [
+  { x: 0.12, size: 3, delay: 0, dur: 7000 },
+  { x: 0.27, size: 2, delay: 2600, dur: 8200 },
+  { x: 0.44, size: 2.5, delay: 5200, dur: 7600 },
+  { x: 0.6, size: 2, delay: 1300, dur: 9000 },
+  { x: 0.76, size: 3, delay: 3900, dur: 7200 },
+  { x: 0.9, size: 2, delay: 6400, dur: 8600 },
+];
+function Mote({ x, size, delay, dur, ring, color }) {
+  const v = useSharedValue(0);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      v.value = withRepeat(withTiming(1, { duration: dur, easing: Easing.linear }), -1, false);
+    }, delay);
+    return () => clearTimeout(id);
+  }, [v, delay, dur]);
+  const style = useAnimatedStyle(() => ({
+    opacity: v.value < 0.15 ? v.value / 0.15 : 1 - (v.value - 0.15) / 0.85,
+    transform: [{ translateY: -v.value * ring * 0.8 }],
+  }));
+  return (
+    <Animated.View pointerEvents="none"
+      style={[{ position: "absolute", left: x * ring, top: ring * 0.9, width: size * 2, height: size * 2, borderRadius: size, backgroundColor: color, shadowColor: color, shadowOpacity: 0.9, shadowRadius: 4 }, style]} />
+  );
+}
+
+// The week of light: seven stars, oldest on the left. A full star for a day
+// with a finished round, a soft one for a day with some tasbeeh, a ring around today.
+function WeekStars({ week, day }) {
+  const lit = day ? gold.deep : gold.bright;
+  const star = (cx, cy, r) => {
+    const pts = [];
+    for (let i = 0; i < 16; i++) {
+      const a = (Math.PI / 8) * i - Math.PI / 2;
+      const rr = i % 2 ? r * 0.55 : r;
+      pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`);
+    }
+    return `M${pts.join("L")}Z`;
+  };
+  const W = 112;
+  const step = W / 7;
+  return (
+    <Svg width={W} height={26}>
+      {week.map((d, i) => {
+        const cx = step * i + step / 2;
+        return (
+          <React.Fragment key={d.date}>
+            {d.isToday ? <Circle cx={cx} cy={13} r={9.5} fill="none" stroke={lit} strokeOpacity={0.6} strokeWidth={1} /> : null}
+            <Path d={star(cx, 13, 6.2)} fill={d.r > 0 ? lit : d.n > 0 ? lit : "none"} fillOpacity={d.r > 0 ? 1 : 0.35} stroke={lit} strokeOpacity={0.55} strokeWidth={0.8} />
+          </React.Fragment>
+        );
+      })}
     </Svg>
   );
 }
