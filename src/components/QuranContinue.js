@@ -4,26 +4,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
-import { FIRST_READ_PAGE, MUSHAF_TOTAL, isGuidePage, juzAt, pageNo, surahsOn } from "../data/mushaf";
+import { FIRST_READ_PAGE, MUSHAF_TOTAL, juzAt, pageNo, surahsOn } from "../data/mushaf";
 import { SURAH_LIST } from "../data/quran";
-import { fmtTime } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-// When a sitting was: "Today, 9:40 PM", "Yesterday, …" or "12 March, …".
-export function whenRead(at, now = new Date()) {
-  const d = new Date(at);
-  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const diff = Math.round((day(now) - day(d)) / 86400000);
-  const date = diff === 0 ? t("Today") : diff === 1 ? t("Yesterday") : `${d.getDate()} ${t(MONTHS[d.getMonth()])}`;
-  return `${date}, ${fmtTime(d)}`;
-}
-
-// What a page holds, in words: "Al-Baqarah · Para 2".
-export const pageTitle = (p) => (isGuidePage(p) ? t("Tajweed colour guide") : surahsOn(p).map((n) => SURAH_LIST[n - 1].name).join(" · "));
+export { whenRead, pageTitle } from "../quranWords";
+import { whenRead, pageTitle } from "../quranWords";
 
 // The full Quran's own "continue reading", apart from the single surahs:
 // where you stopped, how far the khatam has come, and the last five sittings.
@@ -70,9 +58,10 @@ export default function QuranContinue({ state, onOpen, night }) {
               <View style={[styles.dot, { borderColor: gold.base, backgroundColor: i === 0 ? gold.base : "transparent" }]} />
               <View style={styles.flex}>
                 <FitText style={[styles.hTitle, { color: night ? "#F4E9D3" : "#3E0D16" }]} numberOfLines={1}>{pageTitle(h.to)}</FitText>
-                <FitText style={[styles.hMeta, { color: night ? "#BFA98A" : "#6E5A3E" }]} numberOfLines={2}>
-                  {`${t("Para {n}", { n: juzAt(h.to) })} · ${h.from === h.to ? t("Page {n}", { n: pageNo(h.to) }) : t("Pages {a}–{b}", { a: pageNo(Math.min(h.from, h.to)), b: pageNo(Math.max(h.from, h.to)) })} · ${whenRead(h.at)}`}
+                <FitText style={[styles.hMeta, { color: night ? "#BFA98A" : "#6E5A3E" }]} numberOfLines={1}>
+                  {`${t("Para {n}", { n: juzAt(h.to) })} · ${h.from === h.to ? t("Page {n}", { n: pageNo(h.to) }) : t("Pages {a}–{b}", { a: pageNo(Math.min(h.from, h.to)), b: pageNo(Math.max(h.from, h.to)) })}`}
                 </FitText>
+                <FitText style={[styles.hWhen, { color: night ? "#E2C26F" : "#8A6A2B" }]} numberOfLines={1}>{whenRead(h.at)}</FitText>
               </View>
               <Text style={[styles.go, { color: gold.base }]}>›</Text>
             </PressableScale>
@@ -106,5 +95,6 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.4 },
   hTitle: { fontFamily: fonts.display, fontSize: 16.5 },
   hMeta: { fontFamily: fonts.body, fontSize: 11.5 },
+  hWhen: { fontFamily: fonts.bodySemi, fontSize: 11.5, marginTop: 1 },
   go: { fontFamily: fonts.display, fontSize: 24 },
 });

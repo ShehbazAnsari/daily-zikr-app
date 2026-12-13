@@ -3,15 +3,9 @@ import { LOADER_MIN_MS } from "../welcome";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import * as Haptics from "expo-haptics";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
+import { GestureDetector } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
+import { pageWindow, usePageTurn } from "../components/usePageTurn";
 import { useApp } from "../state/AppState";
 import { addReading, openPage, resumePage } from "../state/logic";
 import { AppState as RNAppState } from "react-native";
@@ -26,7 +20,6 @@ import CurlPage from "../components/CurlPage";
 import { t } from "../i18n";
 
 const PAGE_RATIO = 1400 / 1873; // width / height of the mushaf scans
-const TURN_MS = 460;
 
 export default function ReaderScreen({ route, navigation }) {
   const { state, update, night } = useApp();
@@ -39,7 +32,6 @@ export default function ReaderScreen({ route, navigation }) {
   const sc = surahColors[surahId][night ? "night" : "day"];
 
   const [cur, setCur] = useState(() => resumePage(state, surahId));
-  const pos = useSharedValue(cur);
 
   // Keep a card with facts about the surah on screen until its page has
   // loaded (at least a moment, so it can be read), instead of a blank page.
@@ -59,11 +51,6 @@ export default function ReaderScreen({ route, navigation }) {
     curRef.current = cur;
     if (loadedPages.current.has(cur)) setReady(true);
   }, [cur]);
-  const start = useSharedValue(cur);
-  const zoom = useSharedValue(1);
-  const panX = useSharedValue(0);
-  const panY = useSharedValue(0);
-
   // Save the page whenever it changes (also counts as reading today).
   // It waits a moment so the save never lands in the middle of a page turn.
   useEffect(() => {
@@ -99,104 +86,8 @@ export default function ReaderScreen({ route, navigation }) {
   const pageW = Math.floor(Math.min(sw - 16, availH * PAGE_RATIO, 720));
   const pageH = Math.floor(pageW / PAGE_RATIO);
 
-  const settle = useCallback((i) => setCur(i), []);
-  const tick = useCallback(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}), []);
-
-  const goTo = useCallback(
-    (i) => {
-      const target = Math.max(0, Math.min(total - 1, i));
-      if (Math.abs(target - pos.value) > 1.01) {
-        pos.value = target; // a jump of several pages: no flip animation
-        setCur(target);
-        return;
-      }
-      pos.value = withTiming(target, { duration: TURN_MS }, (done) => done && runOnJS(settle)(target));
-      tick();
-    },
-    [total, pos, settle, tick]
-  );
-
-  const panStartX = useSharedValue(0);
-  const panStartY = useSharedValue(0);
-  const zoomStart = useSharedValue(1);
-
-  const pan = Gesture.Pan()
-    .activeOffsetX([-12, 12])
-    .failOffsetY([-24, 24])
-    .onBegin(() => {
-      start.value = pos.value;
-      panStartX.value = panX.value;
-      panStartY.value = panY.value;
-    })
-    .onUpdate((e) => {
-      if (zoom.value > 1.01) {
-        // Zoomed in: move the page around instead of turning it.
-        const maxX = (pageW * (zoom.value - 1)) / 2;
-        const maxY = (pageH * (zoom.value - 1)) / 2;
-        panX.value = Math.max(-maxX, Math.min(maxX, panStartX.value + e.translationX));
-        panY.value = Math.max(-maxY, Math.min(maxY, panStartY.value + e.translationY));
-        return;
-      }
-      // Dragging to the right turns forward (right-to-left book).
-      let p = start.value + e.translationX / pageW;
-      const min = Math.max(0, Math.round(start.value) - 1);
-      const max = Math.min(total - 1, Math.round(start.value) + 1);
-      if (p < min) p = min - (min - p) * 0.15;
-      if (p > max) p = max + (p - max) * 0.15;
-      pos.value = p;
-    })
-    .onEnd((e) => {
-      if (zoom.value > 1.01) return;
-      const base = Math.round(start.value);
-      let target = base;
-      const moved = pos.value - base;
-      if (moved > 0.3 || e.velocityX > 700) target = base + 1;
-      else if (moved < -0.3 || e.velocityX < -700) target = base - 1;
-      target = Math.max(0, Math.min(total - 1, target));
-      pos.value = withSpring(target, { damping: 22, stiffness: 180, overshootClamping: true }, (done) => {
-        if (done) runOnJS(settle)(target);
-      });
-      if (target !== base) runOnJS(tick)();
-    });
-
-  // A tap on the left third turns forward, on the right third back.
-  // It fires at once (no waiting for a double tap), and never after a swipe.
-  const tapTurn = Gesture.Tap()
-    .maxDistance(10)
-    .onEnd((e) => {
-      if (zoom.value > 1.01) return;
-      if (e.x < pageW * 0.33) runOnJS(goTo)(Math.round(pos.value) + 1);
-      else if (e.x > pageW * 0.67) runOnJS(goTo)(Math.round(pos.value) - 1);
-    });
-
-  // Two fingers to zoom in on the text; let go near 1x to snap back.
-  const pinch = Gesture.Pinch()
-    .onBegin(() => {
-      zoomStart.value = zoom.value;
-    })
-    .onUpdate((e) => {
-      zoom.value = Math.max(1, Math.min(3, zoomStart.value * e.scale));
-    })
-    .onEnd(() => {
-      if (zoom.value < 1.15) {
-        zoom.value = withTiming(1, { duration: 200 });
-        panX.value = withTiming(0, { duration: 200 });
-        panY.value = withTiming(0, { duration: 200 });
-      }
-    });
-
-  const gestures = Gesture.Simultaneous(pinch, Gesture.Exclusive(pan, tapTurn));
-
-  const zoomStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: panX.value }, { translateY: panY.value }, { scale: zoom.value }],
-  }));
-
-  // Pages around the current one stay mounted so turning is instant.
-  const window = useMemo(() => {
-    const out = [];
-    for (let i = Math.max(0, cur - 1); i <= Math.min(total - 1, cur + 2); i++) out.push(i);
-    return out;
-  }, [cur, total]);
+  const { pos, goTo, gestures, zoomStyle } = usePageTurn({ total, initial: cur, setCur, pageW, pageH });
+  const window = useMemo(() => pageWindow(cur, total), [cur, total]);
 
   const bg = sc.soft;
   const ink = night ? "#F3ECD9" : "#1F2A26";

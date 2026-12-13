@@ -95,6 +95,9 @@ export default function TasbeehScreen() {
 
   const bump = useSharedValue(1);
   const countStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
+  // Every tap sends a soft gold ring out from the button, like a ripple of light.
+  const ripple = useSharedValue(1);
+  const rippleStyle = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - ripple.value), transform: [{ scale: 1 + 0.42 * ripple.value }] }));
 
   const onTap = () => {
     tapFeel(feel);
@@ -102,6 +105,8 @@ export default function TasbeehScreen() {
     const nextCount = tb.freeCount + 1;
     if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
+    ripple.value = 0;
+    ripple.value = withTiming(1, { duration: 520 });
     update((s) => tapLogic(s).state);
   };
 
@@ -251,6 +256,7 @@ export default function TasbeehScreen() {
               transform={`rotate(-90 ${ring / 2} ${ring / 2})`}
             />
           </Svg>
+          <Animated.View pointerEvents="none" style={[styles.ripple, { width: ring * 0.6, height: ring * 0.6, borderRadius: ring * 0.3, left: ring * 0.2, top: ring * 0.2 }, rippleStyle]} />
           <PressableScale
             onPress={onTap}
             haptic={false}
@@ -258,6 +264,7 @@ export default function TasbeehScreen() {
             accessibilityLabel={`${t("Count")}. ${count} / ${limit}`}
             style={[styles.tapBtn, { width: ring * 0.6, height: ring * 0.6, borderRadius: ring * 0.3, left: ring * 0.2, top: ring * 0.2, backgroundColor: tc.button }]}
           >
+            <Pearl size={ring * 0.6} base={tc.button} />
             <Animated.Text style={[styles.count, { fontSize: ring * 0.23 }, countStyle]}>{count}</Animated.Text>
             <Text style={styles.of}>{fatima ? `${t("of {n}", { n: limit })} · ${t("tap")}` : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit")}</Text>
             {!fatima && (target === 0 || target > LOOP) ? (
@@ -289,6 +296,7 @@ export default function TasbeehScreen() {
             <Text style={styles.cardText}>
               {t("Round {n} done today. Your streak is {s} days.", { n: state.today.rounds, s: streak })}
             </Text>
+            {fatima ? <Text style={styles.virtue}>{`${t("Tasbeeh Fatima: the Prophet ﷺ taught it to Fatimah and Ali for bedtime and said it is better for them than a servant.")} (Bukhari 3705)`}</Text> : null}
             <PressableScale onPress={() => setDone(false)} style={styles.cardBtn}>
               <Text style={styles.cardBtnText}>{t("Alhamdulillah")}</Text>
             </PressableScale>
@@ -697,7 +705,9 @@ const styles = StyleSheet.create({
   arabicLong: { fontSize: 27, lineHeight: 56 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#CAC6E2", textAlign: "center" },
-  tapBtn: { position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
+  ripple: { position: "absolute", borderWidth: 2, borderColor: gold.bright },
+  virtue: { fontFamily: fonts.display, fontSize: 15, lineHeight: 21, color: "#E8D6B0", textAlign: "center", fontStyle: "italic" },
+  tapBtn: { overflow: "hidden", position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   count: { fontFamily: fonts.display, color: "#F7F3E8" },
   of: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2", marginTop: 2 },
   bottomRow: { flexDirection: "row", gap: 10, paddingHorizontal: 24, marginTop: 18, alignSelf: "center", maxWidth: 560, width: "100%" },
@@ -752,3 +762,37 @@ const sheetStyles = StyleSheet.create({
   goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#B8B3D6" },
   note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#B8B3D6", marginTop: 12, marginBottom: 4 },
 });
+
+// The counter button as a pearl of light: deep in colour at the edge, lit at
+// the centre, a gold rim and a quiet ring of eight-point stars inside it.
+function Pearl({ size, base }) {
+  const c = size / 2;
+  const star = (x, y, r) => {
+    const pts = [];
+    for (let i = 0; i < 16; i++) {
+      const a = (Math.PI / 8) * i - Math.PI / 2;
+      const rr = i % 2 ? r * 0.55 : r;
+      pts.push(`${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`);
+    }
+    return `M${pts.join("L")}Z`;
+  };
+  return (
+    <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <RadialGradient id="pearl" cx="42%" cy="35%" r="70%">
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.28} />
+          <Stop offset="0.45" stopColor={base} stopOpacity={1} />
+          <Stop offset="1" stopColor="#000000" stopOpacity={0.35} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={c} cy={c} r={c} fill={base} />
+      <Circle cx={c} cy={c} r={c} fill="url(#pearl)" />
+      <Circle cx={c} cy={c} r={c * 0.86} fill="none" stroke={gold.base} strokeOpacity={0.35} strokeWidth={1} />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+        return <Path key={i} d={star(c + c * 0.86 * Math.cos(a), c + c * 0.86 * Math.sin(a), c * 0.05)} fill={gold.bright} fillOpacity={0.7} />;
+      })}
+      <Path d={`M${c * 0.45} ${c * 0.55}A${c * 0.75} ${c * 0.75} 0 0 1 ${c * 1.2} ${c * 0.28}`} stroke="#FFFFFF" strokeOpacity={0.22} strokeWidth={c * 0.06} fill="none" strokeLinecap="round" />
+    </Svg>
+  );
+}

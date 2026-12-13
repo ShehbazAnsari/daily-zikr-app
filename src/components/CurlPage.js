@@ -4,6 +4,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
+// `children`, when given, is drawn as the page instead of `source`
+// (the full Quran draws its own page picture).
 // A mushaf page that curls away from its bottom-left corner, like turning a
 // page of an Arabic book (the spine is on the right).
 //
@@ -39,7 +41,7 @@ function about(px, py, w, h, inner) {
   return [{ translateX: ox }, { translateY: oy }, ...inner, { translateX: -ox }, { translateY: -oy }];
 }
 
-function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#FFFDF5", back = "#EFE6CF", z, onReady, current }) {
+function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#FFFDF5", back = "#EFE6CF", z, onReady, current, children }) {
   const S = 3 * Math.max(W, H);
 
   const root = useAnimatedStyle(() => {
@@ -82,7 +84,7 @@ function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#F
       {/* the page itself, cut at the fold */}
       <Animated.View style={[styles.box, { width: S, height: S }, keepBox]}>
         <Animated.View style={[styles.page, styles.edge, { width: W, height: H, backgroundColor: paper, borderColor: accent }, keepPage]}>
-          <Image
+          {children || <Image
             source={source}
             style={StyleSheet.absoluteFill}
             contentFit="contain"
@@ -92,7 +94,7 @@ function CurlPage({ index, source, pos, width: W, height: H, accent, paper = "#F
             priority={current ? "high" : "normal"}
             onLoad={() => onReady && onReady(index)}
             onError={() => onReady && onReady(index)}
-          />
+          />}
         </Animated.View>
         {/* shadow of the flap falling onto the flat part */}
         <Animated.View style={[styles.flapShadow, { height: S }, flapShade]}>

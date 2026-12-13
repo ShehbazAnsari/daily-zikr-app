@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState as RNAppState, FlatList, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AppState as RNAppState, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Haptics from "expo-haptics";
+import { GestureDetector } from "react-native-gesture-handler";
+import CurlPage from "../components/CurlPage";
+import { pageWindow, usePageTurn } from "../components/usePageTurn";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
 import { addQuranSitting, addReading, markParaRead, openQuranPage } from "../state/logic";
@@ -24,8 +26,8 @@ import { t } from "../i18n";
 const PAGE_RATIO = 720 / 1057; // width / height of the page scans
 
 // The full Quran, page by page, right to left like a printed mushaf.
-// Pages are a paged list: only the page in view and its neighbours are
-// drawn, so turning stays instant on any phone. Its place is kept apart
+// Pages turn with the same paper curl as the surah reader; only the page in
+// view and its neighbours are drawn, so turning stays instant. Its place is kept apart
 // from the single surahs, so opening Yaseen never moves your Quran page.
 export default function MushafScreen({ route, navigation }) {
   const { state, update, night } = useApp();
@@ -37,14 +39,8 @@ export default function MushafScreen({ route, navigation }) {
   const [cur, setCur] = useState(startPage);
   const [chrome, setChrome] = useState(true);
   const [index, setIndex] = useState(null); // "surah" | "juz" | null
-  const listRef = useRef(null);
   const from = useRef(startPage);
   const curRef = useRef(startPage);
-
-  // The list runs left to right, so it holds the pages last to first:
-  // swiping right brings the next page in from the left, as in a mushaf.
-  const data = useMemo(() => Array.from({ length: MUSHAF_TOTAL }, (_, i) => MUSHAF_TOTAL - 1 - i), []);
-  const toRow = (p) => MUSHAF_TOTAL - 1 - p;
 
   // The biggest page that fits between the bars.
   const topH = insets.top + 58;
@@ -95,48 +91,23 @@ export default function MushafScreen({ route, navigation }) {
     };
   }, [update]);
 
-  const onEnd = useCallback(
-    (e) => {
-      const row = Math.round(e.nativeEvent.contentOffset.x / sw);
-      const p = clampPage(MUSHAF_TOTAL - 1 - row);
-      if (p !== curRef.current) {
-        Haptics.selectionAsync().catch(() => {});
-        setCur(p);
-      }
-    },
-    [sw]
-  );
+  const toggleChrome = useCallback(() => setChrome((c) => !c), []);
+  const turn = usePageTurn({ total: MUSHAF_TOTAL, initial: startPage, setCur, pageW, pageH, onMiddleTap: toggleChrome });
+  const window = useMemo(() => pageWindow(cur, MUSHAF_TOTAL), [cur]);
 
-  // A jump (index, para button) starts a new sitting and redraws the list
-  // straight at the new page, which is instant and works the same everywhere.
-  const [jump, setJump] = useState({ key: 0, page: startPage });
+  // A jump (index, para button) starts a new sitting in "Recently read".
   const goTo = useCallback(
     (p) => {
       const target = clampPage(p);
       const was = curRef.current;
-      if (was !== from.current) {
+      if (Math.abs(target - was) > 1 && was !== from.current) {
         const a = from.current;
         update((s) => addQuranSitting(s, a, was));
       }
-      from.current = target;
-      setCur(target);
-      setJump((j) => ({ key: j.key + 1, page: target }));
+      if (Math.abs(target - was) > 1) from.current = target;
+      turn.goTo(target);
     },
-    [update]
-  );
-
-  const renderItem = useCallback(
-    ({ item }) => (
-      <View style={{ width: sw, height: sh, alignItems: "center", paddingTop: topH + 2 }}>
-        <PressableScale haptic={false} scaleTo={1} onPress={() => setChrome((c) => !c)} accessibilityRole="image"
-          accessibilityLabel={`${t("Page {n}", { n: pageNo(item) })}. ${t("Tap to show or hide the controls")}`}
-          style={[styles.page, { width: pageW, height: pageH, borderColor: night ? "rgba(201,162,77,0.45)" : "rgba(138,106,43,0.35)" }]}>
-          <PageImage index={item} width={pageW} height={pageH} />
-          {night ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightVeil]} /> : null}
-        </PressableScale>
-      </View>
-    ),
-    [sw, sh, topH, pageW, pageH, night]
+    [update, turn.goTo]
   );
 
   const surahs = surahsOn(cur);
@@ -152,25 +123,25 @@ export default function MushafScreen({ route, navigation }) {
     <View style={[styles.flex, { backgroundColor: night ? "#150809" : "#F3E8D2" }]}>
       <StatusBar style={night ? "light" : "dark"} />
       <StarPattern color={night ? "#C9A24D" : "#B8893E"} opacity={night ? 0.1 : 0.16} />
-      <FlatList
-        key={jump.key}
-        ref={listRef}
-        data={data}
-        keyExtractor={(i) => String(i)}
-        renderItem={renderItem}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        initialScrollIndex={toRow(jump.page)}
-        getItemLayout={(_, i) => ({ length: sw, offset: sw * i, index: i })}
-        initialNumToRender={1}
-        maxToRenderPerBatch={2}
-        windowSize={3}
-        removeClippedSubviews
-        decelerationRate="fast"
-        onMomentumScrollEnd={onEnd}
-        extraData={night}
-      />
+      <View style={[styles.stage, { paddingTop: topH - 6, paddingBottom: botH - 6 }]}>
+        <GestureDetector gesture={turn.gestures}>
+          <Animated.View
+            accessible
+            accessibilityLabel={`${t("Page {n}", { n: pageNo(cur) })}. ${t("Swipe right for the next page.")} ${t("Tap to show or hide the controls")}`}
+            style={[{ width: pageW + 6, height: pageH + 6 }, turn.zoomStyle]}
+          >
+            <View style={[styles.stack, { width: pageW, height: pageH, left: 6, top: 6, backgroundColor: night ? "#3A2A22" : "#E9DCC0", borderColor: gold.base + "55" }]} />
+            <View style={[styles.stack, { width: pageW, height: pageH, left: 3, top: 3, backgroundColor: night ? "#4A372C" : "#F1E6CE", borderColor: gold.base + "77" }]} />
+            {window.map((i) => (
+              <CurlPage key={i} index={i} current={i === cur} z={MUSHAF_TOTAL - i} pos={turn.pos} width={pageW} height={pageH}
+                accent={night ? "#8A6A2B" : "#B8893E"} paper="#FFFFFF" back={night ? "#D9CFB8" : "#EFE6CF"}>
+                <PageImage index={i} width={pageW} height={pageH} />
+                {night ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.nightVeil]} /> : null}
+              </CurlPage>
+            ))}
+          </Animated.View>
+        </GestureDetector>
+      </View>
 
       {chrome ? (
         <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(140)} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
@@ -206,7 +177,7 @@ export default function MushafScreen({ route, navigation }) {
               <View style={[styles.track, { backgroundColor: night ? "#3A2420" : "#EEE1C4" }]} accessibilityLabel={t("{p}% of Juz {n}", { p: Math.round(inJuz * 100), n: juz })}>
                 <View style={[styles.fill, { width: `${Math.round(inJuz * 100)}%` }]} />
               </View>
-              <Text style={[styles.hint, { color: sub }]}>{t("Swipe right for the next page.")}</Text>
+              <Text style={[styles.hint, { color: sub }]}>{t("Swipe right or tap left for next page")}</Text>
             </View>
           </View>
         </Animated.View>
@@ -239,6 +210,8 @@ export const clampPage = (p) => Math.max(0, Math.min(MUSHAF_TOTAL - 1, Number.is
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  stage: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  stack: { position: "absolute", borderRadius: 8, borderWidth: 1 },
   page: { borderRadius: 6, overflow: "hidden", borderWidth: 1, backgroundColor: "#FFFFFF", shadowColor: "#3E0D16", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   nightVeil: { backgroundColor: "rgba(40,22,10,0.16)" },
   top: { position: "absolute", left: 0, right: 0, top: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingBottom: 18, gap: 10 },
