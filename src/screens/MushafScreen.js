@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState as RNAppState, InteractionManager, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AppState as RNAppState, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { afterSettle } from "../afterSettle";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Image } from "expo-image";
@@ -46,7 +47,7 @@ export default function MushafScreen({ route, navigation }) {
   const [mounted, setMounted] = useState(false);
   const [minShown, setMinShown] = useState(false);
   useEffect(() => {
-    const task = InteractionManager.runAfterInteractions(() => setMounted(true));
+    const task = afterSettle(() => setMounted(true));
     const id = setTimeout(() => setMinShown(true), LOADER_MIN_MS);
     return () => {
       task.cancel();

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { InteractionManager, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { afterSettle } from "../afterSettle";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
@@ -63,7 +64,7 @@ export default function HomeScreen({ navigation }) {
   // switching to them is instant instead of building them on the first tap.
   useEffect(() => {
     let timer;
-    const task = InteractionManager.runAfterInteractions(() => {
+    const task = afterSettle(() => {
       const names = PRELOAD_TABS.slice();
       const next = () => {
         const n = names.shift();

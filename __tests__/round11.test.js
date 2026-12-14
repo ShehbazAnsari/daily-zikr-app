@@ -76,7 +76,7 @@ describe("Home, Tasbeeh, Quran and Zakat", () => {
 
   it("opening the full Quran shows a loader and draws pages after the slide", () => {
     const s = read("src/screens/MushafScreen.js");
-    expect(s).toContain("InteractionManager.runAfterInteractions(() => setMounted(true))");
+    expect(s).toContain("afterSettle(() => setMounted(true))");
     expect(s).toContain("{mounted && window.map(");
     expect(s).toContain("<OpeningCard");
   });
