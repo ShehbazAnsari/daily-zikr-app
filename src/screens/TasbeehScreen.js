@@ -27,13 +27,14 @@ import { ChevronIcon, FlameIcon, ResetIcon, StarMark } from "../components/Icons
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
+import TapHint from "../components/TapHint";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
-const BTN = 0.72; // the tap circle's share of the ring: big enough to hit without looking
+const BTN = 0.76; // the tap circle's share of the ring: big enough to hit without looking
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -77,14 +78,14 @@ export default function TasbeehScreen() {
   const tall = sh - insets.top - insets.bottom >= 760;
   // The same space is kept for every mode (title, switch, chips or card,
   // words, bottom row), so the tap circle is exactly as big on all three tabs.
-  const fixed = 446;
+  const fixed = 430;
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
-  const ring = Math.floor(Math.max(150, Math.min(big ? 480 : 336, sw - 54, sh - insets.top - tabSpace - fixed)));
+  const ring = Math.floor(Math.max(150, Math.min(big ? 500 : 364, sw - 36, sh - insets.top - tabSpace - fixed)));
   const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
-  const R = ring * 0.405;
+  const R = ring * 0.425;
   const C = 2 * Math.PI * R;
-  const beadR = ring * 0.475;
+  const beadR = ring * 0.485;
 
   const progress = useSharedValue(frac);
   useEffect(() => {
@@ -328,6 +329,8 @@ export default function TasbeehScreen() {
               <Text style={styles.loop}>{fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop })}</Text>
             ) : null}
           </PressableScale>
+          {/* First visit: a hand shows where to tap, until the first tap. */}
+          {(state.tasbeehTotal || 0) === 0 && count === 0 ? <TapHint size={ring} /> : null}
         </View>
 
         {/* Reset and Sound & vibration sit either side of today's numbers, each with its name under it. */}
@@ -789,7 +792,7 @@ const styles = StyleSheet.create({
   zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
   zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#ADA8D2" },
   middle: { flexGrow: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
-  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 6, height: 112, justifyContent: "center" },
+  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 4, height: 104, justifyContent: "center" },
   arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 95, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
   arabicLong: { fontSize: 26, lineHeight: 64 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },

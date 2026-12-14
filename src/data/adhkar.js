@@ -330,6 +330,101 @@ export const ADHKAR_SETS = {
   friday: { title: "Jumu'ah", sub: "Sunnah of Friday", arabic: "يَوْمُ ٱلْجُمُعَةِ" },
 };
 
+// Hard days: worry, grief, anxiety, distress and debt (karz).
+ADHKAR.relief = [
+  {
+    id: "relief-hamm",
+    title: "From worry, grief and debt",
+    arabic: "ٱللَّهُمَّ إِنِّىٓ أَعُوذُ بِكَ مِنَ ٱلْهَمِّ وَٱلْحَزَنِ، وَٱلْعَجْزِ وَٱلْكَسَلِ، وَٱلْبُخْلِ وَٱلْجُبْنِ، وَضَلَعِ ٱلدَّيْنِ، وَغَلَبَةِ ٱلرِّجَالِ",
+    translit: "Allahumma inni a'udhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala'id-dayni wa ghalabatir-rijal.",
+    meaning: "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from stinginess and cowardice, from the weight of debt and from being overpowered by people.",
+    note: "The Prophet ﷺ said this dua often.",
+    count: 1,
+    source: "Bukhari 6363",
+  },
+  {
+    id: "relief-karb",
+    title: "When distress is heavy",
+    arabic: "لَا إِلَٰهَ إِلَّا ٱللَّهُ ٱلْعَظِيمُ ٱلْحَلِيمُ، لَا إِلَٰهَ إِلَّا ٱللَّهُ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ، لَا إِلَٰهَ إِلَّا ٱللَّهُ رَبُّ ٱلسَّمَٰوَٰتِ وَرَبُّ ٱلْأَرْضِ وَرَبُّ ٱلْعَرْشِ ٱلْكَرِيمِ",
+    translit: "La ilaha illallahul-'Azimul-Halim, la ilaha illallahu Rabbul-'Arshil-'Azim, la ilaha illallahu Rabbus-samawati wa Rabbul-ardi wa Rabbul-'Arshil-Karim.",
+    meaning: "There is no god but Allah, the Great, the Forbearing. There is no god but Allah, Lord of the Mighty Throne. There is no god but Allah, Lord of the heavens, Lord of the earth and Lord of the Noble Throne.",
+    note: "The Prophet ﷺ said this at times of distress.",
+    count: 1,
+    source: "Bukhari 6346 · Muslim 2730",
+  },
+  {
+    id: "relief-yunus",
+    title: "Dua of Prophet Yunus",
+    arabic: "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+    translit: "La ilaha illa Anta, subhanaka, inni kuntu minaz-zalimin.",
+    meaning: "There is no god but You; glory be to You. I have done wrong.",
+    note: "He called with it from inside the whale. No Muslim calls with it for anything, except that Allah answers him.",
+    count: 1,
+    source: "Al-Anbiya 21:87 · Tirmidhi 3505",
+  },
+  {
+    id: "relief-qalb",
+    title: "For a heavy heart and anxiety",
+    arabic: "ٱللَّهُمَّ إِنِّى عَبْدُكَ، ٱبْنُ عَبْدِكَ، ٱبْنُ أَمَتِكَ، نَاصِيَتِى بِيَدِكَ، مَاضٍ فِىَّ حُكْمُكَ، عَدْلٌ فِىَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ ٱسْمٍ هُوَ لَكَ، سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِى كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ ٱسْتَأْثَرْتَ بِهِ فِى عِلْمِ ٱلْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ ٱلْقُرْآنَ رَبِيعَ قَلْبِى، وَنُورَ صَدْرِى، وَجَلَاءَ حُزْنِى، وَذَهَابَ هَمِّى",
+    translit: "Allahumma inni 'abduka, ibnu 'abdika, ibnu amatika, nasiyati biyadik, madin fiyya hukmuk, 'adlun fiyya qada'uk, as'aluka bikulli-smin huwa lak… an taj'alal-Qur'ana rabi'a qalbi, wa nura sadri, wa jala'a huzni, wa dhahaba hammi.",
+    meaning: "O Allah, I am Your servant, son of Your servant and Your maidservant. My forelock is in Your hand, Your command over me is done and Your decree for me is just. I ask You by every name that is Yours… to make the Quran the spring of my heart, the light of my chest, the remover of my sadness and the end of my worry.",
+    note: "Whoever says it, Allah removes his worry and grief and gives him joy in its place. A woman says: amatuka, bintu 'abdika, bintu amatika.",
+    count: 1,
+    source: "Ahmad 3712",
+  },
+  {
+    id: "relief-rahma",
+    title: "Do not leave me to myself",
+    arabic: "ٱللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلَا تَكِلْنِىٓ إِلَىٰ نَفْسِى طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِى شَأْنِى كُلَّهُ، لَآ إِلَٰهَ إِلَّآ أَنتَ",
+    translit: "Allahumma rahmataka arju, fala takilni ila nafsi tarfata 'ayn, wa aslih li sha'ni kullah, la ilaha illa Ant.",
+    meaning: "O Allah, it is Your mercy I hope for. Do not leave me to myself even for the blink of an eye, and set right all my affairs. There is no god but You.",
+    note: "A dua for the one in distress.",
+    count: 1,
+    source: "Abu Dawud 5090",
+  },
+  {
+    id: "relief-dayn",
+    title: "For paying off debt (karz)",
+    arabic: "ٱللَّهُمَّ ٱكْفِنِى بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِى بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+    translit: "Allahummak-fini bihalalika 'an haramik, wa aghnini bifadlika 'amman siwak.",
+    meaning: "O Allah, let what You have made lawful be enough for me, keeping me from what You have forbidden, and by Your grace make me free of need of anyone but You.",
+    note: "Even if you had a debt as big as a mountain, Allah would pay it for you.",
+    count: 1,
+    source: "Tirmidhi 3563",
+  },
+  {
+    id: "relief-hasbuna",
+    title: "Allah is enough for me",
+    arabic: "حَسْبُنَا ٱللَّهُ وَنِعْمَ ٱلْوَكِيلُ",
+    translit: "Hasbunallahu wa ni'mal-wakil.",
+    meaning: "Allah is enough for us, and He is the best to rely on.",
+    note: "Ibrahim said it when he was thrown into the fire, and Muhammad ﷺ when people were gathered against him.",
+    count: 1,
+    source: "Al-Imran 3:173 · Bukhari 4563",
+  },
+  {
+    id: "relief-hayyu",
+    title: "Calling Allah for help",
+    arabic: "يَا حَىُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ",
+    translit: "Ya Hayyu ya Qayyum, birahmatika astaghith.",
+    meaning: "O Ever-Living, O Sustainer of all, I call for help through Your mercy.",
+    note: "When something troubled the Prophet ﷺ, he would say this.",
+    count: 1,
+    source: "Tirmidhi 3524",
+  },
+  {
+    id: "relief-yusr",
+    title: "With hardship comes ease",
+    arabic: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٦﴾",
+    translit: "Fa inna ma'al-'usri yusra. Inna ma'al-'usri yusra.",
+    meaning: "So surely with hardship comes ease. Surely with hardship comes ease.",
+    note: "If the sadness stays heavy for long, keep making dua, and also talk to someone you trust or a doctor. Seeking help is part of trusting Allah.",
+    count: 1,
+    source: "Ash-Sharh 94:5–6",
+  },
+];
+ADHKAR_SETS.relief = { title: "Worry, anxiety & debt", sub: "Duas for hard days, from the Quran and Sunnah", arabic: "ٱلْهَمُّ وَٱلْحَزَنُ وَٱلدَّيْنُ" };
+
 // Friday (Jumu'ah).
 ADHKAR.friday = [
   {

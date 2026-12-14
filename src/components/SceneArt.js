@@ -350,3 +350,59 @@ export function CradleArt({ w, h, id, ink }) {
     </Svg>
   );
 }
+
+// Worry, anxiety & debt: dark clouds part and warm light breaks through,
+// "with hardship comes ease".
+export function ReliefArt({ w, h, id }) {
+  const cx = w * 0.7;
+  const cy = h * 0.3;
+  const r = Math.min(w, h) * 0.12;
+  const cloud = (x, y, s, o) => (
+    <Path
+      d={`M${x - 26 * s} ${y}a${10 * s} ${10 * s} 0 0 1 ${10 * s} ${-10 * s}a${13 * s} ${13 * s} 0 0 1 ${24 * s} ${-4 * s}a${10 * s} ${10 * s} 0 0 1 ${18 * s} ${8 * s}a${7 * s} ${7 * s} 0 0 1 0 ${6 * s}Z`}
+      fill={CREAM}
+      fillOpacity={o}
+    />
+  );
+  const s = grow(w, h);
+  return (
+    <Svg {...box(w, h)}>
+      <Defs>{glow(`${id}g`, cx, cy, r * 4, "#FFE3A8", 0.55)}</Defs>
+      <Circle cx={cx} cy={cy} r={r * 4} fill={`url(#${id}g)`} />
+      {Array.from({ length: 7 }, (_, i) => {
+        const a = Math.PI * 0.35 + i * (Math.PI / 9);
+        return <Line key={i} x1={cx + r * 1.3 * Math.cos(a)} y1={cy + r * 1.3 * Math.sin(a)} x2={cx + r * 3.4 * Math.cos(a)} y2={cy + r * 3.4 * Math.sin(a)} stroke={CREAM} strokeOpacity={0.55} strokeWidth={1.2} strokeLinecap="round" />;
+      })}
+      <Circle cx={cx} cy={cy} r={r} fill={CREAM} />
+      {cloud(cx - r * 0.2, cy + r * 0.4, s * 1.15, 0.92)}
+      {cloud(w * 0.5, h * 0.2, s * 0.8, 0.55)}
+      {cloud(w - 6, h * 0.5, s * 0.7, 0.45)}
+      <Path d={sparkle(w * 0.48, h * 0.38, 3)} fill={CREAM} />
+      <Path d={sparkle(w - 14, h * 0.12, 2.5)} fill={CREAM} fillOpacity={0.8} />
+    </Svg>
+  );
+}
+
+// How to pray: a prayer mat with its arch, seen from above.
+export function MatArt({ w, h, id }) {
+  // Kept in the top half so the tile's title and subtitle never sit on it.
+  const mw = Math.min(w * 0.24, (h * 0.44) / 1.55);
+  const mh = mw * 1.55;
+  const x = w * 0.8 - mw / 2;
+  const y = h * 0.06;
+  const ax = x + mw / 2;
+  return (
+    <Svg {...box(w, h)}>
+      <Defs>{glow(`${id}g`, ax, y + mh * 0.3, mw * 1.4, CREAM, 0.3)}</Defs>
+      <Circle cx={ax} cy={y + mh * 0.3} r={mw * 1.4} fill={`url(#${id}g)`} />
+      <Rect x={x} y={y} width={mw} height={mh} rx={4} fill={GOLD} fillOpacity={0.16} stroke={GOLD} strokeWidth={1.4} />
+      <Rect x={x + 5} y={y + 5} width={mw - 10} height={mh - 10} rx={2} fill="none" stroke={GOLD} strokeOpacity={0.6} strokeWidth={1} />
+      <Path d={`M${x + 10} ${y + mh * 0.62}V${y + mh * 0.34}Q${x + 10} ${y + 12} ${ax} ${y + 11}Q${x + mw - 10} ${y + 12} ${x + mw - 10} ${y + mh * 0.34}V${y + mh * 0.62}`} fill="none" stroke={CREAM} strokeWidth={1.3} />
+      <Path d={star8(ax, y + mh * 0.36, mw * 0.11)} fill={CREAM} fillOpacity={0.9} />
+      {Array.from({ length: 5 }, (_, i) => (
+        <Line key={i} x1={x + 4 + i * ((mw - 8) / 4)} y1={y + mh} x2={x + 4 + i * ((mw - 8) / 4)} y2={y + mh + 6} stroke={GOLD} strokeWidth={1} strokeOpacity={0.8} />
+      ))}
+      <Path d={sparkle(w * 0.52, h * 0.2, 3)} fill={CREAM} />
+    </Svg>
+  );
+}

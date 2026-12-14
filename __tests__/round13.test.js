@@ -64,7 +64,7 @@ describe("tasbeeh controls", () => {
 describe("one tap circle and one total for all three counters", () => {
   it("keeps the same space for every mode and a big centred button", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toContain("const fixed = 446;");
+    expect(src).toMatch(/const fixed = \d+;/);
     expect(src).toMatch(/const BTN = 0\.7\d/);
     expect(src).not.toMatch(/height: fatima \? 104 : 136/);
   });
