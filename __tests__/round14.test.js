@@ -1,0 +1,60 @@
+const fs = require("fs");
+const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
+import { duasOrder } from "../src/homeTiles";
+import { ADHKAR, ADHKAR_SETS } from "../src/data/adhkar";
+import { FARD_RAKAHS, NAMAZ_STEPS } from "../src/data/namaz";
+
+const keys = read("src/i18n/keys.js");
+const hasKey = (s) => keys.includes(JSON.stringify(s) + ",");
+
+describe("Worry, anxiety & debt duas", () => {
+  it("is a full set, every dua sourced", () => {
+    expect(ADHKAR_SETS.relief.title).toBe("Worry, anxiety & debt");
+    expect(ADHKAR.relief.length).toBe(9);
+    ADHKAR.relief.forEach((d) => {
+      expect(d.arabic.length).toBeGreaterThan(5);
+      expect(d.source).toBeTruthy();
+      expect(d.meaning).toBeTruthy();
+    });
+  });
+
+  it("always sits 2nd in the Duas grid (3rd in Ramadan, after the Ramadan tile)", () => {
+    ["morning", "evening", "night"].forEach((p) => {
+      expect(duasOrder(p, false)[1]).toBe("relief");
+      expect(duasOrder(p, true)[2]).toBe("relief");
+    });
+  });
+
+  it("every title, meaning and note is translated", () => {
+    ADHKAR.relief.forEach((d) => [d.title, d.meaning, d.note].filter(Boolean).forEach((s) => expect([s, hasKey(s)]).toEqual([s, true])));
+  });
+});
+
+describe("How to pray", () => {
+  it("covers the whole prayer, from intention to salam", () => {
+    const ids = NAMAZ_STEPS.map((s) => s.id);
+    expect(ids[0]).toBe("niyyah");
+    ["takbir", "fatiha", "ruku", "sajdah", "tashahhud", "salawat", "salam"].forEach((id) => expect(ids).toContain(id));
+    expect(FARD_RAKAHS.map((p) => p.rakahs)).toEqual([2, 4, 4, 3, 4]);
+  });
+
+  it("every step is translated", () => {
+    NAMAZ_STEPS.forEach((s) => [s.title, s.how, s.meaning, s.note].filter(Boolean).forEach((x) => expect([x, hasKey(x)]).toEqual([x, true])));
+  });
+
+  it("opens from the Prayer screen and the Duas grid", () => {
+    expect(read("src/screens/PrayerScreen.js")).toMatch(/navigate\("NamazGuide"\)/);
+    expect(read("navigation/AppNavigator.js")).toMatch(/name="NamazGuide"/);
+  });
+});
+
+describe("Tasbeeh tap hint", () => {
+  const hint = read("src/components/TapHint.js");
+  it("never blocks the tap and respects reduced motion", () => {
+    expect(hint).toMatch(/pointerEvents="none"/);
+    expect(hint).toMatch(/useReducedMotion/);
+  });
+  it("shows only until the first ever tap", () => {
+    expect(read("src/screens/TasbeehScreen.js")).toMatch(/tasbeehTotal \|\| 0\) === 0 && count === 0 \? <TapHint/);
+  });
+});

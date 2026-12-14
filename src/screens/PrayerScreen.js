@@ -12,6 +12,10 @@ import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
+import ArtTile from "../components/ArtTile";
+import { MatArt } from "../components/SceneArt";
+
+const GUIDE_TONE = { bg: ["#1F6150", "#0B2D25"], border: "rgba(201,162,77,0.55)", frame: "rgba(233,200,119,0.28)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.82)" };
 import Sheet from "../components/Sheet";
 import { Spinner } from "../components/Loader";
 import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
@@ -75,6 +79,8 @@ export default function PrayerScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
+          <ArtTile tone={GUIDE_TONE} height={104} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
+            art={(a) => <MatArt {...a} id="guidemat" />} title={t("How to pray")} sub={t("Every position, what to say and what it means")} />
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <Text style={[styles.h, { color: colors.ink }]}>{t("Where are you?")}</Text>

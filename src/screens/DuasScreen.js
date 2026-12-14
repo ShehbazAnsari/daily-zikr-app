@@ -15,7 +15,7 @@ import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ClockIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
 import { duasOrder, duasPeriod } from "../homeTiles";
-import { CoinsArt, DomeArt, DuskArt, FanousArt, HomeArt, KidsArt, NamesArt, SleepArt, SunriseArt } from "../components/SceneArt";
+import { CoinsArt, DomeArt, DuskArt, FanousArt, HomeArt, KidsArt, MatArt, NamesArt, ReliefArt, SleepArt, SunriseArt } from "../components/SceneArt";
 import { dailyItem } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
@@ -63,6 +63,8 @@ export default function DuasScreen({ navigation }) {
     { key: "names", art: (a) => <NamesArt {...a} arabic={name.arabic} />, tone: ["#6A1E30", "#2A0A13"], title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
     { key: "kids", art: KidsArt, tone: ["#2C8C8C", "#123F4A"], title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
     { key: "family", art: HomeArt, tone: ["#8C5A3A", "#3A2216"], title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
+    { key: "relief", art: ReliefArt, tone: ["#3E5C8A", "#141F3A"], title: ADHKAR_SETS.relief.title, sub: "Duas for hard days: worry, stress and debt", go: () => navigation.navigate("Adhkar", { set: "relief" }) },
+    { key: "namaz", art: MatArt, tone: ["#1F6150", "#0B2D25"], title: "How to pray", sub: "Every position, what to say and what it means", go: () => navigation.navigate("NamazGuide") },
     { key: "ramadan", art: FanousArt, tone: ["#4A2A6A", "#1A0E2C"], title: "Ramadan", sub: ramadanSub, go: () => navigation.navigate("Ramadan") },
     { key: "zakat", art: CoinsArt, tone: ["#3F5A2A", "#16240E"], title: "Zakat", sub: zakatSub, go: () => navigation.navigate("Zakat") },
   ];
