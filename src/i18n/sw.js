@@ -1613,4 +1613,7 @@ export default [
   /* 1609 */ "Ee Allah, nimejidhulumu nafsi yangu sana, na hakuna anayesamehe dhambi ila Wewe. Basi nisamehe msamaha kutoka Kwako na unirehemu. Hakika Wewe ni Mwingi wa kusamehe, Mwenye kurehemu.",
   /* 1610 */ "Amani iwe juu yenu na rehema za Allah.",
   /* 1611 */ "Ee Allah, Wewe ni Amani na kutoka Kwako ndiko amani. Umebarikiwa, ewe Mwenye utukufu na ukarimu.",
+  /* 1612 */ "Hesabu ya leo",
+  /* 1613 */ "Mzunguko wa {n} wa leo umekamilika.",
+  /* 1614 */ "Hesabu yako ya leo itabaki imehifadhiwa.",
 ];

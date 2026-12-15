@@ -1613,4 +1613,7 @@ export default [
   /* 1609 */ "Oh Allah, me he hecho mucho daño a mí mismo, y nadie perdona los pecados sino Tú. Perdóname con un perdón que venga de Ti y ten misericordia de mí. Tú eres el Perdonador, el Misericordioso.",
   /* 1610 */ "La paz y la misericordia de Allah sean con vosotros.",
   /* 1611 */ "Oh Allah, Tú eres la Paz y de Ti viene la paz. Bendito seas, oh Dueño de la majestad y la honra.",
+  /* 1612 */ "Contado hoy",
+  /* 1613 */ "Ronda {n} completada hoy.",
+  /* 1614 */ "Tu cuenta de hoy queda guardada.",
 ];

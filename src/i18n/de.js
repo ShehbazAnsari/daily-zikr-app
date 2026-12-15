@@ -1613,4 +1613,7 @@ export default [
   /* 1609 */ "O Allah, ich habe mir selbst viel Unrecht getan, und niemand vergibt die Sünden außer Dir. So vergib mir mit Vergebung von Dir und erbarme Dich meiner. Du bist der Vergebende, der Barmherzige.",
   /* 1610 */ "Friede sei mit euch und die Barmherzigkeit Allahs.",
   /* 1611 */ "O Allah, Du bist der Friede, und von Dir kommt der Friede. Gesegnet seist Du, o Besitzer der Majestät und Ehre.",
+  /* 1612 */ "Heute gezählt",
+  /* 1613 */ "Runde {n} für heute geschafft.",
+  /* 1614 */ "Deine heutige Zählung bleibt gespeichert.",
 ];

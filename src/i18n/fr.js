@@ -1613,4 +1613,7 @@ export default [
   /* 1609 */ "Ô Allah, je me suis fait beaucoup de tort, et nul ne pardonne les péchés sauf Toi. Accorde-moi donc un pardon venant de Toi et fais-moi miséricorde. Tu es le Pardonneur, le Miséricordieux.",
   /* 1610 */ "Que la paix et la miséricorde d'Allah soient sur vous.",
   /* 1611 */ "Ô Allah, Tu es la Paix et de Toi vient la paix. Béni sois-Tu, ô Détenteur de la majesté et de la générosité.",
+  /* 1612 */ "Compté aujourd'hui",
+  /* 1613 */ "Tour {n} terminé aujourd'hui.",
+  /* 1614 */ "Votre compte du jour reste enregistré.",
 ];

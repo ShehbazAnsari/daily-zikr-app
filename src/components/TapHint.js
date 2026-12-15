@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import { fonts } from "../theme/fonts";
 import FitText from "./FitText";
 import { t } from "../i18n";
@@ -54,11 +54,15 @@ export default function TapHint({ size }) {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
       <Animated.View style={[styles.glow, { width: size * 1.06, height: size * 1.06, borderRadius: size * 0.53 }, glowStyle]} />
       <Animated.View style={[styles.ring, { width: size * 0.7, height: size * 0.7, borderRadius: size * 0.35 }, ringStyle]} />
-      <Animated.View style={[styles.hand, { width: hand, height: hand * 1.2, marginLeft: tipX - hand * 0.45, marginTop: tipY - hand * 0.03 }, handStyle]}>
+      <Animated.View style={[styles.hand, { width: hand, height: hand * 1.2, marginLeft: tipX - hand * 0.475, marginTop: tipY - hand * 0.06 }, handStyle]}>
+        {/* A pointing hand seen from the back: index finger up, three fingers folded, thumb out to the left. */}
         <Svg width={hand} height={hand * 1.2} viewBox="0 0 40 48">
-          <Rect x={13} y={1} width={10} height={26} rx={5} fill="#FFF3D6" stroke="#B8893E" strokeWidth={1.6} />
-          <Path d="M10 22c0-3 4-3 4 0M22 20c0-3 4-3 4 0v-0M26 21c0-3 4-3 4 0v4M30 24c0-3 4-3 4 0v8c0 9-6 15-14 15c-6 0-10-3-13-8l-5-8c-2-3 1-5 3-3l5 5V22" fill="#FFF3D6" stroke="#B8893E" strokeWidth={1.6} strokeLinejoin="round" />
-          <Circle cx={18} cy={5} r={2} fill="#E9C877" opacity={0.7} />
+          <Path
+            d="M15 6.5c0-2.5 1.8-4.2 4-4.2s4 1.7 4 4.2v14.2c.6-.5 1.4-.8 2.3-.8c1.7 0 3 1.1 3.4 2.6c.6-.5 1.4-.8 2.3-.8c1.8 0 3.2 1.3 3.4 3c.5-.3 1.1-.4 1.7-.4c2 0 3.5 1.6 3.5 3.6v6.6c0 7.6-5.6 12.8-12.6 12.8h-2.4c-4.2 0-7.4-1.8-9.6-5.2L6.3 29.6c-1-1.6-.5-3.5 1-4.4c1.5-.9 3.3-.5 4.3.9l3.4 4.6V6.5z"
+            fill="#FFF3D6" stroke="#B8893E" strokeWidth={1.6} strokeLinejoin="round"
+          />
+          <Path d="M23 20.7v6.3M28.7 22.5v5M35.4 24.3v4.4" stroke="#C9A25A" strokeWidth={1.3} strokeLinecap="round" opacity={0.75} />
+          <Path d="M16.6 6.4c.4-1.4 1.3-2.2 2.4-2.2" stroke="#FFFFFF" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
         </Svg>
       </Animated.View>
       <View style={[styles.chip, { top: size * 0.04, maxWidth: size * 0.82, paddingHorizontal: size < 300 ? 10 : 14 }]}>

@@ -1613,4 +1613,7 @@ export default [
   /* 1609 */ "Allah'ım, ben nefsime çokça zulmettim, günahları ancak Sen bağışlarsın. Katından bir bağışlama ile beni bağışla ve bana merhamet et. Şüphesiz Sen çok bağışlayan, çok merhamet edensin.",
   /* 1610 */ "Selam ve Allah'ın rahmeti üzerinize olsun.",
   /* 1611 */ "Allah'ım, Sen Selam'sın ve selamet Sendendir. Ey celal ve ikram sahibi, Sen ne yücesin.",
+  /* 1612 */ "Bugünkü sayım",
+  /* 1613 */ "Bugünkü {n}. tur tamam.",
+  /* 1614 */ "Bugünkü sayınız kayıtlı kalır.",
 ];

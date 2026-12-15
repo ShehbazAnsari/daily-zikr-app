@@ -56,8 +56,7 @@ describe("tasbeeh controls", () => {
     const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"));
     expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
     expect(bottom).toContain('t("Vibration")');
-    expect(bottom).toContain('t("All time")');
-    expect(bottom).toContain("{allTime.toLocaleString()}");
+    expect(bottom).toContain('t("Counted today")');
   });
 });
 

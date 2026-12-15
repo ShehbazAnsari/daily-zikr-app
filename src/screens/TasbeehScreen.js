@@ -16,14 +16,14 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek, visibleStreak } from "../state/logic";
+import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek } from "../state/logic";
 import { doneFeel, tapFeel } from "../feel";
 import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { NightPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { ChevronIcon, FlameIcon, ResetIcon, StarMark } from "../components/Icons";
+import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
@@ -133,10 +133,8 @@ export default function TasbeehScreen() {
     prev.current = { phase: tb.phase, rounds: state.today.rounds, mode: tb.mode };
   }, [tb.phase, tb.mode, state.today.rounds, fatima]);
 
-  const streak = visibleStreak(state);
   const week = tasbeehWeek(state, localDate());
   const todayTaps = week[6].n;
-  const allTime = state.tasbeehTotal || 0; // all three counters together
   const still = useReducedMotion();
   const glowV = useSharedValue(0);
   useEffect(() => {
@@ -333,14 +331,14 @@ export default function TasbeehScreen() {
           {(state.tasbeehTotal || 0) === 0 && count === 0 ? <TapHint size={ring} /> : null}
         </View>
 
-        {/* Reset and Sound & vibration sit either side of today's numbers, each with its name under it. */}
+        {/* Reset and Sound & vibration sit either side of one number: everything counted today, in all three counters. */}
         <View style={styles.bottomRow}>
           <PressableScale onPress={() => setConfirmReset(true)} style={[styles.sideBtn, D.panel]} accessibilityLabel={t("Reset counter")}>
             <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><ResetIcon size={15} color={day ? gold.deep : gold.soft} /></View>
             <FitText style={[styles.sideText, D.ink]} numberOfLines={1}>{t("Reset")}</FitText>
           </PressableScale>
           <View style={[styles.stats, D.panel]} accessible
-            accessibilityLabel={`${t("Today")} ${todayTaps}. ${t("All time")} ${allTime}. ${t("Streak")} ${streak === 1 ? t("1 day") : t("{n} days", { n: streak })}.`}>
+            accessibilityLabel={`${t("Counted today")} ${todayTaps}`}>
             <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
               <Defs>
                 <LinearGradient id="statsBg" x1="0" y1="0" x2="0" y2="1">
@@ -352,21 +350,8 @@ export default function TasbeehScreen() {
             </Svg>
             <View pointerEvents="none" style={[styles.statsFrame, { borderColor: day ? "rgba(169,131,58,0.35)" : "rgba(233,200,119,0.25)" }]} />
             <View style={styles.statCol}>
-              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Today")}</FitText>
+              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Counted today")}</FitText>
               <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{todayTaps.toLocaleString()}</FitText>
-            </View>
-            <View style={[styles.statRule, { backgroundColor: day ? "rgba(169,131,58,0.3)" : "rgba(233,200,119,0.22)" }]} />
-            <View style={styles.statCol}>
-              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("All time")}</FitText>
-              <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{allTime.toLocaleString()}</FitText>
-            </View>
-            <View style={[styles.statRule, { backgroundColor: day ? "rgba(169,131,58,0.3)" : "rgba(233,200,119,0.22)" }]} />
-            <View style={styles.statCol}>
-              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Streak")}</FitText>
-              <View style={styles.streakRow}>
-                <FlameIcon size={13} color={day ? gold.deep : gold.bright} />
-                <Text style={[styles.statBig, D.num]}>{streak}</Text>
-              </View>
             </View>
           </View>
           <PressableScale onPress={() => setFeelSheet(true)} style={[styles.sideBtn, D.panel]} accessibilityLabel={t("Sound and vibration")}>
@@ -384,7 +369,7 @@ export default function TasbeehScreen() {
             <Text style={styles.mashaallah}>{MASHAALLAH}</Text>
             <Text style={styles.cardTitle}>{fatima ? t("Tasbeeh complete") : `${target.toLocaleString()} × ${tz(zikr.title, zikr)}`}</Text>
             <Text style={styles.cardText}>
-              {t("Round {n} done today. Your streak is {s} days.", { n: state.today.rounds, s: streak })}
+              {t("Round {n} done today.", { n: state.today.rounds })}
             </Text>
             {fatima ? <Text style={styles.virtue}>{`${t("Tasbeeh Fatima: the Prophet ﷺ taught it to Fatimah and Ali for bedtime and said it is better for them than a servant.")} (Bukhari 3705)`}</Text> : null}
             <PressableScale onPress={() => setDone(false)} style={styles.cardBtn}>
@@ -408,7 +393,7 @@ export default function TasbeehScreen() {
         <View style={styles.overlay}>
           <Animated.View entering={ZoomIn.duration(200)} style={styles.card}>
             <Text style={styles.cardTitle}>{t("Reset the counter?")}</Text>
-            <Text style={styles.cardText}>{t("Today's rounds and your streak stay saved.")}</Text>
+            <Text style={styles.cardText}>{t("Your count today stays saved.")}</Text>
             <View style={{ flexDirection: "row", gap: 10 }}>
               <PressableScale onPress={() => setConfirmReset(false)} style={[styles.cardBtn, styles.cardBtnGhost]}>
                 <Text style={[styles.cardBtnText, { color: "#F7F3E8" }]}>{t("Cancel")}</Text>
@@ -810,11 +795,9 @@ const styles = StyleSheet.create({
   statsFrame: { position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 13, borderWidth: 1 },
   statCol: { flex: 1, alignItems: "center", gap: 1 },
   weekCol: { alignItems: "center", gap: 3, paddingHorizontal: 4 },
-  statRule: { width: 1, height: 32 },
-  statOver: { fontFamily: fonts.bodySemi, fontSize: 9.5, letterSpacing: 0.6, color: gold.soft, textTransform: "uppercase", textAlign: "center" },
-  statBig: { fontFamily: fonts.display, fontSize: 19, lineHeight: 23, color: gold.bright, textAlign: "center" },
+  statOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.2, color: gold.soft, textAlign: "center" },
+  statBig: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, color: gold.bright, textAlign: "center" },
   statSmall: { fontFamily: fonts.body, fontSize: 10.5, color: "#CAC6E2", textAlign: "center" },
-  streakRow: { flexDirection: "row", alignItems: "center", gap: 3 },
   overlay: { flex: 1, backgroundColor: "rgba(4,14,20,0.7)", alignItems: "center", justifyContent: "center", padding: 24 },
   card: { width: "100%", maxWidth: 320, borderRadius: 28, backgroundColor: "#18214C", borderWidth: 1.5, borderColor: gold.base, padding: 24, alignItems: "center", gap: 8 },
   mashaallah: { fontFamily: fonts.quran, fontSize: 30, lineHeight: 75, color: gold.bright },

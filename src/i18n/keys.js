@@ -1614,4 +1614,7 @@ export default [
   /* 1609 */ "O Allah, I have wronged myself greatly, and none forgives sins but You. So forgive me with forgiveness from You and have mercy on me. You are the Forgiving, the Merciful.",
   /* 1610 */ "Peace be upon you and the mercy of Allah.",
   /* 1611 */ "O Allah, You are Peace and from You is peace. Blessed are You, O Possessor of majesty and honour.",
+  /* 1612 */ "Counted today",
+  /* 1613 */ "Round {n} done today.",
+  /* 1614 */ "Your count today stays saved.",
 ];
