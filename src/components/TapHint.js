@@ -52,7 +52,7 @@ export default function TapHint({ size }) {
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
-      <Animated.View style={[styles.glow, { width: size * 1.06, height: size * 1.06, borderRadius: size * 0.53 }, glowStyle]} />
+      <Animated.View style={[styles.glow, { width: size * 1.02, height: size * 1.02, borderRadius: size * 0.51 }, glowStyle]} />
       <Animated.View style={[styles.ring, { width: size * 0.7, height: size * 0.7, borderRadius: size * 0.35 }, ringStyle]} />
       <Animated.View style={[styles.hand, { width: hand, height: hand * 1.2, marginLeft: tipX - hand * 0.475, marginTop: tipY - hand * 0.06 }, handStyle]}>
         {/* A pointing hand seen from the back: index finger up, three fingers folded, thumb out to the left. */}
