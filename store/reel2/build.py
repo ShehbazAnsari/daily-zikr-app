@@ -1,5 +1,5 @@
 import json
-D=31.6
+D=33.2
 VO="https://cdn.creativeclaw.co/u/c980e5de/audio/6280f5ad-6815-4d46-84d8-1dd27174642e.mp3"
 CAPS=[[7.78,11.3,"Karz ki fikr… dil bhaari hai. Kisse kahun?"],
       [11.84,14.5,"Phir usne <b>Barakah</b> khola…"],
