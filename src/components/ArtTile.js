@@ -10,7 +10,7 @@ import { fonts } from "../theme/fonts";
 // frame, the picture at the top right, and the words at the bottom left
 // over a soft shade so they always read. Used on the Duas and Mothers tabs.
 // `tone` = { bg: [top, bottom], border, ink, sub, frame, light }.
-export default function ArtTile({ tone, art, title, sub, top, badge, onPress, label, height = 128, dim }) {
+export default function ArtTile({ tone, art, title, sub, top, badge, onPress, label, height = 128, dim, big }) {
   const [size, setSize] = useState(null);
   return (
     <PressableScale onPress={onPress} accessibilityLabel={label}
@@ -25,8 +25,8 @@ export default function ArtTile({ tone, art, title, sub, top, badge, onPress, la
         {badge}
       </View>
       <View>
-        <FitText style={[styles.title, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.72}>{title}</FitText>
-        {sub ? <FitText style={[styles.sub, { color: tone.sub }]} numberOfLines={2}>{sub}</FitText> : null}
+        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.72}>{title}</FitText>
+        {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }]} numberOfLines={2}>{sub}</FitText> : null}
       </View>
     </PressableScale>
   );
@@ -38,5 +38,7 @@ const styles = StyleSheet.create({
   frame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
   topRow: { flexDirection: "row", alignItems: "flex-start", minHeight: 20 },
   title: { fontFamily: fonts.display, fontSize: 19, lineHeight: 22 },
+  titleBig: { fontSize: 26, lineHeight: 30 },
+  subBig: { fontSize: 14, lineHeight: 19 },
   sub: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, marginTop: 2, paddingBottom: 1 },
 });

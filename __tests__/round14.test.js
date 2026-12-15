@@ -89,3 +89,15 @@ describe("Tasbeeh ring stays inside the arch", () => {
     expect(read("src/components/TapHint.js")).toMatch(/size \* 1\.02/);
   });
 });
+
+describe("Prayer times: How to pray leads the page", () => {
+  const src = read("src/screens/PrayerScreen.js");
+  it("wears the screen's own colour, not a fixed green", () => {
+    expect(src).toContain("guideTone(colors.hero)");
+    expect(src).not.toContain("#1F6150");
+  });
+  it("is the bigger tile, and the next-prayer card below is more compact", () => {
+    expect(src).toMatch(/height=\{150\} big/);
+    expect(src).toMatch(/nextName: \{ fontFamily: fonts\.display, fontSize: 26,/);
+  });
+});
