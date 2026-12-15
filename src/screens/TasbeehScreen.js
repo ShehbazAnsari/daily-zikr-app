@@ -34,7 +34,9 @@ const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BEADS = 33;
-const BTN = 0.76; // the tap circle's share of the ring: big enough to hit without looking
+const BTN = 0.80;
+// The arch's dotted inner line is 36px from each edge; the ring (and its glow) stays inside it.
+const ARCH_GAP = 44; // the tap circle's share of the ring: big enough to hit without looking
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -81,7 +83,7 @@ export default function TasbeehScreen() {
   const fixed = 430;
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
-  const ring = Math.floor(Math.max(150, Math.min(big ? 500 : 364, sw - 36, sh - insets.top - tabSpace - fixed)));
+  const ring = Math.floor(Math.max(150, Math.min(big ? 500 : 364, sw - ARCH_GAP * 2, sh - insets.top - tabSpace - fixed)));
   const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
   const R = ring * 0.425;
   const C = 2 * Math.PI * R;

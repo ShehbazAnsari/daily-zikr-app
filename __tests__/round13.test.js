@@ -21,7 +21,7 @@ describe("simple counter", () => {
   it("is the third choice on the Tasbeeh tab, and the tap circle is bigger", () => {
     const src = read("src/screens/TasbeehScreen.js");
     expect(src).toContain('["count", t("Counter"), t("Any dua, just count")]');
-    expect(src).toMatch(/const BTN = 0\.(6[5-9]|7\d)/);
+    expect(src).toMatch(/const BTN = 0\.(6[5-9]|7\d|8[0-5])/);
   });
 });
 
@@ -64,7 +64,7 @@ describe("one tap circle and one total for all three counters", () => {
   it("keeps the same space for every mode and a big centred button", () => {
     const src = read("src/screens/TasbeehScreen.js");
     expect(src).toMatch(/const fixed = \d+;/);
-    expect(src).toMatch(/const BTN = 0\.7\d/);
+    expect(src).toMatch(/const BTN = 0\.(7\d|8[0-5])/);
     expect(src).not.toMatch(/height: fatima \? 104 : 136/);
   });
   it("counts every tap from every mode in one all-time number", () => {
