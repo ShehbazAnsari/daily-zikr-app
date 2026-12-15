@@ -15,7 +15,8 @@ import PressableScale from "../components/PressableScale";
 import ArtTile from "../components/ArtTile";
 import { MatArt } from "../components/SceneArt";
 
-const GUIDE_TONE = { bg: ["#1F6150", "#0B2D25"], border: "rgba(201,162,77,0.55)", frame: "rgba(233,200,119,0.28)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.82)" };
+// "How to pray" wears the same colour as this screen's prayer card, so it belongs to the page.
+const guideTone = (hero) => ({ bg: [shade(hero, 0.1), shade(hero, -0.4)], border: "rgba(201,162,77,0.6)", frame: "rgba(233,200,119,0.3)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.85)" });
 import Sheet from "../components/Sheet";
 import { Spinner } from "../components/Loader";
 import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
@@ -79,7 +80,7 @@ export default function PrayerScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
-          <ArtTile tone={GUIDE_TONE} height={104} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
+          <ArtTile tone={guideTone(colors.hero)} height={150} big onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
             art={(a) => <MatArt {...a} id="guidemat" />} title={t("How to pray")} sub={t("Every position, what to say and what it means")} />
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -298,12 +299,12 @@ const styles = StyleSheet.create({
   secondary: { height: 48, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   secondaryText: { fontFamily: fonts.bodySemi, fontSize: 14 },
   msg: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#C0392B", textAlign: "center" },
-  next: { overflow: "hidden", borderRadius: 24, padding: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)" },
+  next: { overflow: "hidden", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)" },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  nextName: { fontFamily: fonts.display, fontSize: 34, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, color: gold.base },
-  nextTime: { fontFamily: fonts.bodyMedium, fontSize: 14, color: "#CFE0D8" },
+  nextName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
+  nextAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, color: gold.base },
+  nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 4 },
   rowNext: { backgroundColor: "rgba(201,162,77,0.14)", borderRadius: 12, paddingHorizontal: 10 },
   rowName: { fontFamily: fonts.bodySemi, fontSize: 15 },

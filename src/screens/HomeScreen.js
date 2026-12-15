@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { afterSettle } from "../afterSettle";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
@@ -33,7 +32,6 @@ import { prayerMarks, sunOnArc } from "../tileMath";
 
 const MAX_W = 560;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const PRELOAD_TABS = ["Quran", "Tasbeeh", "Duas", "Mothers"];
 
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
@@ -60,27 +58,6 @@ export default function HomeScreen({ navigation }) {
   const pct = inQuran ? (qPage + 1) / MUSHAF_TOTAL : startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
   const [sharing, setSharing] = useState(false);
-  // Once Home has settled, quietly prepare the other tabs one by one, so
-  // switching to them is instant instead of building them on the first tap.
-  useEffect(() => {
-    let timer;
-    const task = afterSettle(() => {
-      const names = PRELOAD_TABS.slice();
-      const next = () => {
-        const n = names.shift();
-        if (!n) return;
-        try {
-          navigation.preload(n);
-        } catch {}
-        timer = setTimeout(next, 350);
-      };
-      timer = setTimeout(next, 800);
-    });
-    return () => {
-      task.cancel();
-      clearTimeout(timer);
-    };
-  }, [navigation]);
   const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No

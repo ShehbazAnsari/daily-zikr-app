@@ -81,10 +81,10 @@ describe("Home, Tasbeeh, Quran and Zakat", () => {
     expect(s).toContain("<OpeningCard");
   });
 
-  it("other tabs are prepared quietly after Home settles", () => {
+  it("tabs are not preloaded: a preloaded tab stayed frozen on its first visit (taps did nothing)", () => {
     const s = read("src/screens/HomeScreen.js");
-    expect(s).toContain("navigation.preload(n)");
-    expect(s).toMatch(/PRELOAD_TABS = \["Quran", "Tasbeeh", "Duas", "Mothers"\]/);
+    expect(s).not.toContain("navigation.preload(");
+    expect(s).not.toContain("PRELOAD_TABS");
   });
 
   it("Zakat asks three plain questions and folds the rest away", () => {
