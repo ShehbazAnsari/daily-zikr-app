@@ -1613,4 +1613,7 @@ export default [
   /* 1609 */ "Ya Allah, aku telah banyak menzalimi diriku, dan tiada yang mengampunkan dosa melainkan Engkau. Maka ampunilah aku dengan keampunan dari sisi-Mu dan rahmatilah aku. Sesungguhnya Engkau Maha Pengampun, Maha Penyayang.",
   /* 1610 */ "Semoga kesejahteraan dan rahmat Allah ke atas kamu.",
   /* 1611 */ "Ya Allah, Engkaulah Maha Sejahtera dan daripada-Mu kesejahteraan. Maha Berkat Engkau, wahai Pemilik keagungan dan kemuliaan.",
+  /* 1612 */ "Kiraan hari ini",
+  /* 1613 */ "Pusingan ke-{n} hari ini selesai.",
+  /* 1614 */ "Kiraan anda hari ini kekal disimpan.",
 ];

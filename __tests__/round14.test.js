@@ -58,3 +58,24 @@ describe("Tasbeeh tap hint", () => {
     expect(read("src/screens/TasbeehScreen.js")).toMatch(/tasbeehTotal \|\| 0\) === 0 && count === 0 \? <TapHint/);
   });
 });
+
+describe("Tasbeeh bottom row is clean", () => {
+  const src = read("src/screens/TasbeehScreen.js");
+  const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"), src.indexOf("</ScrollView>"));
+  it("shows one number, today's count, and no streak or all-time", () => {
+    expect(bottom).toContain('t("Counted today")');
+    expect(bottom).toContain("{todayTaps.toLocaleString()}");
+    expect(src).not.toMatch(/t\("All time"\)|t\("Streak"\)|visibleStreak|FlameIcon/);
+  });
+  it("still saves every tap in the lifetime total", () => {
+    expect(read("src/state/logic.js")).toMatch(/tasbeehTotal/);
+  });
+});
+
+describe("Tap hint hand", () => {
+  it("is a pointing hand, not a single raised finger", () => {
+    const hint = read("src/components/TapHint.js");
+    expect(hint).toMatch(/index finger up, three fingers folded, thumb/);
+    expect(hint).not.toMatch(/<Rect/);
+  });
+});
