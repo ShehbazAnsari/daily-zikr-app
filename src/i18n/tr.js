@@ -1657,4 +1657,5 @@ export default [
   /* 1653 */ "Rızık",
   /* 1654 */ "Düşman korkusu",
   /* 1655 */ "Kaygı · Depresyon · Borç · Rızık · Düşman",
+  /* 1656 */ "Uyku zikirleri",
 ];

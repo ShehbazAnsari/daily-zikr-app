@@ -1657,4 +1657,5 @@ export default [
   /* 1653 */ "Rizq (Versorgung)",
   /* 1654 */ "Angst vor Feinden",
   /* 1655 */ "Angst · Depression · Schulden · Versorgung · Feinde",
+  /* 1656 */ "Adhkar vor dem Schlafen",
 ];

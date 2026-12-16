@@ -123,12 +123,11 @@ describe("full Quran turns like the surah reader", () => {
 });
 
 describe("Home, Duas, Mothers and Tasbeeh", () => {
-  it("Home has the Tasbeeh tile on every kind of day, and no adhkar or dua tile", () => {
+  it("Home has the Tasbeeh tile on every kind of day, and no adhkar tile", () => {
     const s = read("src/screens/HomeScreen.js");
     expect((s.match(/\{tasbeehTile\}/g) || []).length).toBe(3);
     expect(s).not.toContain("c={tl.adhkar}");
-    expect(s).not.toContain("c={tl.dua}");
-    const normal = s.slice(s.lastIndexOf("{mulkTile}") - 10);
+    const normal = s.slice(s.lastIndexOf("{surahTile}"));
     expect(normal.indexOf("{tasbeehTile}")).toBeLessThan(normal.indexOf("{namazTile}"));
   });
 

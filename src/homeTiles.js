@@ -1,11 +1,11 @@
 // What the Home tiles show right now. Pure, so it can be tested.
 //
-// Normal days: Surah Yaseen, Surah Mulk (with Tasbeeh-e-Fatima), Namaz
-// (next prayer and today's ticks) and the adhkar of the moment: morning
-// before Asr, evening after it. On Fridays Surah Al-Kahf takes the adhkar
-// tile, and Dhuhr is shown as Jumu'ah.
-// Ramadan: Namaz & Taraweeh, Quran by para, the dua of the moment and
-// Surah Mulk with Tasbeeh-e-Fatima.
+// One surah tile follows the day (homeSurahNow): Yaseen by day, Al-Waqiah
+// from Maghrib to Isha, Al-Mulk from Isha until Fajr.
+// Normal days: that surah, Tasbeeh-e-Fatima, Namaz and Duas (always 4th).
+// Fridays: Surah Al-Kahf, Tasbeeh, the surah of the hour and Namaz, with
+// Dhuhr shown as Jumu'ah.
+// Ramadan: Namaz & Taraweeh, the surah of the hour, Tasbeeh and Duas.
 import { prayerDay } from "./prayer";
 
 const at = (now, h, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
@@ -45,6 +45,15 @@ export const isFriday = (now = new Date()) => now.getDay() === 5;
 export function waqiahNow(state, now = new Date()) {
   const m = marks(state, now);
   return now >= m.maghrib && now < m.isha;
+}
+
+// The surah on Home right now: Al-Waqiah from Maghrib until Isha, Al-Mulk
+// from Isha until Fajr (before sleep), and Yaseen through the day.
+export function homeSurahNow(state, now = new Date()) {
+  const m = marks(state, now);
+  if (now >= m.maghrib && now < m.isha) return "waqiah";
+  if (now >= m.isha || now < m.fajr) return "mulk";
+  return "yaseen";
 }
 
 // The part of the day for the Duas tab: "morning" from Fajr until Asr,

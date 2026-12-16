@@ -1,6 +1,6 @@
 const fs = require("fs");
 const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
-import { duasOrder } from "../src/homeTiles";
+import { duasOrder, homeSurahNow } from "../src/homeTiles";
 import { ADHKAR, ADHKAR_SETS } from "../src/data/adhkar";
 import { FARD_RAKAHS, NAMAZ_STEPS } from "../src/data/namaz";
 
@@ -125,5 +125,30 @@ describe("Friend feedback: relief groups, namaz additions, Sunnah back", () => {
     expect(src).toMatch(/e\.preventDefault\(\);\s*choose\(null\)/);
     expect(src).toMatch(/allText: \{[^}]*textAlign: "center"/);
     expect(read("src/components/SwipeBack.js")).toMatch(/requestAnimationFrame\(settle\)/);
+  });
+});
+
+describe("Home: one surah tile through the day, Duas always 4th", () => {
+  const st = { prayer: {} };
+  it("Yaseen by day, Al-Waqiah from Maghrib to Isha, Al-Mulk from Isha until Fajr", () => {
+    expect(homeSurahNow(st, new Date(2026, 11, 14, 9, 0))).toBe("yaseen");
+    expect(homeSurahNow(st, new Date(2026, 11, 14, 17, 59))).toBe("yaseen");
+    expect(homeSurahNow(st, new Date(2026, 11, 14, 18, 30))).toBe("waqiah");
+    expect(homeSurahNow(st, new Date(2026, 11, 14, 20, 1))).toBe("mulk");
+    expect(homeSurahNow(st, new Date(2026, 11, 15, 3, 0))).toBe("mulk");
+    expect(homeSurahNow(st, new Date(2026, 11, 15, 5, 30))).toBe("yaseen");
+  });
+  it("normal days and Ramadan end with Duas; no separate Mulk tile; Friday keeps Kahf", () => {
+    const s = read("src/screens/HomeScreen.js");
+    expect(s).not.toContain("mulkTile");
+    expect((s.match(/\{duasTile\}/g) || []).length).toBe(2);
+    expect(s).toMatch(/\{surahTile\}\s*\{tasbeehTile\}\s*\{namazTile\}\s*\{duasTile\}/);
+    expect(s).toMatch(/\{surahTile\}\s*\{tasbeehTile\}\s*\{duasTile\}/);
+    expect(s).toContain("c={tl.kahf}");
+    expect(s).toContain("c={tl.dua}");
+  });
+  it("tiles wear their tab's colours: Tasbeeh in midnight indigo", () => {
+    const c = read("src/theme/colors.js");
+    expect(c).toContain('tasbeeh: { bg: "#1C2556"');
   });
 });
