@@ -50,11 +50,14 @@ function Card({ tone, here, children, onPress, label }) {
   );
 }
 
+// Rows are memoised and take the page to open plus one shared onOpen, so a list
+// re-renders only the rows that really changed (the one being read), never all 114.
+
 // One para: number in a star, its name in English and Arabic, where it starts,
 // how many pages, and for the para you are reading, how far you are in it.
-export function ParaRow({ j, arabic, from, pages, here, inPara, tone, onPress }) {
+export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, here, inPara, tone, page, onOpen }) {
   return (
-    <Card tone={tone} here={here} onPress={onPress}
+    <Card tone={tone} here={here} onPress={() => onOpen(page)}
       label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={j.n} tone={tone} />
       <View style={styles.mid}>
@@ -72,13 +75,13 @@ export function ParaRow({ j, arabic, from, pages, here, inPara, tone, onPress })
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{arabic}</FitText>
     </Card>
   );
-}
+});
 
 // One surah: number, name, meaning, ayahs, where revealed, and its Arabic name.
-export function SurahRow({ x, here, tone, onPress }) {
+export const SurahRow = React.memo(function SurahRow({ x, here, tone, page, onOpen }) {
   const meta = `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`;
   return (
-    <Card tone={tone} here={here} onPress={onPress} label={`${x.n}. ${x.name}, ${meta}${here ? `. ${t("Reading now")}` : ""}`}>
+    <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={x.n} tone={tone} />
       <View style={styles.mid}>
         <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1}>{x.name}</FitText>
@@ -88,7 +91,7 @@ export function SurahRow({ x, here, tone, onPress }) {
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>
     </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { minHeight: 74, borderRadius: 20, overflow: "hidden", paddingHorizontal: 12, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 },
