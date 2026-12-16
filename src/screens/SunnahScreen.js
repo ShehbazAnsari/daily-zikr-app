@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -41,6 +41,23 @@ export default function SunnahScreen({ route, navigation }) {
   };
   // Back from a topic goes to the grid, unless the topic was opened directly.
   const back = () => (picked && !route.params?.topic ? choose(null) : navigation.goBack());
+  // The phone's back button and the swipe back do the same: from an open topic
+  // they return to the topic grid, and only leave Sunnah & duas from the grid.
+  const open = useRef(picked);
+  open.current = picked;
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (e) => {
+        if (!open.current || route.params?.topic) return;
+        e.preventDefault();
+        choose(null);
+      }),
+    [navigation, route.params?.topic]
+  );
+  // iPhone's own swipe back cannot be held, so it waits until the grid is showing.
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: !picked || !!route.params?.topic });
+  }, [navigation, picked, route.params?.topic]);
   const at = SUNNAH_TOPICS.findIndex((x) => x.key === topic.key);
   const next = SUNNAH_TOPICS[(at + 1) % SUNNAH_TOPICS.length];
 
@@ -128,7 +145,7 @@ export default function SunnahScreen({ route, navigation }) {
             <ChevronIcon color={gold.base} size={18} />
           </PressableScale>
           <PressableScale onPress={() => choose(null)} accessibilityRole="button" style={[styles.allBtn, { borderColor: gold.base }]}>
-            <Text style={[styles.linkText, { color: colors.ink, textAlign: "center" }]}>{t("All topics")}</Text>
+            <Text style={[styles.allText, { color: colors.ink }]}>{t("All topics")}</Text>
           </PressableScale>
         </View>
         )}
@@ -162,7 +179,8 @@ const styles = StyleSheet.create({
   cellWide: { width: "100%" },
   tileAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, marginTop: -12, marginBottom: -12, color: "#F2D58A", textAlign: "left", alignSelf: "flex-start" },
   nextOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.6 },
-  allBtn: { height: 48, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  allBtn: { height: 48, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center", alignSelf: "stretch" },
+  allText: { fontFamily: fonts.bodySemi, fontSize: 14, textAlign: "center" },
   flex: { flex: 1 },
   hero: { borderRadius: 24, padding: 20, alignItems: "center", gap: 4, overflow: "hidden" },
   heroAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, color: gold.bright },

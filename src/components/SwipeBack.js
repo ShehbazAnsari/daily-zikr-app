@@ -10,8 +10,14 @@ export default function withSwipeBack(Screen) {
   function SwipeBackScreen(props) {
     const { width } = useWindowDimensions();
     const x = useSharedValue(0);
+    // A screen can keep the user inside it (Sunnah & duas goes back from a
+    // topic to its grid); then the page slides back into place.
+    const settle = () => {
+      if (props.navigation.isFocused()) x.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
+    };
     const goBack = () => {
       if (props.navigation.canGoBack()) props.navigation.goBack();
+      requestAnimationFrame(settle);
     };
     const pan = Gesture.Pan()
       .enabled(Platform.OS !== "ios")
