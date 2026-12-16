@@ -13,7 +13,8 @@ describe("contact and privacy", () => {
     expect(read("PRIVACY.md")).not.toContain("[YOUR EMAIL]");
     expect(read("store/PLAY_CONSOLE_GUIDE.md")).toContain(SUPPORT_EMAIL);
     expect(mailtoLink("Barakah")).toBe("mailto:shehbaz2499@gmail.com?subject=Barakah");
-    expect(PRIVACY_URL).toMatch(/^https:\/\//);
+    expect(PRIVACY_URL).toBe("https://barakah-privacy.netlify.app");
+    expect(read("store/PLAY_CONSOLE_GUIDE.md")).not.toContain("blob/master/PRIVACY.md");
   });
   it("Settings lets people write to us and read the policy", () => {
     const s = read("src/screens/SettingsScreen.js");
