@@ -47,7 +47,15 @@ export default function NamazGuideScreen({ navigation }) {
           </Animated.View>
 
           {NAMAZ_STEPS.map((s, i) => (
-            <Animated.View key={s.id} entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(300)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <React.Fragment key={s.id}>
+            {s.section ? (
+              <View style={styles.section} accessibilityRole="header">
+                <View style={styles.sectionDot} />
+                <Text style={[styles.sectionText, { color: colors.ink }]}>{t(s.section)}</Text>
+                <View style={[styles.sectionLine, { backgroundColor: gold.base }]} />
+              </View>
+            ) : null}
+            <Animated.View entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(300)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.top}>
                 <View style={[styles.poseBox, { borderColor: colors.cardBorder }]}>
                   <PrayerPose pose={s.pose} color={colors.goldText} size={44} />
@@ -79,6 +87,7 @@ export default function NamazGuideScreen({ navigation }) {
                 </PressableScale>
               ) : null}
             </Animated.View>
+            </React.Fragment>
           ))}
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -91,6 +100,10 @@ export default function NamazGuideScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  section: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
+  sectionDot: { width: 8, height: 8, backgroundColor: gold.base, transform: [{ rotate: "45deg" }] },
+  sectionText: { fontFamily: fonts.display, fontSize: 22 },
+  sectionLine: { flex: 1, height: 1, opacity: 0.5 },
   flex: { flex: 1 },
   hero: { borderRadius: 22, padding: 18, overflow: "hidden", gap: 10 },
   heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, color: gold.soft, textTransform: "uppercase" },

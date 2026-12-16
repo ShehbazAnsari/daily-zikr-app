@@ -4,7 +4,7 @@
 
 import { SUNNAH_DUAS, SUNNAH_SETS } from "./sunnah";
 
-const AYATUL_KURSI = {
+export const AYATUL_KURSI = {
   id: "kursi",
   title: "Ayat al-Kursi",
   arabic:
@@ -330,7 +330,7 @@ export const ADHKAR_SETS = {
   friday: { title: "Jumu'ah", sub: "Sunnah of Friday", arabic: "يَوْمُ ٱلْجُمُعَةِ" },
 };
 
-// Hard days: worry, grief, anxiety, distress and debt (karz).
+// Hard days: anxiety, sadness, debt (karz), rizq and fear of enemies.
 ADHKAR.relief = [
   {
     id: "relief-hamm",
@@ -422,8 +422,61 @@ ADHKAR.relief = [
     count: 1,
     source: "Ash-Sharh 94:5–6",
   },
+  {
+    id: "relief-rizq",
+    title: "For good and halal rizq",
+    arabic: "ٱللَّهُمَّ إِنِّىٓ أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    translit: "Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbalan.",
+    meaning: "O Allah, I ask You for knowledge that benefits, provision that is good and pure, and deeds that are accepted.",
+    note: "The Prophet ﷺ said this after the salam of Fajr.",
+    count: 1,
+    source: "Ibn Majah 925",
+  },
+  {
+    id: "relief-faqir",
+    title: "When you need work or a way out",
+    arabic: "رَبِّ إِنِّى لِمَآ أَنزَلْتَ إِلَىَّ مِنْ خَيْرٍ فَقِيرٌ",
+    translit: "Rabbi inni lima anzalta ilayya min khairin faqir.",
+    meaning: "My Lord, I am truly in need of whatever good You send down to me.",
+    note: "Musa (AS) made this dua when he was alone in a strange land, tired and with nothing, and Allah opened a way for him.",
+    count: 1,
+    source: "Al-Qasas 28:24",
+  },
+  {
+    id: "relief-nuhur",
+    title: "When you fear people or an enemy",
+    arabic: "ٱللَّهُمَّ إِنَّا نَجْعَلُكَ فِى نُحُورِهِمْ، وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ",
+    translit: "Allahumma inna naj'aluka fi nuhurihim, wa na'udhu bika min shururihim.",
+    meaning: "O Allah, we put You before them, and we seek refuge in You from their evil.",
+    note: "The Prophet ﷺ said this when he feared a group of people.",
+    count: 1,
+    source: "Abu Dawud 1537",
+  },
+  {
+    id: "relief-ikfinihim",
+    title: "Protect me from them",
+    arabic: "ٱللَّهُمَّ ٱكْفِنِيهِمْ بِمَا شِئْتَ",
+    translit: "Allahummak-finihim bima shi't.",
+    meaning: "O Allah, protect me from them in whatever way You will.",
+    note: "A young believer said this when people tried to harm him, and Allah saved him.",
+    count: 1,
+    source: "Muslim 3005",
+  },
 ];
-ADHKAR_SETS.relief = { title: "Worry, anxiety & debt", sub: "Duas for hard days, from the Quran and Sunnah", arabic: "ٱلْهَمُّ وَٱلْحَزَنُ وَٱلدَّيْنُ" };
+// The duas are grouped by what the person is going through: anxiety,
+// sadness and depression, loan and debt, rizq, and fear of enemies.
+const RELIEF_GROUPS = [
+  ["Anxiety & stress", ["relief-karb", "relief-yunus", "relief-rahma", "relief-hayyu"]],
+  ["Sadness & depression", ["relief-qalb", "relief-yusr"]],
+  ["Loan & debt", ["relief-dayn", "relief-hamm"]],
+  ["Rizq (provision)", ["relief-rizq", "relief-faqir"]],
+  ["Fear of enemies", ["relief-hasbuna", "relief-nuhur", "relief-ikfinihim"]],
+];
+{
+  const byId = Object.fromEntries(ADHKAR.relief.map((d) => [d.id, d]));
+  ADHKAR.relief = RELIEF_GROUPS.flatMap(([group, ids]) => ids.map((id) => ({ ...byId[id], group })));
+}
+ADHKAR_SETS.relief = { title: "Anxiety, debt & rizq", sub: "Anxiety · Depression · Loan & debt · Rizq · Fear of enemies", arabic: "ٱلْهَمُّ وَٱلْحَزَنُ وَٱلدَّيْنُ" };
 
 // Friday (Jumu'ah).
 ADHKAR.friday = [

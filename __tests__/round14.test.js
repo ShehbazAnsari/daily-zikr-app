@@ -9,8 +9,8 @@ const hasKey = (s) => keys.includes(JSON.stringify(s) + ",");
 
 describe("Worry, anxiety & debt duas", () => {
   it("is a full set, every dua sourced", () => {
-    expect(ADHKAR_SETS.relief.title).toBe("Worry, anxiety & debt");
-    expect(ADHKAR.relief.length).toBe(9);
+    expect(ADHKAR_SETS.relief.title).toBe("Anxiety, debt & rizq");
+    expect(ADHKAR.relief.length).toBe(13);
     ADHKAR.relief.forEach((d) => {
       expect(d.arabic.length).toBeGreaterThan(5);
       expect(d.source).toBeTruthy();
@@ -99,5 +99,31 @@ describe("Prayer times: How to pray leads the page", () => {
   it("is the bigger tile, and the next-prayer card below is more compact", () => {
     expect(src).toMatch(/height=\{150\} big/);
     expect(src).toMatch(/nextName: \{ fontFamily: fonts\.display, fontSize: 26,/);
+  });
+});
+
+describe("Friend feedback: relief groups, namaz additions, Sunnah back", () => {
+  it("groups the relief duas by need, each group with at least one sourced dua", () => {
+    const groups = [...new Set(ADHKAR.relief.map((d) => d.group))];
+    expect(groups).toEqual(["Anxiety & stress", "Sadness & depression", "Loan & debt", "Rizq (provision)", "Fear of enemies"]);
+    groups.forEach((g) => expect([g, hasKey(g)]).toEqual([g, true]));
+    expect(read("src/screens/AdhkarScreen.js")).toMatch(/<GroupHeader/);
+  });
+  it("Sunnah & duas is always third, Anxiety, debt & rizq second", () => {
+    ["morning", "evening", "night"].forEach((p) => expect(duasOrder(p, false).slice(1, 3)).toEqual(["relief", "sunnah"]));
+  });
+  it("adds the standing praise after ruku and the duas after every fard prayer", () => {
+    const ids = NAMAZ_STEPS.map((s) => s.id);
+    expect(ids.indexOf("qawmah-dua")).toBe(ids.indexOf("qawmah") + 1);
+    ["after", "after-tahlil", "after-ainni", "after-kursi", "after-tasbeeh"].forEach((id) => expect(ids).toContain(id));
+    expect(NAMAZ_STEPS.find((s) => s.id === "after").section).toBe("After every fard prayer");
+    expect(NAMAZ_STEPS.find((s) => s.id === "after-tasbeeh").open).toEqual({ tab: "Tasbeeh" });
+  });
+  it("back from a Sunnah topic returns to the topic grid, and All topics is centred", () => {
+    const src = read("src/screens/SunnahScreen.js");
+    expect(src).toMatch(/addListener\("beforeRemove"/);
+    expect(src).toMatch(/e\.preventDefault\(\);\s*choose\(null\)/);
+    expect(src).toMatch(/allText: \{[^}]*textAlign: "center"/);
+    expect(read("src/components/SwipeBack.js")).toMatch(/requestAnimationFrame\(settle\)/);
   });
 });

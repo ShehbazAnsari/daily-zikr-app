@@ -78,6 +78,8 @@ export default function AdhkarScreen({ route, navigation }) {
           )}
 
           {list.map(({ set: s, d }, i) => (
+            <React.Fragment key={`${s}-${d.id}`}>
+            {!favs && d.group && d.group !== list[i - 1]?.d.group ? <GroupHeader text={t(d.group)} colors={colors} first={i === 0} /> : null}
             <DuaCard
               key={`${s}-${d.id}`}
               d={d}
@@ -100,9 +102,21 @@ export default function AdhkarScreen({ route, navigation }) {
                   : null
               }
             />
+            </React.Fragment>
           ))}
         </View>
       </ScrollView>
+    </View>
+  );
+}
+
+// A heading over a group of duas in a set, such as "Loan & debt".
+function GroupHeader({ text, colors, first }) {
+  return (
+    <View style={[styles.group, first && { marginTop: 2 }]} accessibilityRole="header">
+      <View style={styles.groupDot} />
+      <Text style={[styles.groupText, { color: colors.ink }]}>{text}</Text>
+      <View style={[styles.groupLine, { backgroundColor: gold.base }]} />
     </View>
   );
 }
@@ -172,6 +186,10 @@ export function FavStar({ on, size = 18, color }) {
 }
 
 const styles = StyleSheet.create({
+  group: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
+  groupDot: { width: 8, height: 8, backgroundColor: gold.base, transform: [{ rotate: "45deg" }] },
+  groupText: { fontFamily: fonts.display, fontSize: 22 },
+  groupLine: { flex: 1, height: 1, opacity: 0.5 },
   favBtn: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center", marginTop: -4 },
   flex: { flex: 1 },
   switch: { flexDirection: "row", padding: 4, borderRadius: 18, borderWidth: 1, gap: 4 },

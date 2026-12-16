@@ -18,7 +18,7 @@ describe("Duas follow the time of day", () => {
   it("orders the tiles as asked", () => {
     expect(duasOrder("morning", false)).toEqual(["morning", "relief", "sunnah", "namaz", "names", "family", "kids", "evening", "sleep", "zakat", "ramadan"]);
     expect(duasOrder("evening", false).slice(0, 4)).toEqual(["evening", "relief", "sunnah", "namaz"]);
-    expect(duasOrder("night", false).slice(0, 5)).toEqual(["sleep", "relief", "evening", "sunnah", "namaz"]);
+    expect(duasOrder("night", false).slice(0, 5)).toEqual(["sleep", "relief", "sunnah", "evening", "namaz"]);
     ["morning", "evening", "night"].forEach((p) => {
       const o = duasOrder(p, true);
       expect(o[0]).toBe("ramadan");

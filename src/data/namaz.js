@@ -3,6 +3,7 @@
 // details (where the hands rest, raising them, sitting) differ between the
 // schools, so the screen says to follow one's local Alim on those.
 import { BISMILLAH } from "./zikr";
+import { AYATUL_KURSI } from "./adhkar";
 
 // The obligatory (fard) rak'ahs of the five prayers.
 export const FARD_RAKAHS = [
@@ -100,6 +101,17 @@ export const NAMAZ_STEPS = [
     source: "Bukhari 789 · Bukhari 796",
   },
   {
+    id: "qawmah-dua",
+    pose: "standing",
+    title: "Standing after ruku: more praise",
+    how: "Still standing, you can add this praise:",
+    arabic: "رَبَّنَا وَلَكَ ٱلْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
+    translit: "Rabbana wa lakal-hamd, hamdan kathiran tayyiban mubarakan fih.",
+    meaning: "Our Lord, and to You belongs praise: abundant praise, good and blessed.",
+    note: "A man said this behind the Prophet ﷺ, who then said he saw more than thirty angels racing to be first to write it down.",
+    source: "Bukhari 799",
+  },
+  {
     id: "sajdah",
     pose: "prostrating",
     title: "Prostration (sajdah)",
@@ -182,13 +194,58 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "after",
+    section: "After every fard prayer",
     pose: "sitting",
-    title: "After the prayer",
-    how: "Say Astaghfirullah 3 times, then the words below. Then SubhanAllah 33, Alhamdulillah 33 and Allahu Akbar 34, on the Tasbeeh tab.",
+    title: "Istighfar, then peace",
+    how: "Right after the salam, say Astaghfirullah 3 times, then:",
     arabic: "ٱللَّهُمَّ أَنتَ ٱلسَّلَامُ وَمِنكَ ٱلسَّلَامُ، تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
     translit: "Allahumma Antas-Salam wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram.",
     meaning: "O Allah, You are Peace and from You is peace. Blessed are You, O Possessor of majesty and honour.",
-    source: "Muslim 591 · Muslim 596",
+    source: "Muslim 591",
+  },
+  {
+    id: "after-tahlil",
+    pose: "sitting",
+    title: "None can hold back what You give",
+    how: "Then say:",
+    arabic: "لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ، ٱللَّهُمَّ لَا مَانِعَ لِمَآ أَعْطَيْتَ، وَلَا مُعْطِىَ لِمَا مَنَعْتَ، وَلَا يَنفَعُ ذَا ٱلْجَدِّ مِنكَ ٱلْجَدُّ",
+    translit: "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir. Allahumma la mani'a lima a'tayt, wa la mu'tiya lima mana't, wa la yanfa'u dhal-jaddi minkal-jadd.",
+    meaning: "There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things. O Allah, none can hold back what You give, none can give what You hold back, and the wealth of the wealthy is of no use against You.",
+    note: "The Prophet ﷺ said this after every fard prayer.",
+    source: "Bukhari 844",
+  },
+  {
+    id: "after-ainni",
+    pose: "sitting",
+    title: "Help me remember and thank You",
+    how: "Then:",
+    arabic: "ٱللَّهُمَّ أَعِنِّى عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+    translit: "Allahumma a'inni 'ala dhikrika wa shukrika wa husni 'ibadatik.",
+    meaning: "O Allah, help me to remember You, to thank You and to worship You well.",
+    note: "The Prophet ﷺ told Mu'adh never to leave it at the end of every prayer.",
+    source: "Abu Dawud 1522",
+  },
+  {
+    id: "after-kursi",
+    pose: "sitting",
+    title: "Ayat al-Kursi",
+    how: "Then recite Ayat al-Kursi:",
+    arabic: AYATUL_KURSI.arabic,
+    translit: AYATUL_KURSI.translit,
+    meaning: AYATUL_KURSI.meaning,
+    note: "Whoever recites it after every fard prayer, nothing stands between him and Paradise except death.",
+    source: "Al-Baqarah 2:255 · Nasa'i (Al-Kubra 9848)",
+  },
+  {
+    id: "after-tasbeeh",
+    pose: "sitting",
+    title: "Tasbeeh after the prayer",
+    how: "Finally SubhanAllah 33, Alhamdulillah 33 and Allahu Akbar 34. Count them on the Tasbeeh tab.",
+    arabic: "سُبْحَانَ ٱللَّهِ ۝ ٱلْحَمْدُ لِلَّهِ ۝ ٱللَّهُ أَكْبَرُ",
+    translit: "SubhanAllah ×33 · Alhamdulillah ×33 · Allahu Akbar ×34",
+    meaning: "Glory be to Allah. All praise is for Allah. Allah is the Greatest.",
+    note: "Whoever says them after every prayer will not be let down.",
+    source: "Muslim 596",
     open: { tab: "Tasbeeh" },
   },
 ];
