@@ -8,7 +8,7 @@ import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
 import { fullDaysStreak, localDate, resumePage, setFast, visibleStreak } from "../state/logic";
-import { isFriday, waqiahNow } from "../homeTiles";
+import { duasPeriod, homeSurahNow, isFriday } from "../homeTiles";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
 import { pageTitle } from "../components/QuranContinue";
@@ -28,6 +28,7 @@ import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
 import { CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt, TasbeehArt } from "../components/TileArt";
+import { DomeArt, DuskArt, SunriseArt } from "../components/SceneArt";
 import { prayerMarks, sunOnArc } from "../tileMath";
 
 const MAX_W = 560;
@@ -105,12 +106,6 @@ export default function HomeScreen({ navigation }) {
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
   const [dayOpen, setDayOpen] = useState(false);
 
-  const mulkTile = (
-    <Tile w={tileW} h={L.tileH} f={L.tf} delay={120} c={tl.mulk} onPress={() => open("mulk")}
-      label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}`}
-      art={(a) => <NightArt {...a} id="mulk" />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
-  );
-
   // Tasbeeh-e-Fatima: the three arcs fill as you count; today's rounds in the middle.
   const tb = state.tasbeeh;
   const rounds = state.today.date === today ? state.today.rounds : 0;
@@ -126,16 +121,33 @@ export default function HomeScreen({ navigation }) {
       title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Tasbeeh-e-Fatima")} />
   );
 
-  // Surah Yaseen, or Surah Al-Waqiah from Maghrib until Isha.
-  const waqiah = waqiahNow(state, now);
-  const surahTile = waqiah ? (
-    <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.waqiah} onPress={() => open("waqiah")} label={`${t("Surah Al-Waqiah")}, ${t("{n} pages", { n: 6 })}. ${t("After Maghrib")}`}
-      top={<Text style={[styles.tileArabic, arF, { color: tl.waqiah.art }]}>ٱلْوَاقِعَة</Text>}
-      art={(a) => <LanternArt {...a} id="waqiah" />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
-  ) : (
-    <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
-      top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
-      art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+  // The surah of the hour: Yaseen by day, Al-Waqiah from Maghrib to Isha,
+  // Al-Mulk from Isha until Fajr.
+  const surahNow = homeSurahNow(state, now);
+  const surahTile =
+    surahNow === "waqiah" ? (
+      <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.waqiah} onPress={() => open("waqiah")} label={`${t("Surah Al-Waqiah")}, ${t("{n} pages", { n: 6 })}. ${t("After Maghrib")}`}
+        top={<Text style={[styles.tileArabic, arF, { color: tl.waqiah.art }]}>ٱلْوَاقِعَة</Text>}
+        art={(a) => <LanternArt {...a} id="waqiah" />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
+    ) : surahNow === "mulk" ? (
+      <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.mulk} onPress={() => open("mulk")} label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}. ${t("Before sleep")}`}
+        top={<Text style={[styles.tileArabic, arF, { color: tl.mulk.art }]}>ٱلْمُلْك</Text>}
+        art={(a) => <NightArt {...a} id="mulk" />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+    ) : (
+      <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
+        top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
+        art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+    );
+
+  // Duas: always the 4th tile, in the Duas tab's own purple, showing the
+  // adhkar of the hour; it opens the Duas tab.
+  const period = duasPeriod(state, now);
+  const DuaArt = period === "morning" ? SunriseArt : period === "evening" ? DuskArt : DomeArt;
+  const duaSub = period === "morning" ? t("Morning adhkar") : period === "evening" ? t("Evening adhkar") : t("Bedtime adhkar");
+  const duasTile = (
+    <Tile w={tileW} h={L.tileH} f={L.tf} delay={300} c={tl.dua} onPress={() => navigation.navigate("Duas")} label={`${t("Duas")}. ${duaSub}`}
+      top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.dua.art }]}>أَدْعِيَة</Text>}
+      art={(a) => <DuaArt {...a} id="homedua" />} title={t("Duas")} sub={duaSub} />
   );
 
   const namazTile = (
@@ -246,7 +258,7 @@ export default function HomeScreen({ navigation }) {
                   art={(a) => <PrayerArcArt {...a} id="namazr" marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
 {surahTile}
                 {tasbeehTile}
-                {mulkTile}
+                {duasTile}
               </>
             ) : (
               <>
@@ -265,9 +277,9 @@ export default function HomeScreen({ navigation }) {
                 ) : (
                   <>
 {surahTile}
-                    {mulkTile}
                     {tasbeehTile}
                     {namazTile}
+                    {duasTile}
                   </>
                 )}
               </>

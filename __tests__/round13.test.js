@@ -34,7 +34,7 @@ describe("Waqiah between Maghrib and Isha", () => {
   });
   it("Home swaps the Yaseen tile for Waqiah", () => {
     const src = read("src/screens/HomeScreen.js");
-    expect(src).toContain('const surahTile = waqiah ? (');
+    expect(src).toContain('surahNow === "waqiah" ? (');
     expect(src).toContain('open("waqiah")');
   });
 });

@@ -1657,4 +1657,5 @@ export default [
   /* 1653 */ "Rezeki",
   /* 1654 */ "Takut musuh",
   /* 1655 */ "Cemas · Depresi · Utang · Rezeki · Musuh",
+  /* 1656 */ "Zikir sebelum tidur",
 ];
