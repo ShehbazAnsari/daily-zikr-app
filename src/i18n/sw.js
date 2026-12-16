@@ -1658,4 +1658,5 @@ export default [
   /* 1654 */ "Hofu ya maadui",
   /* 1655 */ "Wasiwasi · Msongo · Deni · Riziki · Maadui",
   /* 1656 */ "Adhkar za kulala",
+  /* 1657 */ "Baraka Katika Kila Wakati Wa Siku Yako",
 ];

@@ -35,8 +35,8 @@ export default function Welcome({ leaving, onMarkShown, onGone }) {
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: c.bg }, screen]} pointerEvents={leaving ? "none" : "auto"}>
       <Spinner size={84} color={c.spinner} />
       <Image source={scheme === "dark" ? WORD.night : WORD.day} style={styles.word} accessibilityRole="header" accessibilityLabel="Barakah" fadeDuration={0} />
-      <Text style={[styles.line, { color: c.line }]}>{t("Your daily companion for Quran, dhikr and prayer")}</Text>
-      <Text style={[styles.tags, { color: c.spinner }]}>Quran · Tasbeeh · Namaz · Dua</Text>
+      <Text style={[styles.line, { color: c.line }]}>{t("Barakah In Every Moment Of Your Day")}</Text>
+      <Text style={[styles.tags, { color: c.spinner }]}>Quran · Tasbeeh · Namaz · Dua · Mothers</Text>
     </Animated.View>
   );
 }

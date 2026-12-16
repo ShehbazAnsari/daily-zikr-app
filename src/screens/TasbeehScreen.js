@@ -200,7 +200,7 @@ export default function TasbeehScreen() {
             {FATIMA_PHASES.map((p, i) => {
               const state_ = i < tb.phase ? "done" : i === tb.phase ? "now" : "next";
               return (
-                <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? styles.chipDone : [styles.chipNext, D.panel]]}>
+                <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? [styles.chipDone, day && styles.chipDoneDay] : [styles.chipNext, D.panel]]}>
                   <Text style={[styles.chipText, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? doneInk : idleInk }]}>{p.label}</Text>
                   <Text style={[styles.chipSub, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? doneInk : idleInk }]}>
                     {state_ === "done" ? t("Done") : `${p.limit}x`}
@@ -748,7 +748,9 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", gap: 8, paddingHorizontal: 24, marginTop: 16, alignSelf: "center", maxWidth: 560, width: "100%" },
   chip: { flex: 1, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   chipNow: { backgroundColor: gold.base },
-  chipDone: { backgroundColor: "rgba(201,162,77,0.18)", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)" },
+  // Solid, so the twinkling stars behind never sit on the letters.
+  chipDone: { backgroundColor: "#2E2C45", borderWidth: 1, borderColor: "rgba(201,162,77,0.5)" },
+  chipDoneDay: { backgroundColor: "#F3E9CF" },
   chipNext: { backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" },
   chipText: { fontFamily: fonts.bodySemi, fontSize: 12, textAlign: "center" },
   chipSub: { fontFamily: fonts.body, fontSize: 11 },

@@ -1,7 +1,8 @@
 // Font family names as registered in App.js (useFonts).
 export const fonts = {
   // Quranic Arabic with full harakat (zer, zabar, pesh, shadda, madd)
-  quran: "AmiriQuran_400Regular",
+  // Scheherazade New: open, clear harakat (zer, zabar, pesh) at every size.
+  quran: "ScheherazadeNew_400Regular",
   // the Barakah wordmark only
   brand: "AlexBrush_400Regular",
   display: "CormorantGaramond_700Bold",
