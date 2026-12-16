@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { BEAD, BEAD_PAD } from "../tasbeehGeom";
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -87,7 +88,10 @@ export default function TasbeehScreen() {
   const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
   const R = ring * 0.425;
   const C = 2 * Math.PI * R;
-  const beadR = ring * 0.485;
+  const beadR = ring * BEAD.orbit;
+  // The beads' canvas is a little bigger than the ring, so the lit bead and its glow are never cut off.
+  const pad = Math.ceil(ring * BEAD_PAD);
+  const c = ring / 2 + pad;
 
   const progress = useSharedValue(frac);
   useEffect(() => {
@@ -272,7 +276,7 @@ export default function TasbeehScreen() {
               <Circle cx={ring / 2} cy={ring / 2} r={ring / 2} fill="url(#glow)" />
             </Svg>
           </Animated.View>
-          <Svg width={ring} height={ring} style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Svg width={ring + pad * 2} height={ring + pad * 2} style={{ position: "absolute", left: -pad, top: -pad }} pointerEvents="none">
             <Defs>
               <RadialGradient id="beadGlow" cx="50%" cy="50%" r="50%">
                 <Stop offset="0" stopColor="#FFF0C4" stopOpacity={0.9} />
@@ -281,9 +285,9 @@ export default function TasbeehScreen() {
             </Defs>
             {lit > 0 ? (
               <Circle
-                cx={ring / 2 + beadR * Math.cos(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
-                cy={ring / 2 + beadR * Math.sin(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
-                r={ring * 0.045}
+                cx={c + beadR * Math.cos(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
+                cy={c + beadR * Math.sin(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
+                r={ring * BEAD.glow}
                 fill="url(#beadGlow)"
               />
             ) : null}
@@ -293,17 +297,17 @@ export default function TasbeehScreen() {
               return (
                 <Circle
                   key={i}
-                  cx={ring / 2 + beadR * Math.cos(a)}
-                  cy={ring / 2 + beadR * Math.sin(a)}
-                  r={on ? ring * 0.019 : ring * 0.016}
+                  cx={c + beadR * Math.cos(a)}
+                  cy={c + beadR * Math.sin(a)}
+                  r={on ? ring * BEAD.on : ring * BEAD.off}
                   fill={on ? (day ? tc.beadOn : "#F0CF7E") : day ? tc.beadOff : "rgba(201,162,77,0.25)"}
                 />
               );
             })}
-            <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={day ? tc.track : "rgba(201,162,77,0.16)"} strokeWidth={8} fill="none" />
+            <Circle cx={c} cy={c} r={R} stroke={day ? tc.track : "rgba(201,162,77,0.16)"} strokeWidth={8} fill="none" />
             <ACircle
-              cx={ring / 2}
-              cy={ring / 2}
+              cx={c}
+              cy={c}
               r={R}
               stroke={gold.bright}
               strokeWidth={8}
@@ -311,7 +315,7 @@ export default function TasbeehScreen() {
               fill="none"
               strokeDasharray={`${C} ${C}`}
               animatedProps={arcProps}
-              transform={`rotate(-90 ${ring / 2} ${ring / 2})`}
+              transform={`rotate(-90 ${c} ${c})`}
             />
           </Svg>
           <Animated.View pointerEvents="none" style={[styles.ripple, { width: ring * BTN, height: ring * BTN, borderRadius: ring * BTN / 2, left: ring * (1 - BTN) / 2, top: ring * (1 - BTN) / 2 }, rippleStyle]} />
