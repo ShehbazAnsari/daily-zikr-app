@@ -1658,4 +1658,5 @@ export default [
   /* 1654 */ "Peur des ennemis",
   /* 1655 */ "Anxiété · Dépression · Dettes · Rizq · Ennemis",
   /* 1656 */ "Adhkar du coucher",
+  /* 1657 */ "La Baraka À Chaque Instant De Votre Journée",
 ];

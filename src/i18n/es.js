@@ -1658,4 +1658,5 @@ export default [
   /* 1654 */ "Miedo a los enemigos",
   /* 1655 */ "Ansiedad · Depresión · Deudas · Sustento · Enemigos",
   /* 1656 */ "Adhkar antes de dormir",
+  /* 1657 */ "Barakah En Cada Momento De Tu Día",
 ];

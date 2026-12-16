@@ -396,7 +396,7 @@ export function MatArt({ w, h, id }) {
       <Defs>{glow(`${id}g`, ax, y + mh * 0.3, mw * 1.4, CREAM, 0.3)}</Defs>
       <Circle cx={ax} cy={y + mh * 0.3} r={mw * 1.4} fill={`url(#${id}g)`} />
       <Rect x={x} y={y} width={mw} height={mh} rx={4} fill={GOLD} fillOpacity={0.16} stroke={GOLD} strokeWidth={1.4} />
-      <Rect x={x + 5} y={y + 5} width={mw - 10} height={mh - 10} rx={2} fill="none" stroke={GOLD} strokeOpacity={0.6} strokeWidth={1} />
+      <Rect x={x + 5} y={y + 5} width={Math.max(0, mw - 10)} height={Math.max(0, mh - 10)} rx={2} fill="none" stroke={GOLD} strokeOpacity={0.6} strokeWidth={1} />
       <Path d={`M${x + 10} ${y + mh * 0.62}V${y + mh * 0.34}Q${x + 10} ${y + 12} ${ax} ${y + 11}Q${x + mw - 10} ${y + 12} ${x + mw - 10} ${y + mh * 0.34}V${y + mh * 0.62}`} fill="none" stroke={CREAM} strokeWidth={1.3} />
       <Path d={star8(ax, y + mh * 0.36, mw * 0.11)} fill={CREAM} fillOpacity={0.9} />
       {Array.from({ length: 5 }, (_, i) => (

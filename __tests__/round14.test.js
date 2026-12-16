@@ -152,3 +152,11 @@ describe("Home: one surah tile through the day, Duas always 4th", () => {
     expect(c).toContain('tasbeeh: { bg: "#1C2556"');
   });
 });
+
+describe("Arabic in Scheherazade New", () => {
+  it("every Arabic text uses the Scheherazade New font, loaded at start", () => {
+    expect(read("src/theme/fonts.js")).toContain('quran: "ScheherazadeNew_400Regular"');
+    expect(read("App.js")).toContain("ScheherazadeNew_400Regular");
+    expect(read("App.js")).not.toContain("AmiriQuran_400Regular");
+  });
+});
