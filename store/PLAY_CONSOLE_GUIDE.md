@@ -44,7 +44,7 @@ Texts for every language are in `store/play/<locale>/`; screenshots and graphics
 
 | Section | Answer |
 |---|---|
-| Privacy policy | https://github.com/ShehbazAnsari/daily-zikr-app/blob/master/PRIVACY.md |
+| Privacy policy | https://barakah-privacy.netlify.app |
 | App access | All functionality is available without special access (no login) |
 | Ads | **No**, my app does not contain ads |
 | Content rating | Fill the IARC questionnaire with the answers below |
