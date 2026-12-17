@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BEAD, BEAD_PAD } from "../tasbeehGeom";
+import { BEAD, BEAD_PAD, STRING } from "../tasbeehGeom";
 import { Modal, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -30,6 +30,7 @@ import { t } from "../i18n";
 import FitText from "../components/FitText";
 import TapHint from "../components/TapHint";
 import FatimaMala from "../components/FatimaMala";
+import BeadColumn from "../components/BeadColumn";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -85,7 +86,9 @@ export default function TasbeehScreen() {
   const fixed = 430;
   // On tablets the ring grows with the screen (up to 460); phones keep 320.
   const big = Math.min(sw, sh) >= 600;
-  const ring = Math.floor(Math.max(150, Math.min(big ? 500 : 364, sw - ARCH_GAP * 2, sh - insets.top - tabSpace - fixed)));
+  const fullRing = Math.floor(Math.max(150, Math.min(big ? 500 : 364, sw - ARCH_GAP * 2, sh - insets.top - tabSpace - fixed)));
+  // The simple counter shares its row with a string of beads, so its circle is smaller.
+  const ring = plainMode ? Math.floor(fullRing * STRING.ring) : fullRing;
   const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
   const R = ring * 0.425;
   const C = 2 * Math.PI * R;
@@ -264,6 +267,7 @@ export default function TasbeehScreen() {
           <FitText style={[styles.meaning, D.sub]} numberOfLines={2}>{meaning}</FitText>
         </Animated.View>
 
+        <View style={plainMode ? styles.counterRow : null}>
         <View style={{ width: ring, height: ring, marginTop: 8 }}>
           <Mandala size={ring} color={day ? gold.deep : gold.bright} still={still} />
           {still ? null : MOTES.map((m, i) => <Mote key={i} {...m} ring={ring} color={day ? gold.base : "#F3D58A"} />)}
@@ -338,6 +342,8 @@ export default function TasbeehScreen() {
           </PressableScale>
           {/* First visit: a hand shows where to tap, until the first tap. */}
           {(state.tasbeehTotal || 0) === 0 && count === 0 ? <TapHint size={ring} /> : null}
+        </View>
+        {plainMode ? <BeadColumn count={count} height={Math.round(fullRing * 1.02)} size={Math.round(fullRing * STRING.bead)} day={day} /> : null}
         </View>
 
         {/* Reset and Sound & vibration sit either side of one number: everything counted today, in all three counters. */}
@@ -813,6 +819,7 @@ const styles = StyleSheet.create({
   sideText: { fontFamily: fonts.bodySemi, fontSize: 9.5, color: "#F7F3E8", textAlign: "center" },
   stats: { flex: 1, height: 60, borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", flexDirection: "row", alignItems: "center", paddingHorizontal: 6, overflow: "hidden" },
   statsFrame: { position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 13, borderWidth: 1 },
+  counterRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   statCol: { flex: 1, alignItems: "center", gap: 1 },
   statLine: { width: 1, height: 34 },
   weekCol: { alignItems: "center", gap: 3, paddingHorizontal: 4 },

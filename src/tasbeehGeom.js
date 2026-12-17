@@ -13,3 +13,9 @@ export const beadReach = () => BEAD.orbit + Math.max(BEAD.on, BEAD.off, BEAD.glo
 // the upper left (imamAt, degrees) in a gap of `gap` degrees. At that angle
 // the tassel ends at the ring's top-left corner, clear of the words above.
 export const MALA = { beads: 33, orbit: 0.47, bead: 0.082, imam: 0.26, imamAt: -135, gap: 22 };
+
+// The simple counter's bead string: `slots` beads in a column, one bead every
+// `pitch` bead-widths, with beads below `split` (share of the column) counted.
+// `bead` is the bead's size as a share of the full ring; `ring` is how much the
+// tap circle shrinks to make room for the column beside it.
+export const STRING = { slots: 9, pitch: 1.04, split: 0.4, at: 0.34, bead: 0.2, ring: 0.72 };

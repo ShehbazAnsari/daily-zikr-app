@@ -69,3 +69,29 @@ describe("Tasbeeh-e-Fatima gemstone mala", () => {
     expect(src).toMatch(/visibleStreak\(state\)/);
   });
 });
+
+describe("Counter: string of beads", () => {
+  const { STRING } = require("../src/tasbeehGeom");
+  const read2 = (p) => require("fs").readFileSync(`${__dirname}/../${p}`, "utf8");
+  // columnSlots is pure; re-implemented import-free check of its rule
+  const slots = (count) => {
+    const split = Math.floor(STRING.slots * STRING.split);
+    return Array.from({ length: STRING.slots }, (_, k) => { const n = count - (k - split - 1); return { k, n, lit: k > split && n >= 1 }; });
+  };
+  it("shows no counted beads at zero, and the newest just below the middle", () => {
+    expect(slots(0).some((s) => s.lit)).toBe(false);
+    const split = Math.floor(STRING.slots * STRING.split);
+    const s3 = slots(3);
+    expect(s3.filter((s) => s.lit).map((s) => s.n)).toEqual([3, 2, 1]);
+    expect(s3[split + 1]).toMatchObject({ n: 3, lit: true });
+  });
+  it("lives only in the simple counter, beside a smaller circle", () => {
+    const src = read2("src/screens/TasbeehScreen.js");
+    expect(src).toMatch(/\{plainMode \? <BeadColumn count=\{count\}/);
+    expect(src).toMatch(/const ring = plainMode \? Math\.floor\(fullRing \* STRING\.ring\) : fullRing/);
+    expect(read2("src/components/BeadColumn.js")).toMatch(/export function columnSlots[\s\S]*k > split && n >= 1/);
+  });
+  it("the row fits the screen: circle plus beads stay inside the full ring width plus a little", () => {
+    expect(STRING.ring + STRING.bead).toBeLessThanOrEqual(0.95);
+  });
+});
