@@ -37,3 +37,35 @@ describe("Quran tab switches are instant and smooth", () => {
     expect(src).toMatch(/withTiming\(idx/);
   });
 });
+
+describe("Tasbeeh-e-Fatima gemstone mala", () => {
+  const { MALA } = require("../src/tasbeehGeom");
+  const src = read("src/screens/TasbeehScreen.js");
+  const mala = read("src/components/FatimaMala.js");
+  const fs2 = require("fs");
+  it("has 33 real gemstone beads, one stone per phase, plus the imam bead", () => {
+    expect(MALA.beads).toBe(33);
+    ["feroza", "pearl", "aqeeq", "imam"].forEach((n) => expect(fs2.existsSync(`${__dirname}/../assets/beads/${n}.png`)).toBe(true));
+    expect(mala).toMatch(/feroza\.png[\s\S]*pearl\.png[\s\S]*aqeeq\.png/);
+  });
+  it("appears only in Tasbeeh-e-Fatima; the other counters keep their beads", () => {
+    expect(src).toMatch(/\{fatima \? <FatimaMala /);
+    expect(src).toMatch(/\{fatima \? null : <Svg width=\{ring \+ pad \* 2\}/);
+  });
+  it("beads fit between the tap circle and the ring's edge, close together", () => {
+    const BTN = 0.8;
+    expect(MALA.orbit - MALA.bead / 2).toBeGreaterThan(BTN / 2);
+    const spacing = MALA.orbit * (((360 - MALA.gap) / MALA.beads) * Math.PI) / 180;
+    expect(MALA.bead).toBeLessThanOrEqual(spacing);
+    expect(MALA.bead).toBeGreaterThan(spacing * 0.85);
+  });
+  it("the tassel hangs at the upper left and ends inside the ring's box, clear of the words above", () => {
+    expect(MALA.imamAt).toBe(-135);
+    const reach = MALA.orbit + MALA.imam; // from the centre, along -135 degrees
+    const up = reach * Math.sin(Math.PI / 4);
+    expect(up).toBeLessThanOrEqual(0.52); // the ring box's top is 0.5 above the centre
+  });
+  it("shows the streak next to today's count", () => {
+    expect(src).toMatch(/visibleStreak\(state\)/);
+  });
+});
