@@ -17,7 +17,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
-import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek } from "../state/logic";
+import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek, visibleStreak } from "../state/logic";
 import { doneFeel, tapFeel } from "../feel";
 import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
@@ -29,6 +29,7 @@ import Sheet from "../components/Sheet";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
 import TapHint from "../components/TapHint";
+import FatimaMala from "../components/FatimaMala";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -141,6 +142,7 @@ export default function TasbeehScreen() {
 
   const week = tasbeehWeek(state, localDate());
   const todayTaps = week[6].n;
+  const streak = visibleStreak(state);
   const still = useReducedMotion();
   const glowV = useSharedValue(0);
   useEffect(() => {
@@ -276,7 +278,8 @@ export default function TasbeehScreen() {
               <Circle cx={ring / 2} cy={ring / 2} r={ring / 2} fill="url(#glow)" />
             </Svg>
           </Animated.View>
-          <Svg width={ring + pad * 2} height={ring + pad * 2} style={{ position: "absolute", left: -pad, top: -pad }} pointerEvents="none">
+          {fatima ? <FatimaMala size={ring} phase={flash != null ? Math.max(0, tb.phase - 1) : tb.phase} lit={lit} day={day} /> : null}
+          {fatima ? null : <Svg width={ring + pad * 2} height={ring + pad * 2} style={{ position: "absolute", left: -pad, top: -pad }} pointerEvents="none">
             <Defs>
               <RadialGradient id="beadGlow" cx="50%" cy="50%" r="50%">
                 <Stop offset="0" stopColor="#FFF0C4" stopOpacity={0.9} />
@@ -317,7 +320,7 @@ export default function TasbeehScreen() {
               animatedProps={arcProps}
               transform={`rotate(-90 ${c} ${c})`}
             />
-          </Svg>
+          </Svg>}
           <Animated.View pointerEvents="none" style={[styles.ripple, { width: ring * BTN, height: ring * BTN, borderRadius: ring * BTN / 2, left: ring * (1 - BTN) / 2, top: ring * (1 - BTN) / 2 }, rippleStyle]} />
           <PressableScale
             onPress={onTap}
@@ -344,7 +347,7 @@ export default function TasbeehScreen() {
             <FitText style={[styles.sideText, D.ink]} numberOfLines={1}>{t("Reset")}</FitText>
           </PressableScale>
           <View style={[styles.stats, D.panel]} accessible
-            accessibilityLabel={`${t("Counted today")} ${todayTaps}`}>
+            accessibilityLabel={fatima ? `${t("Streak")} ${t("{n} days", { n: streak })}. ${t("Counted today")} ${todayTaps}` : `${t("Counted today")} ${todayTaps}`}>
             <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
               <Defs>
                 <LinearGradient id="statsBg" x1="0" y1="0" x2="0" y2="1">
@@ -355,8 +358,17 @@ export default function TasbeehScreen() {
               <Rect x={0} y={0} width="100%" height="100%" rx={16} fill="url(#statsBg)" />
             </Svg>
             <View pointerEvents="none" style={[styles.statsFrame, { borderColor: day ? "rgba(169,131,58,0.35)" : "rgba(233,200,119,0.25)" }]} />
+            {fatima ? (
+              <>
+                <View style={styles.statCol}>
+                  <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Streak")}</FitText>
+                  <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{streak === 1 ? t("1 day") : t("{n} days", { n: streak })}</FitText>
+                </View>
+                <View style={[styles.statLine, { backgroundColor: day ? "rgba(169,131,58,0.35)" : "rgba(233,200,119,0.3)" }]} />
+              </>
+            ) : null}
             <View style={styles.statCol}>
-              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Counted today")}</FitText>
+              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{fatima ? t("Today") : t("Counted today")}</FitText>
               <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{todayTaps.toLocaleString()}</FitText>
             </View>
           </View>
@@ -802,6 +814,7 @@ const styles = StyleSheet.create({
   stats: { flex: 1, height: 60, borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", flexDirection: "row", alignItems: "center", paddingHorizontal: 6, overflow: "hidden" },
   statsFrame: { position: "absolute", top: 3, left: 3, right: 3, bottom: 3, borderRadius: 13, borderWidth: 1 },
   statCol: { flex: 1, alignItems: "center", gap: 1 },
+  statLine: { width: 1, height: 34 },
   weekCol: { alignItems: "center", gap: 3, paddingHorizontal: 4 },
   statOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.2, color: gold.soft, textAlign: "center" },
   statBig: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, color: gold.bright, textAlign: "center" },
