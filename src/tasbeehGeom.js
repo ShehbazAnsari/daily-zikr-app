@@ -7,3 +7,9 @@ export const BEAD_PAD = 0.05;
 
 // The furthest any bead or its glow reaches from the ring's centre.
 export const beadReach = () => BEAD.orbit + Math.max(BEAD.on, BEAD.off, BEAD.glow);
+
+// Tasbeeh-e-Fatima's gemstone mala: 33 beads on an orbit just outside the tap
+// circle (shares of the ring's size), with the gold imam bead and tassel at
+// the upper left (imamAt, degrees) in a gap of `gap` degrees. At that angle
+// the tassel ends at the ring's top-left corner, clear of the words above.
+export const MALA = { beads: 33, orbit: 0.47, bead: 0.082, imam: 0.26, imamAt: -135, gap: 22 };

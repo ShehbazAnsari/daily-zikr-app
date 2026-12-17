@@ -62,10 +62,11 @@ describe("Tasbeeh tap hint", () => {
 describe("Tasbeeh bottom row is clean", () => {
   const src = read("src/screens/TasbeehScreen.js");
   const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"), src.indexOf("</ScrollView>"));
-  it("shows one number, today's count, and no streak or all-time", () => {
+  it("shows today's count; the streak only in Tasbeeh-e-Fatima (round 15); never all-time", () => {
     expect(bottom).toContain('t("Counted today")');
     expect(bottom).toContain("{todayTaps.toLocaleString()}");
-    expect(src).not.toMatch(/t\("All time"\)|t\("Streak"\)|visibleStreak|FlameIcon/);
+    expect(src).not.toMatch(/t\("All time"\)|FlameIcon/);
+    expect(bottom).toMatch(/\{fatima \? \(\s*<>[\s\S]*t\("Streak"\)/);
   });
   it("still saves every tap in the lifetime total", () => {
     expect(read("src/state/logic.js")).toMatch(/tasbeehTotal/);
