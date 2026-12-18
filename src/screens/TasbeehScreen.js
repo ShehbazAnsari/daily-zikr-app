@@ -191,7 +191,7 @@ export default function TasbeehScreen() {
         ))}
       </Pressable>
 
-      <Text style={[styles.zTitle, shadowT, { top: T(46), left: X(0), width: 390 * S, fontSize: 34 * S, lineHeight: 40 * S, color: inkT }]} accessibilityRole="header">
+      <Text style={[styles.zHead, shadowT, { top: T(46), left: X(0), width: 390 * S, fontSize: 34 * S, lineHeight: 40 * S, color: inkT }]} accessibilityRole="header">
         {t("Tasbeeh")}
       </Text>
 
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   glassLight: { backgroundColor: "rgba(255,252,243,0.78)", borderWidth: 1, borderColor: "rgba(201,162,77,0.55)" },
   shadowDark: { textShadowColor: "rgba(10,14,40,0.45)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
   shadowLight: { textShadowColor: "rgba(255,250,235,0.7)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
-  zTitle: { position: "absolute", textAlign: "center", fontFamily: fonts.display },
+  zHead: { position: "absolute", textAlign: "center", fontFamily: fonts.display },
   zTabs: { position: "absolute", flexDirection: "row" },
   zTab: { alignItems: "center", justifyContent: "center", overflow: "hidden", paddingHorizontal: 4 },
   zTabText: { fontFamily: fonts.bodyBold, textAlign: "center" },
