@@ -1,115 +1,226 @@
-import React, { useEffect } from "react";
+import React, { memo, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { Image } from "expo-image";
-import { LinearGradient as Fade } from "expo-linear-gradient";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
-import { NightPattern } from "./Pattern";
+import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import { SvgXml } from "react-native-svg";
+import { SCENE_ART } from "../data/sceneArt";
 
-const LANTERN = require("../../assets/beads/lantern.png");
+// The Tasbeeh background: one of ten scenes we drew ourselves (dawn, noon,
+// afternoon, sunset, night, garden, rain, desert, Ramzan lanterns and
+// fireflies). The still picture covers the screen; birds, clouds, rain,
+// petals, lanterns, stars and fireflies move on top of it.
+//
+// Every scene is drawn on a 390 x 844 canvas and scaled to cover the screen.
+// All motion runs from one clock on the UI thread, so it stays smooth.
+const W0 = 390;
+const H0 = 844;
+const LOOP = 3600; // the clock restarts every hour
+const STILL_AT = 7.3; // a calm moment, used when the phone asks for less motion
 
-// Stars of the night sky, as parts of the screen width and of the scene height.
-const STARS = [
-  [0.08, 0.1, 1.6, 0], [0.22, 0.05, 1.1, 700], [0.36, 0.16, 1.4, 1500], [0.55, 0.07, 1.2, 300], [0.68, 0.19, 1.7, 1100],
-  [0.83, 0.09, 1.2, 1900], [0.93, 0.24, 1.4, 500], [0.15, 0.3, 1.1, 1300], [0.46, 0.34, 1.3, 2100], [0.76, 0.38, 1.1, 900],
-  [0.28, 0.46, 1.5, 1700], [0.9, 0.5, 1.2, 200],
-];
+const ease = (u) => {
+  "worklet";
+  return (1 - Math.cos(Math.PI * u)) / 2;
+};
+const phaseOf = (clock, d, l) => {
+  "worklet";
+  const g = (clock - l) / d;
+  return g - Math.floor(g);
+};
+// Back and forth, like CSS "alternate": 0 -> 1 -> 0 over two lengths.
+const swingOf = (clock, d, l, reverse) => {
+  "worklet";
+  const g = (clock - l) / d;
+  const k = Math.floor(g);
+  let u = g - k;
+  if (Math.abs(k % 2) === 1) u = 1 - u;
+  if (reverse) u = 1 - u;
+  return ease(u);
+};
+const lerp = (a, b, u) => {
+  "worklet";
+  return a + (b - a) * u;
+};
+// Steps through keyframes [[at, value], ...].
+const keys = (f, frames, smooth) => {
+  "worklet";
+  for (let i = 1; i < frames.length; i++) {
+    if (f <= frames[i][0]) {
+      const a = frames[i - 1];
+      const b = frames[i];
+      const u = b[0] === a[0] ? 1 : (f - a[0]) / (b[0] - a[0]);
+      return lerp(a[1], b[1], smooth ? ease(u) : u);
+    }
+  }
+  return frames[frames.length - 1][1];
+};
 
-function Star({ x, y, r, delay, still }) {
-  const v = useSharedValue(0.5);
-  useEffect(() => {
-    if (still) return;
-    v.value = withDelay(delay, withRepeat(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [still, v, delay]);
-  const style = useAnimatedStyle(() => ({ opacity: 0.25 + 0.75 * v.value, transform: [{ scale: 0.8 + 0.35 * v.value }] }));
-  return <Animated.View style={[styles.star, { left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: r }, style]} />;
-}
-
-// A lantern on a gold chain, swinging slowly; at night it glows.
-function Lantern({ x, chain, size, delay, day, still }) {
-  const sway = useSharedValue(0);
-  useEffect(() => {
-    if (still) return;
-    sway.value = withDelay(delay, withRepeat(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [still, sway, delay]);
-  const w = size * (90 / 185);
-  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${-2.5 + 5 * sway.value}deg` }] }));
-  const glow = size * 1.5;
+function Piece({ p, s, clock }) {
+  const style = useAnimatedStyle(() => {
+    const c = clock.value;
+    const f = phaseOf(c, p.d, p.l);
+    switch (p.k) {
+      case "fly": {
+        const a = f < 0.5;
+        const u = a ? f / 0.5 : (f - 0.5) / 0.5;
+        return { transform: [{ translateX: s * (a ? lerp(-90, 190, u) : lerp(190, 480, u)) }, { translateY: s * (a ? lerp(0, -14, u) : lerp(-14, 6, u)) }] };
+      }
+      case "walk":
+        return { transform: [{ translateX: s * lerp(-190, 450, f) }] };
+      case "shoot": {
+        const u = f < 0.86 ? 0 : (f - 0.86) / 0.14;
+        const e = u * u;
+        const o = f < 0.86 ? 0 : f < 0.88 ? (f - 0.86) / 0.02 : 1 - (f - 0.88) / 0.12;
+        return { opacity: o, transform: [{ translateX: -190 * e * s }, { translateY: 110 * e * s }] };
+      }
+      case "floatup":
+        return { opacity: keys(f, [[0, 0], [0.08, 1], [0.85, 0.9], [1, 0]]), transform: [{ translateX: 34 * f * s }, { translateY: -700 * f * s }] };
+      case "flutter":
+        return {
+          transform: [
+            { translateX: s * keys(f, [[0, 0], [0.25, 70], [0.5, 140], [0.75, 70], [1, 0]], true) },
+            { translateY: s * keys(f, [[0, 0], [0.25, -34], [0.5, 8], [0.75, 42], [1, 0]], true) },
+          ],
+        };
+      case "sway":
+      case "sway2": {
+        const a = p.k === "sway" ? 5 : 3;
+        return { transform: [{ rotate: `${lerp(-a, a, swingOf(c, p.d, p.l, false))}deg` }] };
+      }
+      case "drift":
+      case "drift2":
+        return { transform: [{ translateX: s * lerp(-8, 10, swingOf(c, p.d, p.l, p.k === "drift2")) }] };
+      case "spin":
+        return { transform: [{ rotate: `${360 * f}deg` }] };
+      case "jet":
+        return { transform: [{ scaleY: 1 - 0.2 * Math.sin(Math.PI * f) }] };
+      case "pulse": {
+        const u = Math.sin(Math.PI * f);
+        return { opacity: 0.85 + 0.15 * u, transform: [{ scale: 1 + 0.08 * u }] };
+      }
+      default:
+        return {};
+    }
+  });
   return (
-    <Animated.View style={[styles.abs, { left: x - w / 2, top: 0, width: w, height: chain + size, transformOrigin: [w / 2, 0, 0] }, style]}>
-      <View style={[styles.chain, { left: w / 2 - 0.75, height: chain + 4 }]} />
-      {day ? null : (
-        <Svg width={glow} height={glow} style={{ position: "absolute", left: w / 2 - glow / 2, top: chain + size * 0.58 - glow / 2 }}>
-          <Defs>
-            <RadialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor="#FFD889" stopOpacity={0.55} />
-              <Stop offset="1" stopColor="#FFD889" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx={glow / 2} cy={glow / 2} r={glow / 2} fill="url(#lampGlow)" />
-        </Svg>
-      )}
-      <Image source={LANTERN} style={{ position: "absolute", left: 0, top: chain, width: w, height: size }} contentFit="contain" />
+    <Animated.View
+      style={[styles.abs, { left: p.x * s, top: p.y * s, width: p.w * s, height: p.h * s, transformOrigin: [p.ox * s, p.oy * s, 0] }, style]}
+    >
+      <SvgXml xml={p.svg} width="100%" height="100%" />
     </Animated.View>
   );
 }
 
-// The Tasbeeh background: a warm cream sky by day and a deep starry indigo by
-// night, the chosen scene softly at the top, gold lanterns and a crescent.
-export default function TasbeehSky({ width, height, top, day, scene, still }) {
-  const sceneH = Math.min(height * 0.46, width * 0.95);
-  const base = day ? ["#FCF6EA", "#F6EBD5", "#EDE6F1"] : ["#1A2350", "#0F1636", "#06091D"];
-  const fadeTo = day ? "#F8EEDB" : "#121A40";
+function Dot({ q, s, clock }) {
+  const style = useAnimatedStyle(() => {
+    const f = phaseOf(clock.value, q.d, q.l);
+    switch (q.k) {
+      case "rain":
+        return {
+          opacity: (q.o / 0.75) * keys(f, [[0, 0], [0.12, 0.75], [1, 0]]),
+          transform: [{ translateX: -22 * f * s }, { translateY: lerp(-80, 260, f) * s }, { rotate: `${q.rot || 0}deg` }],
+        };
+      case "ripl": {
+        const e = 1 - (1 - f) * (1 - f);
+        return { opacity: lerp(0.85, 0, e), transform: [{ scale: lerp(0.15, 1.7, e) }] };
+      }
+      case "fall":
+        return {
+          opacity: q.o * keys(f, [[0, 0], [0.1, 0.95], [1, 0]]),
+          transform: [{ translateX: 46 * f * s }, { translateY: lerp(-30, 560, f) * s }, { rotate: `${340 * f}deg` }],
+        };
+      case "blow":
+        return { opacity: q.o * keys(f, [[0, 0], [0.2, 0.85], [1, 0]]), transform: [{ translateX: 230 * f * s }, { translateY: -24 * f * s }] };
+      case "rise":
+        return { opacity: q.o * keys(f, [[0, 0], [0.2, 0.9], [1, 0]]), transform: [{ translateY: -120 * f * f * s }] };
+      case "ffly":
+        return {
+          opacity: keys(f, [[0, 0.15], [0.25, 1], [0.5, 0.25], [0.75, 1], [1, 0.15]], true),
+          transform: [
+            { translateX: s * keys(f, [[0, 0], [0.25, 16], [0.5, -6], [0.75, -18], [1, 0]], true) },
+            { translateY: s * keys(f, [[0, 0], [0.25, -12], [0.5, -26], [0.75, -6], [1, 0]], true) },
+          ],
+        };
+      case "tw0":
+      case "tw1":
+      case "tw2":
+        return { opacity: q.o * lerp(0.25, 1, Math.sin(Math.PI * f)) };
+      case "flick":
+        return { opacity: q.o * keys(f, [[0, 0.9], [0.45, 0.55], [0.6, 1], [1, 0.9]]) };
+      case "shim": {
+        const u = Math.sin(Math.PI * f);
+        return { opacity: lerp(0.45, 0.95, u), transform: [{ scaleX: lerp(0.7, 1.18, u) }] };
+      }
+      default:
+        return {};
+    }
+  });
+  if (q.t === "line") {
+    // A rain streak: a thin bar as long as the line, tilted like it.
+    const len = Math.hypot(q.x2, q.y2) * s;
+    const bw = Math.max(1, q.sw * s);
+    const cx = (q.x + q.w / 2) * s;
+    const cy = (q.y + q.h / 2) * s;
+    return <Animated.View style={[styles.abs, { left: cx - bw / 2, top: cy - len / 2, width: bw, height: len, borderRadius: bw, backgroundColor: q.c }, style]} />;
+  }
+  if (q.glow) {
+    const g = q.w * s;
+    const core = 3.4 * s;
+    return (
+      <Animated.View style={[styles.abs, { left: q.x * s, top: q.y * s, width: g, height: g }, style]}>
+        <View style={[styles.abs, { left: 0, top: 0, width: g, height: g, borderRadius: g / 2, backgroundColor: "rgba(214,255,120,0.18)" }]} />
+        <View style={[styles.abs, { left: g * 0.25, top: g * 0.25, width: g / 2, height: g / 2, borderRadius: g / 4, backgroundColor: "rgba(230,255,150,0.42)" }]} />
+        <View style={[styles.abs, { left: (g - core) / 2, top: (g - core) / 2, width: core, height: core, borderRadius: core / 2, backgroundColor: q.c }]} />
+      </Animated.View>
+    );
+  }
+  const w = Math.max(1, q.w * s);
+  const h = Math.max(1, q.h * s);
+  const round = q.t === "circle" || q.t === "ellipse";
+  const shape = { left: q.x * s, top: q.y * s, width: w, height: h, borderRadius: round ? Math.max(w, h) / 2 : Math.min(h / 2, 2 * s) };
+  const paint = q.ring ? { borderWidth: Math.max(1, q.sw * s), borderColor: q.c } : { backgroundColor: q.c };
+  return <Animated.View style={[styles.abs, shape, paint, style]} />;
+}
+
+// One scene: the still picture with its moving parts, cropped to cover the box.
+const Scene = memo(function Scene({ id, width, height, clock }) {
+  const art = SCENE_ART[id] || SCENE_ART.isha;
+  const s = Math.max(width / W0, height / H0);
+  const left = (width - W0 * s) / 2;
+  const top = (height - H0 * s) / 2;
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id="skyBase" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={base[0]} />
-            <Stop offset="0.55" stopColor={base[1]} />
-            <Stop offset="1" stopColor={base[2]} />
-          </LinearGradient>
-          <RadialGradient id="skyWarm" cx="50%" cy="62%" r="60%">
-            <Stop offset="0" stopColor={day ? "#FFE3A3" : "#3A4790"} stopOpacity={day ? 0.55 : 0.45} />
-            <Stop offset="1" stopColor={day ? "#FFE3A3" : "#3A4790"} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#skyBase)" />
-        <Rect width="100%" height="100%" fill="url(#skyWarm)" />
-      </Svg>
+    <Animated.View entering={FadeIn.duration(500)} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <View style={[styles.abs, { left, top, width: W0 * s, height: H0 * s }]}>
+        <SvgXml xml={art.svg} width="100%" height="100%" />
+        {art.pieces.map((p, i) => (
+          <Piece key={`p${i}`} p={p} s={s} clock={clock} />
+        ))}
+        {art.dots.map((q, i) => (
+          <Dot key={`d${i}`} q={q.t === "line" ? { ...q, rot: (Math.atan2(-q.x2, q.y2) * 180) / Math.PI } : q} s={s} clock={clock} />
+        ))}
+      </View>
+    </Animated.View>
+  );
+});
 
-      {scene && scene.image ? (
-        <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: sceneH }}>
-          <Image source={scene.image} style={[StyleSheet.absoluteFill, { opacity: day ? 0.62 : 0.55 }]} contentFit="cover" transition={600} />
-          <Fade colors={[day ? "rgba(252,246,234,0.25)" : "rgba(10,14,40,0.2)", "rgba(0,0,0,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: top + 70 }} />
-          <Fade colors={["rgba(0,0,0,0)", fadeTo]} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
-        </View>
-      ) : null}
-
-      {day ? null : STARS.map(([x, y, r, d], i) => <Star key={i} x={x * width} y={top + y * sceneH * 1.6} r={r} delay={d} still={still} />)}
-
-      <NightPattern opacity={day ? 0.16 : 0.12} />
-
-      {/* A crescent by night, a soft sun by day, between the lanterns. */}
-      <Svg width={60} height={60} style={{ position: "absolute", left: width - 118, top: top + 2 }}>
-        {day ? (
-          <>
-            <Circle cx={30} cy={30} r={22} fill="#F6D98B" fillOpacity={0.35} />
-            <Circle cx={30} cy={30} r={12} fill="#EDBE52" />
-          </>
-        ) : (
-          <Path d="M36 10a18 18 0 1 0 12 31 14.5 14.5 0 1 1-12-31z" fill="#F3D58A" fillOpacity={0.95} />
-        )}
-      </Svg>
-
-      <Lantern x={26} chain={top + 8} size={64} delay={0} day={day} still={still} />
-      <Lantern x={width - 26} chain={top - 8} size={52} delay={900} day={day} still={still} />
+export default function TasbeehSky({ width, height, scene, still }) {
+  const clock = useSharedValue(STILL_AT);
+  useEffect(() => {
+    cancelAnimation(clock);
+    if (still) {
+      clock.value = STILL_AT;
+      return undefined;
+    }
+    clock.value = 0;
+    clock.value = withRepeat(withTiming(LOOP, { duration: LOOP * 1000, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(clock);
+  }, [still, clock]);
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
+      <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   abs: { position: "absolute" },
-  chain: { position: "absolute", top: 0, width: 1.5, backgroundColor: "#C9A24D" },
-  star: { position: "absolute", backgroundColor: "#FFF4D6" },
+  clip: { overflow: "hidden" },
 });

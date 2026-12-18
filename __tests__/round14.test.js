@@ -61,12 +61,12 @@ describe("Tasbeeh tap hint", () => {
 
 describe("Tasbeeh bottom row is clean", () => {
   const src = read("src/screens/TasbeehScreen.js");
-  const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"), src.indexOf("</ScrollView>"));
   it("shows today's count; the streak only in Tasbeeh-e-Fatima (round 15); never all-time", () => {
-    expect(bottom).toContain('t("Counted today")');
-    expect(bottom).toContain("{todayTaps.toLocaleString()}");
+    // Zahra: today's count and the streak sit top right, away from the buttons.
+    expect(src).toContain('t("Counted today")');
+    expect(src).toContain("{todayTaps.toLocaleString()}");
     expect(src).not.toMatch(/t\("All time"\)|FlameIcon/);
-    expect(bottom).toMatch(/\{fatima \? \(\s*<>[\s\S]*t\("Streak"\)/);
+    expect(src).toMatch(/const infoLine = fatima\s*\? `\$\{t\("Streak"\)\}/);
   });
   it("still saves every tap in the lifetime total", () => {
     expect(read("src/state/logic.js")).toMatch(/tasbeehTotal/);
@@ -84,7 +84,7 @@ describe("Tap hint hand", () => {
 describe("Tasbeeh ring stays inside the arch", () => {
   it("is never wider than the screen allows", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/\(sw - 16\) \/ MALA_W/);
+    expect(src).toMatch(/sw \/ 390, \(sh - insets\.top - tabSpace\) \/ 714/);
     expect(read("src/components/TapHint.js")).toMatch(/size \* 1\.02/);
   });
 });

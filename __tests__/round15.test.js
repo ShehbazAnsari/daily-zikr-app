@@ -19,7 +19,7 @@ describe("Tasbeeh bead mala: every stone, its own tassel", () => {
   it("opens on amber beads with the scene that follows the time of day, and keeps a saved choice", () => {
     expect(DEFAULT_BEAD).toBe("amber");
     expect(DEFAULT_SCENE).toBe("auto");
-    expect(SCENE_IDS).toEqual(["dandelions", "fireflies", "auto", "fajr", "dhuhr", "asr", "maghrib", "isha"]);
+    expect(SCENE_IDS).toEqual(["auto", "fajr", "dhuhr", "asr", "maghrib", "isha", "garden", "rain", "desert", "lanterns", "fireflies"]);
     const s = initialState("2026-12-18");
     const kept = sanitize({ ...s, tasbeeh: { ...s.tasbeeh, bead: "jade", scene: "isha" } }, "2026-12-18");
     expect(kept.tasbeeh.bead).toBe("jade");
@@ -33,13 +33,12 @@ describe("Tasbeeh bead mala: every stone, its own tassel", () => {
 describe("Tasbeeh count is never under the thumb", () => {
   const mala = read("src/components/BeadMala.js");
   const num = (k) => Number(mala.match(new RegExp(`export const ${k} = (\\d+);`))[1]);
-  it("the count sits inside the mala, above the tap button", () => {
-    const countBottom = num("COUNT_Y") + 44;
-    const buttonTop = num("BTN_CY") - num("BTN_D") / 2;
-    expect(countBottom).toBeLessThan(buttonTop);
+  it("the count sits top left, far from the thumb, and never on the tap button", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/styles\.countBox, \{ top: \(COUNT_Y - 44\) \* scale/);
-    expect(src).toMatch(/<GemButton size=\{btn\} bead=\{bead\} \/>/);
+    expect(src).toMatch(/styles\.zCount, \{ left: X\(22\), top: T\(236\)/);
+    expect(src).toMatch(/top: B\(475\)/);
+    expect(src).toContain("<GemButton size={disc} bead={bead} S={S} />");
+    expect(read("src/screens/TasbeehScreen.js").match(/function GemButton[\s\S]*?\n}\n/)[0]).not.toMatch(/count/);
   });
   it("the Beads button opens the picker with every stone and scene", () => {
     const src = read("src/screens/TasbeehScreen.js");

@@ -40,25 +40,31 @@ export const BEAD_STYLES = [
 
 export const beadById = (id) => BEAD_STYLES.find((b) => b.id === id) || BEAD_STYLES[0];
 
-// Background scenes, in the order of the picker. "auto" follows the time of day.
+// Background scenes, in the order of the picker. "auto" follows the time of
+// day. Every scene is our own drawing (see sceneArt.js). topDark / lowDark:
+// the sky behind the top bars / the bottom buttons is dark, so text there is
+// light. tile: the colours of its button in the picker.
 export const SCENES = [
-  { id: "dandelions", name: "Dandelions", image: require("../../assets/scenes/dandelions.jpg"), night: false },
-  { id: "fireflies", name: "Fireflies", image: require("../../assets/scenes/fireflies.jpg"), night: true },
-  { id: "auto", name: "Auto" },
-  { id: "fajr", name: "Fajr", image: require("../../assets/scenes/fajr.jpg"), night: false },
-  { id: "dhuhr", name: "Dhuhr", image: require("../../assets/scenes/dhuhr.jpg"), night: false },
-  { id: "asr", name: "Asr", image: require("../../assets/scenes/asr.jpg"), night: false },
-  { id: "maghrib", name: "Maghrib", image: require("../../assets/scenes/maghrib.jpg"), night: false },
-  { id: "isha", name: "Isha", image: require("../../assets/scenes/isha.jpg"), night: true },
+  { id: "auto", name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
+  { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
+  { id: "dhuhr", name: "Dhuhr", sub: "Noon", tile: ["#76B4E0", "#FFF8EA"], topDark: false, lowDark: false },
+  { id: "asr", name: "Asr", sub: "Afternoon", tile: ["#E7A257", "#FDEFD2"], topDark: false, lowDark: false },
+  { id: "maghrib", name: "Maghrib", sub: "Sunset", tile: ["#673266", "#F08A5D"], topDark: true, lowDark: true },
+  { id: "isha", name: "Isha", sub: "Night", tile: ["#0A1131", "#22306A"], topDark: true, lowDark: true },
+  { id: "garden", name: "Garden", sub: "Fountain", tile: ["#A9D9D2", "#FFF6E2"], topDark: false, lowDark: false },
+  { id: "rain", name: "Rain", sub: "Gentle", tile: ["#9FB1C3", "#DCE3E8"], topDark: false, lowDark: false },
+  { id: "desert", name: "Desert", sub: "Caravan", tile: ["#F1B774", "#FBE6C0"], topDark: false, lowDark: false },
+  { id: "lanterns", name: "Lanterns", sub: "Ramadan", tile: ["#170D36", "#55306E"], topDark: true, lowDark: true },
+  { id: "fireflies", name: "Fireflies", sub: "Night", tile: ["#04121F", "#12434A"], topDark: true, lowDark: true },
 ];
 
 // Auto: the scene of the prayer time we are in, by the clock.
 export function autoScene(date = new Date()) {
   const m = date.getHours() * 60 + date.getMinutes();
-  if (m >= 4 * 60 + 30 && m < 6 * 60 + 30) return "fajr";
-  if (m >= 6 * 60 + 30 && m < 15 * 60 + 30) return "dhuhr";
-  if (m >= 15 * 60 + 30 && m < 17 * 60 + 45) return "asr";
-  if (m >= 17 * 60 + 45 && m < 19 * 60 + 15) return "maghrib";
+  if (m >= 4 * 60 && m < 7 * 60) return "fajr";
+  if (m >= 7 * 60 && m < 15 * 60) return "dhuhr";
+  if (m >= 15 * 60 && m < 17 * 60 + 30) return "asr";
+  if (m >= 17 * 60 + 30 && m < 19 * 60 + 30) return "maghrib";
   return "isha";
 }
 

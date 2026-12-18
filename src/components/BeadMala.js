@@ -5,78 +5,68 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withT
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 import { IMAM_PX } from "../data/beads";
 
-// A real tasbeeh: a loop of stone beads with the imam bead and its tassel at
-// the top. Every tap pulls the string by one bead, so one bead slides in
-// behind the imam bead, and the tassel sways.
+// A real tasbeeh string: big stone beads on a gently sagging thread that runs
+// across the whole screen, with the imam bead and its tassel standing in the
+// middle. Every tap pulls the string by one bead, so the beads slide along
+// the thread and the tassel sways.
 //
-// Everything is laid out in a 360 x 476 box and scaled to the screen. The
-// count sits inside the loop (COUNT_Y) and the tap button below it (BTN_CY),
-// so a thumb on the button never hides the number.
-export const MALA_W = 360;
-export const MALA_H = 476;
-export const COUNT_Y = 266;
-export const BTN_CY = 380;
-export const BTN_D = 112;
-export const MALA_BEAD = 31; // bead size: bigger than the old dots and stones
-const CX = 180;
-const TOP = 196; // the imam bead's centre
-const BOTTOM = 458;
-const RX = 150;
-const IMAM_D = 46;
-const RY = (BOTTOM - TOP) / 2;
-const CY = TOP + RY;
+// Sizes are design units (the screen is 390 wide in the design) times scale.
+export const STRING_Y = 406; // where the imam bead sits, in design units from the top of the design
+export const STRING_K = 0.0023; // how much the thread sags: y = STRING_Y + K * x * x
+export const BEAD_GAP = 54; // bead to bead, along the thread
+export const BEAD_SIZE = 50;
+export const LAYER_TOP = 196; // the string's layer starts here (room for the tallest tassel), in design units
+export const LAYER_H = 330;
+const TASSEL = 0.5; // the tassel pictures are drawn at twice the size we show them
+const SLIDE_MS = 480;
 
-// The loop is a soft pear shape: narrow by the imam bead, wider below.
-function shape(a) {
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  const widen = 0.74 + (0.26 * (1 - c)) / 2;
-  return [CX + RX * s * widen, CY - RY * c];
-}
-
-// Points every equal step along the loop, so beads keep an even gap.
-export function malaTable(steps = 360) {
-  const raw = [];
-  const n = 2000;
-  for (let i = 0; i <= n; i++) raw.push(shape((2 * Math.PI * i) / n));
-  const len = [0];
-  for (let i = 1; i <= n; i++) len.push(len[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
-  const L = len[n];
+// Points along the thread every 2 units of length, from the left end to the
+// right end; half is half the screen's width in design units.
+export function stringTable(half) {
+  const xmax = half + 40;
+  const N = 600;
+  const raw = [[-xmax, STRING_K * xmax * xmax, 0]];
+  for (let i = 1; i <= N; i++) {
+    const x = -xmax + (2 * xmax * i) / N;
+    const y = STRING_K * x * x;
+    const p = raw[i - 1];
+    raw.push([x, y, p[2] + Math.hypot(x - p[0], y - p[1])]);
+  }
+  const len = raw[N][2];
   const X = [];
   const Y = [];
   let j = 0;
-  for (let k = 0; k <= steps; k++) {
-    const want = (L * k) / steps;
-    while (j < n - 1 && len[j + 1] < want) j++;
-    const f = len[j + 1] === len[j] ? 0 : (want - len[j]) / (len[j + 1] - len[j]);
-    X.push(raw[j][0] + (raw[j + 1][0] - raw[j][0]) * f);
-    Y.push(raw[j][1] + (raw[j + 1][1] - raw[j][1]) * f);
+  for (let s = 0; s <= len; s += 2) {
+    while (j < N - 1 && raw[j + 1][2] < s) j++;
+    const a = raw[j];
+    const b = raw[j + 1];
+    const u = b[2] === a[2] ? 0 : (s - a[2]) / (b[2] - a[2]);
+    X.push(a[0] + (b[0] - a[0]) * u);
+    Y.push(a[1] + (b[1] - a[1]) * u);
   }
-  const count = Math.round(L / (MALA_BEAD * 0.95));
-  return { X, Y, steps, count, length: L };
+  const count = Math.ceil(len / BEAD_GAP) + 1;
+  return { X, Y, len, count };
 }
 
-const TABLE = malaTable();
-export const MALA_BEADS = TABLE.count;
-
-function threadPath(scale) {
-  let d = "";
-  for (let k = 0; k <= TABLE.steps; k += 4) d += `${k ? "L" : "M"}${(TABLE.X[k] * scale).toFixed(1)} ${(TABLE.Y[k] * scale).toFixed(1)}`;
-  return d + "Z";
-}
-
-function Bead({ i, phase, scale, src }) {
-  const size = MALA_BEAD * scale;
-  const { X, Y, steps, count } = TABLE;
+function Bead({ i, phase, scale, cx, src, table }) {
+  const size = BEAD_SIZE * scale;
+  const { X, Y, len, count } = table;
+  const total = count * BEAD_GAP;
   const style = useAnimatedStyle(() => {
-    let f = ((i + 0.5 + phase.value) / count) % 1;
-    if (f < 0) f += 1;
-    const p = f * steps;
-    const a = Math.min(steps - 1, Math.floor(p));
+    // Bead i sits at a place along the thread; one tap moves it one gap right.
+    let s = ((i + phase.value) * BEAD_GAP) % total;
+    if (s < 0) s += total;
+    s -= (total - len) / 2;
+    if (s < 0 || s > len) return { opacity: 0 };
+    const p = s / 2;
+    const a = Math.min(X.length - 2, Math.floor(p));
     const r = p - a;
     const x = X[a] + (X[a + 1] - X[a]) * r;
     const y = Y[a] + (Y[a + 1] - Y[a]) * r;
-    return { transform: [{ translateX: x * scale - size / 2 }, { translateY: y * scale - size / 2 }] };
+    return {
+      opacity: 1,
+      transform: [{ translateX: cx + x * scale - size / 2 }, { translateY: (STRING_Y + y - LAYER_TOP) * scale - size / 2 }],
+    };
   });
   return (
     <Animated.View style={[styles.bead, { width: size, height: size }, style]}>
@@ -85,12 +75,15 @@ function Bead({ i, phase, scale, src }) {
   );
 }
 
-// tick: goes up by one on every tap. bead: one of BEAD_STYLES.
-export default function BeadMala({ scale, bead, tick, still, day }) {
+// width: the screen's width in pixels. tick: goes up by one on every tap.
+// bead: one of BEAD_STYLES. Place it at LAYER_TOP * scale in the design frame.
+export default function BeadMala({ scale, width, bead, tick, still, day }) {
   const phase = useSharedValue(tick);
   const swing = useSharedValue(0);
   const flash = useSharedValue(0);
   const last = useRef(tick);
+  const half = width / 2 / scale;
+  const table = useMemo(() => stringTable(half), [half]);
 
   useEffect(() => {
     if (tick === last.current) return;
@@ -100,7 +93,7 @@ export default function BeadMala({ scale, bead, tick, still, day }) {
       phase.value = tick;
       return;
     }
-    phase.value = withTiming(tick, { duration: 430, easing: Easing.bezier(0.22, 0.9, 0.25, 1) });
+    phase.value = withTiming(tick, { duration: SLIDE_MS, easing: Easing.bezier(0.22, 0.9, 0.25, 1) });
     swing.value = withSequence(
       withTiming(-5, { duration: 90, easing: Easing.out(Easing.quad) }),
       withTiming(3.5, { duration: 260, easing: Easing.inOut(Easing.sin) }),
@@ -110,38 +103,44 @@ export default function BeadMala({ scale, bead, tick, still, day }) {
     flash.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 520 }));
   }, [tick, still, phase, swing, flash]);
 
-  const k = IMAM_D / IMAM_PX; // picture pixels to design units
-  const tw = bead.size[0] * k * scale;
-  const th = bead.size[1] * k * scale;
-  const ox = bead.imam[0] * k * scale;
-  const oy = bead.imam[1] * k * scale;
+  const cx = width / 2;
+  const imamY = (STRING_Y - LAYER_TOP) * scale;
+  const k = TASSEL * scale;
+  const tw = bead.size[0] * k;
+  const th = bead.size[1] * k;
+  const ox = bead.imam[0] * k;
+  const oy = bead.imam[1] * k;
+  const halo = IMAM_PX * TASSEL * 2.2 * scale;
   const tasselStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value}deg` }] }));
-  const haloStyle = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * flash.value, transform: [{ scale: 1 + 0.25 * flash.value }] }));
-  const thread = useMemo(() => threadPath(scale), [scale]);
-  const halo = IMAM_D * 2.1 * scale;
+  const haloStyle = useAnimatedStyle(() => ({ opacity: 0.4 + 0.6 * flash.value, transform: [{ scale: 1 + 0.25 * flash.value }] }));
+  const thread = useMemo(() => {
+    let d = "";
+    for (let i = 0; i < table.X.length; i += 3) {
+      d += `${i ? "L" : "M"}${(cx + table.X[i] * scale).toFixed(1)} ${((STRING_Y + table.Y[i] - LAYER_TOP) * scale).toFixed(1)}`;
+    }
+    return d;
+  }, [table, cx, scale]);
 
   return (
-    <View style={{ width: MALA_W * scale, height: MALA_H * scale }} pointerEvents="none">
-      <Svg width={MALA_W * scale} height={MALA_H * scale} style={StyleSheet.absoluteFill}>
-        <Path d={thread} fill="none" stroke={day ? "rgba(120,84,30,0.45)" : "rgba(233,200,119,0.45)"} strokeWidth={1.6 * scale} />
+    <View style={{ width, height: LAYER_H * scale }} pointerEvents="none">
+      <Svg width={width} height={LAYER_H * scale} style={StyleSheet.absoluteFill}>
+        <Path d={thread} fill="none" stroke={day ? "rgba(120,84,30,0.55)" : "rgba(233,200,119,0.6)"} strokeWidth={1.8 * scale} />
       </Svg>
-      {Array.from({ length: TABLE.count }).map((_, i) => (
-        <Bead key={`${bead.id}-${i}`} i={i} phase={phase} scale={scale} src={bead.bead} />
+      {Array.from({ length: table.count }).map((_, i) => (
+        <Bead key={`${bead.id}-${i}`} i={i} phase={phase} scale={scale} cx={cx} src={bead.bead} table={table} />
       ))}
-      <Animated.View style={[styles.abs, { left: CX * scale - halo / 2, top: TOP * scale - halo / 2, width: halo, height: halo }, haloStyle]}>
+      <Animated.View style={[styles.abs, { left: cx - halo / 2, top: imamY - halo / 2, width: halo, height: halo }, haloStyle]}>
         <Svg width={halo} height={halo}>
           <Defs>
             <RadialGradient id="imamHalo" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={bead.glow} stopOpacity={0.75} />
+              <Stop offset="0" stopColor={bead.glow} stopOpacity={0.7} />
               <Stop offset="1" stopColor={bead.glow} stopOpacity={0} />
             </RadialGradient>
           </Defs>
           <Circle cx={halo / 2} cy={halo / 2} r={halo / 2} fill="url(#imamHalo)" />
         </Svg>
       </Animated.View>
-      <Animated.View
-        style={[styles.abs, { left: CX * scale - ox, top: TOP * scale - oy, width: tw, height: th, transformOrigin: [ox, oy, 0] }, tasselStyle]}
-      >
+      <Animated.View style={[styles.abs, { left: cx - ox, top: imamY - oy, width: tw, height: th, transformOrigin: [ox, oy, 0] }, tasselStyle]}>
         <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
       </Animated.View>
     </View>

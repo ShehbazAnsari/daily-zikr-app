@@ -143,7 +143,8 @@ describe("Home, Duas, Mothers and Tasbeeh", () => {
   it("the tasbeeh button is a pearl with a ripple on every tap, and a round ends with its virtue", () => {
     const s = read("src/screens/TasbeehScreen.js");
     expect(s).toContain("<GemButton ");
-    expect(s).toContain("ripple.value = withTiming(1");
+    expect(s).toContain("addRipple(");
+    expect(s).toContain("<Ripple ");
     expect(s).toContain("(Bukhari 3705)");
   });
 });
