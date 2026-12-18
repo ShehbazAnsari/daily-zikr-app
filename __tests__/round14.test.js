@@ -55,7 +55,7 @@ describe("Tasbeeh tap hint", () => {
     expect(hint).toMatch(/useReducedMotion/);
   });
   it("shows only until the first ever tap", () => {
-    expect(read("src/screens/TasbeehScreen.js")).toMatch(/tasbeehTotal \|\| 0\) === 0 && count === 0 \? <TapHint/);
+    expect(read("src/screens/TasbeehScreen.js")).toMatch(/tasbeehTotal \|\| 0\) === 0 && count === 0 \? \(\s*<View pointerEvents="none"[^\n]*\n\s*<TapHint/);
   });
 });
 
@@ -82,11 +82,9 @@ describe("Tap hint hand", () => {
 });
 
 describe("Tasbeeh ring stays inside the arch", () => {
-  it("is never wider than the arch's inner line allows", () => {
+  it("is never wider than the screen allows", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/const ARCH_GAP = (\d+);/);
-    expect(Number(src.match(/const ARCH_GAP = (\d+);/)[1])).toBeGreaterThanOrEqual(40);
-    expect(src).toMatch(/sw - ARCH_GAP \* 2/);
+    expect(src).toMatch(/\(sw - 16\) \/ MALA_W/);
     expect(read("src/components/TapHint.js")).toMatch(/size \* 1\.02/);
   });
 });

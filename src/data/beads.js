@@ -1,0 +1,68 @@
+// The bead styles and background scenes for the Tasbeeh tab. Every stone has
+// its own tassel (thread colour, metal, length and knot stone change, not only
+// the colour), and its own tap-button colours.
+//
+// Tassel pictures are drawn with the threads up and the imam bead at the
+// bottom; imam is the imam bead's centre in the picture, in pixels, and the
+// imam bead is IMAM_PX across.
+export const IMAM_PX = 95;
+export { BEAD_IDS, SCENE_IDS, DEFAULT_BEAD, DEFAULT_SCENE } from "./beadIds";
+
+const B = (id, name, bead, tassel, w, h, ix, iy, tone) => ({ id, name, bead, tassel, size: [w, h], imam: [ix, iy], ...tone });
+
+// top / bottom: the tap button's gradient; ink: the words on it; glow: its ring of light.
+export const BEAD_STYLES = [
+  B("amber", "Amber", require("../../assets/beads/b_amber.png"), require("../../assets/beads/t_amber.png"), 230, 394, 114.7, 348.0,
+    { top: "#E9A23B", bottom: "#8E4E0E", ink: "#FFF4DC", glow: "#F3C46B" }),
+  B("aqeeq", "Aqeeq", require("../../assets/beads/b_aqeeq.png"), require("../../assets/beads/t_aqeeq.png"), 230, 448, 114.7, 401.3,
+    { top: "#C9472F", bottom: "#62160E", ink: "#FFEDE3", glow: "#EE8A6E" }),
+  B("jade", "Jade", require("../../assets/beads/b_jade.png"), require("../../assets/beads/t_jade.png"), 253, 361, 126.7, 314.7,
+    { top: "#5E9C72", bottom: "#1F4A34", ink: "#EEF8EF", glow: "#9FD3AE" }),
+  B("feroza", "Feroza", require("../../assets/beads/b_feroza.png"), require("../../assets/beads/t_feroza.png"), 230, 448, 114.7, 401.3,
+    { top: "#3FB3AE", bottom: "#135C61", ink: "#EAFBFA", glow: "#8FE0DA" }),
+  B("olivewood", "Olive wood", require("../../assets/beads/b_olivewood.png"), require("../../assets/beads/t_olivewood.png"), 253, 361, 126.7, 314.7,
+    { top: "#AD7F51", bottom: "#563820", ink: "#FFF2E2", glow: "#D9B07F" }),
+  B("diamond", "Diamond", require("../../assets/beads/b_diamond.png"), require("../../assets/beads/t_diamond.png"), 230, 414, 114.7, 368.0,
+    { top: "#F4F7FB", bottom: "#8E9BB0", ink: "#1C2556", glow: "#FFFFFF" }),
+  B("marble", "Marble", require("../../assets/beads/b_marble.png"), require("../../assets/beads/t_marble.png"), 253, 361, 126.7, 314.7,
+    { top: "#E6E3DD", bottom: "#86817A", ink: "#1C2556", glow: "#F4F1EA" }),
+  B("pearl", "Pearl", require("../../assets/beads/b_pearl.png"), require("../../assets/beads/t_pearl.png"), 230, 394, 114.7, 348.0,
+    { top: "#FBF6EC", bottom: "#B7A88C", ink: "#1C2556", glow: "#FFF8E8" }),
+  B("ruby", "Ruby", require("../../assets/beads/b_ruby.png"), require("../../assets/beads/t_ruby.png"), 230, 414, 114.7, 368.0,
+    { top: "#D2244A", bottom: "#640820", ink: "#FFE9EE", glow: "#F27B96" }),
+  B("topaz", "Topaz", require("../../assets/beads/b_topaz.png"), require("../../assets/beads/t_topaz.png"), 230, 448, 114.7, 401.3,
+    { top: "#F2B946", bottom: "#9E5E14", ink: "#2A1A05", glow: "#FFD883" }),
+  B("crystal", "Crystal", require("../../assets/beads/b_crystal.png"), require("../../assets/beads/t_crystal.png"), 230, 394, 114.7, 348.0,
+    { top: "#E4F1FA", bottom: "#7F9FBA", ink: "#1C2556", glow: "#F2FAFF" }),
+  B("murano", "Murano glass", require("../../assets/beads/b_murano.png"), require("../../assets/beads/t_murano.png"), 253, 361, 126.7, 314.7,
+    { top: "#4C78D6", bottom: "#6A237E", ink: "#F6EEFF", glow: "#B79AF0" }),
+];
+
+export const beadById = (id) => BEAD_STYLES.find((b) => b.id === id) || BEAD_STYLES[0];
+
+// Background scenes, in the order of the picker. "auto" follows the time of day.
+export const SCENES = [
+  { id: "dandelions", name: "Dandelions", image: require("../../assets/scenes/dandelions.jpg"), night: false },
+  { id: "fireflies", name: "Fireflies", image: require("../../assets/scenes/fireflies.jpg"), night: true },
+  { id: "auto", name: "Auto" },
+  { id: "fajr", name: "Fajr", image: require("../../assets/scenes/fajr.jpg"), night: false },
+  { id: "dhuhr", name: "Dhuhr", image: require("../../assets/scenes/dhuhr.jpg"), night: false },
+  { id: "asr", name: "Asr", image: require("../../assets/scenes/asr.jpg"), night: false },
+  { id: "maghrib", name: "Maghrib", image: require("../../assets/scenes/maghrib.jpg"), night: false },
+  { id: "isha", name: "Isha", image: require("../../assets/scenes/isha.jpg"), night: true },
+];
+
+// Auto: the scene of the prayer time we are in, by the clock.
+export function autoScene(date = new Date()) {
+  const m = date.getHours() * 60 + date.getMinutes();
+  if (m >= 4 * 60 + 30 && m < 6 * 60 + 30) return "fajr";
+  if (m >= 6 * 60 + 30 && m < 15 * 60 + 30) return "dhuhr";
+  if (m >= 15 * 60 + 30 && m < 17 * 60 + 45) return "asr";
+  if (m >= 17 * 60 + 45 && m < 19 * 60 + 15) return "maghrib";
+  return "isha";
+}
+
+export const sceneById = (id, date) => {
+  const real = id === "auto" ? autoScene(date) : id;
+  return SCENES.find((s) => s.id === real) || SCENES.find((s) => s.id === "isha");
+};

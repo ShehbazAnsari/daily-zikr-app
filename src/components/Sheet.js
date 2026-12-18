@@ -16,6 +16,8 @@ const TONES = {
   tasbeeh: { bg: ["#232C5E", "#161D44", "#0D122E"], sub: "#C3C0E0", border: "#C9A24D" },
   duas: { bg: ["#43275E", "#2E1B45", "#1D1031"], sub: "#CDBEDC", border: "#C9A24D" },
   mothers: { bg: ["#6A3D4B", "#4A2935", "#311A23"], sub: "#EBC9CF", border: "#E0B3BB" },
+  // The Tasbeeh bead and scene picker: ivory and gold, like the counter by day.
+  cream: { bg: ["#FFFDF7", "#FBF4E4", "#F4E9D1"], sub: "#8A6A2B", border: "#C9A24D", ink: "#1C2556" },
 };
 
 // Smooth, calm motion: a quick ease-out to open, a softer ease-in to close,
@@ -80,7 +82,7 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
                   <View style={styles.titleRow}>
                     <StarMark size={26} color={gold.bright} />
                     <View style={styles.flex}>
-                      <Text style={styles.title}>{title}</Text>
+                      <Text style={[styles.title, tn.ink && { color: tn.ink }]}>{title}</Text>
                       {subtitle ? <Text style={[styles.subtitle, { color: tn.sub }]}>{subtitle}</Text> : null}
                     </View>
                   </View>

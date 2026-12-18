@@ -64,7 +64,7 @@ describe("Home tile pictures", () => {
 
   it("every Home tile has its own picture, and the Namaz tile draws the day's arc", () => {
     const s = read("src/screens/HomeScreen.js");
-    ["MihrabArt", "NightArt", "CaveArt", "TasbeehArt", "PrayerArcArt"].forEach((a) => expect(s).toContain(`<${a} `));
+    ["MihrabArt", "NightArt", "CaveArt", "BeadTileArt", "PrayerArcArt"].forEach((a) => expect(s).toContain(`<${a} `));
     expect(s).not.toMatch(/art=\{null\}/);
     expect(s).not.toContain("function Dots");
   });

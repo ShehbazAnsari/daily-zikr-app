@@ -16,12 +16,17 @@ describe("simple counter", () => {
     expect(s.tasbeeh.plainTotal).toBe(3);
     const back = sanitize(JSON.parse(JSON.stringify(s)), "2026-12-14");
     expect(back.tasbeeh.mode).toBe("count");
-    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, mode: "hack" } }, "2026-12-14").tasbeeh.mode).toBe("fatima");
+    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, mode: "hack" } }, "2026-12-14").tasbeeh.mode).toBe("count");
   });
-  it("is the third choice on the Tasbeeh tab, and the tap circle is bigger", () => {
+  it("is the first choice on the Tasbeeh tab, then Tasbeeh-e-Fatima, then the Zikr counter", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toContain('["count", t("Counter"), t("Any dua, just count")]');
-    expect(src).toMatch(/const BTN = 0\.(6[5-9]|7\d|8[0-5])/);
+    const a = src.indexOf('["count", t("Counter"), t("Any dua, just count")]');
+    const b = src.indexOf('["fatima", t("Tasbeeh-e-Fatima")');
+    const c = src.indexOf('["free", t("Zikr counter")');
+    expect(a).toBeGreaterThan(0);
+    expect(a).toBeLessThan(b);
+    expect(b).toBeLessThan(c);
+    expect(Number(read("src/components/BeadMala.js").match(/export const BTN_D = (\d+);/)[1])).toBeGreaterThanOrEqual(100);
   });
 });
 
@@ -63,13 +68,13 @@ describe("tasbeeh controls", () => {
 describe("one tap circle and one total for all three counters", () => {
   it("keeps the same space for every mode and a big centred button", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/const fixed = \d+;/);
-    expect(src).toMatch(/const BTN = 0\.(7\d|8[0-5])/);
+    expect(src).toMatch(/const fixed = \d+ \+ \(showWords \? \d+ : 0\);/);
+    expect(src).toMatch(/const btn = BTN_D \* scale;/);
     expect(src).not.toMatch(/height: fatima \? 104 : 136/);
   });
   it("counts every tap from every mode in one all-time number", () => {
     let s = initialState("2026-12-14");
-    s = tap(s, "2026-12-14").state; // Fatima
+    s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } }, "2026-12-14").state; // Fatima
     s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "free" } }, "2026-12-14").state;
     s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } }, "2026-12-14").state;
     expect(s.tasbeehTotal).toBe(3);

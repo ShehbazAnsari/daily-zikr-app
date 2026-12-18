@@ -142,7 +142,7 @@ describe("Home, Duas, Mothers and Tasbeeh", () => {
 
   it("the tasbeeh button is a pearl with a ripple on every tap, and a round ends with its virtue", () => {
     const s = read("src/screens/TasbeehScreen.js");
-    expect(s).toContain("<Pearl ");
+    expect(s).toContain("<GemButton ");
     expect(s).toContain("ripple.value = withTiming(1");
     expect(s).toContain("(Bukhari 3705)");
   });
@@ -181,7 +181,7 @@ describe("round 8: no tap turns, tasbeeh week of light", () => {
 
   it("the tasbeeh screen has the turning rosette, rising light and the week of light", () => {
     const s = read("src/screens/TasbeehScreen.js");
-    ["<Mandala ", "<Mote ", "beadGlow", "useReducedMotion"].forEach((k) => expect(s).toContain(k));
+    ["<TasbeehSky ", "<BeadMala ", "useReducedMotion"].forEach((k) => expect(s).toContain(k));
   });
 });
 
