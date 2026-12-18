@@ -8,7 +8,7 @@ update to Play for you through the Expo connector.
 
 1. Go to play.google.com/console, sign in with the Gmail you want as owner.
 2. Choose **Personal** account, pay **US$25**, verify your identity (ID + phone).
-3. Developer name: `Shehbaz Ansari`. Contact email: `shehbaz2499@gmail.com`.
+3. Developer name: `Shehbaaz Ansari`. Contact email: `shehbaz2499@gmail.com`.
 
 ## 2. Create the app and upload the first build (you, once)
 

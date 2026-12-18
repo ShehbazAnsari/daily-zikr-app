@@ -5,7 +5,7 @@ Texts for every language are in `store/play/<locale>/`; screenshots and graphics
 
 ## 0. Before you start
 
-- Developer account: personal account, one-time fee US$25. Developer name: **Shehbaz Ansari**.
+- Developer account: personal account, one-time fee US$25. Developer name: **Shehbaaz Ansari**.
 - New personal accounts (made after 13 Nov 2023) must run a **closed test with at least 12 testers, opted in for 14 days in a row**, before production. Invite 20–25 people (family, masjid group) so drop-outs don't reset the clock. Internal and open testing do not count.
 - The upload file is an **AAB** from the EAS `production` profile (`eas build -p android --profile production`). The APKs from `preview` are only for testing.
 

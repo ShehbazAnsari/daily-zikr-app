@@ -2,7 +2,7 @@
 
 _Last updated: 14 December 2026_
 
-Zahra ("Zahra: Quran, Tasbeeh, Namaz") is a free app made by Shehbaz Ansari,
+Zahra ("Zahra: Quran, Tasbeeh, Namaz") is a free app made by Shehbaaz Ansari,
 an independent developer in India. This policy explains what happens to your
 information when you use the app on Android or iPhone.
 
