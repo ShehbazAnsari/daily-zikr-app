@@ -25,9 +25,9 @@ const THEMES = {
 
 // The text that goes with the picture (and alone on the web).
 export function shareText(kind, d) {
-  if (kind === "streak") return `${t("{n}-day streak", { n: d.streak })} 🔥\n${t("Quran, zikr and duas every day with Barakah.")}`;
-  if (kind === "month") return `${t("Namaz in {month}: {p}%", { month: `${t(MONTHS[d.m.month - 1])} ${d.m.year}`, p: d.m.percent })} · ${d.m.full === 1 ? t("1 full day") : t("{n} full days", { n: d.m.full })}\n${t("Tracking my prayers with Barakah.")}`;
-  return `${t("Ramadan {year}", { year: d.r.year })} 🌙 ${t("Fasts")} ${d.r.fasts}/${d.r.total} · ${t("Taraweeh")} ${d.r.taraweeh} · ${t("Para")} ${d.r.juz}/30\n${t("Tracking my fasts, paras and duas with Barakah.")}`;
+  if (kind === "streak") return `${t("{n}-day streak", { n: d.streak })} 🔥\n${t("Quran, zikr and duas every day with Zahra.")}`;
+  if (kind === "month") return `${t("Namaz in {month}: {p}%", { month: `${t(MONTHS[d.m.month - 1])} ${d.m.year}`, p: d.m.percent })} · ${d.m.full === 1 ? t("1 full day") : t("{n} full days", { n: d.m.full })}\n${t("Tracking my prayers with Zahra.")}`;
+  return `${t("Ramadan {year}", { year: d.r.year })} 🌙 ${t("Fasts")} ${d.r.fasts}/${d.r.total} · ${t("Taraweeh")} ${d.r.taraweeh} · ${t("Para")} ${d.r.juz}/30\n${t("Tracking my fasts, paras and duas with Zahra.")}`;
 }
 
 export function ShareSheet({ visible, onClose, kind, data }) {
@@ -63,7 +63,7 @@ function Card({ kind, d, S }) {
         {kind === "streak" ? <Streak d={d} u={u} /> : kind === "month" ? <Month d={d} u={u} /> : <Ramadan d={d} u={u} />}
       </View>
       <View style={[st.foot, { position: "absolute", left: 0, right: 0, bottom: 7 * u }]}>
-          <Text style={[st.brand, { fontSize: 5.4 * u }]}>Barakah</Text>
+          <Text style={[st.brand, { fontSize: 5.4 * u }]}>Zahra</Text>
           <Text style={[st.footSub, { fontSize: 3 * u }]}>{d.hijri ? formatHijri(d.hijri) : t("Quran · Zikr · Duas")}</Text>
       </View>
     </View>

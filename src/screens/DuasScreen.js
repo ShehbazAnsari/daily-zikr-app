@@ -202,11 +202,11 @@ export default function DuasScreen({ navigation }) {
             <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(daily.meaning)}</Text>
             <View style={styles.dailyFoot}>
               <Text style={styles.dailyRef}>{daily.ref}</Text>
-              <Text style={styles.brand}>{t("Barakah")}</Text>
+              <Text style={styles.brand}>{t("Zahra")}</Text>
             </View>
           </View>
           <PressableScale
-            onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${t(daily.meaning)}\n— ${daily.ref}\n\n${t("Shared from Barakah")}`)}
+            onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${t(daily.meaning)}\n— ${daily.ref}\n\n${t("Shared from Zahra")}`)}
             accessibilityLabel={t("Share the ayah of the day")}
             style={[styles.shareBtn, { backgroundColor: colors.card }]}
           >

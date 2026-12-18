@@ -21,8 +21,8 @@ export function widgetProps(state, now = new Date()) {
   };
   if (!ps) {
     return {
-      ...base, has: 0, on: -1, over: "BARAKAH", title: t("Assalamu alaikum"), time: "", ampm: "", ar: "بَرَكَة",
-      sub: t("Set your city in Barakah to see prayer times here."),
+      ...base, has: 0, on: -1, over: "ZAHRA", title: t("Assalamu alaikum"), time: "", ampm: "", ar: "زَهْرَاء",
+      sub: t("Set your city in Zahra to see prayer times here."),
       n0: "", n1: "", n2: "", n3: "", n4: "", t0: "", t1: "", t2: "", t3: "", t4: "",
     };
   }

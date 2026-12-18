@@ -1,4 +1,4 @@
-# Barakah — Play Console launch guide
+# Zahra — Play Console launch guide
 
 Everything to type into Play Console, in the order Play asks for it.
 Texts for every language are in `store/play/<locale>/`; screenshots and graphics are in `store/graphics/`.
@@ -13,7 +13,7 @@ Texts for every language are in `store/play/<locale>/`; screenshots and graphics
 
 | Field | Answer |
 |---|---|
-| App name | `Barakah: Quran, Tasbeeh, Namaz` |
+| App name | `Zahra: Quran, Tasbeeh, Namaz` |
 | Default language | English (United States) – en-US |
 | App or game | App |
 | Free or paid | Free |

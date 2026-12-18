@@ -64,7 +64,7 @@ export default function HomeScreen({ navigation }) {
   const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No
-  // greeting here, so Bismillah and Barakah read clearly on their own (the
+  // greeting here, so Bismillah and Zahra read clearly on their own (the
   // Ramadan, Eid and Jumu'ah cards carry their own greetings).
   const greeting = `${t(WEEKDAYS[now.getDay()])} · ${formatHijri(R.hijri)}`;
   const name = inQuran ? pageTitle(qPage) : t(lastSurah.name);
@@ -177,7 +177,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 60 * f, marginTop: -6 * f, marginBottom: -10 * f }]}>{BISMILLAH}</Text>
             <View style={styles.titleRow}>
               <Flourish f={f} />
-              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Barakah</Text>
+              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Zahra</Text>
               <Flourish f={f} flip />
             </View>
             {R.phase === "pre" ? (

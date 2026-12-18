@@ -240,7 +240,7 @@ export default function SettingsScreen({ navigation }) {
               accessibilityLabel={t("Share a backup")}
               onPress={async () => {
                 try {
-                  await Share.share({ message: makeBackup(state), title: t("Barakah backup") });
+                  await Share.share({ message: makeBackup(state), title: t("Zahra backup") });
                   setBackupNote("");
                 } catch {
                   setBackupNote(t("Couldn't open sharing on this device."));
@@ -269,7 +269,7 @@ export default function SettingsScreen({ navigation }) {
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, gap: 10 }]}>
             <Text style={[styles.rowTitle, { color: colors.ink }]}>{t("Write to us")}</Text>
             <Text style={[styles.small, { color: colors.sub }]}>{t("A mistake in the text, an idea or a dua request? We read every message.")}</Text>
-            <PressableScale accessibilityLabel={`${t("Write to us")}: ${SUPPORT_EMAIL}`} onPress={() => Linking.openURL(mailtoLink("Barakah")).catch(() => {})} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
+            <PressableScale accessibilityLabel={`${t("Write to us")}: ${SUPPORT_EMAIL}`} onPress={() => Linking.openURL(mailtoLink("Zahra")).catch(() => {})} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
               <Text style={[styles.previewText, { color: colors.ink }]}>{SUPPORT_EMAIL}</Text>
             </PressableScale>
             <PressableScale accessibilityLabel={t("Privacy policy")} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} style={[styles.preview, { borderColor: gold.base, marginTop: 0 }]}>
@@ -296,7 +296,7 @@ export default function SettingsScreen({ navigation }) {
           onPress={() => {
             const next = readBackup(paste);
             if (!next) {
-              setBackupNote(t("That doesn't look like a Barakah backup. Nothing was changed."));
+              setBackupNote(t("That doesn't look like a Zahra backup. Nothing was changed."));
             } else {
               update(() => next);
               setBackupNote(t("Backup restored."));

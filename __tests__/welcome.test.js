@@ -20,13 +20,13 @@ describe("welcome screen", () => {
     expect(welcomeColors("dark")).toBe(WELCOME.night);
   });
 
-  test("start loader keeps the turning star and the Barakah line, on the splash colour", () => {
+  test("start loader keeps the turning star and the Zahra line, on the splash colour", () => {
     const src = fs.readFileSync(path.join(__dirname, "../src/components/Welcome.js"), "utf8");
     expect(src).toMatch(/<Spinner size=\{84\}/);
-    expect(src).toContain("Barakah In Every Moment Of Your Day");
-    expect(src).toContain("Quran · Tasbeeh · Namaz · Dua · Mothers");
-    expect(src).toContain("assets/brand/barakah-day.png");
-    expect(src).toContain("assets/brand/barakah-night.png");
+    expect(src).toContain("Your daily companion for Quran, Dhikr and Prayer");
+    expect(src).toContain("Quran · Tasbeeh · Dua · Mothers");
+    expect(src).toContain("assets/brand/zahra-day.png");
+    expect(src).toContain("assets/brand/zahra-night.png");
     expect(src).toMatch(/backgroundColor: c.bg/);
   });
 
@@ -62,8 +62,8 @@ describe("welcome screen", () => {
   });
 });
 
-describe("Barakah wordmark", () => {
-  test("Home header writes Barakah in Alex Brush", () => {
+describe("Zahra wordmark", () => {
+  test("Home header writes Zahra in Alex Brush", () => {
     const { fonts } = require("../src/theme/fonts");
     expect(fonts.brand).toBe("AlexBrush_400Regular");
     const home = fs.readFileSync(path.join(__dirname, "../src/screens/HomeScreen.js"), "utf8");

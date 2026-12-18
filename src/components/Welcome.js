@@ -5,12 +5,12 @@ import { Spinner } from "./Loader";
 import { WELCOME, welcomeColors } from "../welcome";
 import { t } from "../i18n";
 
-// The Barakah wordmark in Alex Brush, as a picture: the font itself is still
+// The Zahra wordmark in Alex Brush, as a picture: the font itself is still
 // loading while this screen shows.
-const WORD = { day: require("../../assets/brand/barakah-day.png"), night: require("../../assets/brand/barakah-night.png") };
+const WORD = { day: require("../../assets/brand/zahra-day.png"), night: require("../../assets/brand/zahra-night.png") };
 
 // The app's own loader at start: the turning gold star and tasbeeh ring,
-// Barakah and a line beneath, on the native splash's own colour (cream by day,
+// Zahra and a line beneath, on the native splash's own colour (cream by day,
 // emerald at night), so the splash fades straight onto it. When the app is ready it fades into Home.
 export default function Welcome({ leaving, onMarkShown, onGone }) {
   const fade = useSharedValue(1);
@@ -34,9 +34,9 @@ export default function Welcome({ leaving, onMarkShown, onGone }) {
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: c.bg }, screen]} pointerEvents={leaving ? "none" : "auto"}>
       <Spinner size={84} color={c.spinner} />
-      <Image source={scheme === "dark" ? WORD.night : WORD.day} style={styles.word} accessibilityRole="header" accessibilityLabel="Barakah" fadeDuration={0} />
-      <Text style={[styles.line, { color: c.line }]}>{t("Barakah In Every Moment Of Your Day")}</Text>
-      <Text style={[styles.tags, { color: c.spinner }]}>Quran · Tasbeeh · Namaz · Dua · Mothers</Text>
+      <Image source={scheme === "dark" ? WORD.night : WORD.day} style={styles.word} accessibilityRole="header" accessibilityLabel="Zahra" fadeDuration={0} />
+      <Text style={[styles.line, { color: c.line }]}>{t("Your daily companion for Quran, Dhikr and Prayer")}</Text>
+      <Text style={[styles.tags, { color: c.spinner }]}>Quran · Tasbeeh · Dua · Mothers</Text>
     </Animated.View>
   );
 }
