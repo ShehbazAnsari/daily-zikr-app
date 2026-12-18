@@ -108,8 +108,8 @@ export default function HomeScreen({ navigation }) {
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
   const [dayOpen, setDayOpen] = useState(false);
 
-  // Tasbeeh: the General counter opens first. The tile shows a small mala of
-  // the chosen stone, turning slowly, with today's count from all three counters.
+  // Tasbeeh: the tile opens the General counter. It shows a short, still
+  // string of the chosen stone with today's count from all three counters.
   const tb = state.tasbeeh;
   const rounds = state.today.date === today ? state.today.rounds : 0;
   const tapsToday = tasbeehWeek(state, today)[6].n;
