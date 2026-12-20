@@ -12,10 +12,10 @@ const N = 18; // beads round the loop
 // one the Tasbeeh tab shows) behind a full round mala of the chosen stone,
 // its tassel hanging from the imam bead on the right, and today's count in
 // the middle of the loop. It stays still, so the tile reads calm.
-export default function BeadTileArt({ w, h, bead, count, label, photo }) {
-  const r = Math.min(w * 0.21, h * 0.2);
+export default function BeadTileArt({ w, h, bead, count, label, photo, short }) {
+  const r = short ? Math.min(w * 0.16, h * 0.26) : Math.min(w * 0.21, h * 0.2);
   const cx = w - r - Math.max(18, w * 0.11);
-  const cy = h * 0.33;
+  const cy = short ? h * 0.36 : h * 0.33;
   const size = Math.max(8, ((2 * Math.PI * r) / N) * 0.98);
   const imamD = size * 1.3;
   // The tassel picture has its threads up; turned over, it hangs down from
@@ -59,9 +59,11 @@ export default function BeadTileArt({ w, h, bead, count, label, photo }) {
         <Image key={i} source={bead.bead} contentFit="contain"
           style={[styles.abs, { width: size, height: size, left: p.x - size / 2, top: p.y - size / 2 }]} />
       ))}
-      <View style={[styles.abs, { left: ix, top: iy, width: tw, height: th, transform: [{ rotate: "180deg" }] }]}>
-        <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
-      </View>
+      {short ? null : (
+        <View style={[styles.abs, { left: ix, top: iy, width: tw, height: th, transform: [{ rotate: "180deg" }] }]}>
+          <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
+        </View>
+      )}
       <View style={[styles.abs, styles.countBox, { left: cx - r * 0.78, top: cy - r * 0.5, width: r * 1.56, height: r }]}>
         <Text style={[styles.count, { fontSize: Math.max(13, r * 0.52) }]} numberOfLines={1} adjustsFontSizeToFit>{count.toLocaleString()}</Text>
         <Text style={[styles.label, { fontSize: Math.max(9, r * 0.22) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>

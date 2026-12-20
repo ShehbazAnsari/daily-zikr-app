@@ -64,3 +64,11 @@ describe("round 19: day pictures, Mothers and Prayer headers, tassel on a bead",
     expect(fs.readFileSync(`${__dirname}/../src/screens/PrayerScreen.js`, "utf8")).toContain("photo={prayerHeader(night)}");
   });
 });
+
+describe("Ramadan Home tiles stay sharp (round 20)", () => {
+  it("short tiles never fade their picture", () => {
+    const h = fs.readFileSync(`${__dirname}/../src/screens/HomeScreen.js`, "utf8");
+    expect(h).not.toContain("short && { opacity: 0.35 }");
+    expect(h).toContain("art({ w, h, short })");
+  });
+});
