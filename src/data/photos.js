@@ -14,6 +14,10 @@ const H = {
   quranNight: require("../../assets/headers/hdr_quran_night.jpg"),
   duasDay: require("../../assets/headers/hdr_duas_day.jpg"),
   duasNight: require("../../assets/headers/hdr_duas_night.jpg"),
+  motherDay: require("../../assets/headers/hdr_mother_day.jpg"),
+  motherNight: require("../../assets/headers/hdr_mother_night.jpg"),
+  prayerDay: require("../../assets/headers/hdr_prayer_day.jpg"),
+  prayerNight: require("../../assets/headers/hdr_prayer_night.jpg"),
 };
 
 // Which Home header picture shows: Eid on the two Eid days, Ramadan's three
@@ -29,31 +33,35 @@ export function homeHeaderKey(now = new Date(), night = false, offset = 0) {
 export const homeHeader = (now, night, offset) => H[homeHeaderKey(now, night, offset)];
 export const quranHeader = (night) => (night ? H.quranNight : H.quranDay);
 export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
+export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
+export const prayerHeader = (night) => (night ? H.prayerNight : H.prayerDay);
 
 export const TILE = {
-  wudu: { day: require("../../assets/tiles/wudu_day.jpg"), night: require("../../assets/tiles/wudu_night.jpg") },
-  names: { day: require("../../assets/tiles/names_day.jpg"), night: require("../../assets/tiles/names_night.jpg") },
-  kids: { day: require("../../assets/tiles/kids_day.jpg"), night: require("../../assets/tiles/kids_night.jpg") },
+  evening: { day: require("../../assets/tiles/evening_day.jpg"), night: require("../../assets/tiles/evening_night.jpg") },
   family: { day: require("../../assets/tiles/family_day.jpg"), night: require("../../assets/tiles/family_night.jpg") },
-  relief: { day: require("../../assets/tiles/relief_day.jpg"), night: require("../../assets/tiles/relief_night.jpg") },
-  namaz: { day: require("../../assets/tiles/namaz_day.jpg"), night: require("../../assets/tiles/namaz_night.jpg") },
-  zakat: { day: require("../../assets/tiles/zakat_day.jpg"), night: require("../../assets/tiles/zakat_night.jpg") },
-  morning: { day: require("../../assets/tiles/morning_day.jpg") },
-  evening: { night: require("../../assets/tiles/evening_night.jpg") },
-  sleep: { night: require("../../assets/tiles/sleep.jpg") },
-  ramadan: { night: require("../../assets/tiles/ramadan.jpg") },
-  quran: { day: require("../../assets/tiles/quran.jpg") },
-  mulk: { night: require("../../assets/tiles/mulk.jpg") },
-  waqiah: { night: require("../../assets/tiles/waqiah.jpg") },
-  kahf: { day: require("../../assets/tiles/kahf.jpg") },
-  sehri: { night: require("../../assets/tiles/sehri.jpg") },
-  iftar: { day: require("../../assets/tiles/iftar.jpg") },
-  m_practices: { day: require("../../assets/tiles/m_practices_day.jpg"), night: require("../../assets/tiles/m_practices_night.jpg") },
+  guide: { day: require("../../assets/tiles/guide_day.jpg"), night: require("../../assets/tiles/guide_night.jpg") },
+  kahf: { day: require("../../assets/tiles/kahf_day.jpg"), night: require("../../assets/tiles/kahf_night.jpg") },
+  kids: { day: require("../../assets/tiles/kids_day.jpg"), night: require("../../assets/tiles/kids_night.jpg") },
+  m_after: { day: require("../../assets/tiles/m_after_day.jpg"), night: require("../../assets/tiles/m_after_night.jpg") },
+  m_bag: { day: require("../../assets/tiles/m_bag_day.jpg"), night: require("../../assets/tiles/m_bag_night.jpg") },
   m_calm: { day: require("../../assets/tiles/m_calm_day.jpg"), night: require("../../assets/tiles/m_calm_night.jpg") },
   m_letters: { day: require("../../assets/tiles/m_letters_day.jpg"), night: require("../../assets/tiles/m_letters_night.jpg") },
   m_names: { day: require("../../assets/tiles/m_names_day.jpg"), night: require("../../assets/tiles/m_names_night.jpg") },
-  m_bag: { day: require("../../assets/tiles/m_bag_day.jpg"), night: require("../../assets/tiles/m_bag_night.jpg") },
-  m_after: { day: require("../../assets/tiles/m_after_day.jpg"), night: require("../../assets/tiles/m_after_night.jpg") },
+  m_practices: { day: require("../../assets/tiles/m_practices_day.jpg"), night: require("../../assets/tiles/m_practices_night.jpg") },
+  morning: { day: require("../../assets/tiles/morning_day.jpg"), night: require("../../assets/tiles/morning_night.jpg") },
+  mulk: { day: require("../../assets/tiles/mulk_day.jpg"), night: require("../../assets/tiles/mulk_night.jpg") },
+  namaz: { day: require("../../assets/tiles/namaz_day.jpg"), night: require("../../assets/tiles/namaz_night.jpg") },
+  names: { day: require("../../assets/tiles/names_day.jpg"), night: require("../../assets/tiles/names_night.jpg") },
+  pray_land: { day: require("../../assets/tiles/pray_land_day.jpg"), night: require("../../assets/tiles/pray_land_night.jpg") },
+  quran: { day: require("../../assets/tiles/quran_day.jpg"), night: require("../../assets/tiles/quran_night.jpg") },
+  ramadan: { day: require("../../assets/tiles/ramadan_day.jpg"), night: require("../../assets/tiles/ramadan_night.jpg") },
+  relief: { day: require("../../assets/tiles/relief_day.jpg"), night: require("../../assets/tiles/relief_night.jpg") },
+  sleep: { day: require("../../assets/tiles/sleep_day.jpg"), night: require("../../assets/tiles/sleep_night.jpg") },
+  waqiah: { day: require("../../assets/tiles/waqiah_day.jpg"), night: require("../../assets/tiles/waqiah_night.jpg") },
+  wudu: { day: require("../../assets/tiles/wudu_day.jpg"), night: require("../../assets/tiles/wudu_night.jpg") },
+  zakat: { day: require("../../assets/tiles/zakat_day.jpg"), night: require("../../assets/tiles/zakat_night.jpg") },
+  sehri: { night: require("../../assets/tiles/sehri.jpg") },
+  iftar: { day: require("../../assets/tiles/iftar.jpg") },
 };
 // The picture for a tile at this time of day; one that has only a day or a
 // night picture uses it all the time.

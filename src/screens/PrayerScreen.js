@@ -11,9 +11,11 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import { PhotoTileArt } from "../components/BeadTileArt";
+import { Image } from "expo-image";
+import { prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import ArtTile from "../components/ArtTile";
-import { MatArt } from "../components/SceneArt";
 
 // "How to pray" wears the same colour as this screen's prayer card, so it belongs to the page.
 const guideTone = (hero) => ({ bg: [shade(hero, 0.1), shade(hero, -0.4)], border: "rgba(201,162,77,0.6)", frame: "rgba(233,200,119,0.3)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.85)" });
@@ -78,10 +80,10 @@ export default function PrayerScreen({ navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="prayer" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
           <ArtTile tone={guideTone(colors.hero)} height={150} big onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
-            art={(a) => <MatArt {...a} id="guidemat" />} title={t("How to pray")} sub={t("Every position, what to say and what it means")} />
+            art={() => <PhotoTileArt photo={tilePhoto("guide", night)} shade="rgba(10,8,20,0.55)" />} title={t("How to pray")} sub={t("Every position, what to say and what it means")} />
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <Text style={[styles.h, { color: colors.ink }]}>{t("Where are you?")}</Text>
@@ -101,6 +103,9 @@ export default function PrayerScreen({ navigation }) {
             <>
               <View style={[styles.next, { backgroundColor: colors.hero }]}>
                 <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
+                {/* The sky over the hills, day or night, behind the next prayer. */}
+                <Image source={tilePhoto("pray_land", night)} style={[StyleSheet.absoluteFill, { borderRadius: 24, opacity: 0.55 }]} contentFit="cover" contentPosition="bottom" />
+                <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 24, backgroundColor: "rgba(10,14,30,0.28)" }]} />
                 <Text style={styles.over}>{t("Next prayer")}</Text>
                 <View style={styles.nextRow}>
                   <Text style={styles.nextName}>{status.next.label}</Text>

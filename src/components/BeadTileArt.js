@@ -71,10 +71,11 @@ export default function BeadTileArt({ w, h, bead, count, label, photo }) {
 }
 
 // A real picture filling a Home tile, shaded on the left where the words sit.
-export function PhotoTileArt({ photo, shade = "rgba(30,14,40,0.62)" }) {
+export function PhotoTileArt({ photo, shade = "rgba(30,14,40,0.62)", tint }) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+      {tint ? <View style={[StyleSheet.absoluteFill, { backgroundColor: tint }]} /> : null}
       <LinearGradient colors={[shade, "rgba(0,0,0,0)"]} start={{ x: 0, y: 0.5 }} end={{ x: 0.75, y: 0.5 }} style={StyleSheet.absoluteFill} />
     </View>
   );

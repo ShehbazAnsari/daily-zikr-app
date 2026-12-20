@@ -44,7 +44,10 @@ export function stringTable(half) {
     X.push(a[0] + (b[0] - a[0]) * u);
     Y.push(a[1] + (b[1] - a[1]) * u);
   }
-  const count = Math.ceil(len / BEAD_GAP) + 1;
+  // An even count puts a bead exactly in the middle of the thread at rest,
+  // so the imam bead and its tassel always sit on a bead, never between two.
+  let count = Math.ceil(len / BEAD_GAP) + 1;
+  if (count % 2) count += 1;
   return { X, Y, len, count };
 }
 

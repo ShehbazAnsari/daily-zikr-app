@@ -160,13 +160,13 @@ export default function HomeScreen({ navigation }) {
   const duasTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={300} c={tl.dua} onPress={() => navigation.navigate("Duas")} label={`${t("Duas")}. ${duaSub}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.dua.art }]}>أَدْعِيَة</Text>}
-      art={() => <PhotoTileArt photo={period === "morning" ? DUA_DAY : DUA_NIGHT} />} title={t("Duas")} sub={duaSub} />
+      art={() => <PhotoTileArt photo={night ? DUA_NIGHT : DUA_DAY} />} title={t("Duas")} sub={duaSub} />
   );
 
   const namazTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")}
       label={`${t("Namaz")}. ${t("{n}/5 prayed", { n: prayedN })}. ${namazTitle}. ${namazSub}`}
-      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} />} title={namazTitle} sub={namazSub} />
+      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} photo={tilePhoto("pray_land", night)} />} title={namazTitle} sub={namazSub} />
   );
 
   return (
@@ -268,7 +268,7 @@ export default function HomeScreen({ navigation }) {
               <>
                 <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)}
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
-                  art={(a) => <PrayerArcArt {...a} id="namazr" marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
+                  art={(a) => <PrayerArcArt {...a} id="namazr" photo={tilePhoto("pray_land", night)} marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
 {surahTile}
                 {tasbeehTile}
                 {duasTile}

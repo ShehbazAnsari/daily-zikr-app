@@ -91,9 +91,9 @@ export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, p
             <ClipPath id={`bandClip-${id}`}><Path d={d} /></ClipPath>
             <LinearGradient id={`bandFade-${id}`} x1="0" y1="0" x2="1" y2="0">
               <Stop offset="0" stopColor={color} stopOpacity={1} />
-              <Stop offset="0.3" stopColor={color} stopOpacity={0.92} />
-              <Stop offset="0.62" stopColor={color} stopOpacity={0.35} />
-              <Stop offset="1" stopColor={color} stopOpacity={0.12} />
+              <Stop offset="0.3" stopColor={color} stopOpacity={0.9} />
+              <Stop offset="0.65" stopColor={color} stopOpacity={0.55} />
+              <Stop offset="1" stopColor={color} stopOpacity={0.3} />
             </LinearGradient>
             <LinearGradient id={`bandTop-${id}`} x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={color} stopOpacity={0.55} />
@@ -104,6 +104,14 @@ export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, p
           <SvgImage href={photo} x={width * 0.25} y={0} width={width * 0.75} height={height} preserveAspectRatio="xMidYMid slice" clipPath={`url(#bandClip-${id})`} />
           <Path d={d} fill={`url(#bandFade-${id})`} />
           <Path d={d} fill={`url(#bandTop-${id})`} />
+          {/* A soft shade of the band's green right behind the words in the middle. */}
+          <Defs>
+            <RadialGradient id={`bandMid-${id}`} cx="50%" cy="58%" rx="46%" ry="44%">
+              <Stop offset="0" stopColor={color} stopOpacity={0.6} />
+              <Stop offset="1" stopColor={color} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Path d={d} fill={`url(#bandMid-${id})`} />
         </>
       ) : null}
       <Path d={d} fill="url(#band)" opacity={photo ? 0.6 : 1} />
