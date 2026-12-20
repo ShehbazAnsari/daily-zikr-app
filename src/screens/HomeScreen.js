@@ -27,7 +27,8 @@ import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
-import { CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt } from "../components/TileArt";
+import { PrayerArcArt } from "../components/TileArt";
+import { homeHeader, tilePhoto } from "../data/photos";
 import BeadTileArt, { PhotoTileArt } from "../components/BeadTileArt";
 import { beadById, PHOTO_SCENES, photoSceneId } from "../data/beads";
 
@@ -118,13 +119,13 @@ export default function HomeScreen({ navigation }) {
   const rounds = state.today.date === today ? state.today.rounds : 0;
   const tapsToday = tasbeehWeek(state, today)[6].n;
   const tileBead = beadById(tb.bead, night);
-  const tilePhoto = PHOTO_SCENES[photoSceneId(tileBead.id, night)].photo;
+  const tbPhoto = PHOTO_SCENES[photoSceneId(tileBead.id, night)].photo;
   const tasbeehTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh}
       onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } })); navigation.navigate("Tasbeeh"); }}
       label={`${t("Tasbeeh")}. ${t("Counter")}. ${t("Counted today")} ${tapsToday}${rounds > 0 ? `. ${t("Tasbeeh-e-Fatima")} ${t("done")}` : ""}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
-      art={(a) => <BeadTileArt {...a} bead={tileBead} photo={tilePhoto} count={tapsToday} label={t("Today")} />}
+      art={(a) => <BeadTileArt {...a} bead={tileBead} photo={tbPhoto} count={tapsToday} label={t("Today")} />}
       title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Counter")} />
   );
 
@@ -136,20 +137,20 @@ export default function HomeScreen({ navigation }) {
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
         label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
-        art={(a) => <CaveArt {...a} id="kahf" />} title={t("Surah Al-Kahf")}
+        art={(a) => <PhotoTileArt photo={tilePhoto("kahf", night)} />} title={t("Surah Al-Kahf")}
         sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
     ) : surahNow === "waqiah" ? (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.waqiah} onPress={() => open("waqiah")} label={`${t("Surah Al-Waqiah")}, ${t("{n} pages", { n: 6 })}. ${t("After Maghrib")}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.waqiah.art }]}>ٱلْوَاقِعَة</Text>}
-        art={(a) => <LanternArt {...a} id="waqiah" />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
+        art={(a) => <PhotoTileArt photo={tilePhoto("waqiah", night)} />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
     ) : surahNow === "mulk" ? (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.mulk} onPress={() => open("mulk")} label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}. ${t("Before sleep")}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.mulk.art }]}>ٱلْمُلْك</Text>}
-        art={(a) => <NightArt {...a} id="mulk" />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+        art={(a) => <PhotoTileArt photo={tilePhoto("mulk", night)} />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
     ) : (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
-        art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+        art={(a) => <PhotoTileArt photo={tilePhoto("quran", night)} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
     );
 
   // Duas: always the 4th tile, in the Duas tab's own purple, showing the
@@ -173,7 +174,7 @@ export default function HomeScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView scrollEnabled={!L.fits} bounces={!L.fits} contentContainerStyle={{ paddingBottom: L.tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} glow />
+          <HeaderBand width={width} height={bandH} color={colors.band} glow id="home" photo={homeHeader(now, night, state.hijriOffset)} />
           <View style={[styles.headerInner, { paddingTop: insets.top + Math.round(10 * f), width: w, alignSelf: "center" }]}>
             <View style={styles.topRow}>
               <PressableScale onPress={cycleTheme} accessibilityLabel={t("Theme: {name}. Tap to change", { name: themeLabel })} style={styles.chip}>

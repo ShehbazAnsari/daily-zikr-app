@@ -45,7 +45,7 @@ describe("Tasbeeh count is never under the thumb", () => {
     expect(src).toMatch(/onPress=\{\(\) => setBeadSheet\(true\)\}/);
     const sheet = read("src/components/BeadSheet.js");
     expect(sheet).toMatch(/BEAD_STYLES\.map/);
-    expect(sheet).toMatch(/SCENES\.map/);
+    expect(sheet).toMatch(/SCENES\.filter\(\(s\) => !s\.hidden\)\.map/);
   });
 });
 

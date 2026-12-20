@@ -75,7 +75,7 @@ export function photoSceneId(beadId, night) {
 // light. tile: the colours of its button in the picker.
 export const SCENES = [
   { id: "beads", name: "Your beads", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
-  { id: "auto", name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
+  { id: "auto", hidden: true, name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
   { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
   { id: "dhuhr", name: "Dhuhr", sub: "Noon", tile: ["#76B4E0", "#FFF8EA"], topDark: false, lowDark: false },
   { id: "asr", name: "Asr", sub: "Afternoon", tile: ["#E7A257", "#FDEFD2"], topDark: false, lowDark: false },
@@ -102,7 +102,7 @@ export function autoScene(date = new Date()) {
 // the time of day pick a real photo; the bottom always sits on a soft dark
 // shade, so the buttons there wear light words.
 export const sceneById = (id, date, look) => {
-  if (id === "beads") {
+  if (id === "beads" || id === "auto" || !id) {
     const night = !!(look && look.night);
     const pid = photoSceneId(look && look.bead, night);
     return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night };

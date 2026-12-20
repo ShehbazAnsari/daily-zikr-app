@@ -216,7 +216,8 @@ export function sanitize(raw, today = localDate()) {
     plainTarget: int(t.plainTarget, 0, MAX_GOAL, 0),
     plainTotal: int(t.plainTotal, 0, 1_000_000_000, 0),
     bead: BEAD_IDS.includes(t.bead) ? t.bead : DEFAULT_BEAD,
-    scene: SCENE_IDS.includes(t.scene) ? t.scene : DEFAULT_SCENE,
+    // "auto" (by prayer time) was the old default; the stone's own day/night scene replaces it.
+    scene: SCENE_IDS.includes(t.scene) && t.scene !== "auto" ? t.scene : DEFAULT_SCENE,
   };
   // One all-time number for the whole Tasbeeh tab. Saved data from before it
   // existed starts from the dhikr totals and the simple counter.

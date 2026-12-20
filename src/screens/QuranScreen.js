@@ -9,6 +9,7 @@ import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
 import { fonts } from "../theme/fonts";
 import { gold, surahColors } from "../theme/colors";
 import { HeaderBand, StarPattern } from "../components/Pattern";
+import { quranHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
@@ -109,7 +110,7 @@ export default function QuranScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} />
+          <HeaderBand width={width} height={bandH} color={colors.band} id="quran" photo={quranHeader(night)} />
           <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
           <View pointerEvents="none" style={[styles.ornament, { top: bandH - 52, width: w - 40, alignSelf: "center" }]}>
             <View style={styles.ornLine} />
