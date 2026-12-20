@@ -321,9 +321,11 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop
         <LinearGradient colors={["rgba(255,255,255,0.10)", "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.5 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <View style={[styles.tileFrame, { borderColor: c.light ? "rgba(183,110,121,0.28)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
         {/* The tile's picture, drawn to its exact size. */}
-        {art ? <View style={[StyleSheet.absoluteFill, short && { opacity: 0.35 }]} pointerEvents="none">{art({ w, h })}</View> : null}
+        {/* Short tiles (Ramadan) keep the picture sharp and full; only a darker
+            shade at the bottom keeps the words clear. Nothing is faded. */}
+        {art ? <View style={StyleSheet.absoluteFill} pointerEvents="none">{art({ w, h, short })}</View> : null}
         {/* A soft shade under the words so they read over the picture. */}
-        <LinearGradient colors={["rgba(0,0,0,0)", c.light ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.32)"]} start={{ x: 0, y: 0.45 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <LinearGradient colors={["rgba(0,0,0,0)", c.light ? "rgba(255,255,255,0.35)" : short ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.32)"]} start={{ x: 0, y: short ? 0.25 : 0.45 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
         {short && !keepTop ? null : top}
         <View>
           <FitText style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{nice(title)}</FitText>
@@ -404,8 +406,8 @@ const styles = StyleSheet.create({
   paraN: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
   paraOf: { fontFamily: fonts.body, fontSize: 11.5, color: "#BFD6CC" },
   tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "left" },
-  tileTitle: { fontFamily: fonts.display, fontSize: 20 },
-  tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
+  tileTitle: { fontFamily: fonts.display, fontSize: 20, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 5 },
   rounds: { fontFamily: fonts.display, fontSize: 30 },
   roundsSmall: { fontFamily: fonts.body, fontSize: 12 },
 });
