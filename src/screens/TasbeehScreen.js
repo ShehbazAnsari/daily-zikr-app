@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BEAD, BEAD_PAD } from "../tasbeehGeom";
-import { Modal, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, {
@@ -15,30 +14,30 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import { LinearGradient as Fill } from "expo-linear-gradient";
+import { Image } from "expo-image";
 import { useApp } from "../state/AppState";
 import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek, visibleStreak } from "../state/logic";
 import { doneFeel, tapFeel } from "../feel";
 import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { NightPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
 import TapHint from "../components/TapHint";
-import FatimaMala from "../components/FatimaMala";
+import BeadMala, { LAYER_TOP } from "../components/BeadMala";
+import BeadSheet from "../components/BeadSheet";
+import TasbeehSky from "../components/TasbeehSky";
+import { beadById, sceneById } from "../data/beads";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
-const BEADS = 33;
-const BTN = 0.80;
-// The arch's dotted inner line is 36px from each edge; the ring (and its glow) stays inside it.
-const ARCH_GAP = 44; // the tap circle's share of the ring: big enough to hit without looking
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -61,6 +60,10 @@ export default function TasbeehScreen() {
   const [picker, setPicker] = useState(false);
   const [goalSheet, setGoalSheet] = useState(false);
   const [feelSheet, setFeelSheet] = useState(false);
+  const [beadSheet, setBeadSheet] = useState(false);
+  const [tick, setTick] = useState(0); // goes up on every tap: the beads slide by one
+  const bead = beadById(tb.bead);
+  const scene = sceneById(tb.scene);
   const feel = state.feel;
   const target = plainMode ? tb.plainTarget : tb.target;
   const fp = freeProgress(plainMode ? tb.plain : tb.freeCount, target, LOOP);
@@ -73,26 +76,33 @@ export default function TasbeehScreen() {
   const count = flash ?? (fatima ? tb.count : fp.count);
   const limit = fatima ? flash ?? phase.limit : target;
   const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
-  const lit = fatima ? Math.round(frac * BEADS) : fp.beads;
 
-  // Ring geometry adapts to the screen.
-  // The counter ring takes whatever height is left, so the whole screen
-  // fits without scrolling on any phone.
+  // The screen is laid out on a 390-wide design and scaled to fit, so it
+  // looks the same on small phones, big phones and tablets. The title, tabs
+  // and count stay at the top; the bead string, the tap button and the
+  // buttons stay at the bottom; extra height goes in between. The bead string
+  // always runs across the whole screen.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
-  const tall = sh - insets.top - insets.bottom >= 760;
-  // The same space is kept for every mode (title, switch, chips or card,
-  // words, bottom row), so the tap circle is exactly as big on all three tabs.
-  const fixed = 430;
-  // On tablets the ring grows with the screen (up to 460); phones keep 320.
-  const big = Math.min(sw, sh) >= 600;
-  const ring = Math.floor(Math.max(150, Math.min(big ? 500 : 364, sw - ARCH_GAP * 2, sh - insets.top - tabSpace - fixed)));
-  const fitsScreen = sh - insets.top - tabSpace - fixed >= 140;
-  const R = ring * 0.425;
+  const S = Math.max(0.72, Math.min(1.6, sw / 390, (sh - insets.top - tabSpace) / 714));
+  const fl = (sw - 390 * S) / 2; // where the design's left edge sits
+  const topY = insets.top - 38 * S;
+  const botY = Math.max(topY, sh - tabSpace - 752 * S);
+  const X = (x) => fl + x * S;
+  const T = (y) => topY + y * S;
+  const B = (y) => botY + y * S;
+  const ring = 214 * S;
+  const R = 103 * S; // the gold goal ring around the tap button
   const C = 2 * Math.PI * R;
-  const beadR = ring * BEAD.orbit;
-  // The beads' canvas is a little bigger than the ring, so the lit bead and its glow are never cut off.
-  const pad = Math.ceil(ring * BEAD_PAD);
-  const c = ring / 2 + pad;
+  const disc = 200 * S;
+
+  // Light words on a dark sky, dark words on a light one.
+  const topLight = !!scene.topDark;
+  const lowLight = !!scene.lowDark;
+  const inkT = topLight ? "#FFF8E7" : "#1C2556";
+  const inkL = lowLight ? "#FFF8E7" : "#1C2556";
+  const glassT = topLight ? styles.glassDark : styles.glassLight;
+  const glassL = lowLight ? styles.glassDark : styles.glassLight;
+  const shadowT = topLight ? styles.shadowDark : styles.shadowLight;
 
   const progress = useSharedValue(frac);
   useEffect(() => {
@@ -100,17 +110,18 @@ export default function TasbeehScreen() {
   }, [frac, progress]);
   const arcProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
 
-  const pulse = useSharedValue(0.55);
-  useEffect(() => {
-    pulse.value = withRepeat(withTiming(1, { duration: 2600 }), -1, true);
-  }, [pulse]);
-  const glow = useAnimatedStyle(() => ({ opacity: pulse.value }));
 
   const bump = useSharedValue(1);
   const countStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
-  // Every tap sends a soft gold ring out from the button, like a ripple of light.
-  const ripple = useSharedValue(1);
-  const rippleStyle = useAnimatedStyle(() => ({ opacity: 0.6 * (1 - ripple.value), transform: [{ scale: 1 + 0.42 * ripple.value }] }));
+  // Every tap sends a soft glow out from where the finger touched.
+  const [ripples, setRipples] = useState([]);
+  const rippleId = useRef(0);
+  const addRipple = (x, y) => {
+    if (still) return;
+    const id = ++rippleId.current;
+    setRipples((r) => [...r.slice(-3), { id, x, y }]);
+    setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 800);
+  };
 
   const onTap = () => {
     tapFeel(feel);
@@ -118,8 +129,7 @@ export default function TasbeehScreen() {
     const nextCount = (plainMode ? tb.plain : tb.freeCount) + 1;
     if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
-    ripple.value = 0;
-    ripple.value = withTiming(1, { duration: 520 });
+    setTick((n) => n + 1);
     update((s) => tapLogic(s).state);
   };
 
@@ -150,235 +160,188 @@ export default function TasbeehScreen() {
     glowV.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [still, glowV]);
   const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
-  const noArabic = plainMode || (!fatima && !zikr.arabic); // a personal dua typed without Arabic, or the plain counter
-  const arabic = fatima ? phase.arabic : plainMode ? t("Counter") : zikr.arabic || zikr.title;
-  const meaning = fatima ? t(phase.meaning) : plainMode ? t("Every tap is one more. Your count is kept for you.") : tz(zikr.meaning, zikr);
-  const longText = arabic.length > 30;
+
+  const ofText = fatima ? t("of {n}", { n: limit }) : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit");
+  const infoLine = fatima
+    ? `${t("Streak")}: ${streak === 1 ? t("1 day") : t("{n} days", { n: streak })}`
+    : target === 0 && fp.count < LOOP
+      ? t("No goal set")
+      : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
+  const sceneName = tb.scene === "auto" ? t("Auto") : t(scene.name);
+  const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
+  const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
+  const zoneTop = T(214);
+  const zoneH = B(754) - zoneTop;
 
   return (
-    <View style={[styles.flex, { backgroundColor: tc.skyBottom }]}>
-      <StatusBar style={day ? "dark" : "light"} />
-      <View style={StyleSheet.absoluteFill} pointerEvents="none"><Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={tc.skyTop} />
-            <Stop offset="1" stopColor={tc.skyBottom} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#sky)" />
-      </Svg></View>
-      <NightPattern opacity={day ? tc.pattern : 0.13} />
-      <Decor width={sw} top={insets.top} day={day} />
+    <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>
+      <StatusBar style={topLight ? "light" : "dark"} />
+      <TasbeehSky width={sw} height={sh} scene={scene} still={still} />
 
-      <ScrollView scrollEnabled={!fitsScreen} bounces={!fitsScreen} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 10, paddingBottom: tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.title, D.title]} accessibilityRole="header">{t("Tasbeeh")}</Text>
-        <View style={styles.modeRow}>
-        <View style={[styles.modeSwitch, D.panel]} accessibilityRole="tablist">
-          {[
-            ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
-            ["free", t("Zikr counter"), t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })],
-            ["count", t("Counter"), t("Any dua, just count")],
-          ].map(([m, label, sub]) => {
-            const on = tb.mode === m;
-            // While on Tasbeeh-e-Fatima, the Zikr counter glows softly, so
-            // nobody misses that every other dhikr is one tap away.
-            const invite = m === "free" && !on;
-            return (
-              <PressableScale
-                key={m}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={`${label}. ${sub}`}
-                onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
-                style={[styles.modeBtn, on && styles.modeBtnOn]}
-              >
-                {invite && !still ? <Animated.View pointerEvents="none" style={[styles.modeGlow, inviteGlow]} /> : null}
-                <FitText style={[styles.modeText, { color: on ? "#141A3A" : invite ? gold.bright : day ? tc.sub : "#CAC6E2" }]} numberOfLines={1}>{label}</FitText>
-                <FitText style={[styles.modeSub, { color: on ? "#3A2F14" : invite ? gold.soft : day ? tc.sub : "#A9A5C6" }]} numberOfLines={1}>{sub}</FitText>
-              </PressableScale>
-            );
-          })}
-        </View>
-        </View>
+      {/* Tap anywhere in the middle of the screen to count; a soft glow spreads from the finger. */}
+      <Pressable
+        accessible={false}
+        importantForAccessibility="no"
+        onPressIn={(e) => addRipple(e.nativeEvent.locationX, e.nativeEvent.locationY)}
+        onPress={onTap}
+        style={[styles.zone, { top: zoneTop, height: zoneH, width: sw }]}
+      >
+        {ripples.map((r) => (
+          <Ripple key={r.id} x={r.x} y={r.y} size={340 * S} color={bead.top} />
+        ))}
+      </Pressable>
 
+      <Text style={[styles.zHead, shadowT, { top: T(46), left: X(0), width: 390 * S, fontSize: 34 * S, lineHeight: 40 * S, color: inkT }]} accessibilityRole="header">
+        {t("Tasbeeh")}
+      </Text>
+
+      <View style={[styles.zTabs, glassT, { left: X(18), width: 354 * S, top: T(104), height: 46 * S, borderRadius: 23 * S, padding: 4 * S, gap: 4 * S }]} accessibilityRole="tablist">
+        {[
+          ["count", t("Counter"), t("Any dua, just count")],
+          ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
+          ["free", t("Zikr counter"), t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })],
+        ].map(([m, label, sub]) => {
+          const on = tb.mode === m;
+          const invite = m === "free" && !on;
+          return (
+            <PressableScale
+              key={m}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${label}. ${sub}`}
+              onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
+              style={[styles.zTab, { flex: m === "fatima" ? 1.35 : 1, borderRadius: 19 * S }]}
+            >
+              {on ? <Fill colors={["#F6DA8A", "#CF9E42"]} style={[StyleSheet.absoluteFill, { borderRadius: 19 * S }]} /> : null}
+              {invite && !still ? <Animated.View pointerEvents="none" style={[styles.modeGlow, inviteGlow]} /> : null}
+              <FitText style={[styles.zTabText, { fontSize: 13 * S, color: on ? "#1C2556" : inkT }]} numberOfLines={1}>{label}</FitText>
+            </PressableScale>
+          );
+        })}
+      </View>
+
+      <View style={[styles.zStrip, glassT, { left: X(18), width: 354 * S, top: T(158), minHeight: 50 * S, borderRadius: 16 * S, paddingLeft: 14 * S, paddingRight: 10 * S, paddingVertical: 7 * S }]}>
         {fatima ? (
-          <View style={styles.chips}>
+          <View style={[styles.row, { gap: 6 * S, flex: 1 }]}>
             {FATIMA_PHASES.map((p, i) => {
-              const state_ = i < tb.phase ? "done" : i === tb.phase ? "now" : "next";
+              const act = i === tb.phase;
+              const doneP = i < tb.phase;
               return (
-                <View key={p.id} style={[styles.chip, state_ === "now" ? styles.chipNow : state_ === "done" ? [styles.chipDone, day && styles.chipDoneDay] : [styles.chipNext, D.panel]]}>
-                  <Text style={[styles.chipText, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? doneInk : idleInk }]}>{p.label}</Text>
-                  <Text style={[styles.chipSub, { color: state_ === "now" ? "#141A3A" : state_ === "done" ? doneInk : idleInk }]}>
-                    {state_ === "done" ? t("Done") : `${p.limit}x`}
+                <View key={p.id} style={[styles.zPhase, { borderRadius: 11 * S, paddingVertical: 3 * S }, act ? null : doneP ? styles.zPhaseDone : styles.zPhaseNext]}>
+                  {act ? <Fill colors={["#F6DA8A", "#D9AC55"]} style={[StyleSheet.absoluteFill, { borderRadius: 11 * S }]} /> : null}
+                  <Text style={[styles.zPhaseAr, { fontSize: 14 * S, lineHeight: 35 * S, marginVertical: -7 * S, color: act ? "#1C2556" : inkT }]} numberOfLines={1} adjustsFontSizeToFit>{p.arabic}</Text>
+                  <Text style={[styles.zPhaseSub, { fontSize: 10.5 * S, color: act ? "#1C2556" : inkT }]} numberOfLines={1} adjustsFontSizeToFit>
+                    {doneP ? `${t("Done")} ✓` : `${p.limit}x`}
                   </Text>
                 </View>
               );
             })}
           </View>
         ) : plainMode ? (
-          <View style={styles.freeBox}>
-            <View style={styles.targetRow}>
-              <View style={[styles.pickerBtn, styles.flex, D.picker]}>
-                <View style={styles.flex}>
-                  <Text style={[styles.pickerOver, D.over]}>{t("Simple counter")}</Text>
-                  <FitText style={[styles.pickerTitle, D.ink]} numberOfLines={1}>{t("Your daily dua")}</FitText>
-                  <Text style={[styles.pickerLabel, D.sub]}>{t("Recite any dua you know by heart and tap once each time.")}</Text>
-                </View>
-              </View>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`} style={[styles.goalBtn, D.panel]}>
-                <Text style={[styles.pickerOver, D.over]}>{t("Goal")}</Text>
-                <Text style={[styles.goalValue, D.ink]}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
-                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={day ? gold.deep : gold.soft} size={14} /></View>
-              </PressableScale>
+          <View style={[styles.row, styles.between, { flex: 1 }]}>
+            <View style={styles.flex}>
+              <FitText style={[styles.zStripTitle, { fontSize: 14 * S, color: inkT }]} numberOfLines={1}>{t("Simple counter")}</FitText>
+              <FitText style={[styles.zStripSub, { fontSize: 11 * S, color: inkT }]} numberOfLines={1}>{t("Recite any dua and tap once each time")}</FitText>
             </View>
+            <Chip S={S} label={goalLabel} a11y={goalA11y} onPress={() => setGoalSheet(true)} arrow />
           </View>
         ) : (
-          <View style={styles.freeBox}>
-            <View style={styles.targetRow}>
-              <PressableScale onPress={() => setPicker(true)} accessibilityLabel={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} style={[styles.pickerBtn, styles.flex, D.picker]}>
-                <View style={styles.flex}>
-                  <Text style={[styles.pickerOver, D.over]}>{zikr.custom ? t("Your dua") : t("Your zikr")}</Text>
-                  <FitText style={[styles.pickerTitle, D.ink]} numberOfLines={1}>{tz(zikr.title, zikr)}</FitText>
-                  <FitText style={[styles.pickerLabel, D.sub]} numberOfLines={1}>{zikr.label}</FitText>
-                </View>
-                <View style={styles.changePill}>
-                  <Text style={styles.changeText}>{t("Change")}</Text>
-                  <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#141A3A" size={14} /></View>
-                </View>
-              </PressableScale>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`} style={[styles.goalBtn, D.panel]}>
-                <Text style={[styles.pickerOver, D.over]}>{t("Goal")}</Text>
-                <Text style={[styles.goalValue, D.ink]}>{target > 0 ? target.toLocaleString() : "∞"}</Text>
-                <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={day ? gold.deep : gold.soft} size={14} /></View>
-              </PressableScale>
+          <View style={[styles.row, styles.between, { flex: 1, gap: 6 * S }]}>
+            <View style={styles.flex}>
+              {zikr.arabic ? (
+                <Text style={[styles.zZikrAr, { fontSize: 18 * S, lineHeight: 45 * S, marginVertical: -9 * S, color: inkT }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{zikr.arabic}</Text>
+              ) : null}
+              <FitText style={[styles.zStripSub, { fontSize: 11 * S, color: inkT }]} numberOfLines={1}>{tz(zikr.title, zikr)}</FitText>
             </View>
+            <Chip S={S} label={goalLabel} a11y={goalA11y} onPress={() => setGoalSheet(true)} arrow />
+            <Chip S={S} label={t("Change")} a11y={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} onPress={() => setPicker(true)} />
           </View>
         )}
+      </View>
 
-        {/* The words, the ring and the buttons sit in the middle of the free space, so big screens look full. */}
-        <View style={styles.middle}>
-        <Animated.View key={arabic} entering={FadeIn.duration(300)} style={styles.arabicBox}>
-          <Text style={[styles.arabic, D.arabic, longText && styles.arabicLong, noArabic && styles.plainTitle, noArabic && D.ink]} adjustsFontSizeToFit minimumFontScale={0.6} numberOfLines={longText ? 2 : 1}>
-            {arabic}
-          </Text>
-          <FitText style={[styles.meaning, D.sub]} numberOfLines={2}>{meaning}</FitText>
-        </Animated.View>
+      {/* The count sits top left, far from the thumb, and never on the tap button. */}
+      <View pointerEvents="none" style={[styles.zCount, { left: X(22), top: T(236), width: 150 * S }]}
+        accessible accessibilityLiveRegion="polite" accessibilityLabel={`${count} ${ofText}`}>
+        <Animated.Text style={[styles.zCountNum, shadowT, { fontSize: 60 * S, lineHeight: 64 * S, color: inkT }, countStyle]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.45}>
+          {count.toLocaleString()}
+        </Animated.Text>
+        <Text style={[styles.zOf, shadowT, { fontSize: 15 * S, color: inkT }]} numberOfLines={1} adjustsFontSizeToFit>{ofText}</Text>
+      </View>
+      <View pointerEvents="none" style={[styles.zInfo, { left: X(390 - 22 - 120), top: T(240), width: 120 * S }]}
+        accessible accessibilityLabel={`${t("Counted today")} ${todayTaps}. ${infoLine}`}>
+        <Text style={[styles.zInfoSmall, shadowT, { fontSize: 11.5 * S, color: inkT }]} numberOfLines={1} adjustsFontSizeToFit>{t("Today")}</Text>
+        <Text style={[styles.zInfoBig, shadowT, { fontSize: 19 * S, lineHeight: 24 * S, color: inkT }]} numberOfLines={1} adjustsFontSizeToFit>{todayTaps.toLocaleString()}</Text>
+        <Text style={[styles.zInfoSmall, shadowT, { fontSize: 11.5 * S, color: inkT, marginTop: 6 * S }]} numberOfLines={1} adjustsFontSizeToFit>{infoLine}</Text>
+      </View>
 
-        <View style={{ width: ring, height: ring, marginTop: 8 }}>
-          <Mandala size={ring} color={day ? gold.deep : gold.bright} still={still} />
-          {still ? null : MOTES.map((m, i) => <Mote key={i} {...m} ring={ring} color={day ? gold.base : "#F3D58A"} />)}
-          <Animated.View style={[StyleSheet.absoluteFill, glow]} pointerEvents="none">
-            <Svg width={ring} height={ring}>
-              <Defs>
-                <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
-                  <Stop offset="0" stopColor={gold.base} stopOpacity={0.35} />
-                  <Stop offset="1" stopColor={gold.base} stopOpacity={0} />
-                </RadialGradient>
-              </Defs>
-              <Circle cx={ring / 2} cy={ring / 2} r={ring / 2} fill="url(#glow)" />
-            </Svg>
-          </Animated.View>
-          {fatima ? <FatimaMala size={ring} phase={flash != null ? Math.max(0, tb.phase - 1) : tb.phase} lit={lit} day={day} /> : null}
-          {fatima ? null : <Svg width={ring + pad * 2} height={ring + pad * 2} style={{ position: "absolute", left: -pad, top: -pad }} pointerEvents="none">
-            <Defs>
-              <RadialGradient id="beadGlow" cx="50%" cy="50%" r="50%">
-                <Stop offset="0" stopColor="#FFF0C4" stopOpacity={0.9} />
-                <Stop offset="1" stopColor="#FFF0C4" stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            {lit > 0 ? (
-              <Circle
-                cx={c + beadR * Math.cos(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
-                cy={c + beadR * Math.sin(((-90 + ((lit - 1) * 360) / BEADS) * Math.PI) / 180)}
-                r={ring * BEAD.glow}
-                fill="url(#beadGlow)"
-              />
-            ) : null}
-            {Array.from({ length: BEADS }).map((_, i) => {
-              const a = ((-90 + (i * 360) / BEADS) * Math.PI) / 180;
-              const on = i < lit;
-              return (
-                <Circle
-                  key={i}
-                  cx={c + beadR * Math.cos(a)}
-                  cy={c + beadR * Math.sin(a)}
-                  r={on ? ring * BEAD.on : ring * BEAD.off}
-                  fill={on ? (day ? tc.beadOn : "#F0CF7E") : day ? tc.beadOff : "rgba(201,162,77,0.25)"}
-                />
-              );
-            })}
-            <Circle cx={c} cy={c} r={R} stroke={day ? tc.track : "rgba(201,162,77,0.16)"} strokeWidth={8} fill="none" />
-            <ACircle
-              cx={c}
-              cy={c}
-              r={R}
-              stroke={gold.bright}
-              strokeWidth={8}
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray={`${C} ${C}`}
-              animatedProps={arcProps}
-              transform={`rotate(-90 ${c} ${c})`}
-            />
-          </Svg>}
-          <Animated.View pointerEvents="none" style={[styles.ripple, { width: ring * BTN, height: ring * BTN, borderRadius: ring * BTN / 2, left: ring * (1 - BTN) / 2, top: ring * (1 - BTN) / 2 }, rippleStyle]} />
-          <PressableScale
-            onPress={onTap}
-            haptic={false}
-            scaleTo={0.94}
-            accessibilityLabel={`${t("Count")}. ${count} / ${limit}`}
-            style={[styles.tapBtn, { width: ring * BTN, height: ring * BTN, borderRadius: ring * BTN / 2, left: ring * (1 - BTN) / 2, top: ring * (1 - BTN) / 2, backgroundColor: tc.button }]}
-          >
-            <Pearl size={ring * BTN} base={tc.button} />
-            <Animated.Text style={[styles.count, { fontSize: ring * 0.25 }, countStyle]}>{count}</Animated.Text>
-            <Text style={styles.of}>{fatima ? `${t("of {n}", { n: limit })} · ${t("tap")}` : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit")}</Text>
-            {!fatima && (target === 0 || target > LOOP) ? (
-              <Text style={styles.loop}>{fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop })}</Text>
-            ) : null}
-          </PressableScale>
-          {/* First visit: a hand shows where to tap, until the first tap. */}
-          {(state.tasbeehTotal || 0) === 0 && count === 0 ? <TapHint size={ring} /> : null}
+      <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
+        <BeadMala scale={S} width={sw} bead={bead} tick={tick} still={still} day={!lowLight} />
+      </View>
+
+      {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
+      <View pointerEvents="none" style={[styles.abs, { left: X(88), top: B(468), width: ring, height: ring }]}>
+        <Svg width={ring} height={ring}>
+          <Defs>
+            <LinearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor="#FFE9A8" />
+              <Stop offset="1" stopColor="#C9973C" />
+            </LinearGradient>
+          </Defs>
+          <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={lowLight ? "rgba(255,255,255,0.18)" : "rgba(28,37,86,0.12)"} strokeWidth={3.5 * S} fill="none" />
+          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke="url(#ringG)" strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
+            strokeDasharray={`${C} ${C}`} animatedProps={arcProps} transform={`rotate(-90 ${ring / 2} ${ring / 2})`} />
+        </Svg>
+      </View>
+      <PressableScale
+        onPress={() => {
+          addRipple(X(195) - 0, B(575) - zoneTop);
+          onTap();
+        }}
+        haptic={false}
+        scaleTo={0.94}
+        accessibilityLabel={`${t("Count")}. ${count} ${ofText}`}
+        style={[styles.abs, { left: X(95), top: B(475), width: disc, height: disc, borderRadius: disc / 2 }]}
+      >
+        <GemButton size={disc} bead={bead} S={S} />
+      </PressableScale>
+      {/* First visit: a hand shows where to tap, until the first tap. */}
+      {(state.tasbeehTotal || 0) === 0 && count === 0 ? (
+        <View pointerEvents="none" style={[styles.abs, { left: X(135), top: B(515), width: 120 * S, height: 120 * S }]}>
+          <TapHint size={120 * S} />
         </View>
+      ) : null}
 
-        {/* Reset and Sound & vibration sit either side of one number: everything counted today, in all three counters. */}
-        <View style={styles.bottomRow}>
-          <PressableScale onPress={() => setConfirmReset(true)} style={[styles.sideBtn, D.panel]} accessibilityLabel={t("Reset counter")}>
-            <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><ResetIcon size={15} color={day ? gold.deep : gold.soft} /></View>
-            <FitText style={[styles.sideText, D.ink]} numberOfLines={1}>{t("Reset")}</FitText>
-          </PressableScale>
-          <View style={[styles.stats, D.panel]} accessible
-            accessibilityLabel={fatima ? `${t("Streak")} ${t("{n} days", { n: streak })}. ${t("Counted today")} ${todayTaps}` : `${t("Counted today")} ${todayTaps}`}>
-            <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-              <Defs>
-                <LinearGradient id="statsBg" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={day ? "#FFFFFF" : "#2A2F5C"} stopOpacity={day ? 0.85 : 0.9} />
-                  <Stop offset="1" stopColor={day ? "#F6EBD2" : "#141A3A"} stopOpacity={day ? 0.85 : 0.9} />
-                </LinearGradient>
-              </Defs>
-              <Rect x={0} y={0} width="100%" height="100%" rx={16} fill="url(#statsBg)" />
-            </Svg>
-            <View pointerEvents="none" style={[styles.statsFrame, { borderColor: day ? "rgba(169,131,58,0.35)" : "rgba(233,200,119,0.25)" }]} />
-            {fatima ? (
-              <>
-                <View style={styles.statCol}>
-                  <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{t("Streak")}</FitText>
-                  <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{streak === 1 ? t("1 day") : t("{n} days", { n: streak })}</FitText>
-                </View>
-                <View style={[styles.statLine, { backgroundColor: day ? "rgba(169,131,58,0.35)" : "rgba(233,200,119,0.3)" }]} />
-              </>
-            ) : null}
-            <View style={styles.statCol}>
-              <FitText style={[styles.statOver, D.over]} numberOfLines={1}>{fatima ? t("Today") : t("Counted today")}</FitText>
-              <FitText style={[styles.statBig, D.num]} numberOfLines={1}>{todayTaps.toLocaleString()}</FitText>
-            </View>
+      {/* Reset, Beads & scene and Vibration, in one row at the bottom. */}
+      <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
+        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
+          <ResetIcon size={20 * S} color={inkL} />
+          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{t("Reset")}</Text>
+        </PressableScale>
+        <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
+          accessibilityLabel={`${t("Beads & scene")}: ${t(bead.name)}, ${sceneName}. ${t("Choose your beads and scene")}`}>
+          <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
+          <View style={styles.flex}>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1}>{t("Beads & scene")}</FitText>
+            <Text style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{`${t(bead.name)} · ${sceneName}`}</Text>
           </View>
-          <PressableScale onPress={() => setFeelSheet(true)} style={[styles.sideBtn, D.panel]} accessibilityLabel={t("Sound and vibration")}>
-            <View style={[styles.sideIcon, { borderColor: day ? "rgba(169,131,58,0.55)" : "rgba(233,200,119,0.5)" }]}><FeelIcon feel={feel} size={16} color={day ? gold.deep : gold.soft} /></View>
-            <FitText style={[styles.sideText, D.ink]} numberOfLines={1}>{feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}</FitText>
-          </PressableScale>
-        </View>
-        </View>
-      </ScrollView>
+          <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
+        </PressableScale>
+        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Sound and vibration")}>
+          <FeelIcon feel={feel} size={20 * S} color={inkL} />
+          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>
+            {feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}
+          </Text>
+        </PressableScale>
+      </View>
+
+      <BeadSheet
+        visible={beadSheet}
+        onClose={() => setBeadSheet(false)}
+        bead={bead.id}
+        scene={tb.scene}
+        onBead={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, bead: id } }))}
+        onScene={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, scene: id } }))}
+      />
 
       <Modal transparent visible={done} animationType="fade" onRequestClose={() => setDone(false)}>
         <View style={styles.overlay}>
@@ -634,7 +597,7 @@ function GoalSheet({ visible, onClose, target, update, plain }) {
         </PressableScale>
       </View>
       {error ? <Text style={sheetStyles.error}>{error}</Text> : null}
-      <Text style={sheetStyles.note}>{t("The 33 beads light up one by one and start again for each loop. The gold ring fills up to your goal, and the counter keeps a total for every zikr.")}</Text>
+      <Text style={sheetStyles.note}>{t("Every tap moves one bead along the string. The gold ring round the button fills up to your goal.")}</Text>
     </Sheet>
   );
 }
@@ -701,42 +664,6 @@ function FeelSheet({ visible, onClose, feel, update }) {
   );
 }
 
-// Hanging lanterns at the screen edges, a crescent, and a mihrab arch
-// framing the counter. Kept clear of the title and chips.
-function Decor({ width, top, day }) {
-  const archTop = top + 250;
-  const lx = 34;
-  const rx = width - 34;
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="lamp" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#F6D98B" />
-            <Stop offset="1" stopColor="#B9862F" />
-          </LinearGradient>
-        </Defs>
-        <Path d={`M24 3000V${archTop + 150}a${width / 2 - 24} 170 0 0 1 ${width - 48} 0V3000`} fill="none" stroke={gold.base} strokeWidth={1.4} strokeOpacity={0.45} />
-        <Path d={`M36 3000V${archTop + 154}a${width / 2 - 36} 160 0 0 1 ${width - 72} 0V3000`} fill="none" stroke={gold.base} strokeWidth={0.8} strokeOpacity={0.3} strokeDasharray="2 6" />
-        <Line x1={lx} y1={0} x2={lx} y2={top + 34} stroke={gold.base} strokeOpacity={0.7} />
-        <Path d={`M${lx} ${top + 34}l-9 9v15l9 9 9-9V${top + 43}z`} fill="url(#lamp)" stroke={gold.soft} />
-        <Circle cx={lx} cy={top + 51} r={18} fill="#F6D98B" fillOpacity={0.16} />
-        <Line x1={rx} y1={0} x2={rx} y2={top + 16} stroke={gold.base} strokeOpacity={0.7} />
-        <Path d={`M${rx} ${top + 16}l-9 9v15l9 9 9-9V${top + 25}z`} fill="url(#lamp)" stroke={gold.soft} />
-        <Circle cx={rx} cy={top + 33} r={18} fill="#F6D98B" fillOpacity={0.16} />
-        {day ? (
-          <>
-            <Circle cx={width - 100} cy={top + 26} r={11} fill="#E9B949" />
-            <Circle cx={width - 100} cy={top + 26} r={19} fill="#F6D98B" fillOpacity={0.35} />
-          </>
-        ) : (
-          <Path d={`M${width - 70} ${top + 6}a14 14 0 1 0 9 23 11.5 11.5 0 1 1-9-23z`} fill={gold.soft} fillOpacity={0.9} />
-        )}
-      </Svg>
-    </View>
-  );
-}
-
 const NONE = {};
 const DAY = { ink: "#1C2556", sub: "#59618E" };
 const dayStyles = StyleSheet.create({
@@ -751,13 +678,58 @@ const dayStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  abs: { position: "absolute" },
+  row: { flexDirection: "row", alignItems: "center" },
+  between: { justifyContent: "space-between" },
+  center: { alignItems: "center", justifyContent: "center" },
+  zone: { position: "absolute", left: 0, overflow: "hidden" },
+  glassDark: { backgroundColor: "rgba(14,20,54,0.42)", borderWidth: 1, borderColor: "rgba(233,200,119,0.45)" },
+  glassLight: { backgroundColor: "rgba(255,252,243,0.78)", borderWidth: 1, borderColor: "rgba(201,162,77,0.55)" },
+  shadowDark: { textShadowColor: "rgba(10,14,40,0.45)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 8 },
+  shadowLight: { textShadowColor: "rgba(255,250,235,0.7)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
+  zHead: { position: "absolute", textAlign: "center", fontFamily: fonts.display },
+  zTabs: { position: "absolute", flexDirection: "row" },
+  zTab: { alignItems: "center", justifyContent: "center", overflow: "hidden", paddingHorizontal: 4 },
+  zTabText: { fontFamily: fonts.bodyBold, textAlign: "center" },
+  zStrip: { position: "absolute", flexDirection: "row", alignItems: "center" },
+  zStripTitle: { fontFamily: fonts.bodyBold },
+  zStripSub: { fontFamily: fonts.bodySemi, opacity: 0.85 },
+  zZikrAr: { fontFamily: fonts.quran, textAlign: "left", writingDirection: "rtl" },
+  zPhase: { flex: 1, alignItems: "center", overflow: "hidden", paddingHorizontal: 4 },
+  zPhaseDone: { backgroundColor: "rgba(201,162,77,0.22)" },
+  zPhaseNext: { opacity: 0.75 },
+  zPhaseAr: { fontFamily: fonts.quran, textAlign: "center" },
+  zPhaseSub: { fontFamily: fonts.bodyBold, opacity: 0.85 },
+  zChip: { flexDirection: "row", alignItems: "center", overflow: "hidden", borderWidth: 1, borderColor: "#C9A24D", flexShrink: 0 },
+  zChipText: { fontFamily: fonts.bodyBold, color: "#1C2556" },
+  zCount: { position: "absolute" },
+  zCountNum: { fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
+  zOf: { fontFamily: fonts.bodyBold, opacity: 0.9, marginTop: -2 },
+  zInfo: { position: "absolute", alignItems: "flex-end" },
+  zInfoSmall: { fontFamily: fonts.bodySemi, opacity: 0.85, textAlign: "right" },
+  zInfoBig: { fontFamily: fonts.bodyBold, textAlign: "right" },
+  zTap: { fontFamily: fonts.bodyBold, textShadowColor: "rgba(0,0,0,0.3)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  zCtrl: { height: "100%", alignItems: "center", justifyContent: "center", gap: 3 },
+  zCtrlText: { fontFamily: fonts.bodyBold },
+  zBeads: { flex: 1, height: "100%", flexDirection: "row", alignItems: "center" },
+  zBeadsTitle: { fontFamily: fonts.bodyBold },
+  zBeadsSub: { fontFamily: fonts.body, opacity: 0.85 },
   flex: { flex: 1 },
   title: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
+  titleRow: { alignSelf: "stretch", height: 40, alignItems: "center", justifyContent: "center" },
+  // The bead picker sits by the title, clear of the lantern on the right.
+  beadPill: { position: "absolute", right: 52, top: 3, height: 34, flexDirection: "row", alignItems: "center", gap: 5, paddingLeft: 4, paddingRight: 11, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", backgroundColor: "rgba(20,26,58,0.55)" },
+  beadPillDay: { backgroundColor: "rgba(255,252,243,0.92)", borderColor: "#D9BE7E" },
+  beadPillImg: { width: 26, height: 26 },
+  beadPillText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F7F3E8" },
+  countBox: { position: "absolute", left: 0, right: 0, alignItems: "center", justifyContent: "center", paddingHorizontal: "24%" },
+  btnWrap: { position: "absolute" },
+  tapWord: { fontFamily: fonts.display, letterSpacing: 1.5, textShadowColor: "rgba(0,0,0,0.25)", textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   modeRow: { flexDirection: "row", alignItems: "center", marginTop: 8, width: "100%", maxWidth: 560, paddingHorizontal: 16 },
   feelBtn: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
   modeSwitch: { flex: 1, flexDirection: "row", padding: 4, gap: 4, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
   modeBtn: { flex: 1, height: 48, maxWidth: 190, paddingHorizontal: 8, borderRadius: 20, justifyContent: "center", alignItems: "center" },
-  modeGlow: { ...StyleSheet.absoluteFillObject, borderRadius: 20, borderWidth: 1.4, borderColor: gold.bright },
+  modeGlow: { ...StyleSheet.absoluteFillObject, borderRadius: 19, borderWidth: 1.4, borderColor: gold.bright },
   modeSub: { fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 1 },
   modeBtnOn: { backgroundColor: gold.base },
   modeText: { fontFamily: fonts.bodySemi, fontSize: 12 },
@@ -797,16 +769,16 @@ const styles = StyleSheet.create({
   zLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: "#E4E1F2" },
   zMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: "#ADA8D2" },
   middle: { flexGrow: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
-  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 4, height: 104, justifyContent: "center" },
-  arabic: { fontFamily: fonts.quran, fontSize: 38, lineHeight: 95, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
-  arabicLong: { fontSize: 26, lineHeight: 64 },
+  arabicBox: { alignItems: "center", paddingHorizontal: 24, marginTop: 2, height: 70, justifyContent: "center", overflow: "visible" },
+  arabic: { fontFamily: fonts.quran, fontSize: 28, lineHeight: 70, marginTop: -8, marginBottom: -10, color: gold.bright, textAlign: "center", writingDirection: "rtl" },
+  arabicLong: { fontSize: 22, lineHeight: 55 },
   plainTitle: { fontFamily: fonts.display, fontSize: 30, lineHeight: 38, writingDirection: "ltr" },
   meaning: { fontFamily: fonts.body, fontSize: 13, color: "#CAC6E2", textAlign: "center" },
   ripple: { position: "absolute", borderWidth: 2, borderColor: gold.bright },
   virtue: { fontFamily: fonts.display, fontSize: 15, lineHeight: 21, color: "#E8D6B0", textAlign: "center", fontStyle: "italic" },
-  tapBtn: { overflow: "hidden", position: "absolute", borderWidth: 2, borderColor: gold.soft, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
-  count: { fontFamily: fonts.display, color: "#F7F3E8" },
-  of: { fontFamily: fonts.body, fontSize: 12, color: "#CAC6E2", marginTop: 2 },
+  tapBtn: { position: "absolute", alignItems: "center", justifyContent: "center", shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 12 },
+  count: { fontFamily: fonts.display, color: "#F7F3E8", textAlign: "center" },
+  of: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: "#CAC6E2", marginTop: 1 },
   bottomRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 46, marginTop: 14, alignSelf: "center", maxWidth: 560, width: "100%" },
   sideBtn: { width: 54, height: 60, borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center", gap: 4 },
   sideIcon: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
@@ -866,96 +838,73 @@ const sheetStyles = StyleSheet.create({
   note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#B8B3D6", marginTop: 12, marginBottom: 4 },
 });
 
-// The counter button as a pearl of light: deep in colour at the edge, lit at
-// the centre, a gold rim and a quiet ring of eight-point stars inside it.
-function Pearl({ size, base }) {
+// The tap button: a soft gem in the chosen stone's colours that fades into
+// the scene, with light falling from the top. No hard rim, so it feels part
+// of the background.
+function GemButton({ size, bead, S }) {
   const c = size / 2;
-  const star = (x, y, r) => {
-    const pts = [];
-    for (let i = 0; i < 16; i++) {
-      const a = (Math.PI / 8) * i - Math.PI / 2;
-      const rr = i % 2 ? r * 0.55 : r;
-      pts.push(`${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`);
-    }
-    return `M${pts.join("L")}Z`;
-  };
+  const g = size * 0.9; // the gem itself; the rest is its glow
+  const id = `gem-${bead.id}`;
   return (
-    <Svg width={size} height={size} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Defs>
-        <RadialGradient id="pearl" cx="42%" cy="35%" r="70%">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.28} />
-          <Stop offset="0.45" stopColor={base} stopOpacity={1} />
-          <Stop offset="1" stopColor="#000000" stopOpacity={0.35} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={c} cy={c} r={c} fill={base} />
-      <Circle cx={c} cy={c} r={c} fill="url(#pearl)" />
-      <Circle cx={c} cy={c} r={c * 0.86} fill="none" stroke={gold.base} strokeOpacity={0.35} strokeWidth={1} />
-      {Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-        return <Path key={i} d={star(c + c * 0.86 * Math.cos(a), c + c * 0.86 * Math.sin(a), c * 0.05)} fill={gold.bright} fillOpacity={0.7} />;
-      })}
-      <Path d={`M${c * 0.45} ${c * 0.55}A${c * 0.75} ${c * 0.75} 0 0 1 ${c * 1.2} ${c * 0.28}`} stroke="#FFFFFF" strokeOpacity={0.22} strokeWidth={c * 0.06} fill="none" strokeLinecap="round" />
-    </Svg>
+    <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0.55" stopColor={bead.glow} stopOpacity={0.34} />
+            <Stop offset="1" stopColor={bead.glow} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id={id} cx="50%" cy="42%" r="50%" fx="50%" fy="42%">
+            <Stop offset="0" stopColor={bead.top} stopOpacity={0.94} />
+            <Stop offset="0.34" stopColor={bead.top} stopOpacity={0.88} />
+            <Stop offset="0.73" stopColor={bead.bottom} stopOpacity={0.78} />
+            <Stop offset="0.93" stopColor={bead.bottom} stopOpacity={0.44} />
+            <Stop offset="1" stopColor={bead.bottom} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id={`${id}-hi`} cx="50%" cy="30%" r="50%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.42} />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={c} cy={c} r={c} fill={`url(#${id}-glow)`} />
+        <Circle cx={c} cy={c} r={g / 2} fill={`url(#${id})`} />
+        <Circle cx={c} cy={c} r={g * 0.36} fill="none" stroke="#FFFFFF" strokeOpacity={0.3} strokeWidth={1.5} />
+        <Ellipse cx={c} cy={c - g * 0.21} rx={g * 0.29} ry={g * 0.145} fill={`url(#${id}-hi)`} />
+      </Svg>
+      <Text style={[styles.zTap, { color: bead.ink, fontSize: 17 * S, letterSpacing: 4 * S, marginTop: 2 * S }]}>{t("Tap").toUpperCase()}</Text>
+    </View>
   );
 }
 
-// A slow-turning eight-point star rosette behind the ring, like the
-// ceiling of a masjid. One full turn takes two minutes.
-function Mandala({ size, color, still }) {
-  const turn = useSharedValue(0);
-  useEffect(() => {
-    if (still) return;
-    turn.value = withRepeat(withTiming(360, { duration: 120000, easing: Easing.linear }), -1, false);
-  }, [still, turn]);
-  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
-  const c = size / 2;
-  const square = (r, rot) => {
-    const pts = [0, 1, 2, 3].map((i) => {
-      const a = ((rot + i * 90) * Math.PI) / 180;
-      return `${(c + r * Math.cos(a)).toFixed(1)} ${(c + r * Math.sin(a)).toFixed(1)}`;
-    });
-    return `M${pts.join("L")}Z`;
-  };
+// A small gold pill, like "Goal 100" or "Change".
+function Chip({ S, label, a11y, onPress, arrow }) {
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
+    <PressableScale onPress={onPress} accessibilityLabel={a11y} style={[styles.zChip, { height: 34 * S, borderRadius: 17 * S, paddingHorizontal: 12 * S, gap: 5 * S }]}>
+      <Fill colors={["#F6DA8A", "#D9AC55"]} style={[StyleSheet.absoluteFill, { borderRadius: 17 * S }]} />
+      <Text style={[styles.zChipText, { fontSize: 13 * S }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+      {arrow ? <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#1C2556" size={12 * S} /></View> : null}
+    </PressableScale>
+  );
+}
+
+// One soft glow that spreads out from a tap and fades.
+function Ripple({ x, y, size, color }) {
+  const v = useSharedValue(0);
+  useEffect(() => {
+    v.value = withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) });
+  }, [v]);
+  const style = useAnimatedStyle(() => ({ opacity: 0.9 * (1 - v.value), transform: [{ scale: 0.25 + 0.85 * v.value }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[styles.abs, { left: x - size / 2, top: y - size / 2, width: size, height: size }, style]}>
       <Svg width={size} height={size}>
-        {[0.5, 0.36].map((k, i) => (
-          <React.Fragment key={k}>
-            <Path d={square(size * k, 45)} fill="none" stroke={color} strokeOpacity={i ? 0.14 : 0.1} strokeWidth={1} />
-            <Path d={square(size * k, 0)} fill="none" stroke={color} strokeOpacity={i ? 0.14 : 0.1} strokeWidth={1} />
-          </React.Fragment>
-        ))}
-        <Circle cx={c} cy={c} r={size * 0.43} fill="none" stroke={color} strokeOpacity={0.08} strokeWidth={1} strokeDasharray="2 6" />
+        <Defs>
+          <RadialGradient id="rip" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.4} />
+            <Stop offset="0.57" stopColor={color} stopOpacity={0.2} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#rip)" />
       </Svg>
     </Animated.View>
   );
 }
-
-// Specks of light that rise slowly around the ring and fade, like noor.
-const MOTES = [
-  { x: 0.12, size: 3, delay: 0, dur: 7000 },
-  { x: 0.27, size: 2, delay: 2600, dur: 8200 },
-  { x: 0.44, size: 2.5, delay: 5200, dur: 7600 },
-  { x: 0.6, size: 2, delay: 1300, dur: 9000 },
-  { x: 0.76, size: 3, delay: 3900, dur: 7200 },
-  { x: 0.9, size: 2, delay: 6400, dur: 8600 },
-];
-function Mote({ x, size, delay, dur, ring, color }) {
-  const v = useSharedValue(0);
-  useEffect(() => {
-    const id = setTimeout(() => {
-      v.value = withRepeat(withTiming(1, { duration: dur, easing: Easing.linear }), -1, false);
-    }, delay);
-    return () => clearTimeout(id);
-  }, [v, delay, dur]);
-  const style = useAnimatedStyle(() => ({
-    opacity: v.value < 0.15 ? v.value / 0.15 : 1 - (v.value - 0.15) / 0.85,
-    transform: [{ translateY: -v.value * ring * 0.8 }],
-  }));
-  return (
-    <Animated.View pointerEvents="none"
-      style={[{ position: "absolute", left: x * ring, top: ring * 0.9, width: size * 2, height: size * 2, borderRadius: size, backgroundColor: color, shadowColor: color, shadowOpacity: 0.9, shadowRadius: 4 }, style]} />
-  );
-}
-

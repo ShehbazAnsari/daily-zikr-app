@@ -16,12 +16,18 @@ describe("simple counter", () => {
     expect(s.tasbeeh.plainTotal).toBe(3);
     const back = sanitize(JSON.parse(JSON.stringify(s)), "2026-12-14");
     expect(back.tasbeeh.mode).toBe("count");
-    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, mode: "hack" } }, "2026-12-14").tasbeeh.mode).toBe("fatima");
+    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, mode: "hack" } }, "2026-12-14").tasbeeh.mode).toBe("count");
   });
-  it("is the third choice on the Tasbeeh tab, and the tap circle is bigger", () => {
+  it("is the first choice on the Tasbeeh tab, then Tasbeeh-e-Fatima, then the Zikr counter", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toContain('["count", t("Counter"), t("Any dua, just count")]');
-    expect(src).toMatch(/const BTN = 0\.(6[5-9]|7\d|8[0-5])/);
+    const a = src.indexOf('["count", t("Counter"), t("Any dua, just count")]');
+    const b = src.indexOf('["fatima", t("Tasbeeh-e-Fatima")');
+    const c = src.indexOf('["free", t("Zikr counter")');
+    expect(a).toBeGreaterThan(0);
+    expect(a).toBeLessThan(b);
+    expect(b).toBeLessThan(c);
+    expect(src).toMatch(/const disc = (\d+) \* S;/);
+    expect(Number(src.match(/const disc = (\d+) \* S;/)[1])).toBeGreaterThanOrEqual(180);
   });
 });
 
@@ -53,23 +59,26 @@ describe("tasbeeh controls", () => {
   it("vibration sits at the bottom beside Reset, with names under both", () => {
     const src = read("src/screens/TasbeehScreen.js");
     expect(src).not.toContain("feelCorner");
-    const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"));
-    expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
+    // Zahra: Reset, Beads & scene and Vibration share one row under the tap button.
+    const bottom = src.slice(src.indexOf("{/* Reset, Beads & scene and Vibration"));
+    expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Beads & scene")'));
+    expect(bottom.indexOf('t("Beads & scene")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
     expect(bottom).toContain('t("Vibration")');
-    expect(bottom).toContain('t("Counted today")');
+    expect(src).toContain('t("Counted today")');
   });
 });
 
 describe("one tap circle and one total for all three counters", () => {
   it("keeps the same space for every mode and a big centred button", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/const fixed = \d+;/);
-    expect(src).toMatch(/const BTN = 0\.(7\d|8[0-5])/);
+    // One layout for all three counters, scaled from a 390-wide design.
+    expect(src).toMatch(/const S = Math\.max\(0\.72, Math\.min\(1\.6, sw \/ 390/);
+    expect(src).toContain("<GemButton size={disc} bead={bead} S={S} />");
     expect(src).not.toMatch(/height: fatima \? 104 : 136/);
   });
   it("counts every tap from every mode in one all-time number", () => {
     let s = initialState("2026-12-14");
-    s = tap(s, "2026-12-14").state; // Fatima
+    s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } }, "2026-12-14").state; // Fatima
     s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "free" } }, "2026-12-14").state;
     s = tap({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } }, "2026-12-14").state;
     expect(s.tasbeehTotal).toBe(3);

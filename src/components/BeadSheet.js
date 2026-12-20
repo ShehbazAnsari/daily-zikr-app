@@ -1,0 +1,121 @@
+import React, { useState } from "react";
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Image } from "expo-image";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
+import { LinearGradient } from "expo-linear-gradient";
+import Sheet from "./Sheet";
+import PressableScale from "./PressableScale";
+import { BEAD_STYLES, SCENES } from "../data/beads";
+import { fonts } from "../theme/fonts";
+import { t } from "../i18n";
+
+const GOLD = "#C9A24D";
+const INK = "#1C2556";
+
+function Check() {
+  return (
+    <View style={styles.check}>
+      <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">
+        <Path d="M5 12.5l4.5 4.5L19 7.5" />
+      </Svg>
+    </View>
+  );
+}
+
+// "Auto" has no picture: half a day sky with the sun, half night with the moon, and a clock.
+function AutoTile({ w, h }) {
+  return (
+    <Svg width={w} height={h}>
+      <Rect x={0} y={0} width={w / 2} height={h} fill="#8FC3EA" />
+      <Rect x={w / 2} y={0} width={w / 2} height={h} fill="#1B2550" />
+      <Circle cx={w * 0.2} cy={h * 0.32} r={h * 0.13} fill="#F6D27A" />
+      <Path d={`M${w * 0.8} ${h * 0.18}a${h * 0.14} ${h * 0.14} 0 1 0 ${h * 0.1} ${h * 0.25} ${h * 0.11} ${h * 0.11} 0 1 1 -${h * 0.1} -${h * 0.25}z`} fill="#F3D58A" />
+      <Circle cx={w / 2} cy={h / 2} r={h * 0.2} fill="#FFFFFF" fillOpacity={0.92} stroke={GOLD} strokeWidth={1.5} />
+      <Path d={`M${w / 2} ${h / 2 - h * 0.11}V${h / 2}l${h * 0.08} ${h * 0.06}`} stroke={INK} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+    </Svg>
+  );
+}
+
+// A scene's tile: its sky colours with a soft hill line, like a tiny window.
+function SceneTile({ colors, w, h }) {
+  return (
+    <View style={{ width: w, height: h }}>
+      <LinearGradient colors={colors} style={StyleSheet.absoluteFill} />
+      <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+        <Path d={`M0 ${h * 0.78}Q${w * 0.3} ${h * 0.6} ${w * 0.55} ${h * 0.74}T${w} ${h * 0.7}V${h}H0Z`} fill="#000" fillOpacity={0.16} />
+      </Svg>
+    </View>
+  );
+}
+
+// Choose your beads and your scene. Picking changes the counter at once.
+export default function BeadSheet({ visible, onClose, bead, scene, onBead, onScene }) {
+  const { width, height } = useWindowDimensions();
+  // Measure the real space inside the sheet, so four stones always fit in a
+  // row and the grid stays centred on phones and tablets alike.
+  const [inner, setInner] = useState(Math.min(width, 620) - 40);
+  const cell = Math.floor(inner / 4);
+  const ball = Math.min(72, cell - 20);
+  const tileW = cell - 10;
+  const tileH = Math.round(tileW * 0.66);
+  return (
+    <Sheet tone="cream" visible={visible} onClose={onClose} title={t("Choose your beads")} subtitle={t("The tassel and the tap button change with the stone")}>
+      <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={{ paddingBottom: 6 }}
+        onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
+        <View style={styles.grid}>
+          {BEAD_STYLES.map((b) => {
+            const on = b.id === bead;
+            return (
+              <PressableScale key={b.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={t(b.name)}
+                onPress={() => onBead(b.id)} style={[styles.cell, { width: cell }]}>
+                <View style={[styles.ring, { width: ball + 10, height: ball + 10, borderRadius: (ball + 10) / 2 }, on && styles.ringOn]}>
+                  <Image source={b.bead} style={{ width: ball, height: ball }} contentFit="contain" />
+                  {on ? <Check /> : null}
+                </View>
+                <Text style={[styles.name, on && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(b.name)}</Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+
+        <Text style={styles.heading}>{t("Choose your scene")}</Text>
+        <View style={styles.grid}>
+          {SCENES.map((s) => {
+            const on = s.id === scene;
+            return (
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : t(s.name)}
+                onPress={() => onScene(s.id)} style={[styles.cell, { width: cell }]}>
+                <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
+                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : <SceneTile colors={s.tile} w={tileW} h={tileH} />}
+                  {on ? <Check /> : null}
+                </View>
+                <Text style={[styles.name, on && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(s.name)}</Text>
+                <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(s.sub)}</Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+
+        <PressableScale onPress={onClose} style={styles.done} accessibilityLabel={t("Done")}>
+          <Text style={styles.doneText}>{t("Done")}</Text>
+        </PressableScale>
+      </ScrollView>
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginTop: 6 },
+  cell: { alignItems: "center", paddingVertical: 7 },
+  ring: { alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "#FFFFFF" },
+  ringOn: { borderWidth: 3, borderColor: GOLD, shadowColor: "#B9862F", shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 5 },
+  tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(201,162,77,0.55)" },
+  tileOn: { borderWidth: 3, borderColor: GOLD },
+  check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: GOLD, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#FFFFFF" },
+  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#4A4636", marginTop: 6 },
+  nameOn: { fontFamily: fonts.bodySemi, color: INK },
+  sub: { fontFamily: fonts.body, fontSize: 10.5, color: "#8A7F62", marginTop: 1 },
+  heading: { fontFamily: fonts.display, fontSize: 24, color: INK, textAlign: "center", marginTop: 14 },
+  done: { marginTop: 16, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#C9A24D", borderWidth: 1, borderColor: "#E9C877" },
+  doneText: { fontFamily: fonts.display, fontSize: 22, color: INK },
+});

@@ -1,19 +1,59 @@
 const fs = require("fs");
 const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
-import { BEAD, BEAD_PAD, beadReach } from "../src/tasbeehGeom";
+import { BEAD_IDS, SCENE_IDS, DEFAULT_BEAD, DEFAULT_SCENE } from "../src/data/beadIds";
+import { initialState, sanitize } from "../src/state/logic";
 
-describe("Tasbeeh beads are never cut off", () => {
-  it("the lit bead and its glow stay inside the bead canvas", () => {
-    // The ring is 1 wide; its canvas reaches 0.5 + pad from the centre.
-    expect(beadReach()).toBeLessThanOrEqual(0.5 + BEAD_PAD);
-    expect(BEAD.orbit + BEAD.on).toBeGreaterThan(0.5); // why the pad is needed
+describe("Tasbeeh bead mala: every stone, its own tassel", () => {
+  const beads = read("src/data/beads.js");
+  it("offers all twelve stones, each with a bead and a tassel image", () => {
+    expect(BEAD_IDS).toHaveLength(12);
+    BEAD_IDS.forEach((id) => {
+      ["b", "t"].forEach((k) => expect(fs.existsSync(`${__dirname}/../assets/beads/${k}_${id}.png`)).toBe(true));
+      expect(beads).toContain(`B("${id}", `);
+    });
   });
-  it("the beads are drawn on the padded canvas", () => {
+  it("the tassels differ in shape, not only in colour", () => {
+    const sizes = new Set([...beads.matchAll(/require\("[^"]+t_\w+\.png"\), (\d+), (\d+),/g)].map((m) => `${m[1]}x${m[2]}`));
+    expect(sizes.size).toBeGreaterThanOrEqual(3);
+  });
+  it("opens on amber beads with the scene that follows the time of day, and keeps a saved choice", () => {
+    expect(DEFAULT_BEAD).toBe("amber");
+    expect(DEFAULT_SCENE).toBe("auto");
+    expect(SCENE_IDS).toEqual(["auto", "fajr", "dhuhr", "asr", "maghrib", "isha", "garden", "rain", "desert", "lanterns", "fireflies"]);
+    const s = initialState("2026-12-18");
+    const kept = sanitize({ ...s, tasbeeh: { ...s.tasbeeh, bead: "jade", scene: "isha" } }, "2026-12-18");
+    expect(kept.tasbeeh.bead).toBe("jade");
+    expect(kept.tasbeeh.scene).toBe("isha");
+    const bad = sanitize({ ...s, tasbeeh: { ...s.tasbeeh, bead: "plastic", scene: "mars" } }, "2026-12-18");
+    expect(bad.tasbeeh.bead).toBe("amber");
+    expect(bad.tasbeeh.scene).toBe("auto");
+  });
+});
+
+describe("Tasbeeh count is never under the thumb", () => {
+  const mala = read("src/components/BeadMala.js");
+  const num = (k) => Number(mala.match(new RegExp(`export const ${k} = (\\d+);`))[1]);
+  it("the count sits top left, far from the thumb, and never on the tap button", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/width=\{ring \+ pad \* 2\} height=\{ring \+ pad \* 2\}/);
-    expect(src).toMatch(/left: -pad, top: -pad/);
-    expect(src).toMatch(/const c = ring \/ 2 \+ pad/);
-    expect(src).not.toMatch(/ring \* 0\.485/);
+    expect(src).toMatch(/styles\.zCount, \{ left: X\(22\), top: T\(236\)/);
+    expect(src).toMatch(/top: B\(475\)/);
+    expect(src).toContain("<GemButton size={disc} bead={bead} S={S} />");
+    expect(read("src/screens/TasbeehScreen.js").match(/function GemButton[\s\S]*?\n}\n/)[0]).not.toMatch(/count/);
+  });
+  it("the Beads button opens the picker with every stone and scene", () => {
+    const src = read("src/screens/TasbeehScreen.js");
+    expect(src).toMatch(/onPress=\{\(\) => setBeadSheet\(true\)\}/);
+    const sheet = read("src/components/BeadSheet.js");
+    expect(sheet).toMatch(/BEAD_STYLES\.map/);
+    expect(sheet).toMatch(/SCENES\.map/);
+  });
+});
+
+describe("Home Tasbeeh tile opens the General counter", () => {
+  it("sets the counter mode and shows the chosen beads", () => {
+    const home = read("src/screens/HomeScreen.js");
+    expect(home).toMatch(/tasbeeh: \{ \.\.\.s\.tasbeeh, mode: "count" \} \}\)\); navigation\.navigate\("Tasbeeh"\)/);
+    expect(home).toMatch(/<BeadTileArt \{\.\.\.a\} bead=\{tileBead\}/);
   });
 });
 
@@ -38,34 +78,8 @@ describe("Quran tab switches are instant and smooth", () => {
   });
 });
 
-describe("Tasbeeh-e-Fatima gemstone mala", () => {
-  const { MALA } = require("../src/tasbeehGeom");
-  const src = read("src/screens/TasbeehScreen.js");
-  const mala = read("src/components/FatimaMala.js");
-  const fs2 = require("fs");
-  it("has 33 real gemstone beads, one stone per phase, plus the imam bead", () => {
-    expect(MALA.beads).toBe(33);
-    ["feroza", "pearl", "aqeeq", "imam"].forEach((n) => expect(fs2.existsSync(`${__dirname}/../assets/beads/${n}.png`)).toBe(true));
-    expect(mala).toMatch(/feroza\.png[\s\S]*pearl\.png[\s\S]*aqeeq\.png/);
-  });
-  it("appears only in Tasbeeh-e-Fatima; the other counters keep their beads", () => {
-    expect(src).toMatch(/\{fatima \? <FatimaMala /);
-    expect(src).toMatch(/\{fatima \? null : <Svg width=\{ring \+ pad \* 2\}/);
-  });
-  it("beads fit between the tap circle and the ring's edge, close together", () => {
-    const BTN = 0.8;
-    expect(MALA.orbit - MALA.bead / 2).toBeGreaterThan(BTN / 2);
-    const spacing = MALA.orbit * (((360 - MALA.gap) / MALA.beads) * Math.PI) / 180;
-    expect(MALA.bead).toBeLessThanOrEqual(spacing);
-    expect(MALA.bead).toBeGreaterThan(spacing * 0.85);
-  });
-  it("the tassel hangs at the upper left and ends inside the ring's box, clear of the words above", () => {
-    expect(MALA.imamAt).toBe(-135);
-    const reach = MALA.orbit + MALA.imam; // from the centre, along -135 degrees
-    const up = reach * Math.sin(Math.PI / 4);
-    expect(up).toBeLessThanOrEqual(0.52); // the ring box's top is 0.5 above the centre
-  });
+describe("Tasbeeh-e-Fatima keeps its streak", () => {
   it("shows the streak next to today's count", () => {
-    expect(src).toMatch(/visibleStreak\(state\)/);
+    expect(read("src/screens/TasbeehScreen.js")).toMatch(/visibleStreak\(state\)/);
   });
 });

@@ -16,7 +16,7 @@ const TodayWidget = (p, env) => {
   if (fam === "accessoryRectangular") {
     return (
       <VStack alignment="leading" spacing={1}>
-        <Text modifiers={[font({ size: 11, weight: "semibold" })]}>{p.has ? p.over : "BARAKAH"}</Text>
+        <Text modifiers={[font({ size: 11, weight: "semibold" })]}>{p.has ? p.over : "ZAHRA"}</Text>
         <Text modifiers={[font({ size: 18, weight: "bold", design: "serif" }), lineLimit(1)]}>{p.has ? `${p.title} ${p.time} ${p.ampm}` : p.title}</Text>
         <Text modifiers={[font({ size: 11 }), lineLimit(1)]}>{p.foot}</Text>
       </VStack>
@@ -68,7 +68,7 @@ const TodayWidget = (p, env) => {
 };
 
 export default createWidget("TodayWidget", TodayWidget, {
-  has: 0, on: -1, over: "BARAKAH", title: "Assalamu alaikum", time: "", ampm: "", ar: "", sub: "Open Barakah to begin",
+  has: 0, on: -1, over: "ZAHRA", title: "Assalamu alaikum", time: "", ampm: "", ar: "", sub: "Open Zahra to begin",
   foot: "Start a streak today", full: "", place: "", date: "",
   n0: "", n1: "", n2: "", n3: "", n4: "", t0: "", t1: "", t2: "", t3: "", t4: "",
 });

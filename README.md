@@ -1,6 +1,6 @@
-# Barakah: Daily Zikr & Quran
+# Zahra: Daily Zikr & Quran
 
-Store title: **Barakah: Daily Zikr & Quran**. Name on the phone: **Barakah**.
+Store title: **Zahra: Daily Zikr & Quran**. Name on the phone: **Zahra**.
 
 A calm, offline app for daily Quran reading and zikr:
 

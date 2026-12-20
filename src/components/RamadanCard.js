@@ -113,7 +113,7 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
     sub = c.stage === "night" ? `${t("Sehri ends")} ${fmtTime(c.sehri)}` : `${t("Sehri")} ${fmtTime(c.sehri)} · ${t("Iftar")} ${fmtTime(c.iftar)}`;
   }
   const share = () =>
-    shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.paras ? ` ${t("{n}/30 paras read.", { n: r.paras })}` : ""}\n\n${t("Tracking my fasts, paras and duas with Barakah.")}`);
+    shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.paras ? ` ${t("{n}/30 paras read.", { n: r.paras })}` : ""}\n\n${t("Tracking my fasts, paras and duas with Zahra.")}`);
 
   return (
     <>

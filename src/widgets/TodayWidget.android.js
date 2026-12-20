@@ -20,7 +20,7 @@ const TodayWidget = (p) => {
       <Column modifiers={[fillMaxSize(), paddingAll(4)]}>
         <Column modifiers={[fillMaxSize(), cornerRadius(20), border(1, "#6E5E33"), paddingAll(12)]}>
           <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
-            <Text color="#E9C877" style={{ fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>BARAKAH</Text>
+            <Text color="#E9C877" style={{ fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>ZAHRA</Text>
             <Spacer modifiers={[weight(1)]} />
             <Text color="#A9C7BC" style={{ fontSize: 11 }} maxLines={1}>{p.place || p.date}</Text>
           </Row>
@@ -47,7 +47,7 @@ const TodayWidget = (p) => {
 };
 
 export default createWidget("TodayWidget", TodayWidget, {
-  has: 0, on: -1, over: "BARAKAH", title: "Assalamu alaikum", time: "", ampm: "", ar: "", sub: "Open Barakah to begin",
+  has: 0, on: -1, over: "ZAHRA", title: "Assalamu alaikum", time: "", ampm: "", ar: "", sub: "Open Zahra to begin",
   foot: "Start a streak today", full: "", place: "", date: "",
   n0: "", n1: "", n2: "", n3: "", n4: "", t0: "", t1: "", t2: "", t3: "", t4: "",
 });

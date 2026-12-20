@@ -7,7 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { fullDaysStreak, localDate, resumePage, setFast, visibleStreak } from "../state/logic";
+import { fullDaysStreak, localDate, resumePage, setFast, tasbeehWeek, visibleStreak } from "../state/logic";
 import { duasPeriod, homeSurahNow, isFriday } from "../homeTiles";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
@@ -19,7 +19,7 @@ import { ramadanHome } from "../ramadan";
 import { EidCard, RamadanCard } from "../components/RamadanCard";
 import { formatHijri } from "../hijri";
 import { SURAHS } from "../data/surahs";
-import { BISMILLAH, FATIMA_PHASES } from "../data/zikr";
+import { BISMILLAH } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
 import { gold } from "../theme/colors";
@@ -27,7 +27,9 @@ import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
-import { CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt, TasbeehArt } from "../components/TileArt";
+import { CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt } from "../components/TileArt";
+import BeadTileArt from "../components/BeadTileArt";
+import { beadById } from "../data/beads";
 import { DomeArt, DuskArt, SunriseArt } from "../components/SceneArt";
 import { prayerMarks, sunOnArc } from "../tileMath";
 
@@ -62,7 +64,7 @@ export default function HomeScreen({ navigation }) {
   const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No
-  // greeting here, so Bismillah and Barakah read clearly on their own (the
+  // greeting here, so Bismillah and Zahra read clearly on their own (the
   // Ramadan, Eid and Jumu'ah cards carry their own greetings).
   const greeting = `${t(WEEKDAYS[now.getDay()])} · ${formatHijri(R.hijri)}`;
   const name = inQuran ? pageTitle(qPage) : t(lastSurah.name);
@@ -106,19 +108,19 @@ export default function HomeScreen({ navigation }) {
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
   const [dayOpen, setDayOpen] = useState(false);
 
-  // Tasbeeh-e-Fatima: the three arcs fill as you count; today's rounds in the middle.
+  // Tasbeeh: the tile opens the General counter. It shows a short, still
+  // string of the chosen stone with today's count from all three counters.
   const tb = state.tasbeeh;
   const rounds = state.today.date === today ? state.today.rounds : 0;
-  const tFill = rounds > 0 && !(tb.mode === "fatima" && (tb.phase > 0 || tb.count > 0))
-    ? [1, 1, 1]
-    : tb.mode === "fatima" ? FATIMA_PHASES.map((ph, i) => (i < tb.phase ? 1 : i === tb.phase ? tb.count / ph.limit : 0)) : [0, 0, 0];
+  const tapsToday = tasbeehWeek(state, today)[6].n;
+  const tileBead = beadById(tb.bead);
   const tasbeehTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh}
-      onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } })); navigation.navigate("Tasbeeh"); }}
-      label={`${t("Tasbeeh-e-Fatima")}. ${t("Today")} ${rounds}${rounds > 0 ? `, ${t("done")}` : ""}`}
+      onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } })); navigation.navigate("Tasbeeh"); }}
+      label={`${t("Tasbeeh")}. ${t("Counter")}. ${t("Counted today")} ${tapsToday}${rounds > 0 ? `. ${t("Tasbeeh-e-Fatima")} ${t("done")}` : ""}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
-      art={(a) => <TasbeehArt {...a} id="tasbeeh" fill={tFill} rounds={rounds} todayLabel={t("Today")} />}
-      title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Tasbeeh-e-Fatima")} />
+      art={(a) => <BeadTileArt {...a} bead={tileBead} count={tapsToday} label={t("Today")} />}
+      title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Counter")} />
   );
 
   // The surah of the hour: Yaseen by day, Al-Waqiah from Maghrib to Isha,
@@ -175,7 +177,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 60 * f, marginTop: -6 * f, marginBottom: -10 * f }]}>{BISMILLAH}</Text>
             <View style={styles.titleRow}>
               <Flourish f={f} />
-              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Barakah</Text>
+              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Zahra</Text>
               <Flourish f={f} flip />
             </View>
             {R.phase === "pre" ? (

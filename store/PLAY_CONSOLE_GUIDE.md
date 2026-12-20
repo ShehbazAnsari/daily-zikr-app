@@ -1,11 +1,11 @@
-# Barakah — Play Console launch guide
+# Zahra — Play Console launch guide
 
 Everything to type into Play Console, in the order Play asks for it.
 Texts for every language are in `store/play/<locale>/`; screenshots and graphics are in `store/graphics/`.
 
 ## 0. Before you start
 
-- Developer account: personal account, one-time fee US$25. Developer name: **Shehbaz Ansari**.
+- Developer account: personal account, one-time fee US$25. Developer name: **Shehbaaz Ansari**.
 - New personal accounts (made after 13 Nov 2023) must run a **closed test with at least 12 testers, opted in for 14 days in a row**, before production. Invite 20–25 people (family, masjid group) so drop-outs don't reset the clock. Internal and open testing do not count.
 - The upload file is an **AAB** from the EAS `production` profile (`eas build -p android --profile production`). The APKs from `preview` are only for testing.
 
@@ -13,7 +13,7 @@ Texts for every language are in `store/play/<locale>/`; screenshots and graphics
 
 | Field | Answer |
 |---|---|
-| App name | `Barakah: Quran, Tasbeeh, Namaz` |
+| App name | `Zahra: Quran, Tasbeeh, Namaz` |
 | Default language | English (United States) – en-US |
 | App or game | App |
 | Free or paid | Free |
@@ -44,7 +44,7 @@ Texts for every language are in `store/play/<locale>/`; screenshots and graphics
 
 | Section | Answer |
 |---|---|
-| Privacy policy | https://barakah-privacy.netlify.app |
+| Privacy policy | https://zahra-privacy.netlify.app |
 | App access | All functionality is available without special access (no login) |
 | Ads | **No**, my app does not contain ads |
 | Content rating | Fill the IARC questionnaire with the answers below |
