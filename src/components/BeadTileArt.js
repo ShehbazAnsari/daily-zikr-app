@@ -22,7 +22,7 @@ export default function BeadTileArt({ w, h, bead, count, label, photo, short }) 
   // the imam bead. Keep it within the tile.
   // The imam bead sits on the right of the loop and the tassel hangs straight
   // down beside the words; turned over, the threads fall imam[1] below it.
-  const k = Math.min(imamD / IMAM_PX, Math.max(4, h * 0.72 - cy) / bead.imam[1]);
+  const k = Math.min(imamD / IMAM_PX, Math.max(4, h * (short ? 0.92 : 0.72) - cy) / bead.imam[1]);
   const tw = bead.size[0] * k;
   const th = bead.size[1] * k;
   const ox = bead.imam[0] * k;
@@ -59,11 +59,9 @@ export default function BeadTileArt({ w, h, bead, count, label, photo, short }) 
         <Image key={i} source={bead.bead} contentFit="contain"
           style={[styles.abs, { width: size, height: size, left: p.x - size / 2, top: p.y - size / 2 }]} />
       ))}
-      {short ? null : (
-        <View style={[styles.abs, { left: ix, top: iy, width: tw, height: th, transform: [{ rotate: "180deg" }] }]}>
-          <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
-        </View>
-      )}
+      <View style={[styles.abs, { left: ix, top: iy, width: tw, height: th, transform: [{ rotate: "180deg" }] }]}>
+        <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
+      </View>
       <View style={[styles.abs, styles.countBox, { left: cx - r * 0.78, top: cy - r * 0.5, width: r * 1.56, height: r }]}>
         <Text style={[styles.count, { fontSize: Math.max(13, r * 0.52) }]} numberOfLines={1} adjustsFontSizeToFit>{count.toLocaleString()}</Text>
         <Text style={[styles.label, { fontSize: Math.max(9, r * 0.22) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>

@@ -256,7 +256,7 @@ export function PrayerArcArt({ w, h, id, marks, sun, photo }) {
       </Defs>
       {/* the glow of the day under the arc, and the horizon */}
       <Path d={`${path}L${right} ${base}Z`} fill={`url(#${id}h)`} />
-      <Path d={path} fill="none" stroke={`url(#${id}a)`} strokeWidth={1.2} strokeDasharray="1 3.5" strokeLinecap="round" />
+      <Path d={path} fill="none" stroke={photo ? "#FFF3CF" : `url(#${id}a)`} strokeOpacity={photo ? 0.85 : 1} strokeWidth={photo ? 1.6 : 1.2} strokeDasharray="1 3.5" strokeLinecap="round" />
       {photo ? null : <Line x1={8} y1={base} x2={w - 8} y2={base} stroke={GOLD} strokeOpacity={0.35} strokeWidth={0.8} />}
       {/* a masjid on the horizon */}
       <G opacity={photo ? 0 : 1} fill={GOLD} fillOpacity={0.26} stroke={GOLD} strokeOpacity={0.45} strokeWidth={0.6}>
@@ -275,8 +275,10 @@ export function PrayerArcArt({ w, h, id, marks, sun, photo }) {
         return (
           <G key={i}>
             {m.next ? <Circle cx={p.x} cy={p.y} r={r * 2} fill={`url(#${id}n)`} /> : null}
-            <Circle cx={p.x} cy={p.y} r={r} fill={m.done ? GOLD : "rgba(0,0,0,0.42)"} stroke={m.next ? "#FFF0C4" : GOLD} strokeOpacity={m.done || m.next ? 1 : 0.65} strokeWidth={m.next ? 1.6 : 1.1} />
-            <SvgText x={p.x} y={p.y + r * 0.36} fontSize={r * 0.98} fontWeight="700" fill={m.done ? "#3A0F1C" : GOLD} textAnchor="middle">{m.letter}</SvgText>
+            {/* Solid rings with a dark edge, so each prayer's letter reads on a bright day sky as well as at night. */}
+            <Circle cx={p.x} cy={p.y + 0.8} r={r + 1.6} fill="rgba(0,0,0,0.35)" />
+            <Circle cx={p.x} cy={p.y} r={r} fill={m.done ? GOLD : "#1B2440"} stroke={m.next ? "#FFF0C4" : GOLD} strokeWidth={m.next ? 2 : 1.4} />
+            <SvgText x={p.x} y={p.y + r * 0.37} fontSize={r * 1.05} fontWeight="800" fill={m.done ? "#2A0A14" : "#FFF3CF"} textAnchor="middle">{m.letter}</SvgText>
           </G>
         );
       })}
@@ -286,7 +288,7 @@ export function PrayerArcArt({ w, h, id, marks, sun, photo }) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" />
-      <ExpoGradient colors={["rgba(8,10,30,0.35)", "rgba(8,10,30,0.12)", "rgba(8,10,30,0.55)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <ExpoGradient colors={["rgba(8,10,30,0.28)", "rgba(8,10,30,0.18)", "rgba(8,10,30,0.78)"]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
       {svg}
     </View>
   );
