@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Barakah",
+    "name": "Zahra",
     "slug": "tasbeeh-fatima-mothers-zikr",
     "version": "2.0.0",
     "orientation": "portrait",
@@ -102,7 +102,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Barakah uses your location once to work out prayer times on your phone. It is never sent anywhere.",
+          "locationWhenInUsePermission": "Zahra uses your location once to work out prayer times on your phone. It is never sent anywhere.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }
@@ -123,7 +123,7 @@
           "widgets": [
             {
               "name": "TodayWidget",
-              "displayName": "Barakah today",
+              "displayName": "Zahra today",
               "description": "Next prayer, today's five prayer times and your streak",
               "ios": {
                 "supportedFamilies": [

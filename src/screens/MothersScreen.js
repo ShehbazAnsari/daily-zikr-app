@@ -9,7 +9,8 @@ import { MOTHER_IDS, SURAHS } from "../data/surahs";
 import { MOTHERS_DUA } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
-import { PetalPattern } from "../components/Pattern";
+import { StarPattern } from "../components/Pattern";
+import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { HeartIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
@@ -21,9 +22,10 @@ import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import ArtTile from "../components/ArtTile";
-import { BagArt, BloomArt, CalmArt, CradleArt, LetterArt, NameTagArt } from "../components/SceneArt";
+import { PhotoTileArt } from "../components/BeadTileArt";
+import { motherHeader, tilePhoto } from "../data/photos";
 
-const MOTHER_ART = { practices: BloomArt, calm: CalmArt, letters: LetterArt, names: NameTagArt, bag: BagArt, after: CradleArt };
+
 
 const MAX_W = 560;
 
@@ -32,8 +34,6 @@ export default function MothersScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
-  const archW = w - 80;
-  const archH = 230;
   const preg = pregnancyInfo(state.mothers.due);
   const [editing, setEditing] = useState(false);
   const today = localDate();
@@ -47,20 +47,14 @@ export default function MothersScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
       <StatusBar style={m.statusBar} />
-      <PetalPattern color={m.rose} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-
-        <View style={{ width: archW, height: archH, marginTop: 4 }}>
-          <Svg width={archW} height={archH} style={StyleSheet.absoluteFill}>
-            <Path d={`M0 ${archH}V${archH * 0.48}a${archW / 2} ${archH * 0.48} 0 0 1 ${archW} 0V${archH}z`} fill={m.arch} stroke="#C9A24D" strokeWidth={1.5} />
-            <Path d={`M14 ${archH}V${archH * 0.5}a${archW / 2 - 14} ${archH * 0.44} 0 0 1 ${archW - 28} 0V${archH}`} fill="none" stroke={m.rose} strokeOpacity={0.5} />
-          </Svg>
-          <View style={styles.archInner}>
-            <HeartIcon color={m.rose} size={36} inner />
-            <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header">{t("For expecting mothers")}</Text>
-            <Text style={[styles.dua, { color: m.rose }]}>{MOTHERS_DUA.arabic}</Text>
-            <Text style={[styles.duaMeaning, { color: m.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
-          </View>
+      <StarPattern color={m.rose} opacity={0.12} />
+      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+        {/* The same header band as Quran and Duas, in deep rose, with a real picture. */}
+        <ScreenHeader title={t("For expecting mothers")} arabic="رَبِّ هَبْ لِي" color={motherNight ? "#3E2029" : "#6E3445"} id="mothers" photo={motherHeader(motherNight)} />
+        <View style={[styles.duaCard, { width: w - 40, backgroundColor: m.card, borderColor: m.rose + "66" }]}>
+          <HeartIcon color={m.rose} size={26} inner />
+          <Text style={[styles.dua, { color: m.rose }]}>{MOTHERS_DUA.arabic}</Text>
+          <Text style={[styles.duaMeaning, { color: m.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
         </View>
 
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 16 }}>
@@ -98,15 +92,13 @@ export default function MothersScreen({ navigation }) {
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
           <View style={styles.tools}>
             {Object.entries(TOOLS).map(([k, tk], i) => {
-              const Art = MOTHER_ART[k];
-              const ink = motherNight ? "#F2C3CB" : "#9A4A58";
               const tone = motherNight
                 ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
                 : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
               return (
                 <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
                   <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
-                    art={(a) => <Art {...a} id={`m${k}`} ink={ink} />}
+                    art={() => <PhotoTileArt photo={tilePhoto(`m_${k}`, motherNight)} shade={motherNight ? "rgba(30,14,22,0.6)" : "rgba(255,240,238,0.75)"} tint={motherNight ? null : "rgba(239,198,198,0.28)"} />}
                     top={<FitText style={[styles.toolAr, { color: motherNight ? "#E9C877" : "#A8792E" }]} numberOfLines={1}>{tk.arabic}</FitText>}
                     title={t(tk.title)} sub={t(tk.sub)} />
                 </Animated.View>
@@ -340,6 +332,7 @@ const styles = StyleSheet.create({
   tool: { overflow: "hidden", height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
   toolAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 38, textAlign: "left", maxWidth: "58%", paddingTop: 2 },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
+  duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, alignItems: "center", gap: 2 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },
   dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 48, textAlign: "center", writingDirection: "rtl", marginTop: 2 },

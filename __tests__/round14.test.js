@@ -55,18 +55,18 @@ describe("Tasbeeh tap hint", () => {
     expect(hint).toMatch(/useReducedMotion/);
   });
   it("shows only until the first ever tap", () => {
-    expect(read("src/screens/TasbeehScreen.js")).toMatch(/tasbeehTotal \|\| 0\) === 0 && count === 0 \? <TapHint/);
+    expect(read("src/screens/TasbeehScreen.js")).toMatch(/tasbeehTotal \|\| 0\) === 0 && count === 0 \? \(\s*<View pointerEvents="none"[^\n]*\n\s*<TapHint/);
   });
 });
 
 describe("Tasbeeh bottom row is clean", () => {
   const src = read("src/screens/TasbeehScreen.js");
-  const bottom = src.slice(src.indexOf("<View style={styles.bottomRow}>"), src.indexOf("</ScrollView>"));
   it("shows today's count; the streak only in Tasbeeh-e-Fatima (round 15); never all-time", () => {
-    expect(bottom).toContain('t("Counted today")');
-    expect(bottom).toContain("{todayTaps.toLocaleString()}");
+    // Zahra: today's count and the streak sit top right, away from the buttons.
+    expect(src).toContain('t("Counted today")');
+    expect(src).toContain("{todayTaps.toLocaleString()}");
     expect(src).not.toMatch(/t\("All time"\)|FlameIcon/);
-    expect(bottom).toMatch(/\{fatima \? \(\s*<>[\s\S]*t\("Streak"\)/);
+    expect(src).toMatch(/const infoLine = fatima\s*\? `\$\{t\("Streak"\)\}/);
   });
   it("still saves every tap in the lifetime total", () => {
     expect(read("src/state/logic.js")).toMatch(/tasbeehTotal/);
@@ -82,11 +82,9 @@ describe("Tap hint hand", () => {
 });
 
 describe("Tasbeeh ring stays inside the arch", () => {
-  it("is never wider than the arch's inner line allows", () => {
+  it("is never wider than the screen allows", () => {
     const src = read("src/screens/TasbeehScreen.js");
-    expect(src).toMatch(/const ARCH_GAP = (\d+);/);
-    expect(Number(src.match(/const ARCH_GAP = (\d+);/)[1])).toBeGreaterThanOrEqual(40);
-    expect(src).toMatch(/sw - ARCH_GAP \* 2/);
+    expect(src).toMatch(/sw \/ 390, \(sh - insets\.top - tabSpace\) \/ 714/);
     expect(read("src/components/TapHint.js")).toMatch(/size \* 1\.02/);
   });
 });
@@ -139,10 +137,11 @@ describe("Home: one surah tile through the day, Duas always 4th", () => {
     expect(homeSurahNow(st, new Date(2026, 11, 15, 3, 0))).toBe("mulk");
     expect(homeSurahNow(st, new Date(2026, 11, 15, 5, 30))).toBe("yaseen");
   });
-  it("normal days and Ramadan end with Duas; no separate Mulk tile; Friday keeps Kahf", () => {
+  it("normal days, Friday and Ramadan end with Duas; no separate Mulk tile; Kahf is the Friday afternoon surah", () => {
     const s = read("src/screens/HomeScreen.js");
     expect(s).not.toContain("mulkTile");
-    expect((s.match(/\{duasTile\}/g) || []).length).toBe(2);
+    expect((s.match(/\{duasTile\}/g) || []).length).toBe(3);
+    expect(s).toMatch(/surahNow === "kahf"/);
     expect(s).toMatch(/\{surahTile\}\s*\{tasbeehTile\}\s*\{namazTile\}\s*\{duasTile\}/);
     expect(s).toMatch(/\{surahTile\}\s*\{tasbeehTile\}\s*\{duasTile\}/);
     expect(s).toContain("c={tl.kahf}");

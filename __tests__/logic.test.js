@@ -31,7 +31,7 @@ describe("saved data is checked before use", () => {
     expect(s.pages.mulk).toBe(0);
     expect(s.pages.evil).toBeUndefined();
     expect(s.lastRead).toEqual({ kind: "surah", surah: "yaseen", page: 0 });
-    expect(s.tasbeeh).toEqual({ mode: "fatima", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0, target: 100, plain: 0, plainTarget: 0, plainTotal: 0 });
+    expect(s.tasbeeh).toEqual({ mode: "count", bead: "auto", scene: "beads", phase: 0, count: 0, zikr: "astaghfirullah", freeCount: 0, target: 100, plain: 0, plainTarget: 0, plainTotal: 0 });
     expect(s.today).toEqual({ date: D1, rounds: 0, read: false });
     expect(s.streak).toEqual({ count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 });
     expect(s.reminders.yaseen).toBe(true);
@@ -48,6 +48,7 @@ describe("saved data is checked before use", () => {
 describe("Tasbeeh-e-Fatima", () => {
   it("goes 33 → 33 → 34 and then counts a round", () => {
     let s = initialState(D1);
+    s = { ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } }; // the General counter opens first
     const events = [];
     for (let i = 0; i < 100; i++) {
       const r = tap(s, D1);

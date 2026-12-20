@@ -1,4 +1,7 @@
+import { Image } from "expo-image";
+import { LinearGradient as ExpoGradient } from "expo-linear-gradient";
 import React from "react";
+import { StyleSheet, View } from "react-native";
 import { beadCount, beadsLit } from "../tileMath";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 
@@ -218,7 +221,7 @@ export function LanternArt({ w, h, id }) {
 // Namaz: the sun's path over the day, with today's prayers placed on it at
 // their times. Prayed ones are gold; the next one glows; a small sun marks now.
 // `marks` = [{ letter, at (0..1 across the day), done, next }].
-export function PrayerArcArt({ w, h, id, marks, sun }) {
+export function PrayerArcArt({ w, h, id, marks, sun, photo }) {
   const left = 16;
   const right = w - 16;
   const base = h * 0.52;
@@ -233,7 +236,8 @@ export function PrayerArcArt({ w, h, id, marks, sun }) {
     return `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
   }).join("");
   const s = sun == null ? null : pt(sun);
-  return (
+  // With a photo, the real hills and masjid stand in for the drawn ones.
+  const svg = (
     <Svg width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }}>
       <Defs>
         <LinearGradient id={`${id}a`} x1="0" y1="0" x2="1" y2="0">
@@ -253,9 +257,9 @@ export function PrayerArcArt({ w, h, id, marks, sun }) {
       {/* the glow of the day under the arc, and the horizon */}
       <Path d={`${path}L${right} ${base}Z`} fill={`url(#${id}h)`} />
       <Path d={path} fill="none" stroke={`url(#${id}a)`} strokeWidth={1.2} strokeDasharray="1 3.5" strokeLinecap="round" />
-      <Line x1={8} y1={base} x2={w - 8} y2={base} stroke={GOLD} strokeOpacity={0.35} strokeWidth={0.8} />
+      {photo ? null : <Line x1={8} y1={base} x2={w - 8} y2={base} stroke={GOLD} strokeOpacity={0.35} strokeWidth={0.8} />}
       {/* a masjid on the horizon */}
-      <G fill={GOLD} fillOpacity={0.26} stroke={GOLD} strokeOpacity={0.45} strokeWidth={0.6}>
+      <G opacity={photo ? 0 : 1} fill={GOLD} fillOpacity={0.26} stroke={GOLD} strokeOpacity={0.45} strokeWidth={0.6}>
         <Path d={`M${dx - domeW / 2} ${base}V${base - 6}C${dx - domeW / 2} ${base - 6 - domeW * 0.55} ${dx} ${base - 6 - domeW * 0.62} ${dx} ${base - 8 - domeW * 0.7}C${dx} ${base - 6 - domeW * 0.62} ${dx + domeW / 2} ${base - 6 - domeW * 0.55} ${dx + domeW / 2} ${base - 6}V${base}Z`} />
         <Rect x={dx - domeW / 2 - 7} y={base - domeW * 0.85} width={3.5} height={domeW * 0.85} />
         <Rect x={dx + domeW / 2 + 3.5} y={base - domeW * 0.85} width={3.5} height={domeW * 0.85} />
@@ -278,54 +282,12 @@ export function PrayerArcArt({ w, h, id, marks, sun }) {
       })}
     </Svg>
   );
-}
-
-// Tasbeeh-e-Fatima: a ring in three arcs (33 SubhanAllah, 33 Alhamdulillah,
-// 34 Allahu Akbar) that fill as you count, strung with beads, and today's
-// rounds in the middle. `fill` = [0..1, 0..1, 0..1].
-export function TasbeehArt({ w, h, id, fill, rounds, todayLabel }) {
-  const k = grow(w, h);
-  const r = Math.min(w, h) * 0.2;
-  const cx = w - r - 18;
-  const cy = h * 0.36;
-  const gap = 0.16; // radians between the three arcs
-  const spans = [33, 33, 34].map((n) => (n / 100) * (Math.PI * 2) - gap);
-  const colours = ["#9FD9C4", GOLD, "#F2B8C6"];
-  let a0 = -Math.PI / 2 + gap / 2;
-  const arc = (from, len) => {
-    const x1 = cx + r * Math.cos(from);
-    const y1 = cy + r * Math.sin(from);
-    const x2 = cx + r * Math.cos(from + len);
-    const y2 = cy + r * Math.sin(from + len);
-    return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 ${len > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-  };
-  const parts = spans.map((len, i) => {
-    const start = a0;
-    a0 += len + gap;
-    return { start, len, i };
-  });
+  if (!photo) return svg;
   return (
-    <Svg width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }}>
-      <Defs>
-        <RadialGradient id={`${id}g`} cx={cx} cy={cy} r={r * 1.9} gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#F2C6E8" stopOpacity={0.22} />
-          <Stop offset="1" stopColor="#F2C6E8" stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#${id}g)`} />
-      {parts.map(({ start, len, i }) => (
-        <G key={i}>
-          <Path d={arc(start, len)} stroke={colours[i]} strokeOpacity={0.22} strokeWidth={5 * k} fill="none" strokeLinecap="round" />
-          {fill[i] > 0.01 ? <Path d={arc(start, len * Math.min(1, fill[i]))} stroke={colours[i]} strokeWidth={5 * k} fill="none" strokeLinecap="round" /> : null}
-        </G>
-      ))}
-      {/* beads strung just outside the ring */}
-      {Array.from({ length: 33 }, (_, i) => {
-        const a = -Math.PI / 2 + (i / 33) * Math.PI * 2;
-        return <Circle key={i} cx={cx + (r + 9 * k) * Math.cos(a)} cy={cy + (r + 9 * k) * Math.sin(a)} r={1.5 * k} fill={GOLD} fillOpacity={0.55} />;
-      })}
-      <SvgText x={cx} y={cy + 3 * k} fontSize={18 * k} fontWeight="700" fill="#FFF3CF" textAnchor="middle">{String(rounds)}</SvgText>
-      <SvgText x={cx} y={cy + 14 * k} fontSize={8 * k} fill="#EBD9F0" textAnchor="middle">{todayLabel}</SvgText>
-          </Svg>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" />
+      <ExpoGradient colors={["rgba(8,10,30,0.35)", "rgba(8,10,30,0.12)", "rgba(8,10,30,0.55)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      {svg}
+    </View>
   );
 }

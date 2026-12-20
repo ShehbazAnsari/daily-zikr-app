@@ -64,7 +64,8 @@ describe("Home tile pictures", () => {
 
   it("every Home tile has its own picture, and the Namaz tile draws the day's arc", () => {
     const s = read("src/screens/HomeScreen.js");
-    ["MihrabArt", "NightArt", "CaveArt", "TasbeehArt", "PrayerArcArt"].forEach((a) => expect(s).toContain(`<${a} `));
+    ["PhotoTileArt", "BeadTileArt", "PrayerArcArt"].forEach((a) => expect(s).toContain(`<${a} `));
+    ["kahf", "waqiah", "mulk", "quran"].forEach((k) => expect(s).toContain(`tilePhoto("${k}", night)`));
     expect(s).not.toMatch(/art=\{null\}/);
     expect(s).not.toContain("function Dots");
   });
@@ -72,10 +73,8 @@ describe("Home tile pictures", () => {
   it("gradient names are unique per tile, so web pages never mix them up", () => {
     const s = read("src/screens/HomeScreen.js");
     const ids = [...s.matchAll(/Art \{\.\.\.a\} id="(\w+)"/g)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThan(6);
-    const yaseen = ids.filter((x) => x === "yaseen").length;
-    // Yaseen appears once per layout (normal, Friday, Ramadan): only one shows at a time.
-    expect(new Set(ids.filter((x) => x !== "yaseen")).size).toBe(ids.length - yaseen);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(read("src/components/Pattern.js")).toContain("bandClip-${id}");
   });
 });
 

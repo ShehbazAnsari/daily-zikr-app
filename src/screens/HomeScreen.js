@@ -7,7 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { fullDaysStreak, localDate, resumePage, setFast, visibleStreak } from "../state/logic";
+import { fullDaysStreak, localDate, resumePage, setFast, tasbeehWeek, visibleStreak } from "../state/logic";
 import { duasPeriod, homeSurahNow, isFriday } from "../homeTiles";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
@@ -19,7 +19,7 @@ import { ramadanHome } from "../ramadan";
 import { EidCard, RamadanCard } from "../components/RamadanCard";
 import { formatHijri } from "../hijri";
 import { SURAHS } from "../data/surahs";
-import { BISMILLAH, FATIMA_PHASES } from "../data/zikr";
+import { BISMILLAH } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
 import { gold } from "../theme/colors";
@@ -27,12 +27,19 @@ import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
-import { CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt, TasbeehArt } from "../components/TileArt";
-import { DomeArt, DuskArt, SunriseArt } from "../components/SceneArt";
+import { PrayerArcArt } from "../components/TileArt";
+import { homeHeader, tilePhoto } from "../data/photos";
+import BeadTileArt, { PhotoTileArt } from "../components/BeadTileArt";
+import { beadById, PHOTO_SCENES, photoSceneId } from "../data/beads";
+
 import { prayerMarks, sunOnArc } from "../tileMath";
 
 const MAX_W = 560;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// The Duas tile's pictures: a sunrise arch in the morning, a moonlit one later.
+const DUA_DAY = require("../../assets/scenes/dua_day.jpg");
+const DUA_NIGHT = require("../../assets/scenes/dua_night.jpg");
 
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
@@ -62,7 +69,7 @@ export default function HomeScreen({ navigation }) {
   const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No
-  // greeting here, so Bismillah and Barakah read clearly on their own (the
+  // greeting here, so Bismillah and Zahra read clearly on their own (the
   // Ramadan, Eid and Jumu'ah cards carry their own greetings).
   const greeting = `${t(WEEKDAYS[now.getDay()])} · ${formatHijri(R.hijri)}`;
   const name = inQuran ? pageTitle(qPage) : t(lastSurah.name);
@@ -106,54 +113,60 @@ export default function HomeScreen({ navigation }) {
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
   const [dayOpen, setDayOpen] = useState(false);
 
-  // Tasbeeh-e-Fatima: the three arcs fill as you count; today's rounds in the middle.
+  // Tasbeeh: the tile opens the General counter. It shows a short, still
+  // string of the chosen stone with today's count from all three counters.
   const tb = state.tasbeeh;
   const rounds = state.today.date === today ? state.today.rounds : 0;
-  const tFill = rounds > 0 && !(tb.mode === "fatima" && (tb.phase > 0 || tb.count > 0))
-    ? [1, 1, 1]
-    : tb.mode === "fatima" ? FATIMA_PHASES.map((ph, i) => (i < tb.phase ? 1 : i === tb.phase ? tb.count / ph.limit : 0)) : [0, 0, 0];
+  const tapsToday = tasbeehWeek(state, today)[6].n;
+  const tileBead = beadById(tb.bead, night);
+  const tbPhoto = PHOTO_SCENES[photoSceneId(tileBead.id, night)].photo;
   const tasbeehTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh}
-      onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "fatima" } })); navigation.navigate("Tasbeeh"); }}
-      label={`${t("Tasbeeh-e-Fatima")}. ${t("Today")} ${rounds}${rounds > 0 ? `, ${t("done")}` : ""}`}
+      onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } })); navigation.navigate("Tasbeeh"); }}
+      label={`${t("Tasbeeh")}. ${t("Counter")}. ${t("Counted today")} ${tapsToday}${rounds > 0 ? `. ${t("Tasbeeh-e-Fatima")} ${t("done")}` : ""}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
-      art={(a) => <TasbeehArt {...a} id="tasbeeh" fill={tFill} rounds={rounds} todayLabel={t("Today")} />}
-      title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Tasbeeh-e-Fatima")} />
+      art={(a) => <BeadTileArt {...a} bead={tileBead} photo={tbPhoto} count={tapsToday} label={t("Today")} />}
+      title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Counter")} />
   );
 
   // The surah of the hour: Yaseen by day, Al-Waqiah from Maghrib to Isha,
   // Al-Mulk from Isha until Fajr.
   const surahNow = homeSurahNow(state, now);
   const surahTile =
-    surahNow === "waqiah" ? (
+    surahNow === "kahf" ? (
+      <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
+        label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
+        top={<Text style={[styles.tileArabic, arF, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
+        art={(a) => <PhotoTileArt photo={tilePhoto("kahf", night)} />} title={t("Surah Al-Kahf")}
+        sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
+    ) : surahNow === "waqiah" ? (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.waqiah} onPress={() => open("waqiah")} label={`${t("Surah Al-Waqiah")}, ${t("{n} pages", { n: 6 })}. ${t("After Maghrib")}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.waqiah.art }]}>ٱلْوَاقِعَة</Text>}
-        art={(a) => <LanternArt {...a} id="waqiah" />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
+        art={(a) => <PhotoTileArt photo={tilePhoto("waqiah", night)} />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
     ) : surahNow === "mulk" ? (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.mulk} onPress={() => open("mulk")} label={`${t("Surah Mulk")}, ${t("{n} pages", { n: 4 })}. ${t("Before sleep")}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.mulk.art }]}>ٱلْمُلْك</Text>}
-        art={(a) => <NightArt {...a} id="mulk" />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
+        art={(a) => <PhotoTileArt photo={tilePhoto("mulk", night)} />} title={t("Surah Mulk")} sub={`${t("Before sleep")} · ${t("{n} pages", { n: 4 })}`} />
     ) : (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.yaseen} onPress={() => open("yaseen")} label={`${t("Surah Yaseen")}, ${t("{n} pages", { n: 8 })}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.yaseen.art }]}>يس</Text>}
-        art={(a) => <MihrabArt {...a} id="yaseen" />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
+        art={(a) => <PhotoTileArt photo={tilePhoto("quran", night)} />} title={t("Surah Yaseen")} sub={`${t("Morning recitation")} · ${t("{n} pages", { n: 8 })}`} />
     );
 
   // Duas: always the 4th tile, in the Duas tab's own purple, showing the
   // adhkar of the hour; it opens the Duas tab.
   const period = duasPeriod(state, now);
-  const DuaArt = period === "morning" ? SunriseArt : period === "evening" ? DuskArt : DomeArt;
   const duaSub = period === "morning" ? t("Morning adhkar") : period === "evening" ? t("Evening adhkar") : t("Bedtime adhkar");
   const duasTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={300} c={tl.dua} onPress={() => navigation.navigate("Duas")} label={`${t("Duas")}. ${duaSub}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.dua.art }]}>أَدْعِيَة</Text>}
-      art={(a) => <DuaArt {...a} id="homedua" />} title={t("Duas")} sub={duaSub} />
+      art={() => <PhotoTileArt photo={night ? DUA_NIGHT : DUA_DAY} />} title={t("Duas")} sub={duaSub} />
   );
 
   const namazTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")}
       label={`${t("Namaz")}. ${t("{n}/5 prayed", { n: prayedN })}. ${namazTitle}. ${namazSub}`}
-      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} />} title={namazTitle} sub={namazSub} />
+      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} photo={tilePhoto("pray_land", night)} />} title={namazTitle} sub={namazSub} />
   );
 
   return (
@@ -161,7 +174,7 @@ export default function HomeScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView scrollEnabled={!L.fits} bounces={!L.fits} contentContainerStyle={{ paddingBottom: L.tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} glow />
+          <HeaderBand width={width} height={bandH} color={colors.band} glow id="home" photo={homeHeader(now, night, state.hijriOffset)} />
           <View style={[styles.headerInner, { paddingTop: insets.top + Math.round(10 * f), width: w, alignSelf: "center" }]}>
             <View style={styles.topRow}>
               <PressableScale onPress={cycleTheme} accessibilityLabel={t("Theme: {name}. Tap to change", { name: themeLabel })} style={styles.chip}>
@@ -175,7 +188,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 60 * f, marginTop: -6 * f, marginBottom: -10 * f }]}>{BISMILLAH}</Text>
             <View style={styles.titleRow}>
               <Flourish f={f} />
-              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Barakah</Text>
+              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Zahra</Text>
               <Flourish f={f} flip />
             </View>
             {R.phase === "pre" ? (
@@ -255,7 +268,7 @@ export default function HomeScreen({ navigation }) {
               <>
                 <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)}
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
-                  art={(a) => <PrayerArcArt {...a} id="namazr" marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
+                  art={(a) => <PrayerArcArt {...a} id="namazr" photo={tilePhoto("pray_land", night)} marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
 {surahTile}
                 {tasbeehTile}
                 {duasTile}
@@ -264,15 +277,11 @@ export default function HomeScreen({ navigation }) {
               <>
                 {friday ? (
                   <>
-                    {/* Jumu'ah: Surah Al-Kahf first, then Tasbeeh, Yaseen and Namaz. The Friday adhkar open from the Jumu'ah pill above. */}
-                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
-                      label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
-                      top={<Text style={[styles.tileArabic, arF, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
-                      art={(a) => <CaveArt {...a} id="kahf" />} title={t("Surah Al-Kahf")}
-                      sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
-                    {tasbeehTile}
+                    {/* Jumu'ah: the surah of the hour (Yaseen in the morning, Al-Kahf from Dhuhr until Maghrib, Al-Waqiah until Isha, Al-Mulk after Isha), then Tasbeeh, Namaz and Duas. */}
 {surahTile}
+                    {tasbeehTile}
                     {namazTile}
+                    {duasTile}
                   </>
                 ) : (
                   <>

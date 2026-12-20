@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, Defs, Ellipse, G, Path, Pattern as SvgPattern, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, Ellipse, G, Image as SvgImage, LinearGradient, Path, Pattern as SvgPattern, RadialGradient, Rect, Stop } from "react-native-svg";
 
 // Islamic 8-point star (two overlapping squares) — Home, Quran, Settings.
 export function StarPattern({ color = "#C9A24D", opacity = 0.24, size = 56, ring = false }) {
@@ -66,7 +66,8 @@ export function PetalPattern({ color = "#B76E79", opacity = 0.2 }) {
 }
 
 // Curved emerald header band with a gold edge, used on Home and Quran.
-export function HeaderBand({ width, height, color, glow = false, glowY = 0.55 }) {
+export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, photo, id = "hb" }) {
+  // Each screen's band has its own ids: on the web, ids are shared by the whole page.
   const curve = Math.round(height * 0.27);
   const d = `M0 0 H${width} V${height - curve} Q${width / 2} ${height + curve * 0.1} 0 ${height - curve} Z`;
   const edge = `M0 ${height - curve} Q${width / 2} ${height + curve * 0.1} ${width} ${height - curve}`;
@@ -82,7 +83,38 @@ export function HeaderBand({ width, height, color, glow = false, glowY = 0.55 })
         </SvgPattern>
       </Defs>
       <Path d={d} fill={color} />
-      <Path d={d} fill="url(#band)" />
+      {photo ? (
+        <>
+          {/* The picture fills the right part of the band and melts into the
+              green design on the left, so both show together. */}
+          <Defs>
+            <ClipPath id={`bandClip-${id}`}><Path d={d} /></ClipPath>
+            <LinearGradient id={`bandFade-${id}`} x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor={color} stopOpacity={1} />
+              <Stop offset="0.3" stopColor={color} stopOpacity={0.9} />
+              <Stop offset="0.65" stopColor={color} stopOpacity={0.55} />
+              <Stop offset="1" stopColor={color} stopOpacity={0.3} />
+            </LinearGradient>
+            <LinearGradient id={`bandTop-${id}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={color} stopOpacity={0.55} />
+              <Stop offset="0.35" stopColor={color} stopOpacity={0} />
+              <Stop offset="1" stopColor={color} stopOpacity={0.25} />
+            </LinearGradient>
+          </Defs>
+          <SvgImage href={photo} x={width * 0.25} y={0} width={width * 0.75} height={height} preserveAspectRatio="xMidYMid slice" clipPath={`url(#bandClip-${id})`} />
+          <Path d={d} fill={`url(#bandFade-${id})`} />
+          <Path d={d} fill={`url(#bandTop-${id})`} />
+          {/* A soft shade of the band's green right behind the words in the middle. */}
+          <Defs>
+            <RadialGradient id={`bandMid-${id}`} cx="50%" cy="58%" rx="46%" ry="44%">
+              <Stop offset="0" stopColor={color} stopOpacity={0.6} />
+              <Stop offset="1" stopColor={color} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Path d={d} fill={`url(#bandMid-${id})`} />
+        </>
+      ) : null}
+      <Path d={d} fill="url(#band)" opacity={photo ? 0.6 : 1} />
       {glow ? (
         <>
           {/* A soft gold light behind the title, and a second fine gold line along the curve. */}

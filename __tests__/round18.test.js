@@ -1,0 +1,66 @@
+import fs from "fs";
+import { TILE, homeHeaderKey, tilePhoto } from "../src/data/photos";
+import { sanitize, initialState } from "../src/state/logic";
+import { sceneById } from "../src/data/beads";
+import { toHijri } from "../src/hijri";
+
+const dayWith = (pred) => {
+  const d = new Date(2027, 0, 1, 10);
+  for (let i = 0; i < 400; i++) { if (pred(d)) return new Date(d); d.setDate(d.getDate() + 1); }
+  throw new Error("none");
+};
+
+describe("photo headers and tiles (round 18)", () => {
+  it("Home header: day and night, Friday, Ramadan in three tens, Eid", () => {
+    const plain = dayWith((d) => d.getDay() === 2 && toHijri(d).month !== 9 && toHijri(d).month !== 10 && toHijri(d).month !== 12);
+    expect(homeHeaderKey(plain, false)).toBe("day");
+    expect(homeHeaderKey(plain, true)).toBe("night");
+    const fri = dayWith((d) => d.getDay() === 5 && toHijri(d).month !== 9);
+    expect(homeHeaderKey(fri, true)).toBe("friday");
+    expect(homeHeaderKey(dayWith((d) => toHijri(d).month === 9 && toHijri(d).day === 3), false)).toBe("ram1");
+    expect(homeHeaderKey(dayWith((d) => toHijri(d).month === 9 && toHijri(d).day === 15), false)).toBe("ram2");
+    expect(homeHeaderKey(dayWith((d) => toHijri(d).month === 9 && toHijri(d).day === 25), true)).toBe("ram3");
+    expect(homeHeaderKey(dayWith((d) => toHijri(d).month === 10 && toHijri(d).day === 1), false)).toBe("eid");
+  });
+  it("every tile has a picture for day and for night, and the files exist and are light", () => {
+    Object.keys(TILE).forEach((k) => {
+      expect(tilePhoto(k, false)).toBeTruthy();
+      expect(tilePhoto(k, true)).toBeTruthy();
+    });
+    for (const dir of ["tiles", "headers"]) {
+      for (const f of fs.readdirSync(`${__dirname}/../assets/${dir}`)) {
+        expect(fs.statSync(`${__dirname}/../assets/${dir}/${f}`).size).toBeLessThan(140 * 1024);
+      }
+    }
+  });
+  it("Tasbeeh: the stone's own scene comes first, the old prayer-time Auto turns into it", () => {
+    const s = initialState("2026-12-21");
+    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "auto" } }, "2026-12-21").tasbeeh.scene).toBe("beads");
+    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "rain" } }, "2026-12-21").tasbeeh.scene).toBe("rain");
+    expect(sceneById("auto", undefined, { bead: "ruby", night: true }).id).toBe("red_night");
+  });
+  it("Quran and Duas headers show a picture", () => {
+    expect(fs.readFileSync(`${__dirname}/../src/screens/QuranScreen.js`, "utf8")).toContain("photo={quranHeader(night)}");
+    expect(fs.readFileSync(`${__dirname}/../src/screens/DuasScreen.js`, "utf8")).toContain("photo={duasHeader(night)}");
+  });
+});
+
+describe("round 19: day pictures, Mothers and Prayer headers, tassel on a bead", () => {
+  it("every surah tile has a day picture too", () => {
+    ["mulk", "waqiah", "sleep", "ramadan", "quran", "kahf", "evening", "morning", "pray_land", "guide"].forEach((k) => {
+      expect(TILE[k].day).toBeTruthy();
+      expect(TILE[k].night).toBeTruthy();
+      expect(fs.existsSync(`${__dirname}/../assets/tiles/${k}_day.jpg`)).toBe(true);
+    });
+  });
+  it("the mala always has an even number of beads, so the tassel sits on one", () => {
+    const src = fs.readFileSync(`${__dirname}/../src/components/BeadMala.js`, "utf8");
+    expect(src).toContain("if (count % 2) count += 1;");
+  });
+  it("Mothers and Prayer times use the same picture header as the other tabs", () => {
+    const m = fs.readFileSync(`${__dirname}/../src/screens/MothersScreen.js`, "utf8");
+    expect(m).toContain("photo={motherHeader(motherNight)}");
+    expect(m).not.toContain("PetalPattern");
+    expect(fs.readFileSync(`${__dirname}/../src/screens/PrayerScreen.js`, "utf8")).toContain("photo={prayerHeader(night)}");
+  });
+});

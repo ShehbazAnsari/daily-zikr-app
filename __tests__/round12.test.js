@@ -42,7 +42,7 @@ describe("Tasbeeh and tabs", () => {
   it("no row of chips; the Zikr counter glows softly while on Tasbeeh-e-Fatima", () => {
     const s = read("src/screens/TasbeehScreen.js");
     expect(s).not.toContain("quickChip");
-    expect(s).toContain("{invite && !still ? <Animated.View pointerEvents=\"none\" style={[styles.modeGlow, inviteGlow]} /> : null}");
+    expect(s).toContain("{invite && !still ? <Animated.View pointerEvents=\"none\" style={[styles.modeGlow, { borderColor: bead.glow }, inviteGlow]} /> : null}");
   });
 
   it("tabs fade and rise gently with an eased timing", () => {

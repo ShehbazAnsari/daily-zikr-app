@@ -1,4 +1,4 @@
-# Barakah — deployment steps
+# Zahra — deployment steps
 
 Everything in the app and the store kit is ready. What is left needs your Google
 account, so only you can do it. After step 3, Claude can build and send every
@@ -8,7 +8,7 @@ update to Play for you through the Expo connector.
 
 1. Go to play.google.com/console, sign in with the Gmail you want as owner.
 2. Choose **Personal** account, pay **US$25**, verify your identity (ID + phone).
-3. Developer name: `Shehbaz Ansari`. Contact email: `shehbaz2499@gmail.com`.
+3. Developer name: `Shehbaaz Ansari`. Contact email: `shehbaz2499@gmail.com`.
 
 ## 2. Create the app and upload the first build (you, once)
 
@@ -21,7 +21,7 @@ Google needs the very first upload by hand.
 
 ## 3. Let Claude send future updates (you, once, 5 minutes)
 
-1. Play Console → Setup → API access → create a **service account** in Google Cloud → give it the **Release manager** role for Barakah in Play Console → Users and permissions.
+1. Play Console → Setup → API access → create a **service account** in Google Cloud → give it the **Release manager** role for Zahra in Play Console → Users and permissions.
 2. Create a **JSON key** for it and download it.
 3. expo.dev → project `tasbeeh-fatima-mothers-zikr` → Credentials → Android → **Google Service Account Key** → upload the JSON.
 4. Tell Claude. From then on: "naya version Play par bhejo" → Claude builds (`production`) and submits with `eas submit` to the **closed testing (alpha)** track as a draft (see `eas.json`), and you press "Review release" in Play Console.

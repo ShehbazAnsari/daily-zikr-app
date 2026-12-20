@@ -107,7 +107,7 @@ describe("Home, Tasbeeh, Quran and Zakat", () => {
     const s = read("STORE_LISTING.md");
     const title = s.match(/App name \(30 max\):\*\* `([^`]+)`/)[1];
     expect(title.length).toBeLessThanOrEqual(30);
-    expect(title.startsWith("Barakah")).toBe(true);
+    expect(title.startsWith("Zahra")).toBe(true);
   });
 });
 

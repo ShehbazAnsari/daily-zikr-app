@@ -5,6 +5,7 @@ import { clockNow } from "../clock";
 import { isLang } from "../i18n/langs";
 import { ADHKAR } from "../data/adhkar";
 import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
+import { BEAD_IDS, DEFAULT_BEAD, DEFAULT_SCENE, SCENE_IDS } from "../data/beadIds";
 
 export const STATE_VERSION = 1;
 
@@ -51,7 +52,7 @@ export const initialState = (today = localDate()) => ({
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
   feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
-  tasbeeh: { mode: "fatima", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0 }, // plain*: the simple counter for any dua
+  tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE }, // plain*: the simple counter for any dua; bead and scene: the look
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
   reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
@@ -203,7 +204,9 @@ export function sanitize(raw, today = localDate()) {
   const t = raw.tasbeeh || {};
   const phase = int(t.phase, 0, FATIMA_PHASES.length - 1, 0);
   out.tasbeeh = {
-    mode: TASBEEH_MODES.includes(t.mode) ? t.mode : "fatima",
+    // The General counter comes first. Saved data from before the bead
+    // styles existed opens on it once; after that the last mode is kept.
+    mode: TASBEEH_MODES.includes(t.mode) && BEAD_IDS.includes(t.bead) ? t.mode : "count",
     phase,
     count: int(t.count, 0, FATIMA_PHASES[phase].limit - 1, 0),
     zikr: known(t.zikr) ? t.zikr : ZIKRS[0].id,
@@ -212,6 +215,9 @@ export function sanitize(raw, today = localDate()) {
     plain: int(t.plain, 0, 100_000_000, 0),
     plainTarget: int(t.plainTarget, 0, MAX_GOAL, 0),
     plainTotal: int(t.plainTotal, 0, 1_000_000_000, 0),
+    bead: BEAD_IDS.includes(t.bead) ? t.bead : DEFAULT_BEAD,
+    // "auto" (by prayer time) was the old default; the stone's own day/night scene replaces it.
+    scene: SCENE_IDS.includes(t.scene) && t.scene !== "auto" ? t.scene : DEFAULT_SCENE,
   };
   // One all-time number for the whole Tasbeeh tab. Saved data from before it
   // existed starts from the dhikr totals and the simple counter.
@@ -630,7 +636,7 @@ function tapInner(state, today) {
 }
 
 // The three ways to count: Tasbeeh-e-Fatima, a chosen dhikr, or a plain counter.
-export const TASBEEH_MODES = ["fatima", "free", "count"];
+export const TASBEEH_MODES = ["count", "fatima", "free"];
 
 export function resetCounter(state) {
   const t = state.tasbeeh;

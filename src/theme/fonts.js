@@ -3,7 +3,7 @@ export const fonts = {
   // Quranic Arabic with full harakat (zer, zabar, pesh, shadda, madd)
   // Scheherazade New: open, clear harakat (zer, zabar, pesh) at every size.
   quran: "ScheherazadeNew_400Regular",
-  // the Barakah wordmark only
+  // the Zahra wordmark only
   brand: "AlexBrush_400Regular",
   display: "CormorantGaramond_700Bold",
   displaySemi: "CormorantGaramond_600SemiBold",
