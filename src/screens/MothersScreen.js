@@ -9,7 +9,8 @@ import { MOTHER_IDS, SURAHS } from "../data/surahs";
 import { MOTHERS_DUA } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
-import { PetalPattern } from "../components/Pattern";
+import { StarPattern } from "../components/Pattern";
+import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { HeartIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
@@ -22,7 +23,7 @@ import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import ArtTile from "../components/ArtTile";
 import { PhotoTileArt } from "../components/BeadTileArt";
-import { tilePhoto } from "../data/photos";
+import { motherHeader, tilePhoto } from "../data/photos";
 
 
 
@@ -33,8 +34,6 @@ export default function MothersScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
-  const archW = w - 80;
-  const archH = 230;
   const preg = pregnancyInfo(state.mothers.due);
   const [editing, setEditing] = useState(false);
   const today = localDate();
@@ -48,20 +47,14 @@ export default function MothersScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
       <StatusBar style={m.statusBar} />
-      <PetalPattern color={m.rose} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-
-        <View style={{ width: archW, height: archH, marginTop: 4 }}>
-          <Svg width={archW} height={archH} style={StyleSheet.absoluteFill}>
-            <Path d={`M0 ${archH}V${archH * 0.48}a${archW / 2} ${archH * 0.48} 0 0 1 ${archW} 0V${archH}z`} fill={m.arch} stroke="#C9A24D" strokeWidth={1.5} />
-            <Path d={`M14 ${archH}V${archH * 0.5}a${archW / 2 - 14} ${archH * 0.44} 0 0 1 ${archW - 28} 0V${archH}`} fill="none" stroke={m.rose} strokeOpacity={0.5} />
-          </Svg>
-          <View style={styles.archInner}>
-            <HeartIcon color={m.rose} size={36} inner />
-            <Text style={[styles.title, { color: m.ink }]} accessibilityRole="header">{t("For expecting mothers")}</Text>
-            <Text style={[styles.dua, { color: m.rose }]}>{MOTHERS_DUA.arabic}</Text>
-            <Text style={[styles.duaMeaning, { color: m.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
-          </View>
+      <StarPattern color={m.rose} opacity={0.12} />
+      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+        {/* The same header band as Quran and Duas, in deep rose, with a real picture. */}
+        <ScreenHeader title={t("For expecting mothers")} arabic="رَبِّ هَبْ لِي" color={motherNight ? "#3E2029" : "#6E3445"} id="mothers" photo={motherHeader(motherNight)} />
+        <View style={[styles.duaCard, { width: w - 40, backgroundColor: m.card, borderColor: m.rose + "66" }]}>
+          <HeartIcon color={m.rose} size={26} inner />
+          <Text style={[styles.dua, { color: m.rose }]}>{MOTHERS_DUA.arabic}</Text>
+          <Text style={[styles.duaMeaning, { color: m.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
         </View>
 
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 16 }}>
@@ -105,7 +98,7 @@ export default function MothersScreen({ navigation }) {
               return (
                 <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
                   <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
-                    art={() => <PhotoTileArt photo={tilePhoto(`m_${k}`, motherNight)} shade={motherNight ? "rgba(30,14,22,0.6)" : "rgba(255,240,238,0.7)"} />}
+                    art={() => <PhotoTileArt photo={tilePhoto(`m_${k}`, motherNight)} shade={motherNight ? "rgba(30,14,22,0.6)" : "rgba(255,240,238,0.75)"} tint={motherNight ? null : "rgba(239,198,198,0.28)"} />}
                     top={<FitText style={[styles.toolAr, { color: motherNight ? "#E9C877" : "#A8792E" }]} numberOfLines={1}>{tk.arabic}</FitText>}
                     title={t(tk.title)} sub={t(tk.sub)} />
                 </Animated.View>
@@ -339,6 +332,7 @@ const styles = StyleSheet.create({
   tool: { overflow: "hidden", height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
   toolAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 38, textAlign: "left", maxWidth: "58%", paddingTop: 2 },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
+  duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, alignItems: "center", gap: 2 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },
   dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 48, textAlign: "center", writingDirection: "rtl", marginTop: 2 },

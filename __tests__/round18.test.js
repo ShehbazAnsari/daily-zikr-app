@@ -44,3 +44,23 @@ describe("photo headers and tiles (round 18)", () => {
     expect(fs.readFileSync(`${__dirname}/../src/screens/DuasScreen.js`, "utf8")).toContain("photo={duasHeader(night)}");
   });
 });
+
+describe("round 19: day pictures, Mothers and Prayer headers, tassel on a bead", () => {
+  it("every surah tile has a day picture too", () => {
+    ["mulk", "waqiah", "sleep", "ramadan", "quran", "kahf", "evening", "morning", "pray_land", "guide"].forEach((k) => {
+      expect(TILE[k].day).toBeTruthy();
+      expect(TILE[k].night).toBeTruthy();
+      expect(fs.existsSync(`${__dirname}/../assets/tiles/${k}_day.jpg`)).toBe(true);
+    });
+  });
+  it("the mala always has an even number of beads, so the tassel sits on one", () => {
+    const src = fs.readFileSync(`${__dirname}/../src/components/BeadMala.js`, "utf8");
+    expect(src).toContain("if (count % 2) count += 1;");
+  });
+  it("Mothers and Prayer times use the same picture header as the other tabs", () => {
+    const m = fs.readFileSync(`${__dirname}/../src/screens/MothersScreen.js`, "utf8");
+    expect(m).toContain("photo={motherHeader(motherNight)}");
+    expect(m).not.toContain("PetalPattern");
+    expect(fs.readFileSync(`${__dirname}/../src/screens/PrayerScreen.js`, "utf8")).toContain("photo={prayerHeader(night)}");
+  });
+});

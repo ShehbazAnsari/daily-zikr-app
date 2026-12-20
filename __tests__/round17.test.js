@@ -46,7 +46,7 @@ describe("real scenes that follow the stone and the time of day (round 17)", () 
     const h = read("src/screens/HomeScreen.js");
     expect(h).toContain("beadById(tb.bead, night)");
     expect(h).toContain("photo={tbPhoto}");
-    expect(h).toContain("PhotoTileArt photo={period === \"morning\" ? DUA_DAY : DUA_NIGHT}");
+    expect(h).toContain("PhotoTileArt photo={night ? DUA_NIGHT : DUA_DAY}");
     expect(fs.existsSync(`${__dirname}/../assets/scenes/dua_day.jpg`)).toBe(true);
     expect(read("src/components/BeadTileArt.js")).toContain("rotate: \"180deg\"");
   });

@@ -103,7 +103,12 @@ export default function TasbeehScreen() {
   const lowLight = !!scene.lowDark;
   const inkT = topLight ? "#FFF8E7" : "#1C2556";
   const inkL = lowLight ? "#FFF8E7" : "#1C2556";
-  const glassT = topLight ? styles.glassDark : styles.glassLight;
+  // The glass bars at the top take the stone's colours, so they sit in the scene.
+  const tint = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+  const glassT = topLight
+    ? { backgroundColor: tint(bead.bottom, 0.38), borderWidth: 1, borderColor: tint(bead.glow, 0.6) }
+    : { backgroundColor: "rgba(255,252,243,0.72)", borderWidth: 1, borderColor: tint(bead.top, 0.7) };
+  const gem = [bead.top, bead.bottom];
   const glassL = lowLight ? styles.glassDark : styles.glassLight;
   const shadowT = topLight ? styles.shadowDark : styles.shadowLight;
 
@@ -216,9 +221,9 @@ export default function TasbeehScreen() {
               onPress={() => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: m } }))}
               style={[styles.zTab, { flex: m === "fatima" ? 1.35 : 1, borderRadius: 19 * S }]}
             >
-              {on ? <Fill colors={["#F6DA8A", "#CF9E42"]} style={[StyleSheet.absoluteFill, { borderRadius: 19 * S }]} /> : null}
-              {invite && !still ? <Animated.View pointerEvents="none" style={[styles.modeGlow, inviteGlow]} /> : null}
-              <FitText style={[styles.zTabText, { fontSize: 13 * S, color: on ? "#1C2556" : inkT }]} numberOfLines={1}>{label}</FitText>
+              {on ? <Fill colors={gem} style={[StyleSheet.absoluteFill, { borderRadius: 19 * S }]} /> : null}
+              {invite && !still ? <Animated.View pointerEvents="none" style={[styles.modeGlow, { borderColor: bead.glow }, inviteGlow]} /> : null}
+              <FitText style={[styles.zTabText, { fontSize: 13 * S, color: on ? bead.ink : inkT }]} numberOfLines={1}>{label}</FitText>
             </PressableScale>
           );
         })}
@@ -231,10 +236,10 @@ export default function TasbeehScreen() {
               const act = i === tb.phase;
               const doneP = i < tb.phase;
               return (
-                <View key={p.id} style={[styles.zPhase, { borderRadius: 11 * S, paddingVertical: 3 * S }, act ? null : doneP ? styles.zPhaseDone : styles.zPhaseNext]}>
-                  {act ? <Fill colors={["#F6DA8A", "#D9AC55"]} style={[StyleSheet.absoluteFill, { borderRadius: 11 * S }]} /> : null}
-                  <Text style={[styles.zPhaseAr, { fontSize: 14 * S, lineHeight: 35 * S, marginVertical: -7 * S, color: act ? "#1C2556" : inkT }]} numberOfLines={1} adjustsFontSizeToFit>{p.arabic}</Text>
-                  <Text style={[styles.zPhaseSub, { fontSize: 10.5 * S, color: act ? "#1C2556" : inkT }]} numberOfLines={1} adjustsFontSizeToFit>
+                <View key={p.id} style={[styles.zPhase, { borderRadius: 11 * S, paddingVertical: 3 * S }, act ? null : doneP ? { backgroundColor: tint(bead.glow, 0.22) } : styles.zPhaseNext]}>
+                  {act ? <Fill colors={gem} style={[StyleSheet.absoluteFill, { borderRadius: 11 * S }]} /> : null}
+                  <Text style={[styles.zPhaseAr, { fontSize: 14 * S, lineHeight: 35 * S, marginVertical: -7 * S, color: act ? bead.ink : inkT }]} numberOfLines={1} adjustsFontSizeToFit>{p.arabic}</Text>
+                  <Text style={[styles.zPhaseSub, { fontSize: 10.5 * S, color: act ? bead.ink : inkT }]} numberOfLines={1} adjustsFontSizeToFit>
                     {doneP ? `${t("Done")} ✓` : `${p.limit}x`}
                   </Text>
                 </View>
@@ -247,7 +252,7 @@ export default function TasbeehScreen() {
               <FitText style={[styles.zStripTitle, { fontSize: 14 * S, color: inkT }]} numberOfLines={1}>{t("Simple counter")}</FitText>
               <FitText style={[styles.zStripSub, { fontSize: 11 * S, color: inkT }]} numberOfLines={1}>{t("Recite any dua and tap once each time")}</FitText>
             </View>
-            <Chip S={S} label={goalLabel} a11y={goalA11y} onPress={() => setGoalSheet(true)} arrow />
+            <Chip bead={bead} S={S} label={goalLabel} a11y={goalA11y} onPress={() => setGoalSheet(true)} arrow />
           </View>
         ) : (
           <View style={[styles.row, styles.between, { flex: 1, gap: 6 * S }]}>
@@ -257,8 +262,8 @@ export default function TasbeehScreen() {
               ) : null}
               <FitText style={[styles.zStripSub, { fontSize: 11 * S, color: inkT }]} numberOfLines={1}>{tz(zikr.title, zikr)}</FitText>
             </View>
-            <Chip S={S} label={goalLabel} a11y={goalA11y} onPress={() => setGoalSheet(true)} arrow />
-            <Chip S={S} label={t("Change")} a11y={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} onPress={() => setPicker(true)} />
+            <Chip bead={bead} S={S} label={goalLabel} a11y={goalA11y} onPress={() => setGoalSheet(true)} arrow />
+            <Chip bead={bead} S={S} label={t("Change")} a11y={`${t("Choose zikr")}. ${t("Now")}: ${tz(zikr.title, zikr)}`} onPress={() => setPicker(true)} />
           </View>
         )}
       </View>
@@ -881,12 +886,12 @@ function GemButton({ size, bead, S }) {
 }
 
 // A small gold pill, like "Goal 100" or "Change".
-function Chip({ S, label, a11y, onPress, arrow }) {
+function Chip({ S, label, a11y, onPress, arrow, bead }) {
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={a11y} style={[styles.zChip, { height: 34 * S, borderRadius: 17 * S, paddingHorizontal: 12 * S, gap: 5 * S }]}>
-      <Fill colors={["#F6DA8A", "#D9AC55"]} style={[StyleSheet.absoluteFill, { borderRadius: 17 * S }]} />
-      <Text style={[styles.zChipText, { fontSize: 13 * S }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
-      {arrow ? <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color="#1C2556" size={12 * S} /></View> : null}
+    <PressableScale onPress={onPress} accessibilityLabel={a11y} style={[styles.zChip, { height: 34 * S, borderRadius: 17 * S, paddingHorizontal: 12 * S, gap: 5 * S, borderColor: bead.glow }]}>
+      <Fill colors={[bead.top, bead.bottom]} style={[StyleSheet.absoluteFill, { borderRadius: 17 * S }]} />
+      <Text style={[styles.zChipText, { fontSize: 13 * S, color: bead.ink }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+      {arrow ? <View style={{ transform: [{ rotate: "90deg" }] }}><ChevronIcon color={bead.ink} size={12 * S} /></View> : null}
     </PressableScale>
   );
 }
