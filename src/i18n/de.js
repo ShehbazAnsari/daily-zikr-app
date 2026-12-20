@@ -1697,4 +1697,7 @@ export default [
   /* 1693 */ "Kein Ziel",
   /* 1694 */ "Sprich ein beliebiges Bittgebet und tippe jedes Mal einmal",
   /* 1695 */ "Perlen und Szene",
+  /* 1696 */ "Deine Perlen",
+  /* 1697 */ "Tag und Nacht",
+  /* 1698 */ "Perle am Tag, Bernstein in der Nacht",
 ];

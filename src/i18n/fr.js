@@ -1697,4 +1697,7 @@ export default [
   /* 1693 */ "Pas d'objectif",
   /* 1694 */ "Récitez une invocation et touchez une fois à chaque fois",
   /* 1695 */ "Perles et décor",
+  /* 1696 */ "Vos perles",
+  /* 1697 */ "Jour et nuit",
+  /* 1698 */ "Perle le jour, ambre la nuit",
 ];

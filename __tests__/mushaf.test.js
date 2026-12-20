@@ -134,10 +134,10 @@ describe("Kahf, Waqiah and Rahman", () => {
     expect(fs.readFileSync(path.join(root, "src/notifications.js"), "utf8")).toMatch(/state\.reminders\.waqiah/);
   });
 
-  it("on Friday Home shows Al-Kahf first, then Tasbeeh, Yaseen and Namaz", () => {
+  it("on Friday Home shows the surah of the hour, then Tasbeeh, Namaz and Duas", () => {
     const src = fs.readFileSync(path.join(root, "src/screens/HomeScreen.js"), "utf8");
     const fri = src.slice(src.indexOf("{friday ? ("), src.indexOf(") : (", src.indexOf("{friday ? (")));
-    const order = ['open("kahf")', "{tasbeehTile}", "{surahTile}", "{namazTile}"].map((k) => fri.indexOf(k));
+    const order = ["{surahTile}", "{tasbeehTile}", "{namazTile}", "{duasTile}"].map((k) => fri.indexOf(k));
     order.forEach((i) => expect(i).toBeGreaterThan(-1));
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });

@@ -1697,4 +1697,7 @@ export default [
   /* 1693 */ "Tiada sasaran",
   /* 1694 */ "Baca apa-apa doa dan ketik sekali setiap kali",
   /* 1695 */ "Manik & pemandangan",
+  /* 1696 */ "Manik anda",
+  /* 1697 */ "Siang & malam",
+  /* 1698 */ "Mutiara pada siang, ambar pada malam",
 ];

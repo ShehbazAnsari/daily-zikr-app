@@ -38,13 +38,43 @@ export const BEAD_STYLES = [
     { top: "#4C78D6", bottom: "#6A237E", ink: "#F6EEFF", glow: "#B79AF0" }),
 ];
 
-export const beadById = (id) => BEAD_STYLES.find((b) => b.id === id) || BEAD_STYLES[0];
+// "auto" follows the day: Pearl by day, Amber by night.
+export const AUTO_BEADS = { day: "pearl", night: "amber" };
+const findBead = (id) => BEAD_STYLES.find((b) => b.id === id) || BEAD_STYLES[0];
+export const beadById = (id, night = false) => findBead(id === "auto" ? AUTO_BEADS[night ? "night" : "day"] : id);
+
+// Every stone belongs to a family of colours, and each family has a real,
+// calm scene for the day and one for the night ("Your beads" scene).
+export const BEAD_FAMILY = {
+  amber: "warm", topaz: "warm", olivewood: "warm",
+  aqeeq: "red", ruby: "red",
+  jade: "green", feroza: "green",
+  diamond: "white", marble: "white", pearl: "white", crystal: "white",
+  murano: "violet",
+};
+export const PHOTO_SCENES = {
+  warm_day: { photo: require("../../assets/scenes/warm_day.jpg"), tile: ["#F2D3A2", "#B9814A"], topDark: false },
+  warm_night: { photo: require("../../assets/scenes/warm_night.jpg"), tile: ["#141836", "#5A4128"], topDark: true },
+  red_day: { photo: require("../../assets/scenes/red_day.jpg"), tile: ["#F0C9C0", "#6E4A3F"], topDark: false },
+  red_night: { photo: require("../../assets/scenes/red_night.jpg"), tile: ["#1E0F22", "#4A1E1E"], topDark: true },
+  green_day: { photo: require("../../assets/scenes/green_day.jpg"), tile: ["#D7EBE2", "#2E5747"], topDark: false },
+  green_night: { photo: require("../../assets/scenes/green_night.jpg"), tile: ["#0B2A2E", "#14302C"], topDark: true },
+  white_day: { photo: require("../../assets/scenes/white_day.jpg"), tile: ["#CFE0F0", "#B9BCC2"], topDark: false },
+  white_night: { photo: require("../../assets/scenes/white_night.jpg"), tile: ["#0C1636", "#1E2A44"], topDark: true },
+  violet_day: { photo: require("../../assets/scenes/violet_day.jpg"), tile: ["#B9AEE6", "#3E3570"], topDark: false },
+  violet_night: { photo: require("../../assets/scenes/violet_night.jpg"), tile: ["#1A1650", "#1A1D3C"], topDark: true },
+};
+// The real scene for a stone at this time of day.
+export function photoSceneId(beadId, night) {
+  return `${BEAD_FAMILY[beadId] || "warm"}_${night ? "night" : "day"}`;
+}
 
 // Background scenes, in the order of the picker. "auto" follows the time of
 // day. Every scene is our own drawing (see sceneArt.js). topDark / lowDark:
 // the sky behind the top bars / the bottom buttons is dark, so text there is
 // light. tile: the colours of its button in the picker.
 export const SCENES = [
+  { id: "beads", name: "Your beads", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
   { id: "auto", name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
   { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
   { id: "dhuhr", name: "Dhuhr", sub: "Noon", tile: ["#76B4E0", "#FFF8EA"], topDark: false, lowDark: false },
@@ -68,7 +98,15 @@ export function autoScene(date = new Date()) {
   return "isha";
 }
 
-export const sceneById = (id, date) => {
+// look: { bead, night } for the "Your beads" scene: the stone's family and
+// the time of day pick a real photo; the bottom always sits on a soft dark
+// shade, so the buttons there wear light words.
+export const sceneById = (id, date, look) => {
+  if (id === "beads") {
+    const night = !!(look && look.night);
+    const pid = photoSceneId(look && look.bead, night);
+    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night };
+  }
   const real = id === "auto" ? autoScene(date) : id;
   return SCENES.find((s) => s.id === real) || SCENES.find((s) => s.id === "isha");
 };

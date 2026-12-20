@@ -1697,4 +1697,7 @@ export default [
   /* 1693 */ "Hedef yok",
   /* 1694 */ "Herhangi bir dua okuyun ve her seferinde bir kez dokunun",
   /* 1695 */ "Boncuk ve manzara",
+  /* 1696 */ "Tespihiniz",
+  /* 1697 */ "Gündüz ve gece",
+  /* 1698 */ "Gündüz inci, gece kehribar",
 ];

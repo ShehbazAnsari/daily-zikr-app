@@ -6,8 +6,8 @@ import { initialState, sanitize } from "../src/state/logic";
 describe("Tasbeeh bead mala: every stone, its own tassel", () => {
   const beads = read("src/data/beads.js");
   it("offers all twelve stones, each with a bead and a tassel image", () => {
-    expect(BEAD_IDS).toHaveLength(12);
-    BEAD_IDS.forEach((id) => {
+    expect(BEAD_IDS).toHaveLength(13); // twelve stones and "auto"
+    BEAD_IDS.filter((id) => id !== "auto").forEach((id) => {
       ["b", "t"].forEach((k) => expect(fs.existsSync(`${__dirname}/../assets/beads/${k}_${id}.png`)).toBe(true));
       expect(beads).toContain(`B("${id}", `);
     });
@@ -16,17 +16,17 @@ describe("Tasbeeh bead mala: every stone, its own tassel", () => {
     const sizes = new Set([...beads.matchAll(/require\("[^"]+t_\w+\.png"\), (\d+), (\d+),/g)].map((m) => `${m[1]}x${m[2]}`));
     expect(sizes.size).toBeGreaterThanOrEqual(3);
   });
-  it("opens on amber beads with the scene that follows the time of day, and keeps a saved choice", () => {
-    expect(DEFAULT_BEAD).toBe("amber");
-    expect(DEFAULT_SCENE).toBe("auto");
-    expect(SCENE_IDS).toEqual(["auto", "fajr", "dhuhr", "asr", "maghrib", "isha", "garden", "rain", "desert", "lanterns", "fireflies"]);
+  it("opens on the Auto stone with its own day/night scene, and keeps a saved choice", () => {
+    expect(DEFAULT_BEAD).toBe("auto");
+    expect(DEFAULT_SCENE).toBe("beads");
+    expect(SCENE_IDS).toEqual(["beads", "auto", "fajr", "dhuhr", "asr", "maghrib", "isha", "garden", "rain", "desert", "lanterns", "fireflies"]);
     const s = initialState("2026-12-18");
     const kept = sanitize({ ...s, tasbeeh: { ...s.tasbeeh, bead: "jade", scene: "isha" } }, "2026-12-18");
     expect(kept.tasbeeh.bead).toBe("jade");
     expect(kept.tasbeeh.scene).toBe("isha");
     const bad = sanitize({ ...s, tasbeeh: { ...s.tasbeeh, bead: "plastic", scene: "mars" } }, "2026-12-18");
-    expect(bad.tasbeeh.bead).toBe("amber");
-    expect(bad.tasbeeh.scene).toBe("auto");
+    expect(bad.tasbeeh.bead).toBe("auto");
+    expect(bad.tasbeeh.scene).toBe("beads");
   });
 });
 

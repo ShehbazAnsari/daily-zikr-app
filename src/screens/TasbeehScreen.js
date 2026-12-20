@@ -62,8 +62,11 @@ export default function TasbeehScreen() {
   const [feelSheet, setFeelSheet] = useState(false);
   const [beadSheet, setBeadSheet] = useState(false);
   const [tick, setTick] = useState(0); // goes up on every tap: the beads slide by one
-  const bead = beadById(tb.bead);
-  const scene = sceneById(tb.scene);
+  // Day or night follows the app's look (Auto by the clock): the "Auto" stone
+  // and the "Your beads" scene change with it.
+  const night = !day;
+  const bead = beadById(tb.bead, night);
+  const scene = sceneById(tb.scene, undefined, { bead: bead.id, night });
   const feel = state.feel;
   const target = plainMode ? tb.plainTarget : tb.target;
   const fp = freeProgress(plainMode ? tb.plain : tb.freeCount, target, LOOP);
@@ -167,7 +170,8 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "auto" ? t("Auto") : t(scene.name);
+  const sceneName = tb.scene === "auto" ? t("Auto") : tb.scene === "beads" ? t("Your beads") : t(scene.name);
+  const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
   const zoneTop = T(214);
@@ -187,7 +191,7 @@ export default function TasbeehScreen() {
         style={[styles.zone, { top: zoneTop, height: zoneH, width: sw }]}
       >
         {ripples.map((r) => (
-          <Ripple key={r.id} x={r.x} y={r.y} size={340 * S} color={bead.top} />
+          <Ripple key={r.id} id={r.id} x={r.x} y={r.y} size={340 * S} color={bead.glow} edge={bead.top} />
         ))}
       </Pressable>
 
@@ -275,20 +279,20 @@ export default function TasbeehScreen() {
       </View>
 
       <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
-        <BeadMala scale={S} width={sw} bead={bead} tick={tick} still={still} day={!lowLight} />
+        <BeadMala scale={S} width={sw} bead={bead} tick={tick} still={still} day={scene.photo ? !night : !lowLight} />
       </View>
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       <View pointerEvents="none" style={[styles.abs, { left: X(88), top: B(468), width: ring, height: ring }]}>
         <Svg width={ring} height={ring}>
           <Defs>
-            <LinearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#FFE9A8" />
-              <Stop offset="1" stopColor="#C9973C" />
+            <LinearGradient id={`ringG-${bead.id}`} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={bead.glow} />
+              <Stop offset="1" stopColor={bead.top} />
             </LinearGradient>
           </Defs>
           <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={lowLight ? "rgba(255,255,255,0.18)" : "rgba(28,37,86,0.12)"} strokeWidth={3.5 * S} fill="none" />
-          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke="url(#ringG)" strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
+          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke={`url(#ringG-${bead.id})`} strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
             strokeDasharray={`${C} ${C}`} animatedProps={arcProps} transform={`rotate(-90 ${ring / 2} ${ring / 2})`} />
         </Svg>
       </View>
@@ -318,11 +322,11 @@ export default function TasbeehScreen() {
           <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{t("Reset")}</Text>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scene")}: ${t(bead.name)}, ${sceneName}. ${t("Choose your beads and scene")}`}>
+          accessibilityLabel={`${t("Beads & scene")}: ${beadName}, ${sceneName}. ${t("Choose your beads and scene")}`}>
           <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
             <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1}>{t("Beads & scene")}</FitText>
-            <Text style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{`${t(bead.name)} · ${sceneName}`}</Text>
+            <Text style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{`${beadName} · ${sceneName}`}</Text>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>
@@ -337,7 +341,7 @@ export default function TasbeehScreen() {
       <BeadSheet
         visible={beadSheet}
         onClose={() => setBeadSheet(false)}
-        bead={bead.id}
+        bead={tb.bead}
         scene={tb.scene}
         onBead={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, bead: id } }))}
         onScene={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, scene: id } }))}
@@ -854,10 +858,10 @@ function GemButton({ size, bead, S }) {
             <Stop offset="1" stopColor={bead.glow} stopOpacity={0} />
           </RadialGradient>
           <RadialGradient id={id} cx="50%" cy="42%" r="50%" fx="50%" fy="42%">
-            <Stop offset="0" stopColor={bead.top} stopOpacity={0.94} />
-            <Stop offset="0.34" stopColor={bead.top} stopOpacity={0.88} />
-            <Stop offset="0.73" stopColor={bead.bottom} stopOpacity={0.78} />
-            <Stop offset="0.93" stopColor={bead.bottom} stopOpacity={0.44} />
+            <Stop offset="0" stopColor={bead.top} stopOpacity={0.86} />
+            <Stop offset="0.34" stopColor={bead.top} stopOpacity={0.76} />
+            <Stop offset="0.73" stopColor={bead.bottom} stopOpacity={0.66} />
+            <Stop offset="0.93" stopColor={bead.bottom} stopOpacity={0.36} />
             <Stop offset="1" stopColor={bead.bottom} stopOpacity={0} />
           </RadialGradient>
           <RadialGradient id={`${id}-hi`} cx="50%" cy="30%" r="50%">
@@ -868,6 +872,7 @@ function GemButton({ size, bead, S }) {
         <Circle cx={c} cy={c} r={c} fill={`url(#${id}-glow)`} />
         <Circle cx={c} cy={c} r={g / 2} fill={`url(#${id})`} />
         <Circle cx={c} cy={c} r={g * 0.36} fill="none" stroke="#FFFFFF" strokeOpacity={0.3} strokeWidth={1.5} />
+        <Circle cx={c} cy={c} r={g * 0.47} fill="none" stroke={bead.glow} strokeOpacity={0.55} strokeWidth={1.2} />
         <Ellipse cx={c} cy={c - g * 0.21} rx={g * 0.29} ry={g * 0.145} fill={`url(#${id}-hi)`} />
       </Svg>
       <Text style={[styles.zTap, { color: bead.ink, fontSize: 17 * S, letterSpacing: 4 * S, marginTop: 2 * S }]}>{t("Tap").toUpperCase()}</Text>
@@ -887,7 +892,9 @@ function Chip({ S, label, a11y, onPress, arrow }) {
 }
 
 // One soft glow that spreads out from a tap and fades.
-function Ripple({ x, y, size, color }) {
+// Each ripple has its own gradient id: on the web the first gradient with an
+// id wins, so a shared id kept the first stone's colour after a change.
+function Ripple({ id, x, y, size, color, edge }) {
   const v = useSharedValue(0);
   useEffect(() => {
     v.value = withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) });
@@ -897,13 +904,13 @@ function Ripple({ x, y, size, color }) {
     <Animated.View pointerEvents="none" style={[styles.abs, { left: x - size / 2, top: y - size / 2, width: size, height: size }, style]}>
       <Svg width={size} height={size}>
         <Defs>
-          <RadialGradient id="rip" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={color} stopOpacity={0.4} />
-            <Stop offset="0.57" stopColor={color} stopOpacity={0.2} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          <RadialGradient id={`rip-${id}`} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.42} />
+            <Stop offset="0.57" stopColor={edge} stopOpacity={0.2} />
+            <Stop offset="1" stopColor={edge} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#rip)" />
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#rip-${id})`} />
       </Svg>
     </Animated.View>
   );

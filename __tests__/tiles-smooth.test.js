@@ -72,7 +72,7 @@ describe("Home tile pictures", () => {
   it("gradient names are unique per tile, so web pages never mix them up", () => {
     const s = read("src/screens/HomeScreen.js");
     const ids = [...s.matchAll(/Art \{\.\.\.a\} id="(\w+)"/g)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThan(6);
+    expect(ids.length).toBeGreaterThan(5);
     const yaseen = ids.filter((x) => x === "yaseen").length;
     // Yaseen appears once per layout (normal, Friday, Ramadan): only one shows at a time.
     expect(new Set(ids.filter((x) => x !== "yaseen")).size).toBe(ids.length - yaseen);

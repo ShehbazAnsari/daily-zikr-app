@@ -137,10 +137,11 @@ describe("Home: one surah tile through the day, Duas always 4th", () => {
     expect(homeSurahNow(st, new Date(2026, 11, 15, 3, 0))).toBe("mulk");
     expect(homeSurahNow(st, new Date(2026, 11, 15, 5, 30))).toBe("yaseen");
   });
-  it("normal days and Ramadan end with Duas; no separate Mulk tile; Friday keeps Kahf", () => {
+  it("normal days, Friday and Ramadan end with Duas; no separate Mulk tile; Kahf is the Friday afternoon surah", () => {
     const s = read("src/screens/HomeScreen.js");
     expect(s).not.toContain("mulkTile");
-    expect((s.match(/\{duasTile\}/g) || []).length).toBe(2);
+    expect((s.match(/\{duasTile\}/g) || []).length).toBe(3);
+    expect(s).toMatch(/surahNow === "kahf"/);
     expect(s).toMatch(/\{surahTile\}\s*\{tasbeehTile\}\s*\{namazTile\}\s*\{duasTile\}/);
     expect(s).toMatch(/\{surahTile\}\s*\{tasbeehTile\}\s*\{duasTile\}/);
     expect(s).toContain("c={tl.kahf}");
