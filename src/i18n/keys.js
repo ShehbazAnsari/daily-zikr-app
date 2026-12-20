@@ -1698,4 +1698,7 @@ export default [
   /* 1693 */ "No goal set",
   /* 1694 */ "Recite any dua and tap once each time",
   /* 1695 */ "Beads & scene",
+  /* 1696 */ "Your beads",
+  /* 1697 */ "Day & night",
+  /* 1698 */ "Pearl by day, Amber by night",
 ];

@@ -2,6 +2,8 @@ import React, { memo, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { SvgXml } from "react-native-svg";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { SCENE_ART } from "../data/sceneArt";
 
 // The Tasbeeh background: one of ten scenes we drew ourselves (dawn, noon,
@@ -215,8 +217,53 @@ export default function TasbeehSky({ width, height, scene, still }) {
   }, [still, clock]);
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
-      <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
+      {scene.photo ? (
+        <PhotoScene key={scene.id} scene={scene} width={width} height={height} clock={clock} />
+      ) : (
+        <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
+      )}
     </View>
+  );
+}
+
+// A real scene for the chosen stone: the photo breathes very slowly (a soft
+// zoom and drift over a minute), a few stars twinkle at night and motes of
+// light float by day. Soft shades keep the words at the top and the buttons
+// at the bottom easy to read.
+const MOTES = [
+  [0.14, 0.3, 2.6, 13, 0], [0.78, 0.22, 3.2, 17, 4], [0.5, 0.38, 2.2, 11, 7],
+  [0.3, 0.12, 2.8, 19, 2], [0.88, 0.42, 2.4, 15, 9], [0.62, 0.08, 3, 21, 5],
+  [0.08, 0.46, 2, 12, 11], [0.42, 0.26, 2.6, 16, 3],
+];
+function Mote({ m, width, height, clock, night }) {
+  const [fx, fy, r, d, l] = m;
+  const style = useAnimatedStyle(() => {
+    const f = phaseOf(clock.value, d, l);
+    const tw = swingOf(clock.value, d / 4, l, false);
+    return night
+      ? { opacity: 0.25 + 0.75 * tw, transform: [{ scale: 0.6 + 0.6 * tw }] }
+      : { opacity: Math.sin(Math.PI * f) * 0.7, transform: [{ translateY: -40 * f }, { translateX: 14 * Math.sin(f * 6.283) }] };
+  });
+  const size = r * (night ? 1 : 1.8);
+  return (
+    <Animated.View style={[styles.abs, { left: fx * width, top: fy * height + (night ? 0 : height * 0.3), width: size, height: size, borderRadius: size, backgroundColor: night ? "#FFFFFF" : "#FFF4D6", shadowColor: "#FFFFFF", shadowOpacity: 0.9, shadowRadius: 4 }, style]} />
+  );
+}
+function PhotoScene({ scene, width, height, clock }) {
+  const style = useAnimatedStyle(() => {
+    const u = swingOf(clock.value, 30, 0, false);
+    return { transform: [{ scale: 1.04 + 0.05 * u }, { translateX: -8 + 16 * u }, { translateY: 6 - 12 * u }] };
+  });
+  const night = !!scene.night;
+  return (
+    <Animated.View entering={FadeIn.duration(700)} style={StyleSheet.absoluteFill}>
+      <Animated.View style={[StyleSheet.absoluteFill, style]}>
+        <Image source={scene.photo} style={{ width, height }} contentFit="cover" contentPosition="center" transition={0} />
+      </Animated.View>
+      <LinearGradient colors={night ? ["rgba(6,8,24,0.55)", "rgba(6,8,24,0)"] : ["rgba(255,250,240,0.42)", "rgba(255,250,240,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.26 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={["rgba(0,0,0,0)", night ? "rgba(4,6,18,0.62)" : "rgba(20,14,10,0.42)"]} start={{ x: 0, y: 0.6 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+      {MOTES.map((m, i) => <Mote key={i} m={m} width={width} height={height} clock={clock} night={night} />)}
+    </Animated.View>
   );
 }
 

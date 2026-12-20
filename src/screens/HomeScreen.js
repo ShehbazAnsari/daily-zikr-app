@@ -28,13 +28,17 @@ import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
 import { CaveArt, LanternArt, MihrabArt, NightArt, PrayerArcArt } from "../components/TileArt";
-import BeadTileArt from "../components/BeadTileArt";
-import { beadById } from "../data/beads";
-import { DomeArt, DuskArt, SunriseArt } from "../components/SceneArt";
+import BeadTileArt, { PhotoTileArt } from "../components/BeadTileArt";
+import { beadById, PHOTO_SCENES, photoSceneId } from "../data/beads";
+
 import { prayerMarks, sunOnArc } from "../tileMath";
 
 const MAX_W = 560;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// The Duas tile's pictures: a sunrise arch in the morning, a moonlit one later.
+const DUA_DAY = require("../../assets/scenes/dua_day.jpg");
+const DUA_NIGHT = require("../../assets/scenes/dua_night.jpg");
 
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
@@ -113,13 +117,14 @@ export default function HomeScreen({ navigation }) {
   const tb = state.tasbeeh;
   const rounds = state.today.date === today ? state.today.rounds : 0;
   const tapsToday = tasbeehWeek(state, today)[6].n;
-  const tileBead = beadById(tb.bead);
+  const tileBead = beadById(tb.bead, night);
+  const tilePhoto = PHOTO_SCENES[photoSceneId(tileBead.id, night)].photo;
   const tasbeehTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={180} c={tl.tasbeeh}
       onPress={() => { update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, mode: "count" } })); navigation.navigate("Tasbeeh"); }}
       label={`${t("Tasbeeh")}. ${t("Counter")}. ${t("Counted today")} ${tapsToday}${rounds > 0 ? `. ${t("Tasbeeh-e-Fatima")} ${t("done")}` : ""}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.tasbeeh.art }]}>سُبْحَانَ ٱللَّٰه</Text>}
-      art={(a) => <BeadTileArt {...a} bead={tileBead} count={tapsToday} label={t("Today")} />}
+      art={(a) => <BeadTileArt {...a} bead={tileBead} photo={tilePhoto} count={tapsToday} label={t("Today")} />}
       title={t("Tasbeeh")} sub={rounds > 0 ? `${t("Tasbeeh-e-Fatima")} ✓` : t("Counter")} />
   );
 
@@ -127,7 +132,13 @@ export default function HomeScreen({ navigation }) {
   // Al-Mulk from Isha until Fajr.
   const surahNow = homeSurahNow(state, now);
   const surahTile =
-    surahNow === "waqiah" ? (
+    surahNow === "kahf" ? (
+      <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
+        label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
+        top={<Text style={[styles.tileArabic, arF, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
+        art={(a) => <CaveArt {...a} id="kahf" />} title={t("Surah Al-Kahf")}
+        sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
+    ) : surahNow === "waqiah" ? (
       <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.waqiah} onPress={() => open("waqiah")} label={`${t("Surah Al-Waqiah")}, ${t("{n} pages", { n: 6 })}. ${t("After Maghrib")}`}
         top={<Text style={[styles.tileArabic, arF, { color: tl.waqiah.art }]}>ٱلْوَاقِعَة</Text>}
         art={(a) => <LanternArt {...a} id="waqiah" />} title={t("Surah Al-Waqiah")} sub={`${t("After Maghrib")} · ${t("{n} pages", { n: 6 })}`} />
@@ -144,12 +155,11 @@ export default function HomeScreen({ navigation }) {
   // Duas: always the 4th tile, in the Duas tab's own purple, showing the
   // adhkar of the hour; it opens the Duas tab.
   const period = duasPeriod(state, now);
-  const DuaArt = period === "morning" ? SunriseArt : period === "evening" ? DuskArt : DomeArt;
   const duaSub = period === "morning" ? t("Morning adhkar") : period === "evening" ? t("Evening adhkar") : t("Bedtime adhkar");
   const duasTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={300} c={tl.dua} onPress={() => navigation.navigate("Duas")} label={`${t("Duas")}. ${duaSub}`}
       top={<Text style={[styles.tileArabicSm, { fontSize: 18 * tk, lineHeight: 45 * tk, marginTop: -6 * tk, marginBottom: -6 * tk, color: tl.dua.art }]}>أَدْعِيَة</Text>}
-      art={(a) => <DuaArt {...a} id="homedua" />} title={t("Duas")} sub={duaSub} />
+      art={() => <PhotoTileArt photo={period === "morning" ? DUA_DAY : DUA_NIGHT} />} title={t("Duas")} sub={duaSub} />
   );
 
   const namazTile = (
@@ -266,15 +276,11 @@ export default function HomeScreen({ navigation }) {
               <>
                 {friday ? (
                   <>
-                    {/* Jumu'ah: Surah Al-Kahf first, then Tasbeeh, Yaseen and Namaz. The Friday adhkar open from the Jumu'ah pill above. */}
-                    <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.kahf} onPress={() => open("kahf")}
-                      label={`${t("Surah Al-Kahf")}, ${t("{n} pages", { n: 18 })}. ${t("Jumu'ah Mubarak")}`}
-                      top={<Text style={[styles.tileArabic, arF, { color: tl.kahf.art }]}>ٱلْكَهْف</Text>}
-                      art={(a) => <CaveArt {...a} id="kahf" />} title={t("Surah Al-Kahf")}
-                      sub={`${t("Jumu'ah Mubarak")} · ${t("{n} pages", { n: 18 })}`} />
-                    {tasbeehTile}
+                    {/* Jumu'ah: the surah of the hour (Yaseen in the morning, Al-Kahf from Dhuhr until Maghrib, Al-Waqiah until Isha, Al-Mulk after Isha), then Tasbeeh, Namaz and Duas. */}
 {surahTile}
+                    {tasbeehTile}
                     {namazTile}
+                    {duasTile}
                   </>
                 ) : (
                   <>

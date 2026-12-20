@@ -15,6 +15,7 @@ function marks(state, now) {
   const get = (k) => day && day.find((p) => p.key === k).time;
   return {
     fajr: get("fajr") || at(now, 5),
+    dhuhr: get("dhuhr") || at(now, 12, 30),
     asr: get("asr") || at(now, 15, 30),
     maghrib: get("maghrib") || at(now, 18),
     isha: get("isha") || at(now, 20),
@@ -48,11 +49,13 @@ export function waqiahNow(state, now = new Date()) {
 }
 
 // The surah on Home right now: Al-Waqiah from Maghrib until Isha, Al-Mulk
-// from Isha until Fajr (before sleep), and Yaseen through the day.
+// from Isha until Fajr (before sleep), and Yaseen through the day. On Friday
+// Surah Al-Kahf takes the afternoon, from Dhuhr (Jumu'ah) until Maghrib.
 export function homeSurahNow(state, now = new Date()) {
   const m = marks(state, now);
   if (now >= m.maghrib && now < m.isha) return "waqiah";
   if (now >= m.isha || now < m.fajr) return "mulk";
+  if (isFriday(now) && now >= m.dhuhr) return "kahf";
   return "yaseen";
 }
 

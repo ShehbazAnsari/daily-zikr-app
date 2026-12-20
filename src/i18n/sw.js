@@ -1697,4 +1697,7 @@ export default [
   /* 1693 */ "Hakuna lengo",
   /* 1694 */ "Soma dua yoyote na gusa mara moja kila wakati",
   /* 1695 */ "Shanga na mandhari",
+  /* 1696 */ "Shanga zako",
+  /* 1697 */ "Mchana na usiku",
+  /* 1698 */ "Lulu mchana, kaharabu usiku",
 ];

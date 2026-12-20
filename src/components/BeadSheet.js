@@ -5,7 +5,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import Sheet from "./Sheet";
 import PressableScale from "./PressableScale";
-import { BEAD_STYLES, SCENES } from "../data/beads";
+import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
 
@@ -63,6 +63,21 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
       <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <View style={styles.grid}>
+          {/* Auto: Pearl by day, Amber by night, half and half. */}
+          <PressableScale accessibilityRole="radio" accessibilityState={{ checked: bead === "auto" }} accessibilityLabel={`${t("Auto")}. ${t("Pearl by day, Amber by night")}`}
+            onPress={() => onBead("auto")} style={[styles.cell, { width: cell }]}>
+            <View style={[styles.ring, { width: ball + 10, height: ball + 10, borderRadius: (ball + 10) / 2, overflow: "hidden" }, bead === "auto" && styles.ringOn]}>
+              <View style={[styles.half, { left: 0, width: (ball + 10) / 2, backgroundColor: "#FFF8EA" }]}>
+                <Image source={beadById(AUTO_BEADS.day).bead} style={{ width: ball * 0.62, height: ball * 0.62, marginLeft: ball * 0.12 }} contentFit="contain" />
+              </View>
+              <View style={[styles.half, { right: 0, width: (ball + 10) / 2, backgroundColor: "#1C2556" }]}>
+                <Image source={beadById(AUTO_BEADS.night).bead} style={{ width: ball * 0.62, height: ball * 0.62, marginRight: ball * 0.12 }} contentFit="contain" />
+              </View>
+              {bead === "auto" ? <Check /> : null}
+            </View>
+            <Text style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t("Auto")}</Text>
+            <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t("Day & night")}</Text>
+          </PressableScale>
           {BEAD_STYLES.map((b) => {
             const on = b.id === bead;
             return (
@@ -83,10 +98,15 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           {SCENES.map((s) => {
             const on = s.id === scene;
             return (
-              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : t(s.name)}
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
                 onPress={() => onScene(s.id)} style={[styles.cell, { width: cell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
-                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : <SceneTile colors={s.tile} w={tileW} h={tileH} />}
+                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "beads" ? (
+                    <View style={[styles.row2, { width: tileW, height: tileH }]}>
+                      <Image source={PHOTO_SCENES.warm_day.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
+                      <Image source={PHOTO_SCENES.warm_night.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
+                    </View>
+                  ) : <SceneTile colors={s.tile} w={tileW} h={tileH} />}
                   {on ? <Check /> : null}
                 </View>
                 <Text style={[styles.name, on && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(s.name)}</Text>
@@ -109,6 +129,8 @@ const styles = StyleSheet.create({
   cell: { alignItems: "center", paddingVertical: 7 },
   ring: { alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "#FFFFFF" },
   ringOn: { borderWidth: 3, borderColor: GOLD, shadowColor: "#B9862F", shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 5 },
+  half: { position: "absolute", top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  row2: { flexDirection: "row" },
   tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(201,162,77,0.55)" },
   tileOn: { borderWidth: 3, borderColor: GOLD },
   check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: GOLD, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#FFFFFF" },

@@ -1,69 +1,88 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
+import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { IMAM_PX } from "../data/beads";
 import { fonts } from "../theme/fonts";
 
-const N = 8; // beads on the tile's string
+const N = 18; // beads round the loop
 
-// The Home tile's tasbeeh: a short string of the chosen stone with its tassel
-// hanging from the middle, and today's count beside it. It stays still, so
-// the tile reads light and calm in every home look (normal, Ramadan, Friday).
-export default function BeadTileArt({ w, h, bead, count, label }) {
-  const x0 = w * 0.44;
-  const x1 = w - 12;
-  const y0 = h * 0.2;
-  const sag = h * 0.16;
-  const size = Math.max(9, Math.min(h * 0.13, (x1 - x0) / (N + 1.6)));
-  // A soft curve: y = y0 + sag * (1 - (2u - 1)^2) for u in 0..1.
-  const at = (u) => ({ x: x0 + (x1 - x0) * u, y: y0 + sag * (1 - (2 * u - 1) ** 2) });
-  const mid = at(0.5);
-  const imamD = size * 1.25;
-  const k = imamD / IMAM_PX;
+// The Home tile's tasbeeh: the stone's own real scene (day or night, the same
+// one the Tasbeeh tab shows) behind a full round mala of the chosen stone,
+// its tassel hanging from the imam bead on the right, and today's count in
+// the middle of the loop. It stays still, so the tile reads calm.
+export default function BeadTileArt({ w, h, bead, count, label, photo }) {
+  const r = Math.min(w * 0.21, h * 0.2);
+  const cx = w - r - Math.max(18, w * 0.11);
+  const cy = h * 0.33;
+  const size = Math.max(8, ((2 * Math.PI * r) / N) * 0.98);
+  const imamD = size * 1.3;
+  // The tassel picture has its threads up; turned over, it hangs down from
+  // the imam bead. Keep it within the tile.
+  // The imam bead sits on the right of the loop and the tassel hangs straight
+  // down beside the words; turned over, the threads fall imam[1] below it.
+  const k = Math.min(imamD / IMAM_PX, Math.max(4, h * 0.72 - cy) / bead.imam[1]);
   const tw = bead.size[0] * k;
   const th = bead.size[1] * k;
   const ox = bead.imam[0] * k;
   const oy = bead.imam[1] * k;
-  const glowR = Math.max(th, x1 - x0) * 0.6;
-  const path = `M${x0} ${y0} Q${mid.x} ${y0 + sag * 2} ${x1} ${y0}`;
-  // Beads sit along the string, leaving the middle for the imam bead.
   const spots = [];
   for (let i = 0; i < N; i++) {
-    let u = (i + 0.5) / N;
-    u = u < 0.5 ? u * 0.84 : 1 - (1 - u) * 0.84;
-    spots.push(at(u));
+    // Leave the right side free for the imam bead.
+    const a = 0.36 + ((2 * Math.PI - 0.72) * i) / (N - 1);
+    spots.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
   }
+  // Turned over, the picture's imam point moves to (tw - ox, th - oy).
+  const ix = cx + r - (tw - ox);
+  const iy = cy - (th - oy);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {photo ? (
+        <>
+          <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <LinearGradient colors={["rgba(14,12,34,0.5)", "rgba(14,12,34,0.18)", "rgba(14,12,34,0.55)"]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+        </>
+      ) : null}
       <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
         <Defs>
-          <RadialGradient id="tileBeadGlow" cx={mid.x} cy={mid.y + th * 0.3} r={glowR} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor={bead.glow} stopOpacity={0.24} />
+          <RadialGradient id={`tileGlow-${bead.id}`} cx={cx} cy={cy} r={r * 1.6} gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={bead.glow} stopOpacity={0.4} />
+            <Stop offset="0.6" stopColor={bead.glow} stopOpacity={0.14} />
             <Stop offset="1" stopColor={bead.glow} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Circle cx={mid.x} cy={mid.y + th * 0.3} r={glowR} fill="url(#tileBeadGlow)" />
-        <Path d={path} stroke="#E9C877" strokeOpacity={0.7} strokeWidth={1.2} fill="none" />
+        <Circle cx={cx} cy={cy} r={r * 1.6} fill={`url(#tileGlow-${bead.id})`} />
+        <Circle cx={cx} cy={cy} r={r} stroke="#E9C877" strokeOpacity={0.55} strokeWidth={1} fill="none" />
       </Svg>
       {spots.map((p, i) => (
         <Image key={i} source={bead.bead} contentFit="contain"
           style={[styles.abs, { width: size, height: size, left: p.x - size / 2, top: p.y - size / 2 }]} />
       ))}
-      <View style={[styles.abs, { left: mid.x - ox, top: mid.y - oy, width: tw, height: th }]}>
+      <View style={[styles.abs, { left: ix, top: iy, width: tw, height: th, transform: [{ rotate: "180deg" }] }]}>
         <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
       </View>
-      <View style={[styles.abs, styles.countBox, { right: 12, top: mid.y + size * 0.9, width: Math.max(44, x1 - mid.x - tw * 0.25) }]}>
-        <Text style={[styles.count, { fontSize: Math.max(13, h * 0.12) }]} numberOfLines={1} adjustsFontSizeToFit>{count.toLocaleString()}</Text>
-        <Text style={[styles.label, { fontSize: Math.max(9, h * 0.06) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
+      <View style={[styles.abs, styles.countBox, { left: cx - r * 0.78, top: cy - r * 0.5, width: r * 1.56, height: r }]}>
+        <Text style={[styles.count, { fontSize: Math.max(13, r * 0.52) }]} numberOfLines={1} adjustsFontSizeToFit>{count.toLocaleString()}</Text>
+        <Text style={[styles.label, { fontSize: Math.max(9, r * 0.22) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
       </View>
+    </View>
+  );
+}
+
+// A real picture filling a Home tile, shaded on the left where the words sit.
+export function PhotoTileArt({ photo, shade = "rgba(30,14,40,0.62)" }) {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+      <LinearGradient colors={[shade, "rgba(0,0,0,0)"]} start={{ x: 0, y: 0.5 }} end={{ x: 0.75, y: 0.5 }} style={StyleSheet.absoluteFill} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   abs: { position: "absolute" },
-  countBox: { alignItems: "flex-end" },
-  count: { fontFamily: fonts.bodyBold, color: "#FFF3CF", textShadowColor: "rgba(0,0,0,0.35)", textShadowRadius: 4 },
-  label: { fontFamily: fonts.body, color: "#EBD9F0", marginTop: -1 },
+  countBox: { alignItems: "center", justifyContent: "center" },
+  count: { fontFamily: fonts.bodyBold, color: "#FFF3CF", textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 5 },
+  label: { fontFamily: fonts.body, color: "#F1E6D0", marginTop: -1, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 4 },
 });

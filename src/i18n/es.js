@@ -1697,4 +1697,7 @@ export default [
   /* 1693 */ "Sin meta",
   /* 1694 */ "Recita cualquier dua y toca una vez cada vez",
   /* 1695 */ "Cuentas y escena",
+  /* 1696 */ "Tus cuentas",
+  /* 1697 */ "Día y noche",
+  /* 1698 */ "Perla de día, ámbar de noche",
 ];
