@@ -95,7 +95,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
 
         <Text style={styles.heading}>{t("Choose your scene")}</Text>
         <View style={styles.grid}>
-          {SCENES.map((s) => {
+          {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
               <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}

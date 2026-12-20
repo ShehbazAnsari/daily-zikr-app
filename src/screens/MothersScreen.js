@@ -21,9 +21,10 @@ import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import ArtTile from "../components/ArtTile";
-import { BagArt, BloomArt, CalmArt, CradleArt, LetterArt, NameTagArt } from "../components/SceneArt";
+import { PhotoTileArt } from "../components/BeadTileArt";
+import { tilePhoto } from "../data/photos";
 
-const MOTHER_ART = { practices: BloomArt, calm: CalmArt, letters: LetterArt, names: NameTagArt, bag: BagArt, after: CradleArt };
+
 
 const MAX_W = 560;
 
@@ -98,15 +99,13 @@ export default function MothersScreen({ navigation }) {
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
           <View style={styles.tools}>
             {Object.entries(TOOLS).map(([k, tk], i) => {
-              const Art = MOTHER_ART[k];
-              const ink = motherNight ? "#F2C3CB" : "#9A4A58";
               const tone = motherNight
                 ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
                 : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
               return (
                 <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
                   <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
-                    art={(a) => <Art {...a} id={`m${k}`} ink={ink} />}
+                    art={() => <PhotoTileArt photo={tilePhoto(`m_${k}`, motherNight)} shade={motherNight ? "rgba(30,14,22,0.6)" : "rgba(255,240,238,0.7)"} />}
                     top={<FitText style={[styles.toolAr, { color: motherNight ? "#E9C877" : "#A8792E" }]} numberOfLines={1}>{tk.arabic}</FitText>}
                     title={t(tk.title)} sub={t(tk.sub)} />
                 </Animated.View>
