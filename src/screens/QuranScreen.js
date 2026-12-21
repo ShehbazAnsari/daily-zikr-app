@@ -129,7 +129,7 @@ export default function QuranScreen({ navigation }) {
             accessible
             accessibilityLabel={t("Today {n} of {goal} minutes read. Goal met on {d} of the last 7 days.", { n: mins, goal, d: metDays })}
           >
-            <CardPhoto photo={tilePhoto("quran", night)} color={colors.card} radius={22} />
+            <CardPhoto photo={tilePhoto("qgoal", night)} color={colors.card} radius={22} />
             <View style={styles.goalTop}>
               <View style={styles.flex}>
                 <Text style={[styles.group, { color: colors.goldText }]}>{t("Today's reading")}</Text>

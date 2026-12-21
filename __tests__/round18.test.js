@@ -111,3 +111,15 @@ describe("round 22: tap hint whole, no header overlap, prayer-rug namaz, half-ph
     expect((read("src/screens/DuasScreen.js").match(/<CardPhoto/g) || []).length).toBe(3);
   });
 });
+
+describe("round 23: three different Quran pictures, Home card below the curve", () => {
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("Quran tab: header, today's reading and continue reading each have their own picture", () => {
+    expect(read("src/screens/QuranScreen.js")).toContain('tilePhoto("qgoal", night)');
+    expect(read("src/components/QuranContinue.js")).toContain('tilePhoto("qcont", night)');
+  });
+  it("the Home card never rides up over the header", () => {
+    const { homeLayout } = require("../src/screens/homeLayout");
+    [[844, { top: 47, bottom: 34 }, false], [640, { top: 24, bottom: 0 }, true]].forEach(([h, i, big]) => expect(homeLayout(h, i, big).overlap).toBeLessThanOrEqual(0));
+  });
+});

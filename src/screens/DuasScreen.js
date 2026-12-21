@@ -13,7 +13,7 @@ import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import CardPhoto from "../components/CardPhoto";
 import { PhotoTileArt } from "../components/BeadTileArt";
-import { duasHeader, tilePhoto } from "../data/photos";
+import { duasHeader, prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ClockIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
@@ -95,7 +95,7 @@ export default function DuasScreen({ navigation }) {
           <Animated.View entering={FadeInDown.duration(340)}>
             <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtTime(status.next.time)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
-              <CardPhoto photo={tilePhoto("pray_land", night)} color={shade(colors.hero, -0.2)} radius={24} />
+              <CardPhoto photo={prayerHeader(night)} color={shade(colors.hero, -0.2)} radius={24} strength={0.8} />
               <View style={styles.prayerTop}>
                 <ClockIcon color={gold.bright} size={22} />
                 <Text style={styles.prayerOver}>{status ? t("Next prayer") : t("Prayer times")}</Text>
