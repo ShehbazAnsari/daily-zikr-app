@@ -9,7 +9,8 @@ import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
 import { fonts } from "../theme/fonts";
 import { gold, surahColors } from "../theme/colors";
 import { HeaderBand, StarPattern } from "../components/Pattern";
-import { quranHeader } from "../data/photos";
+import { quranHeader, tilePhoto } from "../data/photos";
+import CardPhoto from "../components/CardPhoto";
 import PressableScale from "../components/PressableScale";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
@@ -128,6 +129,7 @@ export default function QuranScreen({ navigation }) {
             accessible
             accessibilityLabel={t("Today {n} of {goal} minutes read. Goal met on {d} of the last 7 days.", { n: mins, goal, d: metDays })}
           >
+            <CardPhoto photo={tilePhoto("quran", night)} color={colors.card} radius={22} />
             <View style={styles.goalTop}>
               <View style={styles.flex}>
                 <Text style={[styles.group, { color: colors.goldText }]}>{t("Today's reading")}</Text>
@@ -308,7 +310,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.display, fontSize: 19 },
   meta: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
   arabic: { fontFamily: fonts.quran, fontSize: 21, lineHeight: 53 },
-  goalCard: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 10 },
+  goalCard: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 10, overflow: "hidden" },
   goalTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   goalBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
   goalOf: { fontFamily: fonts.display, fontSize: 18 },

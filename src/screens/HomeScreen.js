@@ -166,7 +166,7 @@ export default function HomeScreen({ navigation }) {
   const namazTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")}
       label={`${t("Namaz")}. ${t("{n}/5 prayed", { n: prayedN })}. ${namazTitle}. ${namazSub}`}
-      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} photo={tilePhoto("pray_land", night)} night={night} />} title={namazTitle} sub={namazSub} />
+      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} photo={tilePhoto("namaz_rug", night)} night={night} />} title={namazTitle} sub={namazSub} />
   );
 
   return (
@@ -270,7 +270,7 @@ export default function HomeScreen({ navigation }) {
                 {R.phase === "ramadan" ? (
                 <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)}
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
-                  art={(a) => <PrayerArcArt {...a} id="namazr" photo={tilePhoto("pray_land", night)} night={night} marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
+                  art={(a) => <PrayerArcArt {...a} id="namazr" photo={tilePhoto("namaz_rug", night)} night={night} marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
                 ) : namazTile}
 {surahTile}
                 {tasbeehTile}

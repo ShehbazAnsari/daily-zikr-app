@@ -59,7 +59,7 @@ export default function RamadanScreen({ navigation, route }) {
         <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} id="ramadan" photo={homeHeader(now, night, state ? state.hijriOffset : 0)} />
 
         {/* The hero: where the fasting day stands, or how long until Ramadan. */}
-        <View style={{ width: w, paddingHorizontal: 20, marginTop: -22 }}>
+        <View style={{ width: w, paddingHorizontal: 20, marginTop: 14 }}>
           <View style={styles.hero}>
             <LinearGradient colors={["#134A3D", "#0C2F35", "#161A3C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
