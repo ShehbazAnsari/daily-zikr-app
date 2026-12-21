@@ -51,54 +51,55 @@ def reel_hi():
     tints.append([11, WI])
     it += scene_text(11, 14.8, "Namaz", "Har shehar mein<br>namaz ke sahi waqt", "Internet ke bina · tracker aur qaza")
     it += [phone("day_prayer.png", 11.1, 14.8)]
-    # 14.8 - 18.6  Duas
+    # 14.8 - 19.5  Duas
     tints.append([14.8, PL])
-    it += scene_text(14.8, 18.6, "Duas & Azkaar", "Subah-shaam ke azkaar<br>aur Sunnah", "Allah ke 99 naam · har mauqe ki dua")
-    it += [phone("day_duas.png", 14.9, 18.6, x=400, y=1320, rot=-4, sc=0.86),
-           phone("day_sunnah.png", 15.15, 18.6, x=690, y=1360, rot=5, sc=0.86)]
+    it += scene_text(14.8, 19.5, "Duas & Azkaar", "Subah-shaam ke azkaar<br>aur Sunnah", "Allah ke 99 naam · har mauqe ki dua")
+    it += [phone("day_duas.png", 14.9, 19.5, x=400, y=1320, rot=-4, sc=0.86),
+           phone("day_sunnah.png", 15.15, 19.5, x=690, y=1360, rot=5, sc=0.86)]
     # 18.6 - 22.4  Mothers
-    tints.append([18.6, RO])
-    it += scene_text(18.6, 22.4, "Hone wali maa ke liye", "Har hafte ke saath<br>duaon ka saath", "Labour duas · baby names · hospital bag")
-    it += [phone("day_mothers.png", 18.7, 22.4)]
+    tints.append([19.5, RO])
+    it += scene_text(19.5, 22.6, "Hone wali maa ke liye", "Har hafte ke saath<br>duaon ka saath", "Labour duas · baby names · hospital bag")
+    it += [phone("day_mothers.png", 19.6, 22.6)]
     # 22.4 - 26.4  Day & night
-    tints.append([22.4, EM])
-    it += scene_text(22.4, 26.4, "Din aur raat", "Waqt ke saath<br>badalta roop", "Ramzan aur Jumu'ah mein khaas rang")
-    it += [phone("day_home.png", 22.5, 26.4, x=390, y=1330, rot=-5, sc=0.84),
-           phone("night_home.png", 22.75, 26.4, x=690, y=1370, rot=5, sc=0.84)]
+    tints.append([22.6, EM])
+    it += scene_text(22.6, 25.6, "Din aur raat", "Waqt ke saath<br>badalta roop", "Ramzan aur Jumu'ah mein khaas rang")
+    it += [phone("day_home.png", 22.7, 25.6, x=390, y=1330, rot=-5, sc=0.84),
+           phone("night_home.png", 22.95, 25.6, x=690, y=1370, rot=5, sc=0.84)]
     # 26.4 - 30 end
-    tints.append([26.4, EM])
-    it += endcard(26.4, 30.0, "Quran · Tasbeeh · Namaz · Duas", "Bilkul free · Offline bhi chale")
-    return dict(dur=30.0, items=it, tints=tints)
+    tints.append([25.6, EM])
+    it += endcard(25.6, 31.0, "Quran · Tasbeeh · Namaz · Duas", "Bilkul free · Offline bhi chale")
+    return dict(dur=31.0, items=it, tints=tints)
 
 
 def reel_en():
     it, tints = [], []
     tints.append([0, NI])
-    it += [dict(kind="head", text="You spend hours<br>on your phone.", style="font-size:112px", t0=0.1, t1=2.9, x=540, y=620, anchor="top", dy=50, din=0.5),
-           dict(kind="head", text="Give a few minutes<br>back to Allah.", style="font-size:112px;color:#EDC66C", t0=1.1, t1=2.9, x=540, y=900, anchor="top", dy=50, din=0.5)]
+    it += [dict(kind="head", text="You spend hours<br>on your phone.", style="font-size:112px", t0=0.1, t1=4.3, x=540, y=620, anchor="top", dy=50, din=0.5),
+           dict(kind="head", text="Give a few minutes<br>back to Allah.", style="font-size:112px;color:#EDC66C", t0=1.6, t1=4.3, x=540, y=900, anchor="top", dy=50, din=0.5)]
     # quick montage 2.9 - 9.4
     shots = [("day_mushaf.png", "Read the Quran", EM), ("night_tasbeeh_tap.png", "Count your dhikr", NI),
              ("day_prayer.png", "Never miss a prayer", WI), ("night_duas.png", "A dua for every moment", PL),
              ("day_mothers.png", "Made for mothers too", RO)]
-    t = 2.9
-    for src, cap, tint in shots:
+    t = 4.3
+    for k, (src, cap, tint) in enumerate(shots):
+        d = 1.4 if k < 4 else 1.0
         tints.append([t, tint])
-        it += [dict(kind="head", text=cap, style="font-size:92px", t0=t, t1=t + 1.3, x=540, y=250, anchor="top", dy=40, din=0.35, dout=0.25),
-               phone(src, t, t + 1.3, y=1240, din=0.4, dout=0.25, dy=200, drift=30)]
-        t += 1.3
+        it += [dict(kind="head", text=cap, style="font-size:92px", t0=t, t1=t + d, x=540, y=250, anchor="top", dy=40, din=0.35, dout=0.25),
+               phone(src, t, t + d, y=1240, din=0.4, dout=0.25, dy=200, drift=30)]
+        t += d
     # 9.4 - 15 coming soon with all tabs
-    tints.append([9.4, EM])
+    tints.append([10.9, EM])
     grid = [("day_home.png", "Home"), ("day_mushaf.png", "Quran"), ("night_tasbeeh_tap.png", "Tasbeeh"),
             ("day_prayer.png", "Namaz"), ("night_duas.png", "Duas"), ("day_mothers.png", "Mothers")]
     for i, (src, lab) in enumerate(grid):
         x = [210, 540, 870][i % 3]; y = [1040, 1560][i // 3]
-        t0 = 10.0 + 0.14 * i
+        t0 = 11.4 + 0.12 * i
         it.append(phone(src, t0, 15.0, x=x, y=y, sc=0.32, dy=160, drift=0, dout=0.01, din=0.6))
         it.append(dict(kind="kick", text=lab, style="font-size:30px;letter-spacing:3px;width:300px", t0=t0 + 0.2, t1=15.0, x=x, y=y + 222, anchor="top", dy=20, dout=0.01))
-    it += [dict(kind="icon", size=150, t0=9.4, t1=15, x=540, y=330, dy=0, s0=0.6, din=0.6, dout=0.01),
-           dict(kind="word", text="Zahra", style="font-size:170px", t0=9.6, t1=15, x=540, y=400, anchor="top", dy=30, dout=0.01),
-           dict(kind="sub", text="Quran · Tasbeeh · Namaz · Duas", style="font-family:CG;font-size:50px;color:#FFF6E2", t0=9.9, t1=15, x=540, y=625, anchor="top", dy=20, dout=0.01),
-           dict(kind="chip", text="Coming soon", t0=10.4, t1=15, x=540, y=715, anchor="top", dy=20, s0=0.8, dout=0.01)]
+    it += [dict(kind="icon", size=150, t0=10.9, t1=15, x=540, y=330, dy=0, s0=0.6, din=0.6, dout=0.01),
+           dict(kind="word", text="Zahra", style="font-size:170px", t0=11.1, t1=15, x=540, y=400, anchor="top", dy=30, dout=0.01),
+           dict(kind="sub", text="Quran · Tasbeeh · Namaz · Duas", style="font-family:CG;font-size:50px;color:#FFF6E2", t0=11.4, t1=15, x=540, y=625, anchor="top", dy=20, dout=0.01),
+           dict(kind="chip", text="Coming soon", t0=11.6, t1=15, x=540, y=715, anchor="top", dy=20, s0=0.8, dout=0.01)]
     return dict(dur=15.0, items=it, tints=tints)
 
 
