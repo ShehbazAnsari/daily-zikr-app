@@ -81,7 +81,7 @@ export default function PrayerScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="prayer" photo={prayerHeader(night)} />
-        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
+        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <ArtTile tone={guideTone(colors.hero)} height={150} big onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
             art={() => <PhotoTileArt photo={tilePhoto("guide", night)} shade="rgba(10,8,20,0.55)" />} title={t("How to pray")} sub={t("Every position, what to say and what it means")} />
           {status === null ? (

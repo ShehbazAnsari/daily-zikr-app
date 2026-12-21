@@ -4,6 +4,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
+import CardPhoto from "./CardPhoto";
+import { tilePhoto } from "../data/photos";
 import { FIRST_READ_PAGE, MUSHAF_TOTAL, juzAt, pageNo, surahsOn } from "../data/mushaf";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { quranProgress } from "../quranWords";
@@ -29,6 +31,8 @@ export default function QuranContinue({ state, onOpen, night }) {
     <Animated.View entering={FadeInDown.duration(360)} style={styles.wrap}>
       <PressableScale onPress={() => onOpen(p)} accessibilityLabel={`${started ? t("Continue reading") : t("Start reading")}. ${pageTitle(p)}, ${t("Para {n}", { n: juzAt(p) })}, ${t("Page {n}", { n: pageNo(p) })}`}>
         <LinearGradient colors={night ? ["#3A0E16", "#250A0E"] : ["#5A1420", "#3A0B14"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          {/* Half picture, half the card's own deep red: the open mushaf on its stand. */}
+          <CardPhoto photo={tilePhoto("quran", night)} color={night ? "#2C0B11" : "#44101A"} radius={24} />
           <View style={styles.frame} pointerEvents="none" />
           <View style={styles.topRow}>
             <Text style={styles.over}>{started ? t("Quran Majeed · Continue reading") : t("Quran Majeed")}</Text>

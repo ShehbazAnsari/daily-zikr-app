@@ -37,6 +37,7 @@ export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
 export const prayerHeader = (night) => (night ? H.prayerNight : H.prayerDay);
 
 export const TILE = {
+  namaz_rug: { day: require("../../assets/tiles/namaz_rug_day.jpg"), night: require("../../assets/tiles/namaz_rug_night.jpg") },
   evening: { day: require("../../assets/tiles/evening_day.jpg"), night: require("../../assets/tiles/evening_night.jpg") },
   family: { day: require("../../assets/tiles/family_day.jpg"), night: require("../../assets/tiles/family_night.jpg") },
   guide: { day: require("../../assets/tiles/guide_day.jpg"), night: require("../../assets/tiles/guide_night.jpg") },

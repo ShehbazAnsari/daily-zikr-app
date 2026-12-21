@@ -122,7 +122,7 @@ export default function ZakatScreen({ navigation }) {
         automaticallyAdjustKeyboardInsets
       >
         <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} id="zakat" photo={duasHeader(night)} />
-        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -22 }}>
+        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
           <Animated.View entering={FadeInDown.duration(340)} style={styles.heroWrap}>
             <LinearGradient colors={["#4A2A66", "#2E1A44", "#1B1030"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />

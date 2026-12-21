@@ -44,7 +44,7 @@ export default function AdhkarScreen({ route, navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} id="adhkar" photo={duasHeader(night)} />
-        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
+        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           {set === "morning" || set === "evening" ? (
             <View style={[styles.switch, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} accessibilityRole="tablist">
               {["morning", "evening"].map((s) => (

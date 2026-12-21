@@ -81,11 +81,33 @@ describe("round 21: Eid card fits, Namaz day shade, Sunnah photos, inner headers
     expect(s).toContain("TAKBEER_LINES");
   });
   it("the Namaz tile gets a warm shade by day", () => {
-    expect(read("src/components/TileArt.js")).toContain("rgba(120,52,62,0.55)");
+    expect(read("src/components/TileArt.js")).toContain("rgba(90,30,40,0.35)");
   });
   it("every Sunnah topic has a picture and every inner page has a photo header", () => {
     const s = read("src/screens/SunnahScreen.js");
     ["eat", "dawat", "sleep", "toilet", "clothes", "travel", "home", "masjid", "wudu", "sneeze", "salam"].forEach((k) => expect(s).toContain(`${k}: "`));
     ["AdhkarScreen", "NamazGuideScreen", "NamesScreen", "RamadanScreen", "SunnahScreen", "ZakatScreen"].forEach((f) => expect(read(`src/screens/${f}.js`)).toMatch(/<ScreenHeader [^\n]*photo=\{/));
+  });
+});
+
+describe("round 22: tap hint whole, no header overlap, prayer-rug namaz, half-photo cards", () => {
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("the tap hint is one full line wide enough for every language", () => {
+    const s = read("src/components/TapHint.js");
+    expect(s).toContain("const CHIP_W = 196;");
+    expect(s).toContain("numberOfLines={1}");
+  });
+  it("no inner page pulls its first card up over the header", () => {
+    ["AdhkarScreen", "NamazGuideScreen", "NamesScreen", "PrayerScreen", "RamadanScreen", "ZakatScreen", "DuasScreen", "SunnahScreen"].forEach((f) =>
+      expect(read(`src/screens/${f}.js`)).not.toMatch(/marginTop: -2[24] \}\}|marginTop: -16 \}\}/));
+  });
+  it("the Namaz tile shows a prayer rug, day and night", () => {
+    expect(read("src/screens/HomeScreen.js")).toContain('tilePhoto("namaz_rug", night)');
+    expect(fs.existsSync(`${__dirname}/../assets/tiles/namaz_rug_day.jpg`)).toBe(true);
+  });
+  it("Quran and Duas cards carry a half picture", () => {
+    expect(read("src/components/QuranContinue.js")).toContain("<CardPhoto");
+    expect(read("src/screens/QuranScreen.js")).toContain("<CardPhoto");
+    expect((read("src/screens/DuasScreen.js").match(/<CardPhoto/g) || []).length).toBe(3);
   });
 });

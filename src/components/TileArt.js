@@ -225,8 +225,9 @@ export function PrayerArcArt({ w, h, id, marks, sun, photo, short, night }) {
   const left = 16;
   const right = w - 16;
   // On short tiles the arc keeps to the top, clear of the words below.
-  const base = short ? h * 0.4 : h * 0.52;
-  const peak = short ? h * 0.08 : h * 0.13;
+  const tight = short || w < 175;
+  const base = tight ? h * 0.4 : h * 0.52;
+  const peak = tight ? h * 0.08 : h * 0.13;
   const pt = (t) => ({ x: left + t * (right - left), y: base - (base - peak) * Math.sin(Math.PI * t) });
   // Smaller rings and masjid on short tiles (Ramadan on small phones).
   const r = Math.max(6.5, Math.min(10 * grow(w, h), w / 17, h / 13.5));
@@ -288,9 +289,9 @@ export function PrayerArcArt({ w, h, id, marks, sun, photo, short, night }) {
   if (!photo) return svg;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" />
+      <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
       {/* By day the pale sky gets a warm rose-gold wash, so the tile is rich, not white. */}
-      {night ? null : <ExpoGradient colors={["rgba(120,52,62,0.55)", "rgba(176,104,72,0.32)", "rgba(70,22,38,0.55)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />}
+      {night ? null : <ExpoGradient colors={["rgba(90,30,40,0.35)", "rgba(120,60,40,0.1)", "rgba(60,18,30,0.45)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />}
       <ExpoGradient colors={["rgba(8,10,30,0.22)", "rgba(8,10,30,0.12)", "rgba(8,10,30,0.8)"]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
       {svg}
     </View>

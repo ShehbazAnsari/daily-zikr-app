@@ -11,6 +11,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import CardPhoto from "../components/CardPhoto";
 import { PhotoTileArt } from "../components/BeadTileArt";
 import { duasHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
@@ -90,10 +91,11 @@ export default function DuasScreen({ navigation }) {
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} id="duas" photo={duasHeader(night)} />
-        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -24 }}>
+        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
           <Animated.View entering={FadeInDown.duration(340)}>
             <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtTime(status.next.time)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
+              <CardPhoto photo={tilePhoto("pray_land", night)} color={shade(colors.hero, -0.2)} radius={24} />
               <View style={styles.prayerTop}>
                 <ClockIcon color={gold.bright} size={22} />
                 <Text style={styles.prayerOver}>{status ? t("Next prayer") : t("Prayer times")}</Text>
@@ -130,6 +132,7 @@ export default function DuasScreen({ navigation }) {
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
                 style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFDF6"} to={night ? shade(colors.card, -0.2) : "#F8EED6"} frame="rgba(201,162,77,0.4)" radius={22} />
+                <CardPhoto photo={tilePhoto("kahf", night)} color={night ? shade(colors.card, -0.1) : "#FBF3E1"} radius={22} />
                 <View style={styles.flex}>
                   <Text style={[styles.dailyOver, { color: colors.goldText }]}>{t("Today is Friday")}</Text>
                   <Text style={[styles.fridayTitle, { color: colors.ink }]}>{t("Jumu'ah Mubarak")}</Text>
@@ -144,6 +147,7 @@ export default function DuasScreen({ navigation }) {
             <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
+              <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} />
               <View><StarMark size={22} color={gold.bright} /></View>
               <View style={styles.flex}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>

@@ -70,7 +70,7 @@ export default function SunnahScreen({ route, navigation }) {
         <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} id="sunnah" photo={duasHeader(night)} />
 
         {!picked ? (
-          <View style={{ width: w, paddingHorizontal: 18, marginTop: -16 }}>
+          <View style={{ width: w, paddingHorizontal: 18, marginTop: 10 }}>
             <Text style={[styles.intro, { color: colors.sub }]}>{t("Choose a part of your day to see its duas and sunnahs.")}</Text>
             <View style={styles.grid}>
               {SUNNAH_TOPICS.map((x, i) => {
