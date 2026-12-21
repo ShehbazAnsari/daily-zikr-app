@@ -1658,7 +1658,7 @@ export default [
   /* 1654 */ "Düşman korkusu",
   /* 1655 */ "Kaygı · Depresyon · Borç · Rızık · Düşman",
   /* 1656 */ "Uyku zikirleri",
-  /* 1657 */ "Gününüzün Her Anında Bereket",
+  /* 1657 */ "Gününüzün Her Anında Nur",
   /* 1658 */ "Boncuklar",
   /* 1659 */ "Dokun",
   /* 1660 */ "Boncuklarını seç",

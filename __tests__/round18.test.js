@@ -94,7 +94,7 @@ describe("round 22: tap hint whole, no header overlap, prayer-rug namaz, half-ph
   const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
   it("the tap hint is one full line wide enough for every language", () => {
     const s = read("src/components/TapHint.js");
-    expect(s).toContain("const CHIP_W = 196;");
+    expect(s).toContain("const CHIP_W = 236;");
     expect(s).toContain("numberOfLines={1}");
   });
   it("no inner page pulls its first card up over the header", () => {

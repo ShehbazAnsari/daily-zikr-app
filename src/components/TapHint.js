@@ -70,7 +70,7 @@ export default function TapHint({ size }) {
       <View style={[styles.chip, { top: size * 0.02, width: CHIP_W, left: (size - CHIP_W) / 2, paddingHorizontal: 12 }]}>
         <LinearGradient colors={["#1E1A3E", "#0E0B22"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 18 }]} />
         <Text style={styles.star}>✦</Text>
-        <FitText style={styles.chipText} numberOfLines={1} minimumFontScale={0.7}>{t("Tap the circle to count")}</FitText>
+        <FitText style={styles.chipText} numberOfLines={1} minimumFontScale={0.55}>{t("Tap the circle to count")}</FitText>
         <Text style={styles.star}>✦</Text>
       </View>
     </View>
@@ -78,7 +78,7 @@ export default function TapHint({ size }) {
 }
 
 // Wide enough for the whole line in every language; it may spill past the button.
-const CHIP_W = 196;
+const CHIP_W = 236;
 
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
