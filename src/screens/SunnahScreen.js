@@ -15,7 +15,8 @@ import PressableScale from "../components/PressableScale";
 import { BedIcon, ChevronIcon } from "../components/Icons";
 import Lux, { shade } from "../components/Lux";
 import ArtTile from "../components/ArtTile";
-import { DomeArt, DuskArt, HomeArt, SleepArt } from "../components/SceneArt";
+import { PhotoTileArt } from "../components/BeadTileArt";
+import { tilePhoto, duasHeader } from "../data/photos";
 import { DuaCard } from "./AdhkarScreen";
 import { t } from "../i18n";
 
@@ -66,21 +67,20 @@ export default function SunnahScreen({ route, navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} />
+        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} id="sunnah" photo={duasHeader(night)} />
 
         {!picked ? (
           <View style={{ width: w, paddingHorizontal: 18, marginTop: -16 }}>
             <Text style={[styles.intro, { color: colors.sub }]}>{t("Choose a part of your day to see its duas and sunnahs.")}</Text>
             <View style={styles.grid}>
               {SUNNAH_TOPICS.map((x, i) => {
-                const Art = TOPIC_ART[x.key];
                 const base = TOPIC_TONES[i % TOPIC_TONES.length];
                 const tone = { bg: night ? [shade(base[0], -0.18), shade(base[1], -0.1)] : base, border: "rgba(201,162,77,0.55)", frame: "rgba(233,200,119,0.28)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.82)" };
                 const sub = t("{n} duas · {m} sunnahs", { n: ADHKAR[x.set].length, m: x.sunnahs.length });
                 return (
                   <Animated.View key={x.key} entering={FadeInDown.delay(30 * i).duration(300)} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
                     <ArtTile tone={tone} height={124} onPress={() => choose(x.key)} label={`${t(x.title)}. ${sub}`}
-                      art={Art ? (a) => <Art {...a} id={`st${x.key}`} /> : null}
+                      art={() => <PhotoTileArt photo={tilePhoto(TOPIC_PHOTO[x.key], night)} shade="rgba(10,8,20,0.6)" />}
                       top={<Text style={styles.tileAr}>{x.arabic}</Text>}
                       title={t(x.title)} sub={sub} />
                   </Animated.View>
@@ -165,7 +165,8 @@ function SectionLabel({ text, colors }) {
 }
 
 // A drawn picture for the topics that have one; the rest show their Arabic name large.
-const TOPIC_ART = { sleep: SleepArt, home: HomeArt, masjid: DomeArt, travel: DuskArt };
+// A real picture for every topic, day and night where it has both.
+const TOPIC_PHOTO = { eat: "s_eat", dawat: "s_dawat", sleep: "sleep", toilet: "s_toilet", clothes: "s_clothes", travel: "s_travel", home: "family", masjid: "s_masjid", wudu: "wudu", sneeze: "s_sneeze", salam: "s_salam" };
 const TOPIC_TONES = [
   ["#1F6150", "#0B2D25"], ["#8C5A3A", "#3A2216"], ["#24406A", "#0B1629"], ["#2C6E6E", "#0F3236"],
   ["#6A1E30", "#2A0A13"], ["#6A4488", "#22163C"], ["#3F5A2A", "#16240E"], ["#1C2E5E", "#0A1230"],

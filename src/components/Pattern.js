@@ -101,7 +101,7 @@ export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, p
               <Stop offset="1" stopColor={color} stopOpacity={0.25} />
             </LinearGradient>
           </Defs>
-          <SvgImage href={photo} x={width * 0.25} y={0} width={width * 0.75} height={height} preserveAspectRatio="xMidYMid slice" clipPath={`url(#bandClip-${id})`} />
+          <SvgImage href={photo} x={0} y={0} width={width} height={height} preserveAspectRatio="xMaxYMid slice" clipPath={`url(#bandClip-${id})`} />
           <Path d={d} fill={`url(#bandFade-${id})`} />
           <Path d={d} fill={`url(#bandTop-${id})`} />
           {/* A soft shade of the band's green right behind the words in the middle. */}

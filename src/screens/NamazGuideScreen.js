@@ -9,6 +9,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import { prayerHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import PrayerPose from "../components/PrayerPose";
 import Lux, { shade } from "../components/Lux";
@@ -19,7 +20,7 @@ import { t } from "../i18n";
 // How to pray, step by step: the position (with a small drawing), what to
 // do, the Arabic, how to say it, what it means and where it comes from.
 export default function NamazGuideScreen({ navigation }) {
-  const { state, duas: colors } = useApp();
+  const { state, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
@@ -30,7 +31,7 @@ export default function NamazGuideScreen({ navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="guide" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
           <Animated.View entering={FadeInDown.duration(320)} style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={22} />

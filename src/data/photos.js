@@ -61,6 +61,14 @@ export const TILE = {
   wudu: { day: require("../../assets/tiles/wudu_day.jpg"), night: require("../../assets/tiles/wudu_night.jpg") },
   zakat: { day: require("../../assets/tiles/zakat_day.jpg"), night: require("../../assets/tiles/zakat_night.jpg") },
   sehri: { night: require("../../assets/tiles/sehri.jpg") },
+  s_eat: { day: require("../../assets/tiles/s_eat.jpg") },
+  s_dawat: { day: require("../../assets/tiles/s_dawat.jpg") },
+  s_toilet: { day: require("../../assets/tiles/s_toilet.jpg") },
+  s_clothes: { day: require("../../assets/tiles/s_clothes.jpg") },
+  s_travel: { day: require("../../assets/tiles/s_travel.jpg") },
+  s_sneeze: { day: require("../../assets/tiles/s_sneeze.jpg") },
+  s_salam: { day: require("../../assets/tiles/s_salam.jpg") },
+  s_masjid: { day: require("../../assets/tiles/s_masjid.jpg") },
   iftar: { day: require("../../assets/tiles/iftar.jpg") },
 };
 // The picture for a tile at this time of day; one that has only a day or a
