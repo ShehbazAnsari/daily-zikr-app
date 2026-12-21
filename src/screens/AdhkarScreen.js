@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +13,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import { duasHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { CheckIcon } from "../components/Icons";
 import { t } from "../i18n";
@@ -41,7 +43,7 @@ export default function AdhkarScreen({ route, navigation }) {
       <StatusBar style="light" />
       <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} id="adhkar" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: -22 }}>
           {set === "morning" || set === "evening" ? (
             <View style={[styles.switch, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} accessibilityRole="tablist">
@@ -135,7 +137,12 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
     <Animated.View entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(320)}>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: done ? gold.base : night ? colors.cardBorder : "#E6D3A3" }, done && styles.cardDone]}>
         <Lux from={night ? shade(colors.card, 0.05) : "#FFFFFF"} to={night ? shade(colors.card, -0.18) : done ? "#FBF3DF" : "#F7F0F9"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
+        {/* A gold ribbon along the top and a numbered medallion give each dua card a finished look. */}
+        <LinearGradient colors={["rgba(233,200,119,0)", done ? "#E9C877" : "rgba(233,200,119,0.85)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.ribbon} pointerEvents="none" />
         <View style={styles.cardTop}>
+          <View style={[styles.medal, { borderColor: gold.base, backgroundColor: done ? gold.base : night ? "rgba(201,162,77,0.12)" : "#FFF7E4" }]}>
+            <Text style={[styles.medalText, { color: done ? "#2A0A14" : colors.goldText }]}>{i + 1}</Text>
+          </View>
           <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
           <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
           <PressableScale onPress={onFav} accessibilityRole="button" accessibilityState={{ selected: fav }}
@@ -145,6 +152,13 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
           </PressableScale>
         </View>
         {d.arabic ? <Text style={[styles.arabic, { color: colors.arabic, fontSize: 24 * ts, lineHeight: 60 * ts }]}>{d.arabic}</Text> : null}
+        {d.arabic ? (
+          <View style={styles.divider} pointerEvents="none">
+            <View style={[styles.divLine, { backgroundColor: night ? "rgba(201,162,77,0.35)" : "rgba(201,162,77,0.45)" }]} />
+            <View style={[styles.divGem, { borderColor: gold.base }]} />
+            <View style={[styles.divLine, { backgroundColor: night ? "rgba(201,162,77,0.35)" : "rgba(201,162,77,0.45)" }]} />
+          </View>
+        ) : null}
         {d.translit ? <Text style={[styles.translit, { color: colors.goldText, fontSize: 13 * ts, lineHeight: 19 * ts }]}>{d.id === "sleep-sunnah" ? t(d.translit) : d.translit}</Text> : null}
         <Text style={[styles.meaning, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{t(d.meaning)}</Text>
         {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{t(d.note)}</Text> : null}
@@ -202,6 +216,12 @@ const styles = StyleSheet.create({
   tip: { fontFamily: fonts.body, fontSize: 12 },
   card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 8, overflow: "hidden" },
   cardDone: { borderWidth: 1.5 },
+  ribbon: { position: "absolute", left: 18, right: 18, top: 0, height: 2.5, borderRadius: 2 },
+  medal: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.2, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  medalText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  divider: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 30, marginTop: -2 },
+  divLine: { flex: 1, height: 1 },
+  divGem: { width: 7, height: 7, borderWidth: 1.2, transform: [{ rotate: "45deg" }] },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 20, flex: 1 },
   source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%" },

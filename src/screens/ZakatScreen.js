@@ -14,6 +14,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import { duasHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
@@ -86,7 +87,7 @@ function Section({ title, sub, children, colors, delay = 0, total }) {
 }
 
 export default function ZakatScreen({ navigation }) {
-  const { state, update, duas: colors } = useApp();
+  const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
@@ -120,7 +121,7 @@ export default function ZakatScreen({ navigation }) {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
       >
-        <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} id="zakat" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -22 }}>
           <Animated.View entering={FadeInDown.duration(340)} style={styles.heroWrap}>
             <LinearGradient colors={["#4A2A66", "#2E1A44", "#1B1030"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />

@@ -72,3 +72,20 @@ describe("Ramadan Home tiles stay sharp (round 20)", () => {
     expect(h).toContain("art({ w, h, short })");
   });
 });
+
+describe("round 21: Eid card fits, Namaz day shade, Sunnah photos, inner headers", () => {
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("the Eid takbeer only takes the room left above the reading row", () => {
+    const s = read("src/components/RamadanCard.js");
+    expect(s).toContain("onLayout={(ev) => setRoom(ev.nativeEvent.layout.height)}");
+    expect(s).toContain("TAKBEER_LINES");
+  });
+  it("the Namaz tile gets a warm shade by day", () => {
+    expect(read("src/components/TileArt.js")).toContain("rgba(120,52,62,0.55)");
+  });
+  it("every Sunnah topic has a picture and every inner page has a photo header", () => {
+    const s = read("src/screens/SunnahScreen.js");
+    ["eat", "dawat", "sleep", "toilet", "clothes", "travel", "home", "masjid", "wudu", "sneeze", "salam"].forEach((k) => expect(s).toContain(`${k}: "`));
+    ["AdhkarScreen", "NamazGuideScreen", "NamesScreen", "RamadanScreen", "SunnahScreen", "ZakatScreen"].forEach((f) => expect(read(`src/screens/${f}.js`)).toMatch(/<ScreenHeader [^\n]*photo=\{/));
+  });
+});

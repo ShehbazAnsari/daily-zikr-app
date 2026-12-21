@@ -147,8 +147,16 @@ export function RamadanCard({ r, h, f, reading, onOpen, onFast, onJuz, onCity })
   );
 }
 
+// The takbeer split where it naturally pauses, for two calm lines.
+const TAKBEER_LINES = (() => {
+  const a = RAMADAN_DUAS.takbeer.arabic;
+  const i = a.indexOf(" وَاللَّهُ");
+  return i > 0 ? [a.slice(0, i), a.slice(i + 1)] : [a];
+})();
+
 export function EidCard({ e, h, f, fasted, reading, onOpen }) {
   const ref = useRef(null);
+  const [room, setRoom] = useState(0);
   const compact = h < 180;
   const share = () => shareCard(ref, `${t("Eid Mubarak")} 🌙 Taqabbal Allahu minna wa minkum.\n\n${RAMADAN_DUAS.takbeer.arabic}`);
   return (
@@ -161,7 +169,23 @@ export function EidCard({ e, h, f, fasted, reading, onOpen }) {
             {fasted ? t("You fasted {n} of 30 · Six Shawwal fasts next", { n: fasted }) : "Taqabbal Allahu minna wa minkum"}
           </FitText>
         </View>
-        <FitText style={[styles.takbeer, compact && { fontSize: 14, lineHeight: 24 }]} numberOfLines={2} minimumFontScale={0.6} pointerEvents="none">{RAMADAN_DUAS.takbeer.arabic}</FitText>
+        {/* The takbeer gets only the room left between the title and the
+            reading row: two lines when there is space, else one line that
+            shrinks to fit. It never pushes the reading row out of the card. */}
+        <View style={styles.flex} pointerEvents="none" onLayout={(ev) => setRoom(ev.nativeEvent.layout.height)}>
+          {room > 0 ? (() => {
+            const two = room >= 2 * 2.5 * 13;
+            const lines = two ? TAKBEER_LINES : [RAMADAN_DUAS.takbeer.arabic];
+            const fs = Math.max(11, Math.min(16, room / (2.5 * lines.length)));
+            return (
+              <View style={{ flex: 1, justifyContent: "center" }}>
+                {lines.map((l, i) => (
+                  <FitText key={i} style={[styles.takbeer, { fontSize: fs, lineHeight: fs * 2.5 }]} numberOfLines={1} minimumFontScale={0.5}>{l}</FitText>
+                ))}
+              </View>
+            );
+          })() : null}
+        </View>
         <Reading reading={reading} h={compact ? 42 : 48} />
       </View>
     </Shell>
