@@ -32,7 +32,7 @@ export default function QuranContinue({ state, onOpen, night }) {
       <PressableScale onPress={() => onOpen(p)} accessibilityLabel={`${started ? t("Continue reading") : t("Start reading")}. ${pageTitle(p)}, ${t("Para {n}", { n: juzAt(p) })}, ${t("Page {n}", { n: pageNo(p) })}`}>
         <LinearGradient colors={night ? ["#3A0E16", "#250A0E"] : ["#5A1420", "#3A0B14"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           {/* Half picture, half the card's own deep red: the open mushaf on its stand. */}
-          <CardPhoto photo={tilePhoto("quran", night)} color={night ? "#2C0B11" : "#44101A"} radius={24} />
+          <CardPhoto photo={tilePhoto("qcont", night)} color={night ? "#2C0B11" : "#44101A"} radius={24} />
           <View style={styles.frame} pointerEvents="none" />
           <View style={styles.topRow}>
             <Text style={styles.over}>{started ? t("Quran Majeed · Continue reading") : t("Quran Majeed")}</Text>
