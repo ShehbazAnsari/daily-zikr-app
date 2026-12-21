@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AB;src:url(AlexBrush_400Regular.ttf)}
+@font-face{font-family:CG;src:url(CormorantGaramond_600SemiBold.ttf)}
+@font-face{font-family:MR;src:url(Manrope_600SemiBold.ttf)}
+@font-face{font-family:AQ;src:url(AmiriQuran_400Regular.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#061F19}
+#stage{position:absolute;inset:0;overflow:hidden}
+.bg{position:absolute;inset:0}
+.lattice{position:absolute;inset:-200px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><g fill='none' stroke='%23E9C877' stroke-opacity='0.09' stroke-width='1.4'><path d='M80 18l17 45 45 17-45 17-17 45-17-45-45-17 45-17z'/><rect x='51' y='51' width='58' height='58' transform='rotate(45 80 80)'/></g></svg>");}
+.glow{position:absolute;width:1400px;height:1400px;left:-160px;border-radius:50%;background:radial-gradient(circle,rgba(233,200,119,.28),rgba(233,200,119,0) 62%)}
+.el{position:absolute;will-change:transform,opacity}
+.phone{width:600px;height:1298px;border-radius:72px;padding:14px;background:linear-gradient(145deg,#F6DC92,#B07E2A 45%,#FFF0C4 60%,#8E6220);box-shadow:0 60px 120px rgba(0,0,0,.55),0 0 0 2px rgba(255,240,196,.35)}
+.phone .scr{width:100%;height:100%;border-radius:60px;overflow:hidden;background:#000}
+.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.kick{font-family:MR;font-size:34px;letter-spacing:6px;text-transform:uppercase;color:#E9C877;text-align:center;width:1080px;left:0}
+.head{font-family:CG;font-size:96px;line-height:1.02;color:#FFF6E2;text-align:center;width:1000px;left:40px;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+.sub{font-family:MR;font-size:38px;line-height:1.35;color:rgba(255,246,226,.84);text-align:center;width:960px;left:60px}
+.word{font-family:AB;color:#EDC66C;text-align:center;width:1080px;left:0;text-shadow:0 8px 40px rgba(233,200,119,.35)}
+.rule{height:2px;background:linear-gradient(90deg,rgba(233,200,119,0),#E9C877,rgba(233,200,119,0))}
+.chip{font-family:MR;font-size:34px;color:#1C1405;background:linear-gradient(180deg,#F6DC92,#D9AC55);border-radius:40px;padding:14px 34px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.icon{border-radius:24%;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 3px rgba(233,200,119,.55)}
+</style></head><body><div id="stage"></div>
+<script>
+const W=1080,H=1920;
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const io=x=>x<0?0:x>1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
+const stage=document.getElementById('stage');
+function mk(html){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstChild;stage.appendChild(e);return e}
+const SPEC=window.SPEC; // set by the page that includes this
+const bg=mk('<div class="bg"></div>'),lat=mk('<div class="lattice"></div>'),glow=mk('<div class="glow"></div>');
+const els=[];
+for(const it of SPEC.items){
+  let e;
+  if(it.kind==='phone') e=mk(`<div class="el phone"><div class="scr"><img src="${it.src}"></div></div>`);
+  else if(it.kind==='icon') e=mk(`<img class="el icon" src="icon.png" style="width:${it.size}px;height:${it.size}px">`);
+  else if(it.kind==='rule') e=mk(`<div class="el rule" style="width:${it.w}px"></div>`);
+  else if(it.kind==='chip') e=mk(`<div class="el chip">${it.text}</div>`);
+  else e=mk(`<div class="el ${it.kind}" style="${it.style||''}">${it.text}</div>`);
+  els.push([it,e]);
+}
+// each item: t0 (enter), t1 (leave), x,y (center for phones/icons; top for text), from: dx,dy,scale, drift
+function render(t){
+  // background tint follows the current scene
+  let tint=SPEC.tints[0][1];
+  for(const [at,c] of SPEC.tints) if(t>=at) tint=c;
+  bg.style.background=`radial-gradient(120% 80% at 50% 30%, ${tint[0]} 0%, ${tint[1]} 55%, ${tint[2]} 100%)`;
+  lat.style.transform=`translateY(${-(t*14)%160}px)`;
+  glow.style.top=(280+Math.sin(t*0.7)*40)+'px';
+  for(const [it,e] of els){
+    const din=it.din??0.7, dout=it.dout??0.5;
+    const a=ease((t-it.t0)/din), b=1-io((t-(it.t1-dout))/dout);
+    const v=Math.min(a,b);
+    if(v<=0.001){e.style.opacity=0;e.style.display='none';continue}
+    e.style.display='block';
+    const dx=(it.dx??0)*(1-a), dy=(it.dy??80)*(1-a);
+    const s=(it.s0??1)+(1-(it.s0??1))*a;
+    const drift=(it.drift??0)*(t-it.t0);
+    const rot=(it.rot??0);
+    const w=e.offsetWidth,h=e.offsetHeight;
+    const x=it.x-(it.anchor==='top'?w/2:w/2), y=it.anchor==='top'?it.y:it.y-h/2;
+    e.style.opacity=v;
+    e.style.transform=`translate(${x+dx}px,${y+dy-drift}px) rotate(${rot}deg) scale(${s*(it.sc??1)})`;
+    e.style.left='0px';e.style.top='0px';
+  }
+}
+window.render=render;window.DUR=SPEC.dur;
+render(0);
+</script></body></html>

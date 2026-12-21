@@ -1658,7 +1658,7 @@ export default [
   /* 1654 */ "Takut musuh",
   /* 1655 */ "Bimbang · Murung · Hutang · Rezeki · Musuh",
   /* 1656 */ "Zikir sebelum tidur",
-  /* 1657 */ "Barakah Dalam Setiap Detik Harimu",
+  /* 1657 */ "Cahaya Dalam Setiap Detik Harimu",
   /* 1658 */ "Manik",
   /* 1659 */ "Ketuk",
   /* 1660 */ "Pilih manik anda",
