@@ -137,7 +137,7 @@ export default function QuranScreen({ navigation }) {
                   {mins}<Text style={[styles.goalOf, { color: colors.sub }]}> {t("of {goal} min", { goal })}</Text>
                 </Text>
               </View>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Daily goal: {n} min", { n: goal })}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base }]}>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Daily goal: {n} min", { n: goal })}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{t("Goal: {n} min", { n: goal })}</Text>
               </PressableScale>
             </View>
@@ -161,7 +161,7 @@ export default function QuranScreen({ navigation }) {
                   </View>
                 );
               })}
-              <View style={styles.weekSum}>
+              <View style={[styles.weekSum, { backgroundColor: colors.card + "E6" }]}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{metDays}/7</Text>
                 <Text style={[styles.weekLabel, { color: colors.sub }]}>{t("days met")}</Text>
               </View>
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   ornLine: { flex: 1, height: 1, backgroundColor: "rgba(233,200,119,0.55)" },
   header: { paddingHorizontal: 20, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 34, color: "#F7F3E8" },
-  titleAr: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, color: gold.base },
+  titleAr: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
   group: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   row: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 14 },
   badge: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   weekBarBox: { height: 34, justifyContent: "flex-end", width: "100%", alignItems: "center" },
   weekBar: { width: 14, borderRadius: 4 },
   weekLabel: { fontFamily: fonts.body, fontSize: 10.5 },
-  weekSum: { alignItems: "center", paddingLeft: 6 },
+  weekSum: { alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center", marginBottom: 14 },
   goalChip: { width: 92, height: 74, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   goalChipOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },

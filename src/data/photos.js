@@ -16,6 +16,8 @@ const H = {
   duasNight: require("../../assets/headers/hdr_duas_night.jpg"),
   motherDay: require("../../assets/headers/hdr_mother_day.jpg"),
   motherNight: require("../../assets/headers/hdr_mother_night.jpg"),
+  weekDay: require("../../assets/headers/hdr_week_day.jpg"),
+  weekNight: require("../../assets/headers/hdr_week_night.jpg"),
   prayerDay: require("../../assets/headers/hdr_prayer_day.jpg"),
   prayerNight: require("../../assets/headers/hdr_prayer_night.jpg"),
 };
@@ -36,7 +38,11 @@ export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
 export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
 export const prayerHeader = (night) => (night ? H.prayerNight : H.prayerDay);
 
+export const weekHeader = (night) => (night ? H.weekNight : H.weekDay);
+
 export const TILE = {
+  m_dua: { day: require("../../assets/tiles/m_dua_day.jpg"), night: require("../../assets/tiles/m_dua_night.jpg") },
+  m_week: { day: require("../../assets/tiles/m_week_day.jpg"), night: require("../../assets/tiles/m_week_night.jpg") },
   qgoal: { day: require("../../assets/tiles/qgoal_day.jpg"), night: require("../../assets/tiles/qgoal_night.jpg") },
   qcont: { day: require("../../assets/tiles/qcont_day.jpg"), night: require("../../assets/tiles/qcont_night.jpg") },
   namaz_rug: { day: require("../../assets/tiles/namaz_rug_day.jpg"), night: require("../../assets/tiles/namaz_rug_night.jpg") },

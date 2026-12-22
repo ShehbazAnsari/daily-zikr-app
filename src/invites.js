@@ -41,6 +41,11 @@ export const INVITES = {
     { title: "Come back to the Quran", body: "The Quran will come as an intercessor for its companions (Muslim 804). Open it for a few minutes today." },
     { title: "Just one page", body: "Pick up where you left off: {where}. One page is enough to begin again." },
   ],
+  week: [
+    { title: "Your week is ready", body: "See your Quran, namaz and tasbeeh of the past week, and begin the new one fresh." },
+    { title: "A look back, MashaAllah", body: "Seven days of Quran, prayers and tasbeeh in one picture. See how your week went." },
+    { title: "A new week begins", body: "Look back at the last one, thank Allah for every good deed, and set out again." },
+  ],
   nudge: [
     { title: "Your day isn't over yet", body: "Two minutes of Surah Al-Mulk will light it up." },
     { title: "A small deed, loved by Allah", body: "The most beloved deeds are the most consistent, even if small (Bukhari 6464). Two minutes tonight?" },

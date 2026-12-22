@@ -72,7 +72,7 @@ describe("warm reminders", () => {
   it("the Quran reminder is on by default, has a Settings row, and is scheduled", () => {
     expect(initialState().reminders.quran).toBe(true);
     expect(sanitize({ v: 1, reminders: { quran: false } }).reminders.quran).toBe(false);
-    expect(read("src/screens/SettingsScreen.js")).toMatch(/RAMADAN, QURAN, NUDGE\]/);
+    expect(read("src/screens/SettingsScreen.js")).toMatch(/RAMADAN, QURAN, WEEKLY, NUDGE\]/);
     const n = read("src/notifications.js");
     expect(n).toContain("if (state.reminders.quran)");
     expect(n).toContain('invite("quran"');
@@ -168,12 +168,14 @@ describe("round 8: no tap turns, tasbeeh week of light", () => {
     expect(s.tasbeehDays["2026-12-14"]).toEqual({ n: 1, r: 0 });
   });
 
-  it("the week runs oldest to today, and only 14 days are kept", () => {
+  it("the week runs oldest to today, and only six weeks are kept", () => {
     const days = {};
+    for (let d = 1; d <= 30; d++) days[`2026-10-${String(d).padStart(2, "0")}`] = { n: d, r: 0 };
     for (let d = 1; d <= 20; d++) days[`2026-12-${String(d).padStart(2, "0")}`] = { n: d, r: d % 2 };
     const clean = cleanTasbeehDays(days);
-    expect(Object.keys(clean)).toHaveLength(14);
-    expect(clean["2026-12-01"]).toBeUndefined();
+    expect(Object.keys(clean)).toHaveLength(42);
+    expect(clean["2026-10-08"]).toBeUndefined();
+    expect(clean["2026-12-01"]).toBeDefined();
     const w = tasbeehWeek({ tasbeehDays: clean }, "2026-12-20");
     expect(w.map((d) => d.date)).toEqual(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
     expect(w[6]).toEqual({ date: "2026-12-20", n: 20, r: 0, isToday: true });

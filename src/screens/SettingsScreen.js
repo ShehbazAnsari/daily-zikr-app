@@ -7,7 +7,7 @@ import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setLanguage, setTextScale, makeBacku
 import Sheet from "../components/Sheet";
 import { formatHijri, toHijri } from "../hijri";
 import { PRAYERS } from "../prayer";
-import { askPermission, hasPermission, previewReminder, FRIDAY, NUDGE, QURAN, RAMADAN, REMINDERS, WAQIAH } from "../notifications";
+import { askPermission, hasPermission, previewReminder, FRIDAY, NUDGE, QURAN, RAMADAN, REMINDERS, WAQIAH, WEEKLY } from "../notifications";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -53,7 +53,7 @@ export default function SettingsScreen({ navigation }) {
     update((s) => ({ ...s, reminders: { ...s.reminders, [key]: value } }));
   };
 
-  const rows = [REMINDERS[0], REMINDERS[1], WAQIAH, REMINDERS[2], FRIDAY, RAMADAN, QURAN, NUDGE];
+  const rows = [REMINDERS[0], REMINDERS[1], WAQIAH, REMINDERS[2], FRIDAY, RAMADAN, QURAN, WEEKLY, NUDGE];
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>

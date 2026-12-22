@@ -7,14 +7,15 @@ import { LinearGradient } from "expo-linear-gradient";
 import { shade } from "../components/Lux";
 import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
-import { fullDaysStreak, localDate, resumePage, setFast, tasbeehWeek, visibleStreak } from "../state/logic";
+import { localDate, resumePage, setFast, tasbeehWeek, visibleStreak } from "../state/logic";
 import { duasPeriod, homeSurahNow, isFriday } from "../homeTiles";
 import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
 import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
 import { pageTitle } from "../components/QuranContinue";
 import { DaySheet } from "../components/PrayerTracker";
 import ParaSheet from "../components/ParaSheet";
-import { ShareSheet } from "../components/ShareCards";
+import { openWeek } from "../weekOpen";
+import { hasWeek } from "../week";
 import { ramadanHome } from "../ramadan";
 import { EidCard, RamadanCard } from "../components/RamadanCard";
 import { formatHijri } from "../hijri";
@@ -66,7 +67,8 @@ export default function HomeScreen({ navigation }) {
   const startAgain = !inQuran && last.page === lastSurah.pages.length - 1 && resumePage(state, last.surah) === 0;
   const pct = inQuran ? (qPage + 1) / MUSHAF_TOTAL : startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
-  const [sharing, setSharing] = useState(false);
+  // The streak opens the weekly report; before anything is recorded it opens the reading.
+  const hasReport = streak > 0 || hasWeek(state, 0) || hasWeek(state, 1);
   const [paraOpen, setParaOpen] = useState(false);
 
   // Under the title: just today's date, the day and the Hijri date. No
@@ -258,8 +260,8 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.rule, { backgroundColor: colors.rule }]} />
               <View style={[styles.diamond, { backgroundColor: gold.base }]} />
             </View>
-            <PressableScale onPress={() => (streak > 0 ? setSharing(true) : reading.onPress())}
-              accessibilityLabel={streak > 0 ? `${t("{n}-day streak", { n: streak })}. ${t("Share your streak")}` : t("Start a streak today")}
+            <PressableScale onPress={() => (hasReport ? openWeek() : reading.onPress())}
+              accessibilityLabel={streak > 0 ? `${t("{n}-day streak", { n: streak })}. ${t("See your week")}` : t("Start a streak today")}
               style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
               <FlameIcon color={gold.base} />
               <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</Text>
@@ -308,7 +310,6 @@ export default function HomeScreen({ navigation }) {
           <DaySheet date={dayOpen ? today : null} ramadan={{ year: R.year, day: R.day }} onClose={() => setDayOpen(false)} />
         </>
       ) : null}
-      <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="streak" data={{ streak, prayFull: fullDaysStreak(state), hijri: R.hijri }} />
     </View>
   );
 }
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
   tileFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
   topNarrow: { maxWidth: "62%" },
-  tileArabicSm: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 45, textAlign: "left" },
+  tileArabicSm: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 45, textAlign: "left", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   dots: { flexDirection: "row", gap: 4, alignSelf: "stretch" },
   dot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
   dotT: { borderRadius: 6 },

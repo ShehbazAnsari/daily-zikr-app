@@ -38,7 +38,8 @@ export const initialState = (today = localDate()) => ({
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   readGoal: 10, // minutes of Quran a day
-  readLog: {}, // date -> seconds read that day (last 14 days)
+  readLog: {}, // date -> seconds read that day (last LOG_DAYS days)
+  pageLog: {}, // date -> different Quran pages read that day (last LOG_DAYS days), for the weekly report
   prayed: { date: today, done: [false, false, false, false, false] },
   prayStreak: { count: 0, lastDate: null }, // kept from before prayLog, see visiblePrayStreak
   prayLog: {}, // "YYYY-MM-DD" -> prayers prayed that day, one bit each (Fajr = 1 … Isha = 16)
@@ -51,15 +52,15 @@ export const initialState = (today = localDate()) => ({
   khatam: {}, // Hijri year -> 30 paras (juz): false, or the Ramadan day it was read (true = day not known)
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
-  feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
+  feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound: one of SOUNDS
   tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE }, // plain*: the simple counter for any dua; bead and scene: the look
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
+  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true, weekly: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   tasbeehTotal: 0, // every tap on the Tasbeeh tab, all three counters together
-  tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last 14 days, for the week of light
+  tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last LOG_DAYS days, for the week of light and the weekly report
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
   prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
@@ -155,6 +156,12 @@ export function sanitize(raw, today = localDate()) {
     for (const [d, n] of Object.entries(raw.readLog)) if (isDate(d) && d <= today) log[d] = int(n, 0, 86_400, 0);
   }
   out.readLog = trimLog(log);
+  const pl = {};
+  if (raw.pageLog && typeof raw.pageLog === "object") {
+    for (const [d, n] of Object.entries(raw.pageLog)) if (isDate(d) && d <= today) pl[d] = int(n, 0, 700, 0);
+  }
+  if (out.habit.pages.length) pl[today] = Math.max(pl[today] || 0, out.habit.pages.length);
+  out.pageLog = trimLog(pl);
 
   const pd = raw.prayed || {};
   out.prayed =
@@ -271,6 +278,7 @@ export function sanitize(raw, today = localDate()) {
     tasbeeh: bool(r.tasbeeh, true),
     nudge: bool(r.nudge, true),
     friday: bool(r.friday, true),
+    weekly: bool(r.weekly, true),
     ramadan: bool(r.ramadan, true),
     quran: bool(r.quran, true),
   };
@@ -440,13 +448,17 @@ export function addReading(state, seconds, page = null, hasanat = 0, today = loc
     },
     hasanatTotal: s.hasanatTotal + gain,
     readLog: secs > 0 ? trimLog({ ...s.readLog, [today]: Math.min(86_400, (s.readLog[today] || 0) + secs) }) : s.readLog,
+    pageLog: fresh ? trimLog({ ...s.pageLog, [today]: Math.min(700, h.pages.length + 1) }) : s.pageLog,
   };
   return s;
 }
 
 // ---- Daily reading goal ------------------------------------------------------
 export const READ_GOALS = [5, 10, 15, 20, 30, 60];
-const trimLog = (log) => Object.fromEntries(Object.entries(log).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-14));
+// Six weeks of days: the weekly report shows this week and four before it, and
+// compares the oldest with the week before that.
+export const LOG_DAYS = 42;
+const trimLog = (log) => Object.fromEntries(Object.entries(log).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-LOG_DAYS));
 export const setReadGoal = (state, m) => (READ_GOALS.includes(m) ? { ...state, readGoal: m } : state);
 
 // The last seven days, oldest first, with minutes read and whether the goal was met.
@@ -565,8 +577,8 @@ export function toggleTaraweeh(state, year, day) {
   return { ...state, taraweeh: { ...state.taraweeh, [year]: arr } };
 }
 
-// The tasbeeh record of the last 14 days: taps and finished rounds per day.
-export const TASBEEH_DAYS = 14;
+// The tasbeeh record of the last six weeks: taps and finished rounds per day.
+export const TASBEEH_DAYS = 42;
 export function cleanTasbeehDays(raw) {
   const out = {};
   if (!raw || typeof raw !== "object") return out;
@@ -1011,7 +1023,7 @@ export const qazaLeft = (state) => state.qazaSalah.left.reduce((a, b) => a + b, 
 
 // How a Tasbeeh tap feels: vibration and an optional bead sound.
 export const HAPTICS = ["off", "light", "strong"];
-export const SOUNDS = ["off", "bead", "soft"];
+export const SOUNDS = ["off", "bead", "soft", "misbaha", "wood", "stone", "water"];
 export function cleanFeel(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: SOUNDS.includes(r.sound) ? r.sound : "off" };
