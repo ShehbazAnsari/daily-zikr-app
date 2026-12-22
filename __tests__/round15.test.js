@@ -8,12 +8,12 @@ describe("Tasbeeh bead mala: every stone, its own tassel", () => {
   it("offers all twelve stones, each with a bead and a tassel image", () => {
     expect(BEAD_IDS).toHaveLength(13); // twelve stones and "auto"
     BEAD_IDS.filter((id) => id !== "auto").forEach((id) => {
-      ["b", "t"].forEach((k) => expect(fs.existsSync(`${__dirname}/../assets/beads/${k}_${id}.png`)).toBe(true));
+      ["b", "t"].forEach((k) => expect(fs.existsSync(`${__dirname}/../assets/beads/${k}_${id}.webp`)).toBe(true));
       expect(beads).toContain(`B("${id}", `);
     });
   });
   it("the tassels differ in shape, not only in colour", () => {
-    const sizes = new Set([...beads.matchAll(/require\("[^"]+t_\w+\.png"\), (\d+), (\d+),/g)].map((m) => `${m[1]}x${m[2]}`));
+    const sizes = new Set([...beads.matchAll(/require\("[^"]+t_\w+\.webp"\), (\d+), (\d+),/g)].map((m) => `${m[1]}x${m[2]}`));
     expect(sizes.size).toBeGreaterThanOrEqual(3);
   });
   it("opens on the Auto stone with its own day/night scene, and keeps a saved choice", () => {

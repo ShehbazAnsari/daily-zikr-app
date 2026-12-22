@@ -17,7 +17,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { HeartIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
-import Sheet from "../components/Sheet";
+import Sheet, { SheetScroll } from "../components/Sheet";
 import { TOOLS } from "./MotherToolScreen";
 import { MONTH_WEEKS, dayOn, dueFromPeriod, isoDate, monthOfWeek, pregnancyInfo, pregnancyStart } from "../pregnancy";
 import { localDate, motherDays, setDue, toggleMotherSurah } from "../state/logic";
@@ -295,6 +295,7 @@ function NineMonths({ visible, onClose, state, today, preg, due }) {
   for (let i = 0; i < cur.days.length; i += 7) weeks.push(cur.days.slice(i, i + 7));
   return (
     <Sheet tone="mothers" visible={visible} onClose={() => { setPick(null); onClose(); }} title={t("Your nine months")} subtitle={preg ? `${t("Week {n}", { n: preg.week })} · ${t(preg.trimester.name)} · ${fmtDay(due)}` : fmtDay(due)}>
+      <SheetScroll>
       <View style={styles.nineRow} accessibilityRole="tablist">
         {months.map((x, i) => {
           const on = i === month;
@@ -335,6 +336,7 @@ function NineMonths({ visible, onClose, state, today, preg, due }) {
           })}
         </View>
       ))}
+      </SheetScroll>
     </Sheet>
   );
 }
