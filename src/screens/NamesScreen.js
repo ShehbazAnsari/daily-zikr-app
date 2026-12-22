@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { useApp } from "../state/AppState";
+import { useLook } from "../state/AppState";
 import { NAMES, nameOfTheDay } from "../data/names";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -18,7 +18,7 @@ import FitText from "../components/FitText";
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 export default function NamesScreen({ navigation }) {
-  const { duas: colors, night, now } = useApp();
+  const { duas: colors, night, now } = useLook();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);

@@ -203,7 +203,7 @@ const Scene = memo(function Scene({ id, width, height, clock }) {
   );
 });
 
-export default function TasbeehSky({ width, height, scene, still }) {
+export default memo(function TasbeehSky({ width, height, scene, still }) {
   const clock = useSharedValue(STILL_AT);
   useEffect(() => {
     cancelAnimation(clock);
@@ -224,7 +224,7 @@ export default function TasbeehSky({ width, height, scene, still }) {
       )}
     </View>
   );
-}
+});
 
 // A real scene for the chosen stone: the photo breathes very slowly (a soft
 // zoom and drift over a minute), a few stars twinkle at night and motes of

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { memo, useImperativeHandle, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -78,25 +78,24 @@ function Bead({ i, phase, scale, cx, src, table }) {
   );
 }
 
-// width: the screen's width in pixels. tick: goes up by one on every tap.
+// width: the screen's width in pixels. ref.current.pull() moves the string by one
+// bead; it runs on the UI thread, so nothing is drawn again for it.
 // bead: one of BEAD_STYLES. Place it at LAYER_TOP * scale in the design frame.
-export default function BeadMala({ scale, width, bead, tick, still, day }) {
-  const phase = useSharedValue(tick);
+export default memo(function BeadMala({ ref, scale, width, bead, still, day }) {
+  const phase = useSharedValue(0);
   const swing = useSharedValue(0);
   const flash = useSharedValue(0);
-  const last = useRef(tick);
+  const at = useRef(0);
   const half = width / 2 / scale;
   const table = useMemo(() => stringTable(half), [half]);
 
-  useEffect(() => {
-    if (tick === last.current) return;
-    const forward = tick > last.current;
-    last.current = tick;
-    if (still || !forward) {
-      phase.value = tick;
+  const pull = () => {
+    at.current += 1;
+    if (still) {
+      phase.value = at.current;
       return;
     }
-    phase.value = withTiming(tick, { duration: SLIDE_MS, easing: Easing.bezier(0.22, 0.9, 0.25, 1) });
+    phase.value = withTiming(at.current, { duration: SLIDE_MS, easing: Easing.bezier(0.22, 0.9, 0.25, 1) });
     swing.value = withSequence(
       withTiming(-5, { duration: 90, easing: Easing.out(Easing.quad) }),
       withTiming(3.5, { duration: 260, easing: Easing.inOut(Easing.sin) }),
@@ -104,7 +103,8 @@ export default function BeadMala({ scale, width, bead, tick, still, day }) {
       withTiming(0, { duration: 320, easing: Easing.out(Easing.sin) })
     );
     flash.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 520 }));
-  }, [tick, still, phase, swing, flash]);
+  };
+  useImperativeHandle(ref, () => ({ pull }), [still]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cx = width / 2;
   const imamY = (STRING_Y - LAYER_TOP) * scale;
@@ -148,7 +148,7 @@ export default function BeadMala({ scale, width, bead, tick, still, day }) {
       </Animated.View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   abs: { position: "absolute" },

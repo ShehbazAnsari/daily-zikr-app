@@ -2,11 +2,13 @@
 // notification. One Sunday-to-Saturday week on one page: Quran, namaz and
 // tasbeeh, the days side by side, and a picture of it to share.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import Animated, { FadeInDown, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import PullDown, { SheetScroll } from "./PullDown";
 import Svg, { Circle, ClipPath, Defs, Image as SvgImage, LinearGradient as SvgGrad, Path, RadialGradient, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { localDate, visibleStreak } from "../state/logic";
@@ -118,6 +120,8 @@ export default function WeekReport({ visible, onClose }) {
 function Report({ onClose }) {
   const { state, night } = useApp();
   const c = night ? NIGHT : DAY;
+  const y = useSharedValue(0);
+  const pulled = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const today = localDate();
@@ -160,10 +164,11 @@ function Report({ onClose }) {
   const say = (d) => `${t(DAY_NAMES[d.i])}: ${t("Quran")} ${duration(d.minutes, t)}, ${t("{n}/5 prayed", { n: d.prayers })}`;
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={[styles.flex, { backgroundColor: c.bg }]}>
+    <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <GestureHandlerRootView style={styles.flex}>
+      <PullDown y={y} onClose={() => { y.value = withTiming(height, { duration: 220 }, (done) => done && runOnJS(onClose)()); }} style={[styles.flex, { backgroundColor: c.bg }, pulled]}>
         <StatusBar style="light" />
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false}>
+        <SheetScroll contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false} bounces={false}>
           <View ref={shot} collapsable={false} style={{ backgroundColor: c.bg, flexGrow: 1 }}>
             <View style={{ width, alignItems: "center" }} onLayout={(e) => setHeroH(Math.round(e.nativeEvent.layout.height))}>
               <Svg width={width} height={H + 3} style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -273,7 +278,7 @@ function Report({ onClose }) {
               </View>
             </View>
           </View>
-        </ScrollView>
+        </SheetScroll>
         <View style={[styles.foot, { paddingBottom: insets.bottom + 12, backgroundColor: c.bg, borderTopColor: c.line }]}>
           <PressableScale onPress={() => (r.empty ? onClose() : setSnap(true))} accessibilityLabel={r.empty ? t("Close") : t("Share my week")} style={[styles.share, { width: w - pad * 2 }]}>
             <LinearGradient colors={["#F6DE9A", "#CDA550"]} style={StyleSheet.absoluteFill} />
@@ -281,7 +286,8 @@ function Report({ onClose }) {
             <Text style={styles.shareText}>{r.empty ? t("Close") : t("Share my week")}</Text>
           </PressableScale>
         </View>
-      </View>
+      </PullDown>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

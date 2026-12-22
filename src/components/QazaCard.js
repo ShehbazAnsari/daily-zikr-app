@@ -1,7 +1,7 @@
 // Qaza namaz: how many past prayers are still owed, ticked off one at a time.
 // Lives under the namaz tracker (Duas → Prayer times).
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import * as Haptics from "expo-haptics";
@@ -11,7 +11,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
 import PressableScale from "./PressableScale";
-import Sheet from "./Sheet";
+import Sheet, { SheetScroll } from "./Sheet";
 import FitText from "./FitText";
 
 const ARABIC = ["ٱلْفَجْر", "ٱلظُّهْر", "ٱلْعَصْر", "ٱلْمَغْرِب", "ٱلْعِشَاء", "ٱلْوِتْر"];
@@ -132,7 +132,7 @@ function QazaSheet({ visible, onClose }) {
   const nudge = (i, d) => update((s) => setQazaLeft(s, i, Math.max(0, Math.min(QAZA_MAX, left[i] + d))));
   return (
     <Sheet visible={visible} onClose={onClose} tone="duas" title={t("Qaza namaz")} subtitle={t("Everything stays on your phone")}>
-      <ScrollView style={{ maxHeight: height * 0.66 }} showsVerticalScrollIndicator={false}>
+      <SheetScroll style={{ maxHeight: height * 0.66 }} showsVerticalScrollIndicator={false}>
       <Text style={st.sh}>{t("Add missed time")}</Text>
       <Text style={st.shSub}>{t("Each missed day adds one of every prayer, Witr included.")}</Text>
       <View style={st.steps}>
@@ -156,7 +156,7 @@ function QazaSheet({ visible, onClose }) {
         </View>
       ))}
       <Text style={[st.shSub, { marginTop: 12 }]}>{t("Not sure how many? Take a careful guess on the higher side, and ask a scholar about your own case.")}</Text>
-      </ScrollView>
+      </SheetScroll>
     </Sheet>
   );
 }

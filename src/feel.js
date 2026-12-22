@@ -2,6 +2,8 @@
 // Sounds follow the phone's silent switch and mix with other audio.
 import { Platform, Vibration } from "react-native";
 import * as Haptics from "expo-haptics";
+import { loadWebSound, playWebSound } from "./webSound";
+import { uriOf } from "./uri";
 
 // Android: the "haptic feedback" call is silenced on many phones when the
 // phone's own touch-vibration setting is off, and a light one is barely felt.
@@ -31,6 +33,7 @@ const POOL = 3; // a few players per sound, so quick taps never cut each other o
 let audio; // the expo-audio module, loaded on first use
 const players = {};
 const next = {};
+const webNext = {};
 
 function load() {
   if (audio !== undefined) return audio;
@@ -43,18 +46,48 @@ function load() {
   return audio;
 }
 
+const takes = (kind) => (Array.isArray(FILES[kind]) ? FILES[kind] : [FILES[kind]]);
+const volumeOf = (kind) => (kind === "chime" ? 0.7 : 0.9);
+const web = Platform.OS === "web";
+
+function makePlayers(kind) {
+  const a = load();
+  if (!a || players[kind]) return a;
+  // Few status messages, and the phone's sound session stays open: opening it
+  // again for every bead is what makes quick taps stutter.
+  const options = { updateInterval: 5000, keepAudioSessionActive: true };
+  players[kind] = Array.from({ length: kind === "chime" ? 1 : POOL }, (_, i) => {
+    const p = a.createAudioPlayer(takes(kind)[i % takes(kind).length], options);
+    p.volume = volumeOf(kind);
+    return p;
+  });
+  next[kind] = 0;
+  return a;
+}
+
+// Get the chosen sound ready before the first tap.
+export function readySound(kind) {
+  if (!FILES[kind]) return;
+  try {
+    if (web) [...takes(kind), FILES.chime].forEach((f) => loadWebSound(uriOf(f)));
+    else {
+      makePlayers(kind);
+      makePlayers("chime");
+    }
+  } catch {}
+}
+
 export function playSound(kind) {
   if (!FILES[kind]) return;
-  const a = load();
-  if (!a) return;
+  if (web) {
+    const all = takes(kind);
+    const i = (webNext[kind] = ((webNext[kind] ?? -1) + 1) % all.length);
+    if (playWebSound(uriOf(all[i]), volumeOf(kind))) return;
+  }
+  if (!makePlayers(kind)) return;
   try {
-    if (!players[kind]) {
-      players[kind] = Array.from({ length: kind === "chime" ? 1 : POOL }, (_, i) => a.createAudioPlayer(Array.isArray(FILES[kind]) ? FILES[kind][i] : FILES[kind]));
-      next[kind] = 0;
-    }
     const p = players[kind][next[kind]];
     next[kind] = (next[kind] + 1) % players[kind].length;
-    p.volume = kind === "chime" ? 0.7 : 0.9;
     p.seekTo(0).catch?.(() => {});
     p.play();
   } catch {

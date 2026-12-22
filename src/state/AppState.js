@@ -9,6 +9,9 @@ import { syncWidget } from "../widgetSync";
 
 const KEY = "dailyzikr:state:v1";
 const Ctx = createContext(null);
+// The same, without the saved data: colours, clock and language. Parts that need
+// only these are not drawn again on every tasbeeh tap.
+const LookCtx = createContext(null);
 
 export function AppStateProvider({ children }) {
   const [state, setState] = useState(() => initialState());
@@ -87,12 +90,13 @@ export function AppStateProvider({ children }) {
 
   // The chosen language is set before anything below renders.
   setLang(state.lang);
-  const value = useMemo(() => {
+  const getState = useCallback(() => stateRef.current, []);
+  const look = useMemo(() => {
     const night = isNight(state.theme, now);
     // One day/night setting for the whole app (Home chip or Settings).
     const motherNight = night;
     return {
-      state,
+      getState,
       loaded,
       update,
       night,
@@ -106,9 +110,33 @@ export function AppStateProvider({ children }) {
       travel,
       lang: state.lang,
     };
-  }, [state, loaded, update, now, travel]);
+  }, [state.theme, state.lang, loaded, update, getState, now, travel]);
+  const value = useMemo(() => ({ ...look, state }), [look, state]);
 
+  return (
+    <LookCtx.Provider value={look}>
+      <Ctx.Provider value={value}>{children}</Ctx.Provider>
+    </LookCtx.Provider>
+  );
+}
+
+// Around a tab: while another screen is in front, the saved data it sees stands
+// still, so counting on the tasbeeh does not also redraw Home behind it. It
+// catches up the moment it is shown again. Colours and language still change.
+export function HoldWhileAway({ active, children }) {
+  const live = useContext(Ctx);
+  const look = useContext(LookCtx);
+  const held = useRef(live.state);
+  if (active) held.current = live.state;
+  const seen = held.current;
+  const value = useMemo(() => ({ ...look, state: seen }), [look, seen]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useLook() {
+  const v = useContext(LookCtx);
+  if (!v) throw new Error("useLook must be used inside AppStateProvider");
+  return v;
 }
 
 export function useApp() {

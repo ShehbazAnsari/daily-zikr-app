@@ -13,7 +13,7 @@ import AppNavigator from "./navigation/AppNavigator";
 import Welcome from "./src/components/Welcome";
 import { WELCOME, welcomeColors, welcomeDone } from "./src/welcome";
 import PreviewBar from "./src/components/PreviewBar";
-import { AppStateProvider, useApp } from "./src/state/AppState";
+import { AppStateProvider, useApp, useLook } from "./src/state/AppState";
 import { askPermission, syncReminders, watchWeekTap } from "./src/notifications";
 import { onOpenWeek, openWeek } from "./src/weekOpen";
 import WeekReport from "./src/components/WeekReport";
@@ -62,7 +62,7 @@ function WeekHost() {
 }
 
 function Root() {
-  const { state, loaded, colors, night, now } = useApp();
+  const { getState, loaded, colors, night, now } = useLook();
   const [fontsLoaded, fontError] = useFonts({
     ScheherazadeNew_400Regular,
     AlexBrush_400Regular,
@@ -87,7 +87,7 @@ function Root() {
   // welcome waits for them (not for ever), so Home never opens with gaps.
   const [pictures, setPictures] = useState(!inBrowser);
   useEffect(() => {
-    if (loaded && inBrowser) warmHome(homePictures(state, night, now)).finally(() => setPictures(true));
+    if (loaded && inBrowser) warmHome(homePictures(getState(), night, now)).finally(() => setPictures(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
   useEffect(() => {

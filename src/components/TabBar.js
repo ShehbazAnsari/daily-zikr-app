@@ -11,7 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { BeadsIcon, BookIcon, HeartIcon, HomeIcon, MoonStarIcon } from "./Icons";
-import { useApp } from "../state/AppState";
+import { useLook } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
@@ -24,7 +24,7 @@ const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 // the others shrink back, and a soft highlight slides to the chosen tab.
 export default function TabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mother, tasbeehColors, duas, quran } = useApp();
+  const { colors, mother, tasbeehColors, duas, quran } = useLook();
   const current = state.routes[state.index].name;
   const [barW, setBarW] = useState(0);
   const count = state.routes.length;

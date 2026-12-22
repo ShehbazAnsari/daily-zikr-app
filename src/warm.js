@@ -1,5 +1,8 @@
 import { Platform } from "react-native";
 import { photosFor } from "./data/photos";
+import { uriOf } from "./uri";
+
+export { uriOf };
 
 // In the browser a picture was only asked for when its screen opened, and
 // arrived up to half a second after it. So once Home is up, the rest are
@@ -7,11 +10,6 @@ import { photosFor } from "./data/photos";
 // inside the app itself and there is nothing to fetch.
 const kept = new Map();
 export const AT_ONCE = 4;
-
-export function uriOf(source) {
-  if (!source) return null;
-  return typeof source === "string" ? source : source.uri || source.default || null;
-}
 
 export async function warmAll(sources, load, atOnce = AT_ONCE) {
   const todo = [...new Set(sources.map(uriOf).filter(Boolean))].filter((u) => !kept.has(u));
