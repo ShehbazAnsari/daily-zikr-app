@@ -15,7 +15,7 @@ export const listTones = (night) =>
     : { card: ["#FFFCF4", "#F7EAD2"], border: "#E4CC9E", ink: "#3E0D16", sub: "#7A6248", gold: "#A8792E", star: ["#7A1F2B", "#4A0F1A"], starInk: "#F7E6C0", here: "#7A1F2B", track: "#EEDDBC", ar: "#7A1F2B" };
 
 // Eight-point star (khatam) holding the number.
-function StarBadge({ n, tone, size = 46 }) {
+function StarBadge({ n, tone, size = 46, list }) {
   const c = size / 2;
   const pts = [];
   for (let i = 0; i < 16; i++) {
@@ -23,7 +23,9 @@ function StarBadge({ n, tone, size = 46 }) {
     const r = i % 2 ? c * 0.8 : c - 1;
     pts.push(`${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`);
   }
-  const id = `sb${n}${tone.ink.slice(1, 3)}`;
+  // Both lists stay on the page, one hidden: on the web, a gradient borrowed
+  // from the hidden one draws nothing, so each list has its own ids.
+  const id = `sb${list}${n}${tone.ink.slice(1, 3)}`;
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
@@ -59,7 +61,7 @@ export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, her
   return (
     <Card tone={tone} here={here} onPress={() => onOpen(page)}
       label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
-      <StarBadge n={j.n} tone={tone} />
+      <StarBadge n={j.n} tone={tone} list="p" />
       <View style={styles.mid}>
         <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1}>{j.name}</FitText>
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1}>{`${from} · ${t("{n} pages", { n: pages })}`}</FitText>
@@ -82,7 +84,7 @@ export const SurahRow = React.memo(function SurahRow({ x, here, tone, page, onOp
   const meta = `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`;
   return (
     <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${here ? `. ${t("Reading now")}` : ""}`}>
-      <StarBadge n={x.n} tone={tone} />
+      <StarBadge n={x.n} tone={tone} list="s" />
       <View style={styles.mid}>
         <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1}>{x.name}</FitText>
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1}>{meta}</FitText>

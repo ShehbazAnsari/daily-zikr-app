@@ -14,7 +14,9 @@ import Welcome from "./src/components/Welcome";
 import { WELCOME, welcomeColors, welcomeDone } from "./src/welcome";
 import PreviewBar from "./src/components/PreviewBar";
 import { AppStateProvider, useApp } from "./src/state/AppState";
-import { askPermission, syncReminders } from "./src/notifications";
+import { askPermission, syncReminders, watchWeekTap } from "./src/notifications";
+import { onOpenWeek, openWeek } from "./src/weekOpen";
+import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -46,6 +48,15 @@ function ReminderSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
   return null;
+}
+
+// The weekly report sits above every screen, so a notification can open it
+// wherever the person is.
+function WeekHost() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => onOpenWeek(() => setOpen(true)), []);
+  useEffect(() => watchWeekTap(openWeek), []);
+  return <WeekReport visible={open} onClose={() => setOpen(false)} />;
 }
 
 function Root() {
@@ -87,6 +98,7 @@ function Root() {
         <>
           <ReminderSync />
           <AppNavigator />
+          <WeekHost />
           <PreviewBar />
         </>
       ) : null}

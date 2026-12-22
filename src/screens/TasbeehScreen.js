@@ -649,14 +649,14 @@ function FeelSheet({ visible, onClose, feel, update }) {
   };
   const Group = ({ title, k, options }) => (
     <>
-      <Text style={sheetStyles.fieldLabel}>{title}</Text>
+      {title ? <Text style={sheetStyles.fieldLabel}>{title}</Text> : null}
       <View style={sheetStyles.feelRow}>
         {options.map(([v, label, sub]) => {
           const on = feel[k] === v;
           return (
-            <PressableScale key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}: ${label}`}
+            <PressableScale key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title || t("Sound")}: ${label}`}
               onPress={() => pick({ [k]: v })} style={[sheetStyles.feelOpt, on && sheetStyles.goalOn]}>
-              <Text style={[sheetStyles.feelName, on && { color: "#141A3A" }]}>{label}</Text>
+              <FitText style={[sheetStyles.feelName, on && { color: "#141A3A" }]} numberOfLines={1}>{label}</FitText>
               <FitText style={[sheetStyles.goalSub, on && { color: "#141A3A" }]} numberOfLines={1}>{sub}</FitText>
             </PressableScale>
           );
@@ -668,6 +668,10 @@ function FeelSheet({ visible, onClose, feel, update }) {
     <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Sound and vibration")} subtitle={t("How each tap feels")}>
       <Group title={t("Vibration")} k="haptic" options={[["off", t("Off"), t("silent")], ["light", t("Light"), t("soft tick")], ["strong", t("Strong"), t("firm knock")]]} />
       <Group title={t("Sound")} k="sound" options={[["off", t("Off"), t("silent")], ["soft", t("Tick"), t("counter click")], ["bead", t("Bead"), t("bead clack")]]} />
+      <View style={sheetStyles.feelPairs}>
+        <Group k="sound" options={[["misbaha", t("Misbaha"), t("beads on a cord")], ["wood", t("Wood"), t("olive wood")]]} />
+        <Group k="sound" options={[["stone", t("Stone"), t("aqeeq clink")], ["water", t("Water"), t("soft drop")]]} />
+      </View>
       <Text style={sheetStyles.note}>{t("Sounds follow your phone's silent switch. A finished round plays a soft chime when sound is on.")}</Text>
     </Sheet>
   );
@@ -840,6 +844,7 @@ const sheetStyles = StyleSheet.create({
   goal: { width: "31%", flexGrow: 1, height: 70, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" },
   goalOn: { backgroundColor: gold.bright, borderColor: gold.bright },
   feelRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
+  feelPairs: { marginTop: 0 },
   feelOpt: { flex: 1, height: 62, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   feelName: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
   goalNum: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },

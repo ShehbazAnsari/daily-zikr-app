@@ -41,7 +41,7 @@ export default function BeadTileArt({ w, h, bead, count, label, photo, short }) 
       {photo ? (
         <>
           <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" />
-          <LinearGradient colors={["rgba(14,12,34,0.5)", "rgba(14,12,34,0.18)", "rgba(14,12,34,0.55)"]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["rgba(14,12,34,0.62)", "rgba(14,12,34,0.2)", "rgba(14,12,34,0.55)"]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
         </>
       ) : null}
       <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
@@ -53,6 +53,8 @@ export default function BeadTileArt({ w, h, bead, count, label, photo, short }) 
           </RadialGradient>
         </Defs>
         <Circle cx={cx} cy={cy} r={r * 1.6} fill={`url(#tileGlow-${bead.id})`} />
+        {/* A quiet dark middle, so the count reads over a bright day picture. */}
+        {photo ? <Circle cx={cx} cy={cy} r={r * 0.92} fill="#14122A" fillOpacity={0.42} /> : null}
         <Circle cx={cx} cy={cy} r={r} stroke="#E9C877" strokeOpacity={0.55} strokeWidth={1} fill="none" />
       </Svg>
       {spots.map((p, i) => (
