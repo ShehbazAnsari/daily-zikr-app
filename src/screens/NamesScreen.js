@@ -36,7 +36,7 @@ export default function NamesScreen({ navigation }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} id="names" photo={homeHeader(now, night)} />
+        <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="names" photo={homeHeader(now, night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: 14 }}>
           <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`${t("Name of the day")}: ${today.name}, ${t(today.meaning)}`} style={[styles.today, { backgroundColor: colors.hero }]}>
             <Text style={styles.todayOver}>{t("Name of the day")} · {t("{n} of 99", { n: today.n })}</Text>

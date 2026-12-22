@@ -488,6 +488,7 @@ ADHKAR.friday = [
     meaning: "Whoever reads Surah Al-Kahf on Friday, a light will shine for him between the two Fridays. Read it from your mushaf today.",
     count: 1,
     source: "Al-Kahf 18:1 · Hakim, Bayhaqi",
+    open: { surah: "kahf" },
   },
   {
     id: "salawat",

@@ -1771,4 +1771,10 @@ export default [
   /* 1767 */ "Urusi",
   /* 1768 */ "Ufaransa",
   /* 1769 */ "Ukurasa wako wa mwisho, hesabu za tasbihi, mfululizo na mipangilio hubaki kwenye kifaa chako. Hakuna akaunti, hakuna kinachopakiwa. Programu husoma tu tarehe za mwezi kwenye tovuti yetu.",
+  /* 1770 */ "Fungua Surat Al-Kahf",
+  /* 1771 */ "Mwezi {n}",
+  /* 1772 */ "Miezi yako tisa",
+  /* 1773 */ "Tazama miezi yote tisa",
+  /* 1774 */ "Weka tarehe ya kujifungua ili kufuatilia miezi yote tisa hapa.",
+  /* 1775 */ "Wiki {a} hadi {b}",
 ];

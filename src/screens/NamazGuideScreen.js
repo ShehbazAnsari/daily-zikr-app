@@ -34,7 +34,7 @@ export default function NamazGuideScreen({ navigation }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="guide" photo={prayerHeader(night)} />
+        <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="guide" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <Animated.View entering={rise()} style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={22} />

@@ -46,7 +46,7 @@ export default function AdhkarScreen({ route, navigation }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} id="adhkar" photo={duasHeader(night)} />
+        <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="adhkar" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           {set === "morning" || set === "evening" ? (
             <View style={[styles.switch, { backgroundColor: colors.card, borderColor: colors.cardBorder }]} accessibilityRole="tablist">
@@ -168,7 +168,7 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
         <View style={styles.actions}>
           {onOpen ? (
             <PressableScale onPress={onOpen} style={[styles.openBtn, { borderColor: gold.base }]}>
-              <Text style={[styles.openText, { color: colors.ink }]}>{d.open.surah ? t("Open Surah Mulk") : t("Open Tasbeeh")}</Text>
+              <Text style={[styles.openText, { color: colors.ink }]}>{d.open.surah === "kahf" ? t("Open Surah Al-Kahf") : d.open.surah ? t("Open Surah Mulk") : t("Open Tasbeeh")}</Text>
             </PressableScale>
           ) : (
             <View style={styles.flex} />

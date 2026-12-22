@@ -10,14 +10,14 @@ import { t } from "../i18n";
 import FitText from "./FitText";
 
 // Emerald header band with a title, its Arabic, and an optional back button.
-export default function ScreenHeader({ title, arabic, sub, onBack, color, height = 128, photo, id }) {
+export default function ScreenHeader({ title, arabic, sub, onBack, color, height = 128, photo, id, bg }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const h = height + insets.top;
   const small = width < 350;
   return (
     <View style={{ width, height: h }}>
-      <HeaderBand width={width} height={h} color={color} photo={photo} id={id || "sh"} />
+      <HeaderBand width={width} height={h} color={color} photo={photo} bg={bg} />
       <View style={[styles.row, { paddingTop: insets.top + 12, maxWidth: 560, alignSelf: "center", width: "100%" }]}>
         {onBack ? (
           <PressableScale onPress={onBack} accessibilityLabel={t("Back")} style={styles.back}>

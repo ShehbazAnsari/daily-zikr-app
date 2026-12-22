@@ -67,7 +67,7 @@ export default function SunnahScreen({ route, navigation }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} id="sunnah" photo={duasHeader(night)} />
+        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
 
         {!picked ? (
           <View style={{ width: w, paddingHorizontal: 18, marginTop: 10 }}>

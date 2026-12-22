@@ -56,7 +56,7 @@ export default function RamadanScreen({ navigation, route }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} id="ramadan" photo={homeHeader(now, night, state ? state.hijriOffset : 0)} />
+        <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="ramadan" photo={homeHeader(now, night, state ? state.hijriOffset : 0)} />
 
         {/* The hero: where the fasting day stands, or how long until Ramadan. */}
         <View style={{ width: w, paddingHorizontal: 20, marginTop: 14 }}>

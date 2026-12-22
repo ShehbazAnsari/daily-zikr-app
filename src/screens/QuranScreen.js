@@ -114,8 +114,8 @@ export default function QuranScreen({ navigation }) {
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} id="quran" photo={quranHeader(night)} />
-          <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
+          <HeaderBand width={width} height={bandH} color={colors.band} bg={colors.bg} photo={quranHeader(night)} />
+          <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.12)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
           <View pointerEvents="none" style={[styles.ornament, { top: bandH - 52, width: w - 40, alignSelf: "center" }]}>
             <View style={styles.ornLine} />
             <Svg width={18} height={18} viewBox="0 0 18 18"><Path d="M9 1l2.2 5.8L17 9l-5.8 2.2L9 17l-2.2-5.8L1 9l5.8-2.2z" fill={gold.bright} /></Svg>

@@ -149,10 +149,10 @@ export function RamadanCard({ night, place, r, h, f, reading, onOpen, onFast, on
           <View style={styles.pills}>
             <Pill c={look} h={compact ? 30 : 34} grow={share3(fastLabel)} on={r.fasting} label={fastLabel} onPress={onFast} a11y={t("I'm fasting today")} />
             <Pill c={look} h={compact ? 30 : 34} grow={share3(parasLabel)} on={r.parasToday > 0} label={parasLabel} onPress={onJuz} a11y={`${t("Quran in Ramadan")}: ${t("Quran · {n}/30 paras", { n: r.paras })}`} />
-            {/* A plain gold button with its name on it: no picture to guess at. */}
+            {/* A plain button with its name on it, in the same glass as the two beside it. */}
             <PressableScale onPress={() => setDua(true)} accessibilityLabel={qadr ? t("Dua for Laylatul Qadr") : t("Dua at iftar")}
-              style={[styles.duaBtn, { flex: share3(duaLabel) - 4, height: compact ? 30 : 34 }]}>
-              <FitText style={styles.duaText} minimumFontScale={0.5}>{duaLabel}</FitText>
+              style={[styles.duaBtn, { flex: share3(duaLabel) - 4, height: compact ? 30 : 34, borderColor: look.line, backgroundColor: look.glass }]}>
+              <FitText style={[styles.duaText, { color: look.ink }]} minimumFontScale={0.5}>{duaLabel}</FitText>
             </PressableScale>
           </View>
           <Reading c={look} reading={reading} h={compact ? 42 : 48} />
@@ -220,8 +220,8 @@ const styles = StyleSheet.create({
   big: { fontFamily: fonts.display, fontVariant: ["lining-nums"], marginTop: 1, marginRight: "38%", marginLeft: 4 },
   subRow: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: 4, marginRight: "36%" },
   sub: { fontFamily: fonts.body, fontSize: 12.5, color: SUB },
-  duaBtn: { borderRadius: 17, borderWidth: 1, borderColor: "#FFF0C4", backgroundColor: gold.bright, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
-  duaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: "#12241F", textAlign: "center" },
+  duaBtn: { borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  duaText: { fontFamily: fonts.bodySemi, fontSize: 12, textAlign: "center" },
   pills: { flexDirection: "row", gap: 6 },
   pill: { paddingHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1 },
   box: { width: 16, height: 16, borderRadius: 5, borderWidth: 1.4, alignItems: "center", justifyContent: "center" },

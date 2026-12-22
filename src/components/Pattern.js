@@ -1,9 +1,10 @@
 import React, { memo, useId } from "react";
 import { StyleSheet, View } from "react-native";
-import Svg, { Circle, ClipPath, Defs, Image as SvgImage, LinearGradient, Path, Pattern as SvgPattern, RadialGradient, Stop, Rect } from "react-native-svg";
+import { Image } from "expo-image";
+import Svg, { Circle, Defs, LinearGradient, Path, Pattern as SvgPattern, RadialGradient, Stop, Rect } from "react-native-svg";
 
 // The app's quiet background: a lattice of four-petalled flowers in fine
-// lines, like carved jali work. Four petals run from the middle of each square
+// very light lines, like carved jali work, so words and pictures stay in front. Four petals run from the middle of each square
 // to its corners, so they meet the next square's and make the next flower.
 export const flowerPath = (s) => {
   const c = s / 2;
@@ -26,9 +27,9 @@ export const Ornament = memo(function Ornament({ color = "#C9A24D", opacity = 0.
     <View style={StyleSheet.absoluteFill} pointerEvents="none"><Svg width="100%" height="100%">
       <Defs>
         <SvgPattern id={id} width={size} height={size} patternUnits="userSpaceOnUse">
-          <Path d={size === S ? FLOWER : flowerPath(size)} fill="none" stroke={color} strokeWidth={0.9} strokeOpacity={opacity * 0.8} />
-          <Circle cx={size / 2} cy={0} r={1.1} fill={color} fillOpacity={opacity} />
-          <Circle cx={0} cy={size / 2} r={1.1} fill={color} fillOpacity={opacity} />
+          <Path d={size === S ? FLOWER : flowerPath(size)} fill="none" stroke={color} strokeWidth={0.8} strokeOpacity={opacity * 0.42} />
+          <Circle cx={size / 2} cy={0} r={1.1} fill={color} fillOpacity={opacity * 0.55} />
+          <Circle cx={0} cy={size / 2} r={1.1} fill={color} fillOpacity={opacity * 0.55} />
         </SvgPattern>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -36,67 +37,58 @@ export const Ornament = memo(function Ornament({ color = "#C9A24D", opacity = 0.
   );
 });
 
-// Curved emerald header band with a gold edge, used on Home and Quran.
-export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, photo }) {
+// Curved header band with a gold edge, on every screen. The picture is a plain
+// photo view (the phone keeps it decoded, so it is there at once), the band's
+// colour melts over it from the left where the name is, and nothing is drawn
+// across it. `bg`: the page's colour, for the two corners under the curve.
+export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, photo, bg = "#F7F3E8" }) {
   const id = useName();
   const curve = Math.round(height * 0.27);
-  const d = `M0 0 H${width} V${height - curve} Q${width / 2} ${height + curve * 0.1} 0 ${height - curve} Z`;
-  const edge = `M0 ${height - curve} Q${width / 2} ${height + curve * 0.1} ${width} ${height - curve}`;
+  const line = (up) => `M0 ${height - curve - up} Q${width / 2} ${height + curve * 0.1 - up} ${width} ${height - curve - up}`;
+  const under = `${line(0)} V${height + 5} H0 Z`;
+  const all = `M0 0 H${width} V${height + 4} H0 Z`;
   return (
-    <Svg width={width} height={height + 4} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Defs>
-        <SvgPattern id={`band-${id}`} width={56} height={56} patternUnits="userSpaceOnUse">
-          <Path d={flowerPath(56)} fill="none" stroke="#C9A24D" strokeWidth={1} strokeOpacity={0.17} />
-        </SvgPattern>
-      </Defs>
-      <Path d={d} fill={color} />
-      {photo ? (
-        <>
-          {/* The picture fills the right part of the band and melts into the
-              green design on the left, so both show together. */}
-          <Defs>
-            <ClipPath id={`bandClip-${id}`}><Path d={d} /></ClipPath>
-            <LinearGradient id={`bandFade-${id}`} x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0" stopColor={color} stopOpacity={1} />
-              <Stop offset="0.3" stopColor={color} stopOpacity={0.9} />
-              <Stop offset="0.65" stopColor={color} stopOpacity={0.55} />
-              <Stop offset="1" stopColor={color} stopOpacity={0.3} />
-            </LinearGradient>
-            <LinearGradient id={`bandTop-${id}`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={color} stopOpacity={0.55} />
-              <Stop offset="0.35" stopColor={color} stopOpacity={0} />
-              <Stop offset="1" stopColor={color} stopOpacity={0.25} />
-            </LinearGradient>
-          </Defs>
-          <SvgImage href={photo} x={0} y={0} width={width} height={height} preserveAspectRatio="xMaxYMid slice" clipPath={`url(#bandClip-${id})`} />
-          <Path d={d} fill={`url(#bandFade-${id})`} />
-          <Path d={d} fill={`url(#bandTop-${id})`} />
-          {/* A soft shade of the band's green right behind the words in the middle. */}
-          <Defs>
-            <RadialGradient id={`bandMid-${id}`} cx="50%" cy="58%" rx="46%" ry="44%">
-              <Stop offset="0" stopColor={color} stopOpacity={0.6} />
-              <Stop offset="1" stopColor={color} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Path d={d} fill={`url(#bandMid-${id})`} />
-        </>
-      ) : null}
-      <Path d={d} fill={`url(#band-${id})`} opacity={photo ? 0.6 : 1} />
-      {glow ? (
-        <>
-          {/* A soft gold light behind the title, and a second fine gold line along the curve. */}
-          <Defs>
-            <RadialGradient id={`glow-${id}`} cx="50%" cy={`${Math.round(glowY * 100)}%`} rx="48%" ry="42%">
-              <Stop offset="0" stopColor="#E9C877" stopOpacity={0.26} />
-              <Stop offset="0.55" stopColor="#C9A24D" stopOpacity={0.08} />
-              <Stop offset="1" stopColor="#C9A24D" stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Path d={d} fill={`url(#glow-${id})`} />
-          <Path d={`M0 ${height - curve - 6} Q${width / 2} ${height + curve * 0.1 - 6} ${width} ${height - curve - 6}`} fill="none" stroke="#E9C877" strokeWidth={0.8} strokeOpacity={0.45} />
-        </>
-      ) : null}
-      <Path d={edge} fill="none" stroke="#C9A24D" strokeWidth={1.5} strokeOpacity={0.7} />
-    </Svg>
+    <View style={[StyleSheet.absoluteFill, { height: height + 4, backgroundColor: color, overflow: "hidden" }]} pointerEvents="none">
+      {photo ? <Image source={photo} style={{ position: "absolute", top: 0, right: 0, width, height }} contentFit="cover" contentPosition="right" transition={0} cachePolicy="memory-disk" priority="high" /> : null}
+      <Svg width={width} height={height + 4} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id={`fade-${id}`} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={color} stopOpacity={0.98} />
+            <Stop offset="0.28" stopColor={color} stopOpacity={0.84} />
+            <Stop offset="0.56" stopColor={color} stopOpacity={0.36} />
+            <Stop offset="0.8" stopColor={color} stopOpacity={0.12} />
+            <Stop offset="1" stopColor={color} stopOpacity={0.16} />
+          </LinearGradient>
+          <LinearGradient id={`top-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color} stopOpacity={0.5} />
+            <Stop offset="0.3" stopColor={color} stopOpacity={0} />
+          </LinearGradient>
+          {/* Behind the Arabic name at the right: just enough shade to read it on a bright picture. */}
+          <RadialGradient id={`name-${id}`} cx="84%" cy="38%" rx="30%" ry="42%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.74} />
+            <Stop offset="0.6" stopColor={color} stopOpacity={0.42} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+          {/* Behind words that stand in the middle (Home): a soft shade, then a little gold light. */}
+          <RadialGradient id={`mid-${id}`} cx="50%" cy={`${Math.round(glowY * 100)}%`} rx="46%" ry="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.82} />
+            <Stop offset="0.55" stopColor={color} stopOpacity={0.5} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+          <RadialGradient id={`glow-${id}`} cx="50%" cy={`${Math.round(glowY * 100)}%`} rx="44%" ry="40%">
+            <Stop offset="0" stopColor="#E9C877" stopOpacity={0.16} />
+            <Stop offset="1" stopColor="#C9A24D" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        {photo ? <Path d={all} fill={`url(#fade-${id})`} /> : null}
+        {photo ? <Path d={all} fill={`url(#top-${id})`} /> : null}
+        {photo && !glow ? <Path d={all} fill={`url(#name-${id})`} /> : null}
+        {glow ? <Path d={all} fill={`url(#mid-${id})`} /> : null}
+        {glow ? <Path d={all} fill={`url(#glow-${id})`} /> : null}
+        <Path d={under} fill={bg} />
+        {glow ? <Path d={line(6)} fill="none" stroke="#E9C877" strokeWidth={0.8} strokeOpacity={0.45} /> : null}
+        <Path d={line(0)} fill="none" stroke="#C9A24D" strokeWidth={1.5} strokeOpacity={0.8} />
+      </Svg>
+    </View>
   );
 }

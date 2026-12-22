@@ -14,7 +14,7 @@ import { Ornament } from "../components/Pattern";
 import CardPhoto from "../components/CardPhoto";
 import { useShown } from "../later";
 import PressableScale from "../components/PressableScale";
-import { BeadsIcon, BellIcon, BookIcon, ChartIcon, CheckIcon, ChevronIcon, LanternIcon, MasjidIcon, MoonStarIcon, ShieldIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
+import { BeadsIcon, BellIcon, BookIcon, GlobeIcon, HeartIcon, PinIcon, SunIcon, TextIcon, ChartIcon, CheckIcon, ChevronIcon, LanternIcon, MasjidIcon, MoonStarIcon, ShieldIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
 import ScreenHeader from "../components/ScreenHeader";
 import GoldSwitch from "../components/GoldSwitch";
 import { Image } from "expo-image";
@@ -44,18 +44,30 @@ const REMINDER_ICON = {
 const ReminderIcon = ({ id, on }) => {
   const Icon = REMINDER_ICON[id];
   return (
-    <View style={[styles.badge, !on && { opacity: 0.5 }]}>
-      <Icon size={22} color="#F0D386" />
+    <View style={[styles.badge, on ? styles.badgeOn : { opacity: 0.55 }]}>
+      <LinearGradient colors={["#236B57", "#0B2E26"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View><Icon size={22} color="#F6DE9A" /></View>
     </View>
   );
 };
 
-// A section's name: large, with a gold gem and a fine line.
-const Heading = ({ children, color }) => (
+// A section's name: large, beside a gold medallion with its own icon.
+const Heading = ({ children, color, icon: Icon }) => (
   <View style={styles.heading}>
-    <View style={styles.gem} />
+    <View style={styles.medal}>
+      <LinearGradient colors={["#F6DF9E", "#C9A24D", "#A67F33"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View><Icon size={19} color="#123A30" /></View>
+    </View>
     <Text style={[styles.headingText, { color }]} accessibilityRole="header">{children}</Text>
-    <View style={styles.headingLine} />
+    <LinearGradient colors={["rgba(201,162,77,0.6)", "rgba(201,162,77,0)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.headingLine} />
+  </View>
+);
+
+// A pale (or, at night, deep) card with a fine gold frame inside its edge.
+const Panel = ({ night, colors, style, children }) => (
+  <View style={[styles.card, { backgroundColor: colors.card, borderColor: night ? "rgba(201,162,77,0.38)" : "#E3CB93" }, style]}>
+    <Lux from={night ? shade(colors.card, 0.08) : "#FFFFFF"} to={night ? shade(colors.card, -0.25) : "#F6ECD3"} frame={night ? "rgba(201,162,77,0.22)" : "rgba(201,162,77,0.34)"} radius={24} />
+    {children}
   </View>
 );
 
@@ -82,7 +94,7 @@ export default function SettingsScreen({ navigation }) {
   const [langPick, chooseLang] = useQuickPick(state.lang, (k) => update((s) => setLanguage(s, k)));
   const [themePick, chooseTheme] = useQuickPick(state.theme, (k) => setTheme(k));
   const [scalePick, chooseScale] = useQuickPick(state.textScale, (v) => update((s) => setTextScale(s, v)));
-  const langW = gridW > 0 ? Math.floor((gridW - 16) / 3) - 0.5 : Math.floor((w - 40 - 32 - 16) / 3);
+  const langW = gridW > 0 ? Math.floor((gridW - 16) / 3) - 0.5 : Math.floor((w - 36 - 38 - 16) / 3);
   const [allowed, setAllowed] = useState(true);
   const [note, setNote] = useState("");
   const [restoring, setRestoring] = useState(false);
@@ -119,11 +131,28 @@ export default function SettingsScreen({ navigation }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 30 }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Settings")} arabic="ٱلْإِعْدَادَات" onBack={() => navigation.goBack()} color={colors.band} id="settings" photo={homeHeader(now, night, state.hijriOffset)} />
+        <ScreenHeader title={t("Settings")} arabic="ٱلْإِعْدَادَات" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="settings" photo={homeHeader(now, night, state.hijriOffset)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 16, marginTop: 14 }}>
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Heading color={colors.ink}>{state.lang === "en" ? "Language" : `${t("Language")} · Language`}</Heading>
+          {/* The app at a glance: its name over the masjid, today's date, and what is chosen now. */}
+          <View style={[styles.card, styles.hero]} accessible accessibilityLabel={`Zahra. ${formatHijri(toHijri(now, state.hijriOffset))}`}>
+            <Image source={homeHeader(now, night, state.hijriOffset)} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" transition={0} />
+            <LinearGradient colors={["rgba(8,38,31,0.94)", "rgba(8,38,31,0.6)", "rgba(8,38,31,0.12)"]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={["rgba(8,38,31,0)", "rgba(8,38,31,0.86)"]} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
+            <View pointerEvents="none" style={styles.photoFrame} />
+            <View><Svg width={128} height={(128 * WORDMARK.h) / WORDMARK.w} viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`}><Path d={WORDMARK.d} fill="#F6DE9A" /></Svg></View>
+            <FitText style={styles.heroDate}>{formatHijri(toHijri(now, state.hijriOffset))}</FitText>
+            <View style={styles.heroRow}>
+              {[[GlobeIcon, (LANGS.find(([k]) => k === state.lang) || LANGS[0])[1]], [night ? MoonStarIcon : SunIcon, state.theme === "auto" ? t("Auto by time") : night ? t("Night") : t("Day")], [PinIcon, state.prayer.place || t("Set your city")]].map(([I, label], i) => (
+                <View key={i} style={styles.heroPill}>
+                  <I size={15} color="#F6DE9A" />
+                  <FitText style={styles.heroPillText} minimumFontScale={0.62}>{label}</FitText>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <Panel night={night} colors={colors}>
+            <Heading icon={GlobeIcon} color={colors.ink}>{state.lang === "en" ? "Language" : `${t("Language")} · Language`}</Heading>
             <View style={styles.langGrid} accessibilityRole="radiogroup" onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
               {LANGS.map(([k, label]) => {
                 const on = langPick === k;
@@ -137,20 +166,20 @@ export default function SettingsScreen({ navigation }) {
                     style={[
                       styles.langChip,
                       { width: langW, backgroundColor: colors.track, borderColor: "transparent" },
-                      on && { backgroundColor: night ? "#2F6656" : "#0F3D33", borderColor: gold.base },
+                      on && { backgroundColor: "#0F3D33", borderColor: gold.bright },
                     ]}
                   >
-                    <FitText style={[styles.langText, { color: on ? "#F2E3B8" : colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{label}</FitText>
+                    {on ? <LinearGradient colors={["#1F6350", "#0B2E26"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+                    <FitText style={[styles.langText, { color: on ? "#F6DE9A" : colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{label}</FitText>
                   </PressableScale>
                 );
               })}
             </View>
             <Text style={[styles.small, { color: colors.sub }]}>{t("Arabic duas and the Quran stay in Arabic. Meanings and the app change language.")}</Text>
-          </View>
+          </Panel>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Heading color={colors.ink}>{t("Appearance")}</Heading>
+          <Panel night={night} colors={colors}>
+            <Heading icon={SunIcon} color={colors.ink}>{t("Appearance")}</Heading>
             <View style={styles.themes} accessibilityRole="radiogroup">
               {[["day", t("Day")], ["night", t("Night")], ["auto", t("Auto by time")]].map(([k, label]) => {
                 const on = themePick === k;
@@ -174,13 +203,13 @@ export default function SettingsScreen({ navigation }) {
             <Text style={[styles.small, { color: colors.sub }]}>
               {t("Auto turns night mode on at {a} and back to day at {b}.", { a: fmt(NIGHT_FROM), b: fmt(DAY_FROM) })}
             </Text>
-          </View>
+          </Panel>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Heading color={colors.ink}>{t("Text size for duas")}</Heading>
+          <Panel night={night} colors={colors}>
+            <Heading icon={TextIcon} color={colors.ink}>{t("Text size for duas")}</Heading>
             <View style={styles.sample}>
-              <LinearGradient colors={["#174F41", "#0A2A23"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <Image source={tilePhoto("qcont", true)} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" transition={0} />
+              <LinearGradient colors={["rgba(9,36,30,0.96)", "rgba(9,36,30,0.82)", "rgba(9,36,30,0.5)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
               <Text style={[styles.arabicSample, { fontSize: 25 * state.textScale, lineHeight: 63 * state.textScale }]}>سُبْحَانَ ٱللَّهِ وَبِحَمْدِهِ</Text>
             </View>
             <View style={[styles.segment, { backgroundColor: colors.track }]} accessibilityRole="radiogroup">
@@ -200,13 +229,12 @@ export default function SettingsScreen({ navigation }) {
                 );
               })}
             </View>
-          </View>
+          </Panel>
 
           {below ? (
             <>
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingBottom: 10 }]}>
-            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Heading color={colors.ink}>{t("Reminders")}</Heading>
+          <Panel night={night} colors={colors} style={{ paddingBottom: 10 }}>
+            <Heading icon={BellIcon} color={colors.ink}>{t("Reminders")}</Heading>
             {!allowed ? (
               <PressableScale onPress={() => (Platform.OS === "web" ? null : Linking.openSettings())} style={[styles.warn, { borderColor: gold.base }]}>
                 <Text style={[styles.small, { color: colors.ink }]}>{t("Notifications are off for this app. Tap to open phone settings and allow them.")}</Text>
@@ -232,10 +260,10 @@ export default function SettingsScreen({ navigation }) {
               <Text style={[styles.previewText, { color: colors.ink }]}>{t("Preview a reminder")}</Text>
             </PressableScale>
             {note ? <Text style={[styles.small, { color: colors.sub, marginBottom: 8, textAlign: "center" }]}>{note}</Text> : null}
-          </View>
+          </Panel>
 
           <PhotoCard photo={tilePhoto("evening", true)} color="#2A1740">
-            <Heading color="#FBF4E4">{t("Azan at prayer times")}</Heading>
+            <Heading icon={MasjidIcon} color="#FBF4E4">{t("Azan at prayer times")}</Heading>
             {state.prayer.lat === null ? (
               <PressableScale onPress={() => navigation.navigate("Prayer")} style={[styles.warn, { borderColor: gold.base }]}>
                 <Text style={[styles.small, { color: "#F3ECD9" }]}>{t("Set your city first (Duas → Prayer times). Then each prayer can notify you on time.")}</Text>
@@ -259,7 +287,7 @@ export default function SettingsScreen({ navigation }) {
           </PhotoCard>
 
           <PhotoCard photo={tilePhoto("mulk", true)} color="#0C2A2E">
-            <Heading color="#FBF4E4">{t("Hijri date")}</Heading>
+            <Heading icon={MoonStarIcon} color="#FBF4E4">{t("Hijri date")}</Heading>
             <FitText style={styles.hijri}>{formatHijri(toHijri(now, state.hijriOffset))}</FitText>
             <View style={[styles.segment, { backgroundColor: "rgba(0,0,0,0.38)" }]}>
               {[-2, -1, 0, 1, 2].map((n) => {
@@ -283,9 +311,8 @@ export default function SettingsScreen({ navigation }) {
             </Text>
           </PhotoCard>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Heading color={colors.ink}>{t("Backup")}</Heading>
+          <Panel night={night} colors={colors}>
+            <Heading icon={ShieldIcon} color={colors.ink}>{t("Backup")}</Heading>
             <Text style={[styles.small, { color: colors.sub }]}>
               {t("Your progress is saved on this phone only. Before changing phones, share a backup to yourself (WhatsApp, email, notes) and paste it back on the new phone.")}
             </Text>
@@ -307,7 +334,7 @@ export default function SettingsScreen({ navigation }) {
               <Text style={[styles.previewText, { color: colors.ink }]}>{t("Restore from a backup")}</Text>
             </PressableScale>
             {backupNote ? <Text style={[styles.small, { color: colors.sub, textAlign: "center" }]}>{backupNote}</Text> : null}
-          </View>
+          </Panel>
 
           <View style={[styles.card, styles.privacy, { backgroundColor: "#0F3D33", borderColor: "rgba(201,162,77,0.6)" }]}>
             <Lux from="#1A5646" to="#0A2A23" frame="rgba(233,200,119,0.28)" radius={22} />
@@ -320,9 +347,8 @@ export default function SettingsScreen({ navigation }) {
             </View>
           </View>
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, gap: 10 }]}>
-            <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
-            <Heading color={colors.ink}>{t("Write to us")}</Heading>
+          <Panel night={night} colors={colors} style={{ gap: 10 }}>
+            <Heading icon={HeartIcon} color={colors.ink}>{t("Write to us")}</Heading>
             <Text style={[styles.small, { color: colors.sub }]}>{t("A mistake in the text, an idea or a dua request? We read every message.")}</Text>
             <PressableScale accessibilityLabel={`${t("Write to us")}: ${SUPPORT_EMAIL}`} onPress={() => Linking.openURL(mailtoLink("Zahra")).catch(() => {})} style={[styles.link, { borderColor: colors.rule }]}>
               <FitText style={[styles.linkText, { color: colors.ink }]}>{SUPPORT_EMAIL}</FitText>
@@ -332,7 +358,7 @@ export default function SettingsScreen({ navigation }) {
               <FitText style={[styles.linkText, { color: colors.ink }]}>{t("Privacy policy")}</FitText>
               <ChevronIcon size={18} color={colors.goldText} />
             </PressableScale>
-          </View>
+          </Panel>
 
           <View style={styles.foot}>
             <Svg width={104} height={(104 * WORDMARK.h) / WORDMARK.w} viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`}><Path d={WORDMARK.d} fill={colors.goldText} /></Svg>
@@ -384,12 +410,12 @@ const styles = StyleSheet.create({
   sheetNote: { fontFamily: fonts.body, fontSize: 12.5, color: "#B7CFC6", marginVertical: 10, textAlign: "center" },
   restoreBtn: { height: 50, borderRadius: 16, backgroundColor: gold.base, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   restoreText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
-  card: { overflow: "hidden", borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
+  card: { overflow: "hidden", borderRadius: 24, borderWidth: 1.2, padding: 18, gap: 11 },
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, minHeight: 40, paddingHorizontal: 6, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   segText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
   langGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  langChip: { height: 42, borderRadius: 13, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  langChip: { height: 46, borderRadius: 15, borderWidth: 1.2, overflow: "hidden", alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   langText: { fontFamily: fonts.bodySemi, fontSize: 13.5, textAlign: "center" },
   small: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
   warn: { borderWidth: 1, borderRadius: 12, padding: 10 },
@@ -399,10 +425,15 @@ const styles = StyleSheet.create({
   previewText: { fontFamily: fonts.bodySemi, fontSize: 13 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 14 },
   shield: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", backgroundColor: "rgba(0,0,0,0.2)", alignItems: "center", justifyContent: "center" },
-  heading: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 2 },
-  gem: { width: 7, height: 7, backgroundColor: gold.base, transform: [{ rotate: "45deg" }] },
+  heading: { flexDirection: "row", alignItems: "center", gap: 11, marginBottom: 4 },
+  medal: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: "#FFF0C4", overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  hero: { minHeight: 188, justifyContent: "flex-end", borderColor: "rgba(201,162,77,0.8)", backgroundColor: "#0F3D33", padding: 18, gap: 6 },
+  heroDate: { fontFamily: fonts.bodyMedium, fontSize: 13.5, color: "#EFE4C6" },
+  heroRow: { flexDirection: "row", gap: 7, marginTop: 6 },
+  heroPill: { flex: 1, minWidth: 0, height: 36, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 8, borderRadius: 18, borderWidth: 1, borderColor: "rgba(233,200,119,0.5)", backgroundColor: "rgba(4,24,19,0.62)" },
+  heroPillText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#FBF4E4" },
   headingText: { fontFamily: fonts.display, fontSize: 22, lineHeight: 30, flexShrink: 1 },
-  headingLine: { flex: 1, minWidth: 16, height: 1, backgroundColor: "rgba(201,162,77,0.4)" },
+  headingLine: { flex: 1, minWidth: 16, height: 1.2 },
   photoCard: { borderColor: "rgba(201,162,77,0.6)" },
   photoFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.26)" },
   themes: { flexDirection: "row", gap: 9 },
@@ -412,8 +443,9 @@ const styles = StyleSheet.create({
   themeHalfPhoto: { position: "absolute", top: 0, bottom: 0, right: 0, width: "200%" },
   themeTick: { position: "absolute", top: 7, left: 7, width: 22, height: 22, borderRadius: 11, backgroundColor: gold.bright, alignItems: "center", justifyContent: "center" },
   themeText: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: "#FBF4E4", textAlign: "center" },
-  sample: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", overflow: "hidden", paddingVertical: 2, paddingHorizontal: 10 },
-  badge: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: gold.base, backgroundColor: "#0F3D33", alignItems: "center", justifyContent: "center" },
+  sample: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", overflow: "hidden", paddingVertical: 10, paddingHorizontal: 10 },
+  badgeOn: { borderColor: gold.bright, borderWidth: 1.6 },
+  badge: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: gold.base, overflow: "hidden", backgroundColor: "#0F3D33", alignItems: "center", justifyContent: "center" },
   azan: { flexDirection: "row", gap: 4, marginTop: 6 },
   azanCol: { flex: 1, alignItems: "center", paddingVertical: 4 },
   azanBell: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(233,200,119,0.5)", backgroundColor: "rgba(0,0,0,0.28)", alignItems: "center", justifyContent: "center", marginBottom: 7 },

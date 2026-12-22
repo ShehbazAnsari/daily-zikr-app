@@ -92,7 +92,7 @@ export default function DuasScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} id="duas" photo={duasHeader(night)} />
+        <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} bg={colors.bg} id="duas" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
           <Animated.View entering={rise()}>
             <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtAt(status.next.time, state.prayer)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>

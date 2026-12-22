@@ -1771,4 +1771,10 @@ export default [
   /* 1767 */ "Rusia",
   /* 1768 */ "Prancis",
   /* 1769 */ "Halaman terakhir, hitungan tasbih, rekor, dan pengaturan tetap di perangkat Anda. Tanpa akun, tidak ada yang diunggah. Aplikasi hanya membaca tanggal hilal dari situs kami.",
+  /* 1770 */ "Buka Surah Al-Kahfi",
+  /* 1771 */ "Bulan {n}",
+  /* 1772 */ "Sembilan bulan Anda",
+  /* 1773 */ "Lihat kesembilan bulan",
+  /* 1774 */ "Tambahkan perkiraan lahir untuk mengikuti kesembilan bulan di sini.",
+  /* 1775 */ "Minggu {a} sampai {b}",
 ];

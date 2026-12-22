@@ -1772,4 +1772,10 @@ export default [
   /* 1767 */ "Russia",
   /* 1768 */ "France",
   /* 1769 */ "Your last page, tasbeeh counts, streak and settings stay on your device. No account, nothing uploaded. The app only reads the moon dates from our website.",
+  /* 1770 */ "Open Surah Al-Kahf",
+  /* 1771 */ "Month {n}",
+  /* 1772 */ "Your nine months",
+  /* 1773 */ "See all nine months",
+  /* 1774 */ "Add your due date to follow all nine months here.",
+  /* 1775 */ "Weeks {a} to {b}",
 ];

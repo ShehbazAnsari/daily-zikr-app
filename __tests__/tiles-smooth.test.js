@@ -100,7 +100,7 @@ describe("Home tile pictures", () => {
     const s = read("src/screens/HomeScreen.js");
     const ids = [...s.matchAll(/Art \{\.\.\.a\} id="(\w+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(read("src/components/Pattern.js")).toContain("bandClip-${id}");
+    expect(read("src/components/Pattern.js")).toContain("fade-${id}");
   });
 });
 

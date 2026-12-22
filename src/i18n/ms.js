@@ -1771,4 +1771,10 @@ export default [
   /* 1767 */ "Rusia",
   /* 1768 */ "Perancis",
   /* 1769 */ "Halaman terakhir, kiraan tasbih, rekod dan tetapan kekal pada peranti anda. Tiada akaun, tiada apa dimuat naik. Aplikasi hanya membaca tarikh anak bulan dari laman web kami.",
+  /* 1770 */ "Buka Surah Al-Kahfi",
+  /* 1771 */ "Bulan {n}",
+  /* 1772 */ "Sembilan bulan anda",
+  /* 1773 */ "Lihat kesemua sembilan bulan",
+  /* 1774 */ "Tambah tarikh jangkaan bersalin untuk mengikuti kesemua sembilan bulan di sini.",
+  /* 1775 */ "Minggu {a} hingga {b}",
 ];

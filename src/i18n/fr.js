@@ -1771,4 +1771,10 @@ export default [
   /* 1767 */ "Russie",
   /* 1768 */ "France",
   /* 1769 */ "Votre dernière page, vos comptes de tasbih, votre série et vos réglages restent sur votre appareil. Aucun compte, rien n'est envoyé. L'application lit seulement les dates de la lune sur notre site.",
+  /* 1770 */ "Ouvrir la sourate Al-Kahf",
+  /* 1771 */ "Mois {n}",
+  /* 1772 */ "Vos neuf mois",
+  /* 1773 */ "Voir les neuf mois",
+  /* 1774 */ "Ajoutez la date prévue d'accouchement pour suivre les neuf mois ici.",
+  /* 1775 */ "Semaines {a} à {b}",
 ];

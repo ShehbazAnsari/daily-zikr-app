@@ -1771,4 +1771,10 @@ export default [
   /* 1767 */ "Russland",
   /* 1768 */ "Frankreich",
   /* 1769 */ "Deine letzte Seite, Tasbih-Zahlen, Serie und Einstellungen bleiben auf deinem Gerät. Kein Konto, nichts wird hochgeladen. Die App liest nur die Mondtermine von unserer Website.",
+  /* 1770 */ "Sure Al-Kahf öffnen",
+  /* 1771 */ "Monat {n}",
+  /* 1772 */ "Deine neun Monate",
+  /* 1773 */ "Alle neun Monate ansehen",
+  /* 1774 */ "Trage den Geburtstermin ein, um hier alle neun Monate zu verfolgen.",
+  /* 1775 */ "Wochen {a} bis {b}",
 ];

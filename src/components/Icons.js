@@ -172,3 +172,9 @@ export const ChartIcon = ({ size = 22, color }) => (
     <Path d="M3.500 20.500h17M6.500 17v-4M12 17V5.500M17.500 17V9.500" />
   </Svg>
 );
+export const GlobeIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color)}><Circle cx={12} cy={12} r={8.6} /><Path d="M3.6 12h16.8M12 3.4c2.6 2.5 3.8 5.4 3.8 8.6s-1.2 6.1-3.8 8.6c-2.6-2.5-3.8-5.4-3.8-8.6S9.4 5.9 12 3.4z" /></Svg>
+);
+export const TextIcon = ({ size = 22, color }) => (
+  <Svg {...base(size, color)}><Path d="M3 18.5L8 6l5 12.5M4.8 14.4h6.4" /><Circle cx={17.4} cy={15.6} r={2.9} /><Path d="M20.3 12.4v6.1" /></Svg>
+);

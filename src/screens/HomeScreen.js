@@ -186,7 +186,7 @@ export default function HomeScreen({ navigation }) {
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView scrollEnabled={!L.fits} bounces={!L.fits} contentContainerStyle={{ paddingBottom: L.tabSpace, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} glow id="home" photo={homeHeader(now, night, state.hijriOffset)} />
+          <HeaderBand width={width} height={bandH} color={colors.band} bg={colors.bg} glow photo={homeHeader(now, night, state.hijriOffset)} />
           <View style={[styles.headerInner, { paddingTop: insets.top + Math.round(10 * f), width: w, alignSelf: "center" }]}>
             <View style={styles.topRow}>
               <PressableScale onPress={cycleTheme} accessibilityLabel={t("Theme: {name}. Tap to change", { name: themeLabel })} style={styles.chip}>

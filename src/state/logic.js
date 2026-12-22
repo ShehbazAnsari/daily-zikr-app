@@ -751,7 +751,7 @@ export const LETTER_MAX = 1000;
 const okTime = (v) => Number.isFinite(v) && v > 1_500_000_000_000 && v < 4_000_000_000_000;
 const longText = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
-export const MOTHER_DAYS = 62; // two months, for the month view
+export const MOTHER_DAYS = 310; // a whole pregnancy, up to 42 weeks and a little more
 
 // Tick (or untick) a surah as read today on the Mothers tab.
 export function toggleMotherSurah(state, id, today = localDate()) {
@@ -800,7 +800,7 @@ export function cleanMothers(raw, today = localDate()) {
         .slice(0, 120)
     : null;
   const names = Array.isArray(m.names) ? m.names.filter((n) => typeof n === "string" && /^[A-Za-z' -]{2,30}$/.test(n)).slice(0, 100) : [];
-  // The surahs ticked each day, for the last 14 days: { "YYYY-MM-DD": ["maryam", ...] }.
+  // The surahs ticked each day, for a whole pregnancy: { "YYYY-MM-DD": ["maryam", ...] }.
   const surahs = {};
   if (m.surahs && typeof m.surahs === "object") {
     for (const k of Object.keys(m.surahs).filter(isDate).sort().slice(-MOTHER_DAYS)) {

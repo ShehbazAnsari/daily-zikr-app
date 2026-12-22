@@ -25,7 +25,7 @@ export function PhotoTileArt({ photo, color, light }) {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: color }]} pointerEvents="none">
       <Image source={photo} style={styles.tilePhoto} contentFit="cover" contentPosition="right" transition={0} />
-      <LinearGradient colors={[color, hexA(color, 0.92), hexA(color, light ? 0.5 : 0.38), hexA(color, 0)]} locations={[0, 0.1, 0.3, 0.55]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[color, hexA(color, 0.92), hexA(color, light ? 0.72 : 0.42), hexA(color, 0)]} locations={[0, 0.1, light ? 0.36 : 0.3, light ? 0.68 : 0.55]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={[hexA(color, 0), hexA(color, light ? 0.66 : 0.5), hexA(color, light ? 0.8 : 0.72)]} locations={[0, 0.5, 1]} start={{ x: 0, y: 0.45 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
     </View>
   );

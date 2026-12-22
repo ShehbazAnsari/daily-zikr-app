@@ -1771,4 +1771,10 @@ export default [
   /* 1767 */ "Rusya",
   /* 1768 */ "Fransa",
   /* 1769 */ "Son sayfanız, tesbih sayılarınız, seriniz ve ayarlarınız cihazınızda kalır. Hesap yok, hiçbir şey yüklenmez. Uygulama sitemizden yalnızca hilal tarihlerini okur.",
+  /* 1770 */ "Kehf Suresini aç",
+  /* 1771 */ "{n}. ay",
+  /* 1772 */ "Dokuz ayınız",
+  /* 1773 */ "Dokuz ayın tamamını gör",
+  /* 1774 */ "Dokuz ayın tamamını burada izlemek için tahmini doğum tarihini ekleyin.",
+  /* 1775 */ "{a}–{b}. haftalar",
 ];
