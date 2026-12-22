@@ -64,7 +64,7 @@ export default function BeadTileArt({ w, h, bead, count, label, photo, short }) 
       <View style={[styles.abs, { left: ix, top: iy, width: tw, height: th, transform: [{ rotate: "180deg" }] }]}>
         <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
       </View>
-      <View style={[styles.abs, styles.countBox, { left: cx - r * 0.78, top: cy - r * 0.5, width: r * 1.56, height: r }]}>
+      <View style={[styles.abs, styles.countBox, { left: cx - r * 0.78, top: cy - r * 0.75, width: r * 1.56, height: r * 1.5 }]}>
         <Text style={[styles.count, { fontSize: Math.max(13, r * 0.52) }]} numberOfLines={1} adjustsFontSizeToFit>{count.toLocaleString()}</Text>
         <Text style={[styles.label, { fontSize: Math.max(9, r * 0.22) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
       </View>
@@ -86,6 +86,6 @@ export function PhotoTileArt({ photo, shade = "rgba(30,14,40,0.62)", tint }) {
 const styles = StyleSheet.create({
   abs: { position: "absolute" },
   countBox: { alignItems: "center", justifyContent: "center" },
-  count: { fontFamily: fonts.bodyBold, color: "#FFF3CF", textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 5 },
-  label: { fontFamily: fonts.body, color: "#F1E6D0", marginTop: -1, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 4 },
+  count: { flexShrink: 0, fontFamily: fonts.bodyBold, color: "#FFF3CF", textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 5 },
+  label: { flexShrink: 0, fontFamily: fonts.body, color: "#F1E6D0", marginTop: -1, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 4 },
 });
