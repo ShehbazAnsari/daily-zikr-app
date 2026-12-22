@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
-import Sheet from "./Sheet";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import Sheet, { SheetList } from "./Sheet";
 import FitText from "./FitText";
 import PressableScale from "./PressableScale";
 import { JUZ, SURAH_LIST } from "../data/quran";
@@ -55,7 +55,7 @@ export default function QuranIndex({ mode, onClose, onPick, current = 0 }) {
         />
       ) : null}
       {shown ? (
-        <FlatList
+        <SheetList
           key={shown}
           data={items}
           keyExtractor={(x) => `${shown}${x.n}`}

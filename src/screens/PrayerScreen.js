@@ -21,7 +21,7 @@ import { hasPlace, qiblaBearing, windOf } from "../qibla";
 
 // "How to pray" wears the same colour as this screen's prayer card, so it belongs to the page.
 const guideTone = (hero) => ({ bg: [shade(hero, 0.1), shade(hero, -0.4)], border: "rgba(201,162,77,0.6)", frame: "rgba(233,200,119,0.3)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.85)" });
-import Sheet from "../components/Sheet";
+import Sheet, { SheetScroll } from "../components/Sheet";
 import { Spinner } from "../components/Loader";
 import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
 import { t } from "../i18n";
@@ -246,7 +246,7 @@ export default function PrayerScreen({ navigation }) {
           />
         </View>
         {/* A fixed height: the sheet must not jump while the list gets shorter as you type. */}
-        <ScrollView style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <SheetScroll style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {shown.length === 0 ? <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text> : null}
           {shown.map((c) => (
             <PressableScale
@@ -262,11 +262,11 @@ export default function PrayerScreen({ navigation }) {
               <Text style={[styles.cityText, p.place === c.name && { color: "#0B2230" }]}>{c.name}</Text>
             </PressableScale>
           ))}
-        </ScrollView>
+        </SheetScroll>
       </Sheet>
 
       <Sheet tone="duas" visible={methods} onClose={() => setMethods(false)} title={t("Calculation method")} subtitle={t("Chosen for your country automatically. Change it only if your masjid uses another.")}>
-        <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
+        <SheetScroll style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {Object.entries(PRAYER_METHODS).map(([k, label]) => (
             <PressableScale
               key={k}
@@ -279,7 +279,7 @@ export default function PrayerScreen({ navigation }) {
               <Text style={[styles.cityText, p.method === k && { color: "#0B2230" }]}>{t(label)}</Text>
             </PressableScale>
           ))}
-        </ScrollView>
+        </SheetScroll>
       </Sheet>
     </View>
   );

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
-import Sheet from "./Sheet";
+import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
 import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
 import { fonts } from "../theme/fonts";
@@ -61,7 +61,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
   const tileH = Math.round(tileW * 0.66);
   return (
     <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Choose your beads")} subtitle={t("The tassel and the tap button change with the stone")}>
-      <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={{ paddingBottom: 6 }}
+      <SheetScroll showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <View style={styles.grid}>
           {/* Auto: Pearl by day, Amber by night, half and half. */}
@@ -129,7 +129,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           <LinearGradient colors={["#F8E3A6", "#D2A851"]} style={StyleSheet.absoluteFill} />
           <View><Text style={styles.doneText}>{t("Done")}</Text></View>
         </PressableScale>
-      </ScrollView>
+      </SheetScroll>
     </Sheet>
   );
 }

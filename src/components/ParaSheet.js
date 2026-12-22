@@ -1,7 +1,7 @@
 // The Quran in Ramadan, para by para. Read at your own pace: tap "+" for
 // each para you finish today, or tick any para in the grid.
 import React from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useApp } from "../state/AppState";
 import { paraStats, readNextPara, togglePara, undoPara } from "../state/logic";
 import { JUZ } from "../data/quran";
@@ -9,7 +9,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
 import PressableScale from "./PressableScale";
-import Sheet from "./Sheet";
+import Sheet, { SheetScroll } from "./Sheet";
 import { useNavigation } from "@react-navigation/native";
 import { JUZ_START } from "../data/mushaf";
 
@@ -39,7 +39,7 @@ export default function ParaSheet({ visible, onClose, year, day }) {
           : t("Right on one a day. MashaAllah!");
   return (
     <Sheet tone="quran" visible={visible} onClose={onClose} title={t("Quran in Ramadan")} subtitle={t("Para by para, at your own pace")}>
-      <ScrollView style={{ maxHeight: height * 0.68 }} showsVerticalScrollIndicator={false}>
+      <SheetScroll style={{ maxHeight: height * 0.68 }} showsVerticalScrollIndicator={false}>
       <View style={st.top}>
         <View style={st.flex}>
           <Text style={st.big}>{ps.done}<Text style={st.of}> / 30 {t("paras")}</Text></Text>
@@ -85,7 +85,7 @@ export default function ParaSheet({ visible, onClose, year, day }) {
         })}
       </View>
       <Text style={st.note}>{t("Read two today and none tomorrow? That's fine: the count follows the paras, not the days.")}</Text>
-      </ScrollView>
+      </SheetScroll>
     </Sheet>
   );
 }

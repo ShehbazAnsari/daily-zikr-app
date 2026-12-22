@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useApp } from "../state/AppState";
+import { useLook } from "../state/AppState";
 import { PREVIEW } from "../clock";
 import { fonts } from "../theme/fonts";
 
@@ -26,7 +26,7 @@ const fmt = (d) =>
   `${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]} · ${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() < 12 ? "AM" : "PM"}`;
 
 export default function PreviewBar() {
-  const { now, travel } = useApp();
+  const { now, travel } = useLook();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   if (!PREVIEW) return null;

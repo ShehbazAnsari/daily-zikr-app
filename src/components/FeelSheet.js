@@ -1,7 +1,7 @@
 // How a tasbeeh tap feels: the vibration, drawn as the wave it makes, and the
 // sound, each with a picture of what makes it. Picking one plays it once.
 import React from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
@@ -14,7 +14,7 @@ import { gold } from "../theme/colors";
 import { t } from "../i18n";
 import FitText from "./FitText";
 import PressableScale from "./PressableScale";
-import Sheet from "./Sheet";
+import Sheet, { SheetScroll } from "./Sheet";
 
 // id (as saved), name, what it sounds like.
 export const SOUND_CARDS = [
@@ -118,7 +118,7 @@ export default function FeelSheet({ visible, onClose, feel, update }) {
   const silent = feel.sound === "off";
   return (
     <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Sound and vibration")} subtitle={t("Tap one to hear and feel it")} maxHeight={0.9}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}>
+      <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}>
         <Head>{t("Vibration")}</Head>
         <View style={styles.row}>
           {WAVES.map(([v, name, sub, amp]) => <WaveCard key={v} on={feel.haptic === v} name={t(name)} sub={t(sub)} amp={amp} onPress={() => pick({ haptic: v })} />)}
@@ -133,7 +133,7 @@ export default function FeelSheet({ visible, onClose, feel, update }) {
           {SOUND_CARDS.map(([id, name, sub]) => <SoundCard key={id} id={id} name={t(name)} sub={t(sub)} on={feel.sound === id} width={cardW} onPress={() => pick({ sound: id })} />)}
         </View>
         <Text style={styles.note}>{t("Sounds follow your phone's silent switch. A finished round plays a soft chime when sound is on.")}</Text>
-      </ScrollView>
+      </SheetScroll>
     </Sheet>
   );
 }

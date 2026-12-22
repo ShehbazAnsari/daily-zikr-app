@@ -1,9 +1,9 @@
-import React, { useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { Easing } from "react-native";
-import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
+import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { useApp } from "../src/state/AppState";
+import { HoldWhileAway, useLook } from "../src/state/AppState";
 import TabBar from "../src/components/TabBar";
 import HomeScreen from "../src/screens/HomeScreen";
 import QuranScreen from "../src/screens/QuranScreen";
@@ -37,6 +37,23 @@ const Sunnah = withSwipeBack(SunnahScreen);
 const NamazGuide = withSwipeBack(NamazGuideScreen);
 const Qibla = withSwipeBack(QiblaScreen);
 
+// The five tabs stay in memory; the ones not on screen stand still.
+const asTab = (Screen) => {
+  const Inside = memo(Screen);
+  return function Tab(props) {
+    return (
+      <HoldWhileAway active={useIsFocused()}>
+        <Inside {...props} />
+      </HoldWhileAway>
+    );
+  };
+};
+const HomeTab = asTab(HomeScreen);
+const QuranTab = asTab(QuranScreen);
+const TasbeehTab = asTab(TasbeehScreen);
+const DuasTab = asTab(DuasScreen);
+const MothersTab = asTab(MothersScreen);
+
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
@@ -69,17 +86,17 @@ function MainTabs() {
       // so a tap in Settings or a tasbeeh count only redraws the screen in front.
       screenOptions={TAB_OPTIONS}
     >
-      <Tabs.Screen name="Home" component={HomeScreen} />
-      <Tabs.Screen name="Quran" component={QuranScreen} />
-      <Tabs.Screen name="Tasbeeh" component={TasbeehScreen} />
-      <Tabs.Screen name="Duas" component={DuasScreen} />
-      <Tabs.Screen name="Mothers" component={MothersScreen} />
+      <Tabs.Screen name="Home" component={HomeTab} />
+      <Tabs.Screen name="Quran" component={QuranTab} />
+      <Tabs.Screen name="Tasbeeh" component={TasbeehTab} />
+      <Tabs.Screen name="Duas" component={DuasTab} />
+      <Tabs.Screen name="Mothers" component={MothersTab} />
     </Tabs.Navigator>
   );
 }
 
 export default function AppNavigator() {
-  const { colors, night } = useApp();
+  const { colors, night } = useLook();
   const base = night ? DarkTheme : DefaultTheme;
   const theme = useMemo(
     () => ({ ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } }),
