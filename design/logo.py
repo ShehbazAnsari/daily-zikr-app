@@ -1,4 +1,4 @@
-# Barakah logo v3: the word بركة in gold calligraphy, held in a jewelled
+# Zahra logo: the word زهراء in gold calligraphy, held in a jewelled
 # medallion (two eight-pointed stars, a rosette, a ring of tasbeeh beads),
 # or under a mihrab arch.
 import math, sys
@@ -31,8 +31,8 @@ def star8(cx, cy, r):   # two overlapping squares, outline of the union
 
 def calli(cx, cy, size):
     # Amiri, gold, with a soft dark shadow so it lifts off the medallion
-    return (f'<text x="{cx}" y="{cy:.1f}" text-anchor="middle" font-family="Amiri" font-size="{size:.1f}" '
-            f'fill="url(#goldv)" filter="url(#sh)">بَرَكَة</text>')
+    return (f'<text x="{cx}" y="{cy:.1f}" text-anchor="middle" font-family="Amiri Quran, Amiri" font-size="{size:.1f}" '
+            f'fill="url(#goldv)" filter="url(#sh)">زَهْرَاء</text>')
 
 def sparkle(x, y, r):
     pts = []
@@ -93,7 +93,7 @@ def arch(cx, cy, R):
 
 def word(cx, y, size):
     return (f'<text x="{cx}" y="{y:.1f}" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600" '
-            f'font-size="{size:.1f}" letter-spacing="{size*0.12:.1f}" fill="url(#goldv)">BARAKAH</text>')
+            f'font-size="{size:.1f}" letter-spacing="{size*0.12:.1f}" fill="url(#goldv)">ZAHRA</text>')
 
 def svg(w, h, t, body, bg=True):
     back = f'<rect width="{w}" height="{h}" fill="url(#bg)"/>' if bg else ""

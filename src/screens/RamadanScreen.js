@@ -9,11 +9,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import Tabs from "../components/Tabs";
 import { toHijri } from "../hijri";
 import { RAMADAN_DUAS, ramadanHome, untilRamadan } from "../ramadan";
-import { fmtLeft, fmtTime } from "../prayer";
+import { fmtLeft, fmtAt } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import { homeHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { CheckIcon, ChevronIcon, CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
@@ -53,12 +54,12 @@ export default function RamadanScreen({ navigation, route }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} />
+        <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="ramadan" photo={homeHeader(now, night, state ? state.hijriOffset : 0)} />
 
         {/* The hero: where the fasting day stands, or how long until Ramadan. */}
-        <View style={{ width: w, paddingHorizontal: 20, marginTop: -22 }}>
+        <View style={{ width: w, paddingHorizontal: 20, marginTop: 14 }}>
           <View style={styles.hero}>
             <LinearGradient colors={["#134A3D", "#0C2F35", "#161A3C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
@@ -68,9 +69,9 @@ export default function RamadanScreen({ navigation, route }) {
                 <Text style={styles.heroOver}>{clock.stage === "fasting" ? t("Iftar in") : clock.stage === "sehri" ? t("Sehri ends in") : t("Next sehri ends in")}</Text>
                 <Text style={styles.heroBig}>{fmtLeft(clock.minutesLeft || 0)}</Text>
                 <View style={styles.heroRow}>
-                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Sehri ends")}</Text><Text style={styles.heroTime}>{fmtTime(clock.sehri)}</Text></View>
+                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Sehri ends")}</Text><Text style={styles.heroTime}>{fmtAt(clock.sehri, state.prayer)}</Text></View>
                   <View style={styles.heroRule} />
-                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Iftar")}</Text><Text style={styles.heroTime}>{fmtTime(clock.iftar)}</Text></View>
+                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Iftar")}</Text><Text style={styles.heroTime}>{fmtAt(clock.iftar, state.prayer)}</Text></View>
                 </View>
               </>
             ) : (

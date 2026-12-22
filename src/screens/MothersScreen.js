@@ -1,37 +1,44 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
+import { useShown } from "../later";
+import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { MOTHER_IDS, SURAHS } from "../data/surahs";
 import { MOTHERS_DUA } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { HeartIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
-import Sheet from "../components/Sheet";
+import Sheet, { SheetScroll } from "../components/Sheet";
 import { TOOLS } from "./MotherToolScreen";
-import { dueFromPeriod, isoDate, pregnancyInfo } from "../pregnancy";
+import { MONTH_WEEKS, dayOn, dueFromPeriod, isoDate, monthOfWeek, pregnancyInfo, pregnancyStart } from "../pregnancy";
 import { localDate, motherDays, setDue, toggleMotherSurah } from "../state/logic";
 import { t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
+import CardPhoto from "../components/CardPhoto";
 import ArtTile from "../components/ArtTile";
-import { PhotoTileArt } from "../components/BeadTileArt";
 import { motherHeader, tilePhoto } from "../data/photos";
 
 
 
 const MAX_W = 560;
+// The two cards at the top: ivory and gold by day, deep rose and gold at night.
+const GOLD_DAY = { base: "#FFF6EC", edge: "#D3AE5E", frame: "rgba(201,162,77,0.45)", gold: "#8F6720", ink: "#4E2A31", dua: "#8A3B4C", sub: "#6B434A", track: "rgba(201,162,77,0.25)", pill: "rgba(255,250,240,0.92)" };
+const GOLD_NIGHT = { base: "#33191F", edge: "#B8934A", frame: "rgba(233,200,119,0.35)", gold: "#F0D188", ink: "#FBEDE6", dua: "#F6DFA8", sub: "#E6C9C6", track: "rgba(233,200,119,0.2)", pill: "rgba(51,25,31,0.85)" };
 
 export default function MothersScreen({ navigation }) {
   const { state, update, mother: m, motherNight } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(1);
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const preg = pregnancyInfo(state.mothers.due);
@@ -44,47 +51,57 @@ export default function MothersScreen({ navigation }) {
   const readToday = ((state.mothers.surahs || {})[today] || []).filter((id) => MOTHER_IDS.includes(id));
   const [monthOpen, setMonthOpen] = useState(false);
 
+  const G = motherNight ? GOLD_NIGHT : GOLD_DAY;
+
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
       <StatusBar style={m.statusBar} />
-      <StarPattern color={m.rose} opacity={0.12} />
+      <Ornament color={m.rose} opacity={0.12} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         {/* The same header band as Quran and Duas, in deep rose, with a real picture. */}
-        <ScreenHeader title={t("For expecting mothers")} arabic="رَبِّ هَبْ لِي" color={motherNight ? "#3E2029" : "#6E3445"} id="mothers" photo={motherHeader(motherNight)} />
-        <View style={[styles.duaCard, { width: w - 40, backgroundColor: m.card, borderColor: m.rose + "66" }]}>
-          <HeartIcon color={m.rose} size={26} inner />
-          <Text style={[styles.dua, { color: m.rose }]}>{MOTHERS_DUA.arabic}</Text>
-          <Text style={[styles.duaMeaning, { color: m.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
+        <ScreenHeader title={t("For expecting mothers")} arabic="رَبِّ هَبْ لِي" color={motherNight ? "#3E2029" : "#6E3445"} id="mothers" bg={m.bg} photo={motherHeader(motherNight)} />
+        {/* The dua and the pregnancy card: a real picture on the right melting
+            into the card, with the gold edge and frame of the best cards. */}
+        <View style={[styles.duaCard, { width: w - 40, backgroundColor: G.base, borderColor: G.edge }]}>
+          <CardPhoto photo={tilePhoto("m_dua", motherNight)} color={G.base} radius={22} strength={0.7} words={0.44} />
+          <View pointerEvents="none" style={[styles.goldFrame, { borderColor: G.frame }]} />
+          <View style={styles.duaWords}>
+          <View style={styles.duaHeart}><HeartIcon color={G.gold} size={22} inner /></View>
+          <Text style={[styles.dua, { color: G.dua }]}>{MOTHERS_DUA.arabic}</Text>
+          </View>
+          <Text style={[styles.duaMeaning, { color: G.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
         </View>
 
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 16 }}>
           <PressableScale
             onPress={() => setEditing(true)}
             accessibilityLabel={preg ? `${t("Week {n}", { n: preg.week })}, ${t(preg.trimester.name)}, ${preg.left} ${t("days to go")}. ${t("Tap to change the due date")}` : t("Add your due date")}
-            style={[styles.preg, { backgroundColor: m.card, borderColor: m.rose + "88" }]}
+            style={[styles.preg, { backgroundColor: G.base, borderColor: G.edge }]}
           >
+            <CardPhoto photo={tilePhoto("m_week", motherNight)} color={G.base} radius={22} strength={0.7} />
+            <View pointerEvents="none" style={[styles.goldFrame, { borderColor: G.frame }]} />
             {preg ? (
               <>
                 <View style={styles.pregTop}>
-                  <View>
-                    <Text style={[styles.over, { color: m.rose }]}>{t(preg.trimester.name)}</Text>
-                    <Text style={[styles.pregWeek, { color: m.ink }]}>{t("Week {n}", { n: preg.week })}<Text style={[styles.pregDays, { color: m.sub }]}>{preg.days ? `  +${preg.days === 1 ? t("1 day") : t("{n} days", { n: preg.days })}` : ""}</Text></Text>
+                  <View style={styles.flex}>
+                    <Text style={[styles.over, { color: G.gold }]}>{t(preg.trimester.name)}</Text>
+                    <Text style={[styles.pregWeek, { color: G.ink }]}>{t("Week {n}", { n: preg.week })}<Text style={[styles.pregDays, { color: G.sub }]}>{preg.days ? `  +${preg.days === 1 ? t("1 day") : t("{n} days", { n: preg.days })}` : ""}</Text></Text>
                   </View>
-                  <View style={{ alignItems: "flex-end" }}>
-                    <Text style={[styles.pregLeft, { color: m.rose }]}>{preg.overdue ? t("Due date passed") : `${preg.left}`}</Text>
-                    {!preg.overdue ? <Text style={[styles.sub, { color: m.sub }]}>{t("days to go")}</Text> : null}
+                  <View style={[styles.leftPill, { backgroundColor: G.pill, borderColor: G.edge }]}>
+                    <Text style={[styles.pregLeft, { color: G.gold }]}>{preg.overdue ? t("Due date passed") : `${preg.left}`}</Text>
+                    {!preg.overdue ? <Text style={[styles.sub, { color: G.sub, textAlign: "center" }]}>{t("days to go")}</Text> : null}
                   </View>
                 </View>
-                <View style={[styles.pregBar, { backgroundColor: m.badge }]}>
-                  <View style={[styles.pregFill, { width: `${Math.round(preg.progress * 100)}%`, backgroundColor: m.rose }]} />
+                <View style={[styles.pregBar, { backgroundColor: G.track }]}>
+                  <LinearGradient colors={["#F0D084", "#C9A24D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.pregFill, { width: `${Math.round(preg.progress * 100)}%` }]} />
                 </View>
-                <Text style={[styles.sub, { color: m.sub, lineHeight: 18 }]}>{preg.overdue ? t("May Allah make it easy for you and keep you both safe. Stay in touch with your doctor.") : t(preg.trimester.note)}</Text>
+                <Text style={[styles.sub, styles.pregNote, { color: G.sub }]}>{preg.overdue ? t("May Allah make it easy for you and keep you both safe. Stay in touch with your doctor.") : t(preg.trimester.note)}</Text>
               </>
             ) : (
               <>
-                <Text style={[styles.over, { color: m.rose }]}>{t("Your pregnancy")}</Text>
-                <Text style={[styles.name, { color: m.ink }]}>{t("Add your due date")}</Text>
-                <Text style={[styles.sub, { color: m.sub }]}>{t("See your week and trimester, with a gentle note for each stage. Saved only on this phone.")}</Text>
+                <Text style={[styles.over, { color: G.gold }]}>{t("Your pregnancy")}</Text>
+                <Text style={[styles.name, { color: G.ink }]}>{t("Add your due date")}</Text>
+                <Text style={[styles.sub, styles.pregNote, { color: G.sub }]}>{t("See your week and trimester, with a gentle note for each stage. Saved only on this phone.")}</Text>
               </>
             )}
           </PressableScale>
@@ -96,10 +113,10 @@ export default function MothersScreen({ navigation }) {
                 ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
                 : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
               return (
-                <Animated.View key={k} entering={FadeInDown.delay(40 * i).duration(320)} style={styles.toolWrap}>
+                <Animated.View key={k} entering={rise(i)} style={styles.toolWrap}>
                   <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
-                    art={() => <PhotoTileArt photo={tilePhoto(`m_${k}`, motherNight)} shade={motherNight ? "rgba(30,14,22,0.6)" : "rgba(255,240,238,0.75)"} tint={motherNight ? null : "rgba(239,198,198,0.28)"} />}
-                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#E9C877" : "#A8792E" }]} numberOfLines={1}>{tk.arabic}</FitText>}
+                    photo={tilePhoto(`m_${k}`, motherNight)}
+                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#F2D58A" : "#7E5516" }, motherNight && styles.toolArNight]} numberOfLines={1}>{tk.arabic}</FitText>}
                     title={t(tk.title)} sub={t(tk.sub)} />
                 </Animated.View>
               );
@@ -108,7 +125,7 @@ export default function MothersScreen({ navigation }) {
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Surahs to read")}</Text>
           {/* Today's surahs at a glance, and the week behind them. */}
           <PressableScale onPress={() => setMonthOpen(true)} style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
-            accessibilityLabel={`${t("Today")}: ${t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}. ${t("See the month")}`}>
+            accessibilityLabel={`${t("Today")}: ${t("{n} of {m} read", { n: readToday.length, m: MOTHER_IDS.length })}. ${preg ? t("See all nine months") : t("See the month")}`}>
             <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEB"} frame={m.rose + "33"} radius={20} />
             <View style={styles.trackTop}>
               <View style={styles.flex}>
@@ -143,14 +160,14 @@ export default function MothersScreen({ navigation }) {
                 );
               })}
             </View>
-            <Text style={[styles.seeMonth, { color: m.rose }]}>{t("See the month")} ›</Text>
+            <Text style={[styles.seeMonth, { color: m.rose }]}>{preg ? t("See all nine months") : t("See the month")} ›</Text>
           </PressableScale>
-          {MOTHER_IDS.map((id, i) => {
+          {MOTHER_IDS.slice(0, shown).map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
             const saved = state.pages[id];
             return (
-              <Animated.View key={id} entering={FadeInDown.delay(50 * i).duration(340)}>
+              <Animated.View key={id} entering={rise(i)}>
                 <PressableScale
                   onPress={() => navigation.navigate("Reader", { surah: id })}
                   accessibilityLabel={`${t(s.name)}. ${t(s.note)}. ${t("{n} pages", { n: s.pages.length })}`}
@@ -162,7 +179,7 @@ export default function MothersScreen({ navigation }) {
                   </View>
                   <View style={styles.flex}>
                     <Text style={[styles.name, { color: m.ink }]}>{t(s.name)}</Text>
-                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={2}>
+                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={4}>
                       {t(s.note)}{saved > 0 ? ` · ${t("on page {n}", { n: saved + 1 })}` : ""}
                     </FitText>
                   </View>
@@ -179,7 +196,11 @@ export default function MothersScreen({ navigation }) {
           })}
         </View>
       </ScrollView>
-      <MonthSheet visible={monthOpen} onClose={() => setMonthOpen(false)} state={state} today={today} preg={preg} />
+      {preg ? (
+        <NineMonths visible={monthOpen} onClose={() => setMonthOpen(false)} state={state} today={today} preg={preg} due={state.mothers.due} />
+      ) : (
+        <MonthSheet visible={monthOpen} onClose={() => setMonthOpen(false)} state={state} today={today} onDue={() => { setMonthOpen(false); setTimeout(() => setEditing(true), 320); }} />
+      )}
       <DueSheet visible={editing} onClose={() => setEditing(false)} due={state.mothers.due} onSave={(d) => update((s) => setDue(s, d))} />
     </View>
   );
@@ -192,12 +213,12 @@ const shiftDay = (iso, n) => {
 };
 const MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-// The month of surah ticks: each day a small cup that fills with the surahs
-// read, gold when all were read. Two months back can be seen.
-function MonthSheet({ visible, onClose, state, today, preg }) {
+// The surah ticks by calendar month, when no due date is set: each day a small
+// cup that fills with the surahs read, gold when all were read.
+function MonthSheet({ visible, onClose, state, today, onDue }) {
   // The sheet is always deep rose, so its colours are fixed and light.
   const m = { ink: "#F7E6E3", sub: "#EBC9CF", rose: "#F2B8C6" };
-  const [back, setBack] = useState(0); // 0 = this month, 1 = last month
+  const [back, setBack] = useState(0); // 0 = this month, 1 = last month, up to nine back
   const t0 = new Date(`${today}T12:00:00`);
   const first = new Date(t0.getFullYear(), t0.getMonth() - back, 1, 12);
   const daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -210,14 +231,14 @@ function MonthSheet({ visible, onClose, state, today, preg }) {
   return (
     <Sheet tone="mothers" visible={visible} onClose={() => { setBack(0); onClose(); }} title={`${t(MONTH_FULL[first.getMonth()])} ${first.getFullYear()}`}>
       <View style={styles.monthNav}>
-        <PressableScale onPress={() => setBack(1)} disabled={back === 1} accessibilityLabel={t("Last month")} style={[styles.monthBtn, { borderColor: m.rose + "66", opacity: back === 1 ? 0.35 : 1 }]}>
+        <PressableScale onPress={() => setBack((n) => Math.min(8, n + 1))} disabled={back === 8} accessibilityLabel={t("Previous")} style={[styles.monthBtn, { borderColor: m.rose + "66", opacity: back === 8 ? 0.35 : 1 }]}>
           <Text style={[styles.monthBtnText, { color: m.rose }]}>‹</Text>
         </PressableScale>
         <View style={styles.flex}>
           <Text style={[styles.monthSum, { color: m.ink }]}>{t("{n} surahs read", { n: total })}</Text>
-          <Text style={[styles.sub, { color: m.sub, textAlign: "center" }]}>{t("{n} days with all five", { n: full })}{preg ? ` · ${t("Week {n}", { n: preg.week })}` : ""}</Text>
+          <Text style={[styles.sub, { color: m.sub, textAlign: "center" }]}>{t("{n} days with all five", { n: full })}</Text>
         </View>
-        <PressableScale onPress={() => setBack(0)} disabled={back === 0} accessibilityLabel={t("This month")} style={[styles.monthBtn, { borderColor: m.rose + "66", opacity: back === 0 ? 0.35 : 1 }]}>
+        <PressableScale onPress={() => setBack((n) => Math.max(0, n - 1))} disabled={back === 0} accessibilityLabel={t("Next")} style={[styles.monthBtn, { borderColor: m.rose + "66", opacity: back === 0 ? 0.35 : 1 }]}>
           <Text style={[styles.monthBtnText, { color: m.rose }]}>›</Text>
         </PressableScale>
       </View>
@@ -242,6 +263,80 @@ function MonthSheet({ visible, onClose, state, today, preg }) {
           );
         })}
       </View>
+      <PressableScale onPress={onDue} accessibilityLabel={t("Add your due date")} style={[styles.nineAdd, { borderColor: "#E9C87788" }]}>
+        <Text style={styles.nineAddText}>{t("Add your due date to follow all nine months here.")}</Text>
+        <Text style={styles.nineAddGo}>›</Text>
+      </PressableScale>
+    </Sheet>
+  );
+}
+
+// The whole pregnancy, month by month: nine medallions that fill as she reads,
+// and under them the weeks of the chosen month, seven days to a row.
+function NineMonths({ visible, onClose, state, today, preg, due }) {
+  const now = preg ? monthOfWeek(preg.week) : 0;
+  const [pick, setPick] = useState(null);
+  const month = pick === null ? now : pick;
+  const m = { ink: "#F7E6E3", sub: "#EBC9CF", rose: "#F2B8C6" };
+  const start = pregnancyStart(due);
+  const read = (d) => d.ids.filter((id) => MOTHER_IDS.includes(id)).length;
+  const late = preg && preg.week > 40 ? preg.week : 40;
+  const kept = useRef([]); // stays while the panel slides away
+  const months = useMemo(() => (visible ? MONTH_WEEKS.map(([a, b], i) => {
+    const last = i === 8 ? late : b;
+    const days = motherDays(state, dayOn(start, (a - 1) * 7), (last - a + 1) * 7, today);
+    const total = days.reduce((n, d) => n + read(d), 0);
+    return { a, b: last, days, total, full: days.filter((d) => read(d) === MOTHER_IDS.length).length, gone: days.filter((d) => !d.future).length };
+  }) : kept.current), [visible, state.mothers.surahs, start, today, late]);
+  kept.current = months;
+  const cur = months[month];
+  if (!cur) return <Sheet tone="mothers" visible={false} onClose={onClose} title="" />;
+  const weeks = [];
+  for (let i = 0; i < cur.days.length; i += 7) weeks.push(cur.days.slice(i, i + 7));
+  return (
+    <Sheet tone="mothers" visible={visible} onClose={() => { setPick(null); onClose(); }} title={t("Your nine months")} subtitle={preg ? `${t("Week {n}", { n: preg.week })} · ${t(preg.trimester.name)} · ${fmtDay(due)}` : fmtDay(due)}>
+      <SheetScroll>
+      <View style={styles.nineRow} accessibilityRole="tablist">
+        {months.map((x, i) => {
+          const on = i === month;
+          const pct = x.days.length ? Math.min(1, x.total / (x.days.length * MOTHER_IDS.length)) : 0;
+          const past = i < now;
+          return (
+            <PressableScale key={i} onPress={() => setPick(i)} accessibilityRole="tab" accessibilityState={{ selected: on }}
+              accessibilityLabel={`${t("Month {n}", { n: i + 1 })}. ${t("{n} surahs read", { n: x.total })}`} style={styles.nineCell}>
+              <View style={[styles.nineMedal, { borderColor: on ? "#F0D084" : i === now ? m.rose : "rgba(242,184,198,0.35)", opacity: i > now && !on ? 0.6 : 1 }]}>
+                <View style={[styles.nineFill, { height: `${Math.round(pct * 100)}%` }]} />
+                {on ? <LinearGradient colors={["#F0D084", "#C9A24D"]} style={StyleSheet.absoluteFill} /> : null}
+                <Text style={[styles.nineNum, { color: on ? "#3A1A22" : m.ink }]}>{i + 1}</Text>
+              </View>
+              <View style={[styles.nineDot, { backgroundColor: i === now ? "#F0D084" : past ? m.rose + "99" : "transparent" }]} />
+            </PressableScale>
+          );
+        })}
+      </View>
+      <Text style={styles.nineTitle} accessibilityRole="header">{t("Month {n}", { n: month + 1 })}</Text>
+      <Text style={[styles.sub, { color: m.sub, textAlign: "center" }]}>{t("Weeks {a} to {b}", { a: cur.a, b: cur.b })} · {fmtDay(cur.days[0].date)}</Text>
+      <View style={styles.nineStats}>
+        <Text style={[styles.nineStat, { color: m.ink }]}>{t("{n} surahs read", { n: cur.total })}</Text>
+        <Text style={[styles.nineStat, { color: "#F0D084" }]}>{cur.full === 1 && state.lang === "en" ? "1 day with all five" : t("{n} days with all five", { n: cur.full })}</Text>
+      </View>
+      {weeks.map((wk, wi) => (
+        <View key={wk[0].date} style={styles.nineWeek}>
+          <FitText style={[styles.nineWeekText, { color: preg && preg.week === cur.a + wi ? "#F0D084" : m.sub }]} numberOfLines={2} minimumFontScale={0.6}>{t("Week {n}", { n: cur.a + wi })}</FitText>
+          {wk.map((d) => {
+            const n = read(d);
+            return (
+              <View key={d.date} style={[styles.nineDay, { opacity: d.future ? 0.42 : 1 }]} accessible accessibilityLabel={`${fmtDay(d.date)}: ${t("{n} of {m} read", { n, m: MOTHER_IDS.length })}`}>
+                <View style={[styles.monthCup, styles.nineCup, { borderColor: d.isToday ? "#F0D084" : m.rose + "33", backgroundColor: m.rose + "12" }]}>
+                  <View style={[styles.monthFill, { height: `${Math.round((n / MOTHER_IDS.length) * 100)}%`, backgroundColor: n === MOTHER_IDS.length ? "#C9A24D" : m.rose + "CC" }]} />
+                  <Text style={[styles.monthDay, { lineHeight: 33, fontSize: 12.5, color: n >= 3 ? "#FFFFFF" : m.ink }]}>{Number(d.date.slice(8))}</Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ))}
+      </SheetScroll>
     </Sheet>
   );
 }
@@ -320,8 +415,8 @@ const sheet = StyleSheet.create({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
-  preg: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 8 },
-  pregTop: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  preg: { borderRadius: 22, borderWidth: 1.4, padding: 18, gap: 8, overflow: "hidden" },
+  pregTop: { flexDirection: "row", gap: 10, alignItems: "flex-end", justifyContent: "space-between" },
   pregWeek: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
   pregDays: { fontFamily: fonts.body, fontSize: 13 },
   pregLeft: { fontFamily: fonts.display, fontSize: 26 },
@@ -330,13 +425,35 @@ const styles = StyleSheet.create({
   tools: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   toolWrap: { width: "48.4%" },
   tool: { overflow: "hidden", height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
+  nineRow: { flexDirection: "row", gap: 4, marginTop: 4 },
+  nineCell: { flex: 1, alignItems: "center", gap: 5 },
+  nineMedal: { width: "100%", maxWidth: 44, aspectRatio: 1, borderRadius: 22, borderWidth: 1.4, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(242,184,198,0.1)" },
+  nineFill: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(242,184,198,0.45)" },
+  nineNum: { fontFamily: fonts.display, fontSize: 18, fontVariant: ["lining-nums"] },
+  nineDot: { width: 5, height: 5, borderRadius: 3 },
+  nineTitle: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: "#F7E6E3", textAlign: "center", marginTop: 12, fontVariant: ["lining-nums"] },
+  nineStats: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", columnGap: 18, rowGap: 2, marginTop: 8, marginBottom: 10 },
+  nineStat: { fontFamily: fonts.bodySemi, fontSize: 13 },
+  nineWeek: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 6 },
+  nineWeekText: { width: 50, fontFamily: fonts.bodySemi, fontSize: 11.5, lineHeight: 15 },
+  nineDay: { flex: 1 },
+  nineCup: { width: "100%", maxWidth: 80, aspectRatio: undefined, height: 36, borderRadius: 11 },
+  nineAdd: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14 },
+  nineAddText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18, color: "#F7E6E3" },
+  nineAddGo: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F0D084" },
+  toolArNight: { textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 7, textShadowOffset: { width: 0, height: 1 } },
   toolAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 38, textAlign: "left", maxWidth: "58%", paddingTop: 2 },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
-  duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, alignItems: "center", gap: 2 },
+  duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1.4, paddingHorizontal: 18, paddingVertical: 16, gap: 6, overflow: "hidden" },
+  duaWords: { width: "70%" },
+  duaHeart: { marginBottom: -14 },
+  goldFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
+  leftPill: { alignItems: "center", maxWidth: "36%", borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
+  pregNote: { width: "66%", lineHeight: 18 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },
-  dua: { fontFamily: fonts.quran, fontSize: 19, lineHeight: 48, textAlign: "center", writingDirection: "rtl", marginTop: 2 },
-  duaMeaning: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 17, textAlign: "center" },
+  dua: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, textAlign: "right", writingDirection: "rtl" },
+  duaMeaning: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, width: "66%" },
   card: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12 },
   seeMonth: { fontFamily: fonts.bodySemi, fontSize: 12.5, textAlign: "right", marginTop: -4 },
   monthNav: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },

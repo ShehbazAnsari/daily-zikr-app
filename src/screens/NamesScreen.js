@@ -2,13 +2,17 @@ import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeIn } from "react-native-reanimated";
-import { useApp } from "../state/AppState";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
+import { useShown } from "../later";
+import { useLook } from "../state/AppState";
 import { NAMES, nameOfTheDay } from "../data/names";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import CardPhoto from "../components/CardPhoto";
+import { homeHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
@@ -17,8 +21,9 @@ import FitText from "../components/FitText";
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 export default function NamesScreen({ navigation }) {
-  const { duas: colors, night, now } = useApp();
+  const { duas: colors, night, now } = useLook();
   const insets = useSafeAreaInsets();
+  const shown = useShown(15);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const cols = w >= 520 ? 4 : 3;
@@ -30,11 +35,13 @@ export default function NamesScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} />
-        <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: -22 }}>
+        <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="names" photo={homeHeader(now, night)} />
+        <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: 14 }}>
           <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`${t("Name of the day")}: ${today.name}, ${t(today.meaning)}`} style={[styles.today, { backgroundColor: colors.hero }]}>
+            <CardPhoto photo={tilePhoto("names", true)} color={night ? "#241336" : "#3A2152"} radius={22} words={0.5} />
+            <View pointerEvents="none" style={styles.todayFrame} />
             <Text style={styles.todayOver}>{t("Name of the day")} · {t("{n} of 99", { n: today.n })}</Text>
             <Text style={styles.todayAr}>{today.arabic}</Text>
             <Text style={styles.todayName}>{today.name}</Text>
@@ -46,17 +53,17 @@ export default function NamesScreen({ navigation }) {
           </Text>
 
           <View style={[styles.grid, { gap }]} accessibilityLabel={t("Names, read from right to left")}>
-            {NAMES.map((n) => (
-              <Animated.View key={n.n} entering={n.n < 16 ? FadeIn.delay(n.n * 25) : undefined}>
+            {NAMES.slice(0, shown).map((n) => (
+              <Animated.View key={n.n} entering={n.n < 16 ? rise(n.n / 3) : undefined}>
                 <PressableScale
                   onPress={() => setOpen(n)}
                   accessibilityLabel={`${n.n}. ${n.name}, ${t(n.meaning)}`}
                   style={[styles.cell, { width: cellW, backgroundColor: colors.tile, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
                 >
                   <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
-                  <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.5}>{n.arabic}</FitText>
-                  <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.6}>{n.name}</FitText>
-                  <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.85}>{t(n.meaning)}</FitText>
+                  <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.4}>{n.arabic}</FitText>
+                  <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{n.name}</FitText>
+                  <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.7}>{t(n.meaning)}</FitText>
                 </PressableScale>
               </Animated.View>
             ))}
@@ -89,14 +96,15 @@ export default function NamesScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  today: { borderRadius: 24, padding: 18, alignItems: "center", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 2 },
+  todayFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 19, borderWidth: 1, borderColor: "rgba(233,200,119,0.28)" },
+  today: { overflow: "hidden", borderRadius: 24, padding: 18, alignItems: "center", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 2 },
   todayOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   todayAr: { fontFamily: fonts.quran, fontSize: 40, lineHeight: 100, color: gold.bright },
   todayName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   todayMeaning: { fontFamily: fonts.bodyMedium, fontSize: 14, color: "#CFE0D8", textAlign: "center" },
   lead: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center", paddingHorizontal: 8 },
   grid: { flexDirection: "row-reverse", flexWrap: "wrap" },
-  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 158 },
+  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 174 },
   num: { fontFamily: fonts.quran, fontSize: 13, lineHeight: 33 },
   cellAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55 },
   cellName: { fontFamily: fonts.bodyBold, fontSize: 12.5 },

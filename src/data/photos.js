@@ -16,6 +16,8 @@ const H = {
   duasNight: require("../../assets/headers/hdr_duas_night.jpg"),
   motherDay: require("../../assets/headers/hdr_mother_day.jpg"),
   motherNight: require("../../assets/headers/hdr_mother_night.jpg"),
+  weekDay: require("../../assets/headers/hdr_week_day.jpg"),
+  weekNight: require("../../assets/headers/hdr_week_night.jpg"),
   prayerDay: require("../../assets/headers/hdr_prayer_day.jpg"),
   prayerNight: require("../../assets/headers/hdr_prayer_night.jpg"),
 };
@@ -36,7 +38,17 @@ export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
 export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
 export const prayerHeader = (night) => (night ? H.prayerNight : H.prayerDay);
 
+// The day and night pictures, cropped so the whole masjid shows, on the Appearance choices in Settings.
+export const THEME_PHOTO = { day: require("../../assets/tiles/theme_day.jpg"), night: require("../../assets/tiles/theme_night.jpg") };
+
+export const weekHeader = (night) => (night ? H.weekNight : H.weekDay);
+
 export const TILE = {
+  m_dua: { day: require("../../assets/tiles/m_dua_day.jpg"), night: require("../../assets/tiles/m_dua_night.jpg") },
+  m_week: { day: require("../../assets/tiles/m_week_day.jpg"), night: require("../../assets/tiles/m_week_night.jpg") },
+  qgoal: { day: require("../../assets/tiles/qgoal_day.jpg"), night: require("../../assets/tiles/qgoal_night.jpg") },
+  qcont: { day: require("../../assets/tiles/qcont_day.jpg"), night: require("../../assets/tiles/qcont_night.jpg") },
+  namaz_rug: { day: require("../../assets/tiles/namaz_rug_day.jpg"), night: require("../../assets/tiles/namaz_rug_night.jpg") },
   evening: { day: require("../../assets/tiles/evening_day.jpg"), night: require("../../assets/tiles/evening_night.jpg") },
   family: { day: require("../../assets/tiles/family_day.jpg"), night: require("../../assets/tiles/family_night.jpg") },
   guide: { day: require("../../assets/tiles/guide_day.jpg"), night: require("../../assets/tiles/guide_night.jpg") },
@@ -61,7 +73,30 @@ export const TILE = {
   wudu: { day: require("../../assets/tiles/wudu_day.jpg"), night: require("../../assets/tiles/wudu_night.jpg") },
   zakat: { day: require("../../assets/tiles/zakat_day.jpg"), night: require("../../assets/tiles/zakat_night.jpg") },
   sehri: { night: require("../../assets/tiles/sehri.jpg") },
+  s_eat: { day: require("../../assets/tiles/s_eat.jpg") },
+  s_dawat: { day: require("../../assets/tiles/s_dawat.jpg") },
+  s_toilet: { day: require("../../assets/tiles/s_toilet.jpg") },
+  s_clothes: { day: require("../../assets/tiles/s_clothes.jpg") },
+  s_travel: { day: require("../../assets/tiles/s_travel.jpg") },
+  s_sneeze: { day: require("../../assets/tiles/s_sneeze.jpg") },
+  s_salam: { day: require("../../assets/tiles/s_salam.jpg") },
+  s_masjid: { day: require("../../assets/tiles/s_masjid.jpg") },
   iftar: { day: require("../../assets/tiles/iftar.jpg") },
+};
+// The Ramadan and Eid cards on Home, by day and at night.
+export const CARD_PHOTO = {
+  ramadan: { day: require("../../assets/tiles/card_ramadan_day.jpg"), night: require("../../assets/tiles/card_ramadan_night.jpg") },
+  eid: { day: require("../../assets/tiles/card_eid_day.jpg"), night: require("../../assets/tiles/card_eid_night.jpg") },
+};
+
+// The Tasbeeh sounds, each with its own picture.
+export const SOUND_PHOTO = {
+  misbaha: require("../../assets/tiles/snd_misbaha.jpg"),
+  wood: require("../../assets/tiles/snd_wood.jpg"),
+  stone: require("../../assets/tiles/snd_stone.jpg"),
+  water: require("../../assets/tiles/snd_water.jpg"),
+  bead: require("../../assets/tiles/snd_bead.jpg"),
+  soft: require("../../assets/tiles/snd_soft.jpg"),
 };
 // The picture for a tile at this time of day; one that has only a day or a
 // night picture uses it all the time.
@@ -69,4 +104,16 @@ export function tilePhoto(key, night = false) {
   const t = TILE[key];
   if (!t) return null;
   return (night ? t.night || t.day : t.day || t.night) || null;
+}
+
+// Every picture of the app for one time of day, headers first: the list the web
+// preview fetches ahead (src/warm.js), so a tab never opens before its photos.
+export function photosFor(night = false) {
+  const other = new Set(night ? ["day", "quranDay", "duasDay", "motherDay", "weekDay", "prayerDay"] : ["night", "quranNight", "duasNight", "motherNight", "weekNight", "prayerNight"]);
+  return [...new Set([
+    ...Object.keys(H).filter((k) => !other.has(k) && !/^(ram|eid|friday)/.test(k)).map((k) => H[k]),
+    ...Object.keys(TILE).map((k) => tilePhoto(k, night)),
+    THEME_PHOTO.day, THEME_PHOTO.night,
+    ...Object.values(SOUND_PHOTO),
+  ])];
 }

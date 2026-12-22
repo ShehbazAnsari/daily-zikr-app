@@ -2,20 +2,21 @@ import React, { useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise, appear } from "../motion";
 import { useApp } from "../state/AppState";
 import { countDua, isFavDua, toggleFavDua } from "../state/logic";
 import { ADHKAR } from "../data/adhkar";
 import { SUNNAH_TOPICS, sunnahTopic } from "../data/sunnah";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
 import { BedIcon, ChevronIcon } from "../components/Icons";
 import Lux, { shade } from "../components/Lux";
 import ArtTile from "../components/ArtTile";
-import { DomeArt, DuskArt, HomeArt, SleepArt } from "../components/SceneArt";
+import { tilePhoto, duasHeader } from "../data/photos";
 import { DuaCard } from "./AdhkarScreen";
 import { t } from "../i18n";
 
@@ -64,23 +65,22 @@ export default function SunnahScreen({ route, navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} />
+        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
 
         {!picked ? (
-          <View style={{ width: w, paddingHorizontal: 18, marginTop: -16 }}>
+          <View style={{ width: w, paddingHorizontal: 18, marginTop: 10 }}>
             <Text style={[styles.intro, { color: colors.sub }]}>{t("Choose a part of your day to see its duas and sunnahs.")}</Text>
             <View style={styles.grid}>
               {SUNNAH_TOPICS.map((x, i) => {
-                const Art = TOPIC_ART[x.key];
                 const base = TOPIC_TONES[i % TOPIC_TONES.length];
                 const tone = { bg: night ? [shade(base[0], -0.18), shade(base[1], -0.1)] : base, border: "rgba(201,162,77,0.55)", frame: "rgba(233,200,119,0.28)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.82)" };
                 const sub = t("{n} duas · {m} sunnahs", { n: ADHKAR[x.set].length, m: x.sunnahs.length });
                 return (
-                  <Animated.View key={x.key} entering={FadeInDown.delay(30 * i).duration(300)} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
+                  <Animated.View key={x.key} entering={rise(i)} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
                     <ArtTile tone={tone} height={124} onPress={() => choose(x.key)} label={`${t(x.title)}. ${sub}`}
-                      art={Art ? (a) => <Art {...a} id={`st${x.key}`} /> : null}
+                      photo={tilePhoto(TOPIC_PHOTO[x.key], night)}
                       top={<Text style={styles.tileAr}>{x.arabic}</Text>}
                       title={t(x.title)} sub={sub} />
                   </Animated.View>
@@ -90,7 +90,7 @@ export default function SunnahScreen({ route, navigation }) {
           </View>
         ) : (
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <Animated.View key={topic.key} entering={FadeIn.duration(260)} style={[styles.hero, { backgroundColor: colors.hero }]}>
+          <Animated.View key={topic.key} entering={appear()} style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.14)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={24} />
             <Text style={styles.heroAr}>{topic.arabic}</Text>
             <Text style={styles.heroTitle}>{t(topic.title)}</Text>
@@ -124,7 +124,7 @@ export default function SunnahScreen({ route, navigation }) {
           ) : null}
 
           <SectionLabel text={t("Sunnahs")} colors={colors} />
-          <Animated.View key={`${topic.key}-s`} entering={FadeInDown.duration(320)} style={[styles.list, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
+          <Animated.View key={`${topic.key}-s`} entering={rise()} style={[styles.list, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
             <Lux from={night ? shade(colors.card, 0.05) : "#FFFFFF"} to={night ? shade(colors.card, -0.18) : "#F7F0F9"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             {topic.sunnahs.map((s, i) => (
               <View key={i} style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.cardBorder }]}>
@@ -165,7 +165,8 @@ function SectionLabel({ text, colors }) {
 }
 
 // A drawn picture for the topics that have one; the rest show their Arabic name large.
-const TOPIC_ART = { sleep: SleepArt, home: HomeArt, masjid: DomeArt, travel: DuskArt };
+// A real picture for every topic, day and night where it has both.
+const TOPIC_PHOTO = { eat: "s_eat", dawat: "s_dawat", sleep: "sleep", toilet: "s_toilet", clothes: "s_clothes", travel: "s_travel", home: "family", masjid: "s_masjid", wudu: "wudu", sneeze: "s_sneeze", salam: "s_salam" };
 const TOPIC_TONES = [
   ["#1F6150", "#0B2D25"], ["#8C5A3A", "#3A2216"], ["#24406A", "#0B1629"], ["#2C6E6E", "#0F3236"],
   ["#6A1E30", "#2A0A13"], ["#6A4488", "#22163C"], ["#3F5A2A", "#16240E"], ["#1C2E5E", "#0A1230"],
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.5%" },
   cellWide: { width: "100%" },
-  tileAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, marginTop: -12, marginBottom: -12, color: "#F2D58A", textAlign: "left", alignSelf: "flex-start" },
+  tileAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, marginTop: -12, marginBottom: -12, color: "#F2D58A", textAlign: "left", alignSelf: "flex-start", textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 7, textShadowOffset: { width: 0, height: 1 } },
   nextOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.6 },
   allBtn: { height: 48, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center", alignSelf: "stretch" },
   allText: { fontFamily: fonts.bodySemi, fontSize: 14, textAlign: "center" },

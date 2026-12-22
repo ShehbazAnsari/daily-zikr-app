@@ -25,9 +25,17 @@ describe("welcome screen", () => {
     expect(src).toMatch(/<Spinner size=\{84\}/);
     expect(src).toContain("Your daily companion for Quran, Dhikr and Prayer");
     expect(src).toContain("Quran · Tasbeeh · Dua · Mothers");
-    expect(src).toContain("assets/brand/zahra-day.png");
-    expect(src).toContain("assets/brand/zahra-night.png");
+    // Drawn as a shape, so the name is there with the loader on the first
+    // frame; a font or picture came in up to 0.7 s later.
+    expect(src).toContain("WORDMARK.d");
+    expect(src).not.toMatch(/require\([^)]*\.png/);
     expect(src).toMatch(/backgroundColor: c.bg/);
+    // The flower opens around the loader, within the second the screen stays.
+    const ends = [...src.matchAll(/delay: (\d+), ms: (\d+)/g)].map((m) => Number(m[1]) + Number(m[2]));
+    expect(ends).toHaveLength(3);
+    expect(Math.max(...ends)).toBeLessThanOrEqual(WELCOME.minMs + 50);
+    // The line under the name stays on one line.
+    expect(src).toMatch(/<FitText style=\{\[styles\.line[^>]*numberOfLines=\{1\}/);
   });
 
   test("every loader waits one second, not one and a half", () => {
@@ -38,9 +46,14 @@ describe("welcome screen", () => {
     expect(reader).not.toMatch(/1500/);
   });
 
-  test("splash image is square, so it sits in the Android 12 circle", () => {
-    const b = fs.readFileSync(path.join(__dirname, "..", splash.image));
-    expect(b.readUInt32BE(16)).toBe(b.readUInt32BE(20));
+  test("splash images (the flower, day and night) are square, so they sit in the Android 12 circle", () => {
+    expect(splash.dark.image).not.toBe(splash.image);
+    [splash.image, splash.dark.image].forEach((f) => {
+      const b = fs.readFileSync(path.join(__dirname, "..", f));
+      expect(b.readUInt32BE(16)).toBe(b.readUInt32BE(20));
+    });
+    // The circle shows 192 dp; the flower's own picture is 200 dp with a margin.
+    expect(splash.imageWidth).toBe(WELCOME.markWidth);
   });
 
   test("stays until ready, and at least the minimum time", () => {

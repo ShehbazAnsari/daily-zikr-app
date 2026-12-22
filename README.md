@@ -93,7 +93,7 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 
 ## Security notes
 
-- Location: foreground only, used once, rounded to ~1 km and kept on the phone. Background location is blocked in `app.json`.
+- Location: foreground only, used once for the place (rounded to ~1 km, kept on the phone) and as the permission the Qibla compass needs. Background location is blocked in `app.json`.
 
 - The app makes no network requests and has no backend, keys or accounts, so there is nothing on a server to break into.
 - Saved data is checked field by field when it is loaded; anything unexpected is replaced with safe defaults.

@@ -1,5 +1,6 @@
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { fonts } from "../theme/fonts";
@@ -65,18 +66,26 @@ export default function TapHint({ size }) {
           <Path d="M16.6 6.4c.4-1.4 1.3-2.2 2.4-2.2" stroke="#FFFFFF" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
         </Svg>
       </Animated.View>
-      <View style={[styles.chip, { top: size * 0.04, maxWidth: size * 0.82, paddingHorizontal: size < 300 ? 10 : 14 }]}>
-        <FitText style={[styles.chipText, size < 300 && { fontSize: 11 }]} minimumFontScale={0.6}>{t("Tap the circle to count")}</FitText>
+      {/* A dark glass label with a gold edge, wide enough to show the whole line (two lines on small buttons). */}
+      <View style={[styles.chip, { top: size * 0.02, width: CHIP_W, left: (size - CHIP_W) / 2, paddingHorizontal: 12 }]}>
+        <LinearGradient colors={["#1E1A3E", "#0E0B22"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: 18 }]} />
+        <Text style={styles.star}>✦</Text>
+        <FitText style={styles.chipText} numberOfLines={1} minimumFontScale={0.55}>{t("Tap the circle to count")}</FitText>
+        <Text style={styles.star}>✦</Text>
       </View>
     </View>
   );
 }
+
+// Wide enough for the whole line in every language; it may spill past the button.
+const CHIP_W = 236;
 
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   glow: { position: "absolute", borderWidth: 3, borderColor: "#F0CF7E", shadowColor: "#F0CF7E", shadowOpacity: 0.9, shadowRadius: 18, shadowOffset: { width: 0, height: 0 } },
   ring: { position: "absolute", borderWidth: 3, borderColor: "#FFF0C4" },
   hand: { position: "absolute", left: "50%", top: "50%" },
-  chip: { position: "absolute", alignSelf: "center", paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, backgroundColor: "rgba(20,16,40,0.82)", borderWidth: 1, borderColor: "rgba(233,200,119,0.6)" },
-  chipText: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#F7EEDB", textAlign: "center" },
+  chip: { position: "absolute", justifyContent: "center", flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 7, borderRadius: 18, borderWidth: 1.2, borderColor: "#E9C877", overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  chipText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 13, color: "#FFF3CF", textAlign: "center", letterSpacing: 0.2 },
+  star: { fontSize: 9, color: "#E9C877" },
 });

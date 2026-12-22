@@ -38,7 +38,8 @@ export const initialState = (today = localDate()) => ({
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   readGoal: 10, // minutes of Quran a day
-  readLog: {}, // date -> seconds read that day (last 14 days)
+  readLog: {}, // date -> seconds read that day (last LOG_DAYS days)
+  pageLog: {}, // date -> different Quran pages read that day (last LOG_DAYS days), for the weekly report
   prayed: { date: today, done: [false, false, false, false, false] },
   prayStreak: { count: 0, lastDate: null }, // kept from before prayLog, see visiblePrayStreak
   prayLog: {}, // "YYYY-MM-DD" -> prayers prayed that day, one bit each (Fajr = 1 … Isha = 16)
@@ -51,18 +52,18 @@ export const initialState = (today = localDate()) => ({
   khatam: {}, // Hijri year -> 30 paras (juz): false, or the Ramadan day it was read (true = day not known)
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
-  feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound "off" | "bead" | "soft"
+  feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound: one of SOUNDS
   tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE }, // plain*: the simple counter for any dua; bead and scene: the look
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true },
+  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true, weekly: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   tasbeehTotal: 0, // every tap on the Tasbeeh tab, all three counters together
-  tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last 14 days, for the week of light
+  tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last LOG_DAYS days, for the week of light and the weekly report
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
-  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
+  prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
 
 export const PRAYER_METHODS = {
@@ -78,6 +79,13 @@ export const PRAYER_METHODS = {
   Singapore: "Singapore, Malaysia",
   Turkey: "Turkey",
   Tehran: "Tehran (Iran)",
+  Malaysia: "Malaysia",
+  Indonesia: "Indonesia",
+  Morocco: "Morocco",
+  Tunisia: "Tunisia",
+  Jordan: "Jordan",
+  Russia: "Russia",
+  France: "France",
 };
 
 // Saved data comes from the phone's storage. Never trust its shape: keep only
@@ -155,6 +163,12 @@ export function sanitize(raw, today = localDate()) {
     for (const [d, n] of Object.entries(raw.readLog)) if (isDate(d) && d <= today) log[d] = int(n, 0, 86_400, 0);
   }
   out.readLog = trimLog(log);
+  const pl = {};
+  if (raw.pageLog && typeof raw.pageLog === "object") {
+    for (const [d, n] of Object.entries(raw.pageLog)) if (isDate(d) && d <= today) pl[d] = int(n, 0, 700, 0);
+  }
+  if (out.habit.pages.length) pl[today] = Math.max(pl[today] || 0, out.habit.pages.length);
+  out.pageLog = trimLog(pl);
 
   const pd = raw.prayed || {};
   out.prayed =
@@ -257,6 +271,8 @@ export function sanitize(raw, today = localDate()) {
     lat: lat !== null && lon !== null ? lat : null,
     lon: lat !== null && lon !== null ? lon : null,
     place: lat !== null && lon !== null ? text(pr.place, 40) : "",
+    country: lat !== null && lon !== null && /^[A-Z]{2}$/.test(pr.country) ? pr.country : "",
+    tz: lat !== null && lon !== null && typeof pr.tz === "string" && /^[A-Za-z_]{2,20}(\/[A-Za-z_-]{2,30}){0,2}$/.test(pr.tz) ? pr.tz : "",
     method: Object.prototype.hasOwnProperty.call(PRAYER_METHODS, pr.method) ? pr.method : "Karachi",
     asr: pr.asr === "Shafi" ? "Shafi" : "Hanafi",
     auto: bool(pr.auto, true),
@@ -271,6 +287,7 @@ export function sanitize(raw, today = localDate()) {
     tasbeeh: bool(r.tasbeeh, true),
     nudge: bool(r.nudge, true),
     friday: bool(r.friday, true),
+    weekly: bool(r.weekly, true),
     ramadan: bool(r.ramadan, true),
     quran: bool(r.quran, true),
   };
@@ -440,13 +457,17 @@ export function addReading(state, seconds, page = null, hasanat = 0, today = loc
     },
     hasanatTotal: s.hasanatTotal + gain,
     readLog: secs > 0 ? trimLog({ ...s.readLog, [today]: Math.min(86_400, (s.readLog[today] || 0) + secs) }) : s.readLog,
+    pageLog: fresh ? trimLog({ ...s.pageLog, [today]: Math.min(700, h.pages.length + 1) }) : s.pageLog,
   };
   return s;
 }
 
 // ---- Daily reading goal ------------------------------------------------------
 export const READ_GOALS = [5, 10, 15, 20, 30, 60];
-const trimLog = (log) => Object.fromEntries(Object.entries(log).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-14));
+// Six weeks of days: the weekly report shows this week and four before it, and
+// compares the oldest with the week before that.
+export const LOG_DAYS = 42;
+const trimLog = (log) => Object.fromEntries(Object.entries(log).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-LOG_DAYS));
 export const setReadGoal = (state, m) => (READ_GOALS.includes(m) ? { ...state, readGoal: m } : state);
 
 // The last seven days, oldest first, with minutes read and whether the goal was met.
@@ -565,8 +586,8 @@ export function toggleTaraweeh(state, year, day) {
   return { ...state, taraweeh: { ...state.taraweeh, [year]: arr } };
 }
 
-// The tasbeeh record of the last 14 days: taps and finished rounds per day.
-export const TASBEEH_DAYS = 14;
+// The tasbeeh record of the last six weeks: taps and finished rounds per day.
+export const TASBEEH_DAYS = 42;
 export function cleanTasbeehDays(raw) {
   const out = {};
   if (!raw || typeof raw !== "object") return out;
@@ -696,10 +717,12 @@ export function countDua(state, set, id, max, today = localDate()) {
 // Location is kept only to about 1 km, and only on the phone.
 // Save a place (rounded to about 1 km). While the method is on "auto", the
 // calculation method and Asr follow what is usual in that country.
-export function setPrayerPlace(state, lat, lon, place = "", defaults = null) {
+// `where` is { country, tz }: tz only for a city picked from the list, whose own
+// clock is then shown. With the phone's location, the phone's clock is right.
+export function setPrayerPlace(state, lat, lon, place = "", defaults = null, where = {}) {
   const r = (v) => Math.round(v * 100) / 100;
   if (typeof lat !== "number" || typeof lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return state;
-  const next = { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40) };
+  const next = { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40), country: where.country || "", tz: where.tz || "" };
   if (state.prayer.auto && defaults && PRAYER_METHODS[defaults.method]) {
     next.method = defaults.method;
     next.asr = defaults.asr === "Shafi" ? "Shafi" : "Hanafi";
@@ -728,7 +751,7 @@ export const LETTER_MAX = 1000;
 const okTime = (v) => Number.isFinite(v) && v > 1_500_000_000_000 && v < 4_000_000_000_000;
 const longText = (v, max) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
-export const MOTHER_DAYS = 62; // two months, for the month view
+export const MOTHER_DAYS = 310; // a whole pregnancy, up to 42 weeks and a little more
 
 // Tick (or untick) a surah as read today on the Mothers tab.
 export function toggleMotherSurah(state, id, today = localDate()) {
@@ -777,7 +800,7 @@ export function cleanMothers(raw, today = localDate()) {
         .slice(0, 120)
     : null;
   const names = Array.isArray(m.names) ? m.names.filter((n) => typeof n === "string" && /^[A-Za-z' -]{2,30}$/.test(n)).slice(0, 100) : [];
-  // The surahs ticked each day, for the last 14 days: { "YYYY-MM-DD": ["maryam", ...] }.
+  // The surahs ticked each day, for a whole pregnancy: { "YYYY-MM-DD": ["maryam", ...] }.
   const surahs = {};
   if (m.surahs && typeof m.surahs === "object") {
     for (const k of Object.keys(m.surahs).filter(isDate).sort().slice(-MOTHER_DAYS)) {
@@ -835,16 +858,18 @@ export function setPrayerNotify(state, index, on) {
 // Everything lives on the phone (no account, no server). A backup is the saved
 // data as text the user can keep (e.g. send to themselves) and paste back on a
 // new phone. Restoring runs the same checks as loading from storage.
-const BACKUP_TAG = "BARAKAH-BACKUP-1:";
+const BACKUP_TAG = "ZAHRA-BACKUP-1:";
+const OLD_BACKUP_TAG = "BARAKAH-BACKUP-1:"; // backups made in test builds before the app was named Zahra
 
 export const makeBackup = (state) => BACKUP_TAG + JSON.stringify(state);
 
 export function readBackup(text, today = localDate()) {
   if (typeof text !== "string" || text.length > 500_000) return null;
-  const at = text.indexOf(BACKUP_TAG);
+  const tag = text.includes(BACKUP_TAG) ? BACKUP_TAG : OLD_BACKUP_TAG;
+  const at = text.indexOf(tag);
   if (at < 0) return null;
   try {
-    const raw = JSON.parse(text.slice(at + BACKUP_TAG.length).trim());
+    const raw = JSON.parse(text.slice(at + tag.length).trim());
     if (!raw || raw.v !== STATE_VERSION) return null;
     return rollDay(sanitize(raw, today), today);
   } catch {
@@ -1011,7 +1036,7 @@ export const qazaLeft = (state) => state.qazaSalah.left.reduce((a, b) => a + b, 
 
 // How a Tasbeeh tap feels: vibration and an optional bead sound.
 export const HAPTICS = ["off", "light", "strong"];
-export const SOUNDS = ["off", "bead", "soft"];
+export const SOUNDS = ["off", "bead", "soft", "misbaha", "wood", "stone", "water"];
 export function cleanFeel(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: SOUNDS.includes(r.sound) ? r.sound : "off" };

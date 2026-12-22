@@ -95,8 +95,9 @@ describe("Prayer times: How to pray leads the page", () => {
     expect(src).toContain("guideTone(colors.hero)");
     expect(src).not.toContain("#1F6150");
   });
-  it("is the bigger tile, and the next-prayer card below is more compact", () => {
-    expect(src).toMatch(/height=\{150\} big/);
+  it("shares the top row with the Qibla, and the next-prayer card below is more compact", () => {
+    expect(src.match(/height=\{150\}/g)).toHaveLength(2);
+    expect(src.indexOf('"NamazGuide"')).toBeLessThan(src.indexOf('navigate("Qibla")'));
     expect(src).toMatch(/nextName: \{ fontFamily: fonts\.display, fontSize: 26,/);
   });
 });

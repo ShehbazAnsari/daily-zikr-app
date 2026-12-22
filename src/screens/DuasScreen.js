@@ -1,18 +1,20 @@
 import React, { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
+import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { SUNNAH_TOPICS } from "../data/sunnah";
 import { nameOfTheDay } from "../data/names";
-import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
+import { fmtLeft, fmtAt, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
-import { PhotoTileArt } from "../components/BeadTileArt";
-import { duasHeader, tilePhoto } from "../data/photos";
+import CardPhoto from "../components/CardPhoto";
+import { duasHeader, prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ClockIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
@@ -34,6 +36,7 @@ import FitText from "../components/FitText";
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(6);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
   const status = prayerStatus(state.prayer, now);
@@ -87,13 +90,14 @@ export default function DuasScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} id="duas" photo={duasHeader(night)} />
-        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -24 }}>
-          <Animated.View entering={FadeInDown.duration(340)}>
-            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtTime(status.next.time)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
+        <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} bg={colors.bg} id="duas" photo={duasHeader(night)} />
+        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
+          <Animated.View entering={rise()}>
+            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtAt(status.next.time, state.prayer)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
+              <CardPhoto photo={prayerHeader(night)} color={shade(colors.hero, -0.2)} radius={24} strength={0.8} />
               <View style={styles.prayerTop}>
                 <ClockIcon color={gold.bright} size={22} />
                 <Text style={styles.prayerOver}>{status ? t("Next prayer") : t("Prayer times")}</Text>
@@ -106,12 +110,12 @@ export default function DuasScreen({ navigation }) {
                     <Text style={styles.nextName}>{status.next.label}</Text>
                     <Text style={styles.nextAr}>{status.next.arabic}</Text>
                   </View>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtAt(status.next.time, state.prayer)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
                   <View style={styles.mini}>
                     {status.today.filter((p) => !p.notPrayer).map((p) => (
                       <View key={p.key} style={[styles.miniCell, p.key === status.next.key && styles.miniOn]}>
                         <Text style={[styles.miniLabel, p.key === status.next.key && { color: "#0B2230" }]}>{p.label}</Text>
-                        <Text style={[styles.miniTime, p.key === status.next.key && { color: "#0B2230" }]}>{fmtTime(p.time).replace(/ (AM|PM)/, "")}</Text>
+                        <Text style={[styles.miniTime, p.key === status.next.key && { color: "#0B2230" }]}>{fmtAt(p.time, state.prayer).replace(/ (AM|PM)/, "")}</Text>
                       </View>
                     ))}
                   </View>
@@ -126,10 +130,11 @@ export default function DuasScreen({ navigation }) {
           </Animated.View>
 
           {friday ? (
-            <Animated.View entering={FadeInDown.delay(40).duration(340)}>
+            <Animated.View entering={rise(1)}>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
                 style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFDF6"} to={night ? shade(colors.card, -0.2) : "#F8EED6"} frame="rgba(201,162,77,0.4)" radius={22} />
+                <CardPhoto photo={tilePhoto("kahf", night)} color={night ? shade(colors.card, -0.1) : "#FBF3E1"} radius={22} />
                 <View style={styles.flex}>
                   <Text style={[styles.dailyOver, { color: colors.goldText }]}>{t("Today is Friday")}</Text>
                   <Text style={[styles.fridayTitle, { color: colors.ink }]}>{t("Jumu'ah Mubarak")}</Text>
@@ -140,21 +145,22 @@ export default function DuasScreen({ navigation }) {
             </Animated.View>
           ) : null}
 
-          <Animated.View entering={FadeInDown.delay(60).duration(340)}>
+          <Animated.View entering={rise(1)}>
             <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
+              <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} words={0.5} />
               <View><StarMark size={22} color={gold.bright} /></View>
-              <View style={styles.flex}>
+              <View style={[styles.flex, { paddingRight: "14%" }]}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
-                <FitText style={styles.ayahLine} numberOfLines={3} minimumFontScale={0.8}>{t(daily.meaning)}</FitText>
+                <Text style={styles.ayahLine}>{t(daily.meaning)}</Text>
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
           </Animated.View>
 
           {saved ? (
-            <Animated.View entering={FadeInDown.delay(80).duration(340)}>
+            <Animated.View entering={rise(2)}>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "favs" })} accessibilityLabel={`${t("My duas")}. ${saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}`}
                 style={[styles.favRow, { backgroundColor: colors.card, borderColor: gold.base + "AA" }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F6ECF9"} frame="rgba(201,162,77,0.32)" radius={22} />
@@ -170,7 +176,7 @@ export default function DuasScreen({ navigation }) {
           ) : null}
 
           <View style={styles.grid}>
-            {tiles.map((s, i) => {
+            {tiles.slice(0, shown).map((s, i) => {
               const tone = {
                 bg: night ? [shade(s.tone[0], -0.18), shade(s.tone[1], -0.1)] : s.tone,
                 border: "rgba(201,162,77,0.55)",
@@ -179,9 +185,9 @@ export default function DuasScreen({ navigation }) {
                 sub: "rgba(251,244,228,0.8)",
               };
               return (
-                <Animated.View key={s.key} entering={FadeInDown.delay(50 * (i + 1)).duration(340)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
+                <Animated.View key={s.key} entering={rise(i + 1)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
                   <ArtTile tone={tone} onPress={s.go} label={`${t(s.title)}. ${t(s.sub)}`} dim={s.rest}
-                    art={() => <PhotoTileArt photo={tilePhoto(s.photo, night)} shade="rgba(10,8,20,0.55)" />}
+                    photo={tilePhoto(s.photo, night)}
                     top={s.rest ? <View style={[styles.soonBadge, { borderColor: gold.soft }]}><Text style={[styles.soonText, { color: gold.soft }]}>{t("Soon")}</Text></View> : null}
                     title={t(s.title)} sub={t(s.sub)} />
                 </Animated.View>
@@ -234,7 +240,7 @@ const styles = StyleSheet.create({
   prayerOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   nextName: { fontFamily: fonts.display, fontSize: 28, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: gold.base },
+  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.85)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
   nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
   mini: { flexDirection: "row", gap: 6, marginTop: 10 },
   miniCell: { flex: 1, borderRadius: 12, paddingVertical: 6, alignItems: "center", backgroundColor: "rgba(255,255,255,0.07)" },

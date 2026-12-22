@@ -6,12 +6,12 @@
 // Fridays: Surah Al-Kahf, Tasbeeh, the surah of the hour and Namaz, with
 // Dhuhr shown as Jumu'ah.
 // Ramadan: Namaz & Taraweeh, the surah of the hour, Tasbeeh and Duas.
-import { prayerDay } from "./prayer";
+import { placeTime, prayerDay } from "./prayer";
 
 const at = (now, h, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
 // Today's Fajr, Asr and Isha from the city, or plain hours when no city is set.
 function marks(state, now) {
-  const day = prayerDay(state.prayer, now);
+  const day = prayerDay(state.prayer, placeTime(state.prayer, now));
   const get = (k) => day && day.find((p) => p.key === k).time;
   return {
     fajr: get("fajr") || at(now, 5),

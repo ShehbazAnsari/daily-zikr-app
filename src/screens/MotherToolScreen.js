@@ -2,14 +2,17 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, { FadeOut } from "react-native-reanimated";
+import { appear } from "../motion";
 import { useApp } from "../state/AppState";
 import { LETTER_MAX, addLetter, removeLetter, setBag, toggleName, togglePractice } from "../state/logic";
 import { AFFIRMATIONS, AFTER_BIRTH, BAG_DEFAULTS, BOY_NAMES, FASTING_NOTE, GIRL_NAMES, PRACTICES } from "../data/mothers";
 import { fonts } from "../theme/fonts";
-import { PetalPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { BackIcon, CheckIcon, HeartIcon } from "../components/Icons";
+import ScreenHeader from "../components/ScreenHeader";
+import { motherHeader } from "../data/photos";
+import { CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
 
@@ -24,7 +27,7 @@ export const TOOLS = {
 
 
 export default function MotherToolScreen({ route, navigation }) {
-  const { mother: m } = useApp();
+  const { mother: m, motherNight } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
@@ -34,20 +37,11 @@ export default function MotherToolScreen({ route, navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
-      <StatusBar style={m.statusBar} />
-      <PetalPattern color={m.rose} />
-      <View style={[styles.header, { paddingTop: insets.top + 8, width: w, alignSelf: "center" }]}>
-        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { backgroundColor: m.card, borderColor: m.border }]}>
-          <BackIcon color={m.ink} />
-        </PressableScale>
-        <View style={styles.flex}>
-          <FitText style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t(tk.title)}</FitText>
-          <FitText style={[styles.small, { color: m.sub }]} numberOfLines={1}>{t(tk.sub)}</FitText>
-        </View>
-        <Text style={[styles.titleAr, { color: m.rose }]}>{t(tk.arabic)}</Text>
-      </View>
+      <StatusBar style="light" />
+      <Ornament color={m.rose} opacity={0.12} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={{ width: w, paddingHorizontal: 18, gap: 12 }}>
+        <ScreenHeader title={t(tk.title)} sub={t(tk.sub)} arabic={tk.arabic} onBack={() => navigation.goBack()} color={motherNight ? "#3E2029" : "#6E3445"} bg={m.bg} photo={motherHeader(motherNight)} />
+        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <Body m={m} navigation={navigation} />
         </View>
       </ScrollView>
@@ -121,7 +115,7 @@ function Calm({ m }) {
   const go = (d) => setI((x) => (x + d + AFFIRMATIONS.length) % AFFIRMATIONS.length);
   return (
     <>
-      <Animated.View key={i} entering={FadeIn.duration(420)} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
+      <Animated.View key={i} entering={appear()} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
         <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
@@ -183,7 +177,7 @@ function Letters({ m }) {
         </View>
       </Card>
       {letters.map((l) => (
-        <Animated.View key={l.at} entering={FadeIn.duration(300)}>
+        <Animated.View key={l.at} entering={appear()}>
           <Card m={m} style={{ gap: 6 }}>
             <View style={styles.rowBetween}>
               <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>
@@ -262,7 +256,7 @@ function Bag({ m }) {
     <>
       <Card m={m} style={{ gap: 8 }}>
         <Text style={[styles.over, { color: m.rose }]}>{t("Packed")}</Text>
-        <Text style={[styles.big, { color: m.ink }]}>{packed} of {bag.length}</Text>
+        <Text style={[styles.big, { color: m.ink }]}>{t("{n} of {m}", { n: packed, m: bag.length })}</Text>
         <View style={[styles.bar, { backgroundColor: m.badge }]}>
           <View style={[styles.barFill, { width: `${bag.length ? Math.round((packed / bag.length) * 100) : 0}%`, backgroundColor: m.rose }]} />
         </View>
@@ -335,10 +329,7 @@ function AfterBirth({ m }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 26 },
-  titleAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 43 },
   card: { borderRadius: 22, borderWidth: 1, padding: 16 },
   rowCard: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },

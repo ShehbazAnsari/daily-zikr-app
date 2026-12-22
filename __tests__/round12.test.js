@@ -48,7 +48,7 @@ describe("Tasbeeh and tabs", () => {
   it("tabs fade and rise gently with an eased timing", () => {
     const s = read("navigation/AppNavigator.js");
     expect(s).toContain("sceneStyleInterpolator: tabScene");
-    expect(s).toContain("duration: 240, easing: Easing.out(Easing.cubic)");
+    expect(s).toContain("duration: 160, easing: Easing.out(Easing.cubic)");
   });
 });
 

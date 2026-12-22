@@ -1,19 +1,26 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AppState as RNAppState } from "react-native";
+import { AppState as RNAppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
 import { clockNow, setClock } from "../clock";
 import { setLang } from "../i18n";
+import { setMoon } from "../hijri";
+import { FIRST_MOON, newestMoon, savedMoon } from "../moonList";
+import { countryOf } from "../data/cities";
 import { motherPalettes, palettes, tasbeehPalettes, duasPalettes, quranPalettes } from "../theme/colors";
 import { syncWidget } from "../widgetSync";
 
 const KEY = "dailyzikr:state:v1";
 const Ctx = createContext(null);
+// The same, without the saved data: colours, clock and language. Parts that need
+// only these are not drawn again on every tasbeeh tap.
+const LookCtx = createContext(null);
 
 export function AppStateProvider({ children }) {
   const [state, setState] = useState(() => initialState());
   const [loaded, setLoaded] = useState(false);
   const [now, setNow] = useState(() => clockNow());
+  const [moon, setMoonList] = useState(FIRST_MOON);
   const saveTimer = useRef(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -44,6 +51,24 @@ export function AppStateProvider({ children }) {
       .finally(() => alive && setLoaded(true));
     return () => {
       alive = false;
+    };
+  }, []);
+
+  // The announced Hijri months: the list saved on this phone, then the newest
+  // from the website when there is internet (also each time the app is opened again).
+  useEffect(() => {
+    let alive = true;
+    const show = (list) => {
+      if (!alive || !list) return;
+      setMoonList(list);
+      setNow(clockNow()); // everything that shows a date looks again
+    };
+    const ask = () => (Platform.OS === "web" ? null : newestMoon().then(show));
+    savedMoon().then(show).then(ask);
+    const sub = RNAppState.addEventListener("change", (st) => st === "active" && ask());
+    return () => {
+      alive = false;
+      sub.remove();
     };
   }, []);
 
@@ -87,12 +112,17 @@ export function AppStateProvider({ children }) {
 
   // The chosen language is set before anything below renders.
   setLang(state.lang);
-  const value = useMemo(() => {
+  // So is the country, whose moon the Hijri date follows.
+  const { lat, lon, country } = state.prayer;
+  const moonCountry = useMemo(() => countryOf({ lat, lon, country }), [lat, lon, country]);
+  setMoon(moonCountry, moon);
+  const getState = useCallback(() => stateRef.current, []);
+  const look = useMemo(() => {
     const night = isNight(state.theme, now);
     // One day/night setting for the whole app (Home chip or Settings).
     const motherNight = night;
     return {
-      state,
+      getState,
       loaded,
       update,
       night,
@@ -105,10 +135,35 @@ export function AppStateProvider({ children }) {
       now,
       travel,
       lang: state.lang,
+      moon,
     };
-  }, [state, loaded, update, now, travel]);
+  }, [state.theme, state.lang, moonCountry, moon, loaded, update, getState, now, travel]);
+  const value = useMemo(() => ({ ...look, state }), [look, state]);
 
+  return (
+    <LookCtx.Provider value={look}>
+      <Ctx.Provider value={value}>{children}</Ctx.Provider>
+    </LookCtx.Provider>
+  );
+}
+
+// Around a tab: while another screen is in front, the saved data it sees stands
+// still, so counting on the tasbeeh does not also redraw Home behind it. It
+// catches up the moment it is shown again. Colours and language still change.
+export function HoldWhileAway({ active, children }) {
+  const live = useContext(Ctx);
+  const look = useContext(LookCtx);
+  const held = useRef(live.state);
+  if (active) held.current = live.state;
+  const seen = held.current;
+  const value = useMemo(() => ({ ...look, state: seen }), [look, seen]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useLook() {
+  const v = useContext(LookCtx);
+  if (!v) throw new Error("useLook must be used inside AppStateProvider");
+  return v;
 }
 
 export function useApp() {

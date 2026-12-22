@@ -72,3 +72,67 @@ describe("Ramadan Home tiles stay sharp (round 20)", () => {
     expect(h).toContain("art({ w, h, short })");
   });
 });
+
+describe("round 21: Eid card fits, Namaz day shade, Sunnah photos, inner headers", () => {
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("the Eid takbeer only takes the room left above the reading row", () => {
+    const s = read("src/components/RamadanCard.js");
+    expect(s).toContain("onLayout={(ev) => setRoom(ev.nativeEvent.layout.height)}");
+    expect(s).toContain("TAKBEER_LINES");
+  });
+  it("the Ramadan and Eid cards have a photo and colours of their own by day and at night", () => {
+    const s = read("src/components/RamadanCard.js");
+    ["ramadan", "eid"].forEach((k) => ["day", "night"].forEach((d) => expect(fs.existsSync(`${__dirname}/../assets/tiles/card_${k}_${d}.jpg`)).toBe(true)));
+    expect(s).toContain('LOOK.ramadan[night ? "night" : "day"]');
+    expect(s).toContain('LOOK.eid[night ? "night" : "day"]');
+    expect((read("src/screens/HomeScreen.js").match(/(<EidCard night|night=\{night\}\n\s+r=\{R\})/g) || []).length).toBe(2);
+  });
+  it("the dua button on the Ramadan card says its name in words", () => {
+    const s = read("src/components/RamadanCard.js");
+    expect(s).toContain('qadr ? t("Qadr dua") : t("Iftar dua")');
+    expect(s).toContain("{duaLabel}</FitText>");
+    expect(s).not.toContain("DuaHandsIcon");
+  });
+  it("the Namaz tile is half colour, half picture like the others", () => {
+    expect(read("src/components/TileArt.js")).toContain("<PhotoTileArt photo={photo} color={color} />");
+  });
+  it("every Sunnah topic has a picture and every inner page has a photo header", () => {
+    const s = read("src/screens/SunnahScreen.js");
+    ["eat", "dawat", "sleep", "toilet", "clothes", "travel", "home", "masjid", "wudu", "sneeze", "salam"].forEach((k) => expect(s).toContain(`${k}: "`));
+    ["AdhkarScreen", "NamazGuideScreen", "NamesScreen", "RamadanScreen", "SunnahScreen", "ZakatScreen"].forEach((f) => expect(read(`src/screens/${f}.js`)).toMatch(/<ScreenHeader [^\n]*photo=\{/));
+  });
+});
+
+describe("round 22: tap hint whole, no header overlap, prayer-rug namaz, half-photo cards", () => {
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("the tap hint is one full line wide enough for every language", () => {
+    const s = read("src/components/TapHint.js");
+    expect(s).toContain("const CHIP_W = 236;");
+    expect(s).toContain("numberOfLines={1}");
+  });
+  it("no inner page pulls its first card up over the header", () => {
+    ["AdhkarScreen", "NamazGuideScreen", "NamesScreen", "PrayerScreen", "RamadanScreen", "ZakatScreen", "DuasScreen", "SunnahScreen"].forEach((f) =>
+      expect(read(`src/screens/${f}.js`)).not.toMatch(/marginTop: -2[24] \}\}|marginTop: -16 \}\}/));
+  });
+  it("the Namaz tile shows a prayer rug, day and night", () => {
+    expect(read("src/screens/HomeScreen.js")).toContain('tilePhoto("namaz_rug", night)');
+    expect(fs.existsSync(`${__dirname}/../assets/tiles/namaz_rug_day.jpg`)).toBe(true);
+  });
+  it("Quran and Duas cards carry a half picture", () => {
+    expect(read("src/components/QuranContinue.js")).toContain("<CardPhoto");
+    expect(read("src/screens/QuranScreen.js")).toContain("<CardPhoto");
+    expect((read("src/screens/DuasScreen.js").match(/<CardPhoto/g) || []).length).toBe(3);
+  });
+});
+
+describe("round 23: three different Quran pictures, Home card below the curve", () => {
+  const read = (f) => fs.readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("Quran tab: header, today's reading and continue reading each have their own picture", () => {
+    expect(read("src/screens/QuranScreen.js")).toContain('tilePhoto("qgoal", night)');
+    expect(read("src/components/QuranContinue.js")).toContain('tilePhoto("qcont", night)');
+  });
+  it("the Home card never rides up over the header", () => {
+    const { homeLayout } = require("../src/screens/homeLayout");
+    [[844, { top: 47, bottom: 34 }, false], [640, { top: 24, bottom: 0 }, true]].forEach(([h, i, big]) => expect(homeLayout(h, i, big).overlap).toBeLessThanOrEqual(0));
+  });
+});

@@ -16,7 +16,7 @@ import { JUZ, SURAH_LIST } from "../data/quran";
 import { ramadanPhase } from "../ramadan";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon } from "../components/Icons";
 import FitText from "../components/FitText";
@@ -163,7 +163,7 @@ export default function MushafScreen({ route, navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: night ? "#150809" : "#F3E8D2" }]}>
       <StatusBar style={night ? "light" : "dark"} />
-      <StarPattern color={night ? "#C9A24D" : "#B8893E"} opacity={night ? 0.1 : 0.16} />
+      <Ornament color={night ? "#C9A24D" : "#B8893E"} opacity={night ? 0.1 : 0.16} />
       <View style={[styles.stage, { paddingTop: topH + 4, paddingBottom: botH + 4 }]}>
         <GestureDetector gesture={turn.gestures}>
           <Animated.View

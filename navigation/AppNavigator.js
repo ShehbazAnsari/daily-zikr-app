@@ -1,9 +1,9 @@
-import React, { useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { Easing } from "react-native";
-import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
+import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { useApp } from "../src/state/AppState";
+import { HoldWhileAway, useLook } from "../src/state/AppState";
 import TabBar from "../src/components/TabBar";
 import HomeScreen from "../src/screens/HomeScreen";
 import QuranScreen from "../src/screens/QuranScreen";
@@ -21,6 +21,7 @@ import RamadanScreen from "../src/screens/RamadanScreen";
 import ZakatScreen from "../src/screens/ZakatScreen";
 import SunnahScreen from "../src/screens/SunnahScreen";
 import NamazGuideScreen from "../src/screens/NamazGuideScreen";
+import QiblaScreen from "../src/screens/QiblaScreen";
 import withSwipeBack from "../src/components/SwipeBack";
 
 // Every inner page goes back with a left-to-right swipe (the reader keeps
@@ -34,6 +35,24 @@ const Ramadan = withSwipeBack(RamadanScreen);
 const Zakat = withSwipeBack(ZakatScreen);
 const Sunnah = withSwipeBack(SunnahScreen);
 const NamazGuide = withSwipeBack(NamazGuideScreen);
+const Qibla = withSwipeBack(QiblaScreen);
+
+// The five tabs stay in memory; the ones not on screen stand still.
+const asTab = (Screen) => {
+  const Inside = memo(Screen);
+  return function Tab(props) {
+    return (
+      <HoldWhileAway active={useIsFocused()}>
+        <Inside {...props} />
+      </HoldWhileAway>
+    );
+  };
+};
+const HomeTab = asTab(HomeScreen);
+const QuranTab = asTab(QuranScreen);
+const TasbeehTab = asTab(TasbeehScreen);
+const DuasTab = asTab(DuasScreen);
+const MothersTab = asTab(MothersScreen);
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -42,12 +61,12 @@ const Tabs = createBottomTabNavigator();
 // so the change is soft on the eyes and never jumps.
 export const TAB_TRANSITION = {
   animation: "timing",
-  config: { duration: 240, easing: Easing.out(Easing.cubic) },
+  config: { duration: 160, easing: Easing.out(Easing.cubic) },
 };
 export const tabScene = ({ current }) => ({
   sceneStyle: {
     opacity: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }),
-    transform: [{ translateY: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-6, 0, 10] }) }],
+    transform: [{ translateY: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 0, 6] }) }],
   },
 });
 const TAB_OPTIONS = {
@@ -67,17 +86,17 @@ function MainTabs() {
       // so a tap in Settings or a tasbeeh count only redraws the screen in front.
       screenOptions={TAB_OPTIONS}
     >
-      <Tabs.Screen name="Home" component={HomeScreen} />
-      <Tabs.Screen name="Quran" component={QuranScreen} />
-      <Tabs.Screen name="Tasbeeh" component={TasbeehScreen} />
-      <Tabs.Screen name="Duas" component={DuasScreen} />
-      <Tabs.Screen name="Mothers" component={MothersScreen} />
+      <Tabs.Screen name="Home" component={HomeTab} />
+      <Tabs.Screen name="Quran" component={QuranTab} />
+      <Tabs.Screen name="Tasbeeh" component={TasbeehTab} />
+      <Tabs.Screen name="Duas" component={DuasTab} />
+      <Tabs.Screen name="Mothers" component={MothersTab} />
     </Tabs.Navigator>
   );
 }
 
 export default function AppNavigator() {
-  const { colors, night } = useApp();
+  const { colors, night } = useLook();
   const base = night ? DarkTheme : DefaultTheme;
   const theme = useMemo(
     () => ({ ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } }),
@@ -90,7 +109,7 @@ export default function AppNavigator() {
           headerShown: false,
           freezeOnBlur: true,
           animation: "slide_from_right",
-          animationDuration: 280,
+          animationDuration: 220,
           gestureEnabled: true,
           fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
           contentStyle: { backgroundColor: colors.bg },
@@ -108,6 +127,8 @@ export default function AppNavigator() {
         <Stack.Screen name="Zakat" component={Zakat} />
         <Stack.Screen name="Sunnah" component={Sunnah} />
         <Stack.Screen name="NamazGuide" component={NamazGuide} />
+        {/* the dial is turned with a finger: only the edge swipes back on iPhone */}
+        <Stack.Screen name="Qibla" component={Qibla} options={{ fullScreenGestureEnabled: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

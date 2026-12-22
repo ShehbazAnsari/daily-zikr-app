@@ -4,19 +4,20 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useApp } from "../state/AppState";
+import { useLook } from "../state/AppState";
 import { PREVIEW } from "../clock";
 import { fonts } from "../theme/fonts";
 
-// Local phone time. 1 Ramadan 1448 = 8 Feb 2027 by the app's calendar.
+// Local phone time. 1 Ramadan 1448 = 9 Feb 2027 for India by the app's calendar.
 const STOPS = [
-  ["25 Jan · 10 AM", "14 days before Ramadan", new Date(2027, 0, 25, 10, 0)],
-  ["7 Feb · 9 PM", "Night before Ramadan", new Date(2027, 1, 7, 21, 0)],
-  ["8 Feb · 4:45 AM", "Day 1 · sehri time", new Date(2027, 1, 8, 4, 45)],
-  ["19 Feb · 4:20 PM", "Day 12 · waiting for iftar", new Date(2027, 1, 19, 16, 20)],
-  ["19 Feb · 8 PM", "Day 12 · after iftar", new Date(2027, 1, 19, 20, 0)],
-  ["3 Mar · 8:30 PM", "25th night (odd)", new Date(2027, 2, 3, 20, 30)],
+  ["26 Jan · 10 AM", "14 days before Ramadan", new Date(2027, 0, 26, 10, 0)],
+  ["8 Feb · 9 PM", "Night before Ramadan", new Date(2027, 1, 8, 21, 0)],
+  ["9 Feb · 4:45 AM", "Day 1 · sehri time", new Date(2027, 1, 9, 4, 45)],
+  ["20 Feb · 4:20 PM", "Day 12 · waiting for iftar", new Date(2027, 1, 20, 16, 20)],
+  ["20 Feb · 8 PM", "Day 12 · after iftar", new Date(2027, 1, 20, 20, 0)],
+  ["4 Mar · 8:30 PM", "25th night (odd)", new Date(2027, 2, 4, 20, 30)],
   ["10 Mar · 9 AM", "Eid day", new Date(2027, 2, 10, 9, 0)],
+  ["10 Mar · 9 PM", "Eid night", new Date(2027, 2, 10, 21, 0)],
   ["13 Mar · 10 AM", "After Eid (normal Home)", new Date(2027, 2, 13, 10, 0)],
   ["Today", "Real date and time", null],
 ];
@@ -25,7 +26,7 @@ const fmt = (d) =>
   `${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]} · ${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() < 12 ? "AM" : "PM"}`;
 
 export default function PreviewBar() {
-  const { now, travel } = useApp();
+  const { now, travel } = useLook();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   if (!PREVIEW) return null;

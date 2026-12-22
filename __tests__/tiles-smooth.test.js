@@ -1,6 +1,6 @@
 const fs = require("fs");
 const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
-import { beadCount, beadsLit, dayFrac, prayerMarks, sunOnArc } from "../src/tileMath";
+import { beadCount, beadsLit, dayFrac, prayerMarks, sunOnArc, arcLayout, evenArc } from "../src/tileMath";
 
 const at = (h, m = 0) => new Date(2026, 11, 13, h, m);
 const status = (nextH) => {
@@ -52,6 +52,32 @@ describe("Home tile pictures", () => {
     expect(sunOnArc(null, at(21))).toBeNull();
   });
 
+  it("the prayers on the arc never touch, on any tile, also with Taraweeh", () => {
+    [[120, 120], [140, 118], [169, 166], [150, 140], [280, 260], [350, 110]].forEach(([w, h]) => [5, 6].forEach((n) => {
+      const L = arcLayout(w, h, false, n);
+      const { marks } = evenArc(Array.from({ length: n }, (_, i) => ({ at: i / 10 })), null);
+      const p = marks.map((m) => ({ x: L.left + m.at * (L.right - L.left), y: L.base - (L.base - L.peak) * Math.sin(Math.PI * m.at) }));
+      p.slice(1).forEach((q, i) => expect(Math.hypot(q.x - p[i].x, q.y - p[i].y)).toBeGreaterThan(L.r * 2 + 2));
+      if (L.compass) p.forEach((q) => expect(Math.hypot(q.x - L.compass.x, q.y - L.compass.y)).toBeGreaterThan(L.r + L.compass.r + 2));
+    }));
+    expect(arcLayout(169, 166).compass.r).toBeGreaterThan(24);
+    expect(arcLayout(169, 90, true).compass).toBeNull();
+  });
+
+  it("the sun keeps its place between the prayers on the even arc", () => {
+    const m = prayerMarks(status(15), [], false);
+    const e = evenArc(m, sunOnArc(status(15), at(14)));
+    expect(e.sun).toBeGreaterThan(e.marks[1].at);
+    expect(e.sun).toBeLessThan(e.marks[2].at);
+    expect(evenArc(m, null).sun).toBeNull();
+  });
+
+  it("the compass on the Namaz tile opens the Qibla", () => {
+    const s = read("src/screens/HomeScreen.js");
+    expect(s).toContain('navigate("Qibla")');
+    expect(s.match(/bearing=\{qibla\}/g)).toHaveLength(2);
+  });
+
   it("short adhkar sets still draw a full string of beads, lit in proportion", () => {
     expect(beadCount(4)).toBe(12);
     expect(beadCount(10)).toBe(10);
@@ -74,7 +100,7 @@ describe("Home tile pictures", () => {
     const s = read("src/screens/HomeScreen.js");
     const ids = [...s.matchAll(/Art \{\.\.\.a\} id="(\w+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(read("src/components/Pattern.js")).toContain("bandClip-${id}");
+    expect(read("src/components/Pattern.js")).toContain("fade-${id}");
   });
 });
 

@@ -1,15 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { rise } from "../motion";
+import { useShown } from "../later";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
 import { fonts } from "../theme/fonts";
 import { gold, surahColors } from "../theme/colors";
-import { HeaderBand, StarPattern } from "../components/Pattern";
-import { quranHeader } from "../data/photos";
+import { HeaderBand, Ornament } from "../components/Pattern";
+import { quranHeader, tilePhoto } from "../data/photos";
+import CardPhoto from "../components/CardPhoto";
 import PressableScale from "../components/PressableScale";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
@@ -31,6 +34,7 @@ const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 export default function QuranScreen({ navigation }) {
   const { state, update, quran: colors, night } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(4);
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const bandH = 140 + insets.top;
@@ -79,7 +83,7 @@ export default function QuranScreen({ navigation }) {
     const total = s.pages.length;
     const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
-      <Animated.View key={id} entering={FadeInDown.delay(40 * i).duration(340)}>
+      <Animated.View key={id} entering={rise(i)}>
         <PressableScale
           onPress={() => navigation.navigate("Reader", { surah: id })}
           accessibilityLabel={`${t(s.name)}. ${meta}`}
@@ -107,11 +111,11 @@ export default function QuranScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
-          <HeaderBand width={width} height={bandH} color={colors.band} id="quran" photo={quranHeader(night)} />
-          <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
+          <HeaderBand width={width} height={bandH} color={colors.band} bg={colors.bg} photo={quranHeader(night)} />
+          <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.12)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
           <View pointerEvents="none" style={[styles.ornament, { top: bandH - 52, width: w - 40, alignSelf: "center" }]}>
             <View style={styles.ornLine} />
             <Svg width={18} height={18} viewBox="0 0 18 18"><Path d="M9 1l2.2 5.8L17 9l-5.8 2.2L9 17l-2.2-5.8L1 9l5.8-2.2z" fill={gold.bright} /></Svg>
@@ -128,6 +132,7 @@ export default function QuranScreen({ navigation }) {
             accessible
             accessibilityLabel={t("Today {n} of {goal} minutes read. Goal met on {d} of the last 7 days.", { n: mins, goal, d: metDays })}
           >
+            <CardPhoto photo={tilePhoto("qgoal", night)} color={colors.card} radius={22} />
             <View style={styles.goalTop}>
               <View style={styles.flex}>
                 <Text style={[styles.group, { color: colors.goldText }]}>{t("Today's reading")}</Text>
@@ -135,7 +140,7 @@ export default function QuranScreen({ navigation }) {
                   {mins}<Text style={[styles.goalOf, { color: colors.sub }]}> {t("of {goal} min", { goal })}</Text>
                 </Text>
               </View>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Daily goal: {n} min", { n: goal })}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base }]}>
+              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Daily goal: {n} min", { n: goal })}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{t("Goal: {n} min", { n: goal })}</Text>
               </PressableScale>
             </View>
@@ -159,7 +164,7 @@ export default function QuranScreen({ navigation }) {
                   </View>
                 );
               })}
-              <View style={styles.weekSum}>
+              <View style={[styles.weekSum, { backgroundColor: colors.card + "E6" }]}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{metDays}/7</Text>
                 <Text style={[styles.weekLabel, { color: colors.sub }]}>{t("days met")}</Text>
               </View>
@@ -208,7 +213,7 @@ export default function QuranScreen({ navigation }) {
               </Shown>
               <Shown on={list === "juz"}>
                 <View style={styles.listGap}>
-                  {JUZ.map((j) => {
+                  {JUZ.slice(0, shown).map((j) => {
                     const [a, b] = juzRange(j.n);
                     const here = j.n === hereJuz;
                     return (
@@ -300,7 +305,7 @@ const styles = StyleSheet.create({
   ornLine: { flex: 1, height: 1, backgroundColor: "rgba(233,200,119,0.55)" },
   header: { paddingHorizontal: 20, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 34, color: "#F7F3E8" },
-  titleAr: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, color: gold.base },
+  titleAr: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
   group: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   row: { overflow: "hidden", minHeight: 76, borderRadius: 20, borderWidth: 1.2, paddingHorizontal: 16, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 14 },
   badge: { width: 46, height: 46, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
@@ -308,7 +313,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.display, fontSize: 19 },
   meta: { fontFamily: fonts.body, fontSize: 12, marginTop: 2 },
   arabic: { fontFamily: fonts.quran, fontSize: 21, lineHeight: 53 },
-  goalCard: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 10 },
+  goalCard: { borderRadius: 22, borderWidth: 1.2, padding: 16, gap: 10, overflow: "hidden" },
   goalTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   goalBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
   goalOf: { fontFamily: fonts.display, fontSize: 18 },
@@ -321,7 +326,7 @@ const styles = StyleSheet.create({
   weekBarBox: { height: 34, justifyContent: "flex-end", width: "100%", alignItems: "center" },
   weekBar: { width: 14, borderRadius: 4 },
   weekLabel: { fontFamily: fonts.body, fontSize: 10.5 },
-  weekSum: { alignItems: "center", paddingLeft: 6 },
+  weekSum: { alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center", marginBottom: 14 },
   goalChip: { width: 92, height: 74, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   goalChipOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, {
@@ -19,14 +19,15 @@ import { LinearGradient as Fill } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { useApp } from "../state/AppState";
 import { addCustom, freeProgress, localDate, removeCustom, resetCounter, setFeel, tap as tapLogic, tasbeehWeek, visibleStreak } from "../state/logic";
-import { doneFeel, tapFeel } from "../feel";
+import { doneFeel, readySound, tapFeel } from "../feel";
 import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIKR_LIST, findZikr } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
-import Sheet from "../components/Sheet";
+import Sheet, { SheetScroll } from "../components/Sheet";
 import { t } from "../i18n";
+import FeelSheet from "../components/FeelSheet";
 import FitText from "../components/FitText";
 import TapHint from "../components/TapHint";
 import BeadMala, { LAYER_TOP } from "../components/BeadMala";
@@ -38,6 +39,11 @@ import { beadById, sceneById } from "../data/beads";
 const tz = (text, z) => (z && z.custom ? text : t(text));
 
 const ACircle = Animated.createAnimatedComponent(Circle);
+
+// A tap changes one number. Everything that stays the same is kept from the
+// last drawing (useMemo / memo below), so fast counting stays smooth on any phone:
+// a closed panel is not drawn at all, the beads and the glow move by themselves.
+const whileOpen = (C) => memo(C, (a, b) => !a.visible && !b.visible);
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -61,13 +67,17 @@ export default function TasbeehScreen() {
   const [goalSheet, setGoalSheet] = useState(false);
   const [feelSheet, setFeelSheet] = useState(false);
   const [beadSheet, setBeadSheet] = useState(false);
-  const [tick, setTick] = useState(0); // goes up on every tap: the beads slide by one
+  const mala = useRef(null); // pulled by one bead on every tap
+  const ripple = useRef(null);
+  const still = useReducedMotion();
   // Day or night follows the app's look (Auto by the clock): the "Auto" stone
   // and the "Your beads" scene change with it.
   const night = !day;
-  const bead = beadById(tb.bead, night);
-  const scene = sceneById(tb.scene, undefined, { bead: bead.id, night });
+  const bead = useMemo(() => beadById(tb.bead, night), [tb.bead, night]);
+  const scene = useMemo(() => sceneById(tb.scene, undefined, { bead: bead.id, night }), [tb.scene, bead.id, night]);
   const feel = state.feel;
+  const lang = state.lang;
+  useEffect(() => readySound(feel.sound), [feel.sound]);
   const target = plainMode ? tb.plainTarget : tb.target;
   const fp = freeProgress(plainMode ? tb.plain : tb.freeCount, target, LOOP);
   const flashTimer = useRef(null);
@@ -122,14 +132,7 @@ export default function TasbeehScreen() {
   const bump = useSharedValue(1);
   const countStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
   // Every tap sends a soft glow out from where the finger touched.
-  const [ripples, setRipples] = useState([]);
-  const rippleId = useRef(0);
-  const addRipple = (x, y) => {
-    if (still) return;
-    const id = ++rippleId.current;
-    setRipples((r) => [...r.slice(-3), { id, x, y }]);
-    setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 800);
-  };
+  const addRipple = (x, y) => ripple.current?.at(x, y);
 
   const onTap = () => {
     tapFeel(feel);
@@ -137,7 +140,7 @@ export default function TasbeehScreen() {
     const nextCount = (plainMode ? tb.plain : tb.freeCount) + 1;
     if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
-    setTick((n) => n + 1);
+    mala.current?.pull();
     update((s) => tapLogic(s).state);
   };
 
@@ -161,7 +164,6 @@ export default function TasbeehScreen() {
   const week = tasbeehWeek(state, localDate());
   const todayTaps = week[6].n;
   const streak = visibleStreak(state);
-  const still = useReducedMotion();
   const glowV = useSharedValue(0);
   useEffect(() => {
     if (still) return;
@@ -182,29 +184,8 @@ export default function TasbeehScreen() {
   const zoneTop = T(214);
   const zoneH = B(754) - zoneTop;
 
-  return (
-    <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>
-      <StatusBar style={topLight ? "light" : "dark"} />
-      <TasbeehSky width={sw} height={sh} scene={scene} still={still} />
-
-      {/* Tap anywhere in the middle of the screen to count; a soft glow spreads from the finger. */}
-      <Pressable
-        accessible={false}
-        importantForAccessibility="no"
-        onPressIn={(e) => addRipple(e.nativeEvent.locationX, e.nativeEvent.locationY)}
-        onPress={onTap}
-        style={[styles.zone, { top: zoneTop, height: zoneH, width: sw }]}
-      >
-        {ripples.map((r) => (
-          <Ripple key={r.id} id={r.id} x={r.x} y={r.y} size={340 * S} color={bead.glow} edge={bead.top} />
-        ))}
-      </Pressable>
-
-      <Text style={[styles.zHead, shadowT, { top: T(46), left: X(0), width: 390 * S, fontSize: 34 * S, lineHeight: 40 * S, color: inkT }]} accessibilityRole="header">
-        {t("Tasbeeh")}
-      </Text>
-
-      <View style={[styles.zTabs, glassT, { left: X(18), width: 354 * S, top: T(104), height: 46 * S, borderRadius: 23 * S, padding: 4 * S, gap: 4 * S }]} accessibilityRole="tablist">
+  const tabs = useMemo(() => (
+    <View style={[styles.zTabs, glassT, { left: X(18), width: 354 * S, top: T(104), height: 46 * S, borderRadius: 23 * S, padding: 4 * S, gap: 4 * S }]} accessibilityRole="tablist">
         {[
           ["count", t("Counter"), t("Any dua, just count")],
           ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
@@ -228,8 +209,10 @@ export default function TasbeehScreen() {
           );
         })}
       </View>
-
-      <View style={[styles.zStrip, glassT, { left: X(18), width: 354 * S, top: T(158), minHeight: 50 * S, borderRadius: 16 * S, paddingLeft: 14 * S, paddingRight: 10 * S, paddingVertical: 7 * S }]}>
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [tb.mode, still, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+  const strip = useMemo(() => (
+    <View style={[styles.zStrip, glassT, { left: X(18), width: 354 * S, top: T(158), minHeight: 50 * S, borderRadius: 16 * S, paddingLeft: 14 * S, paddingRight: 10 * S, paddingVertical: 7 * S }]}>
         {fatima ? (
           <View style={[styles.row, { gap: 6 * S, flex: 1 }]}>
             {FATIMA_PHASES.map((p, i) => {
@@ -267,6 +250,72 @@ export default function TasbeehScreen() {
           </View>
         )}
       </View>
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [tb.mode, tb.phase, zikr, goalLabel, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+  const goalRing = useMemo(() => (
+    <View pointerEvents="none" style={[styles.abs, { left: X(88), top: B(468), width: ring, height: ring }]}>
+        <Svg width={ring} height={ring}>
+          <Defs>
+            <LinearGradient id={`ringG-${bead.id}`} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={bead.glow} />
+              <Stop offset="1" stopColor={bead.top} />
+            </LinearGradient>
+          </Defs>
+          <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={lowLight ? "rgba(255,255,255,0.18)" : "rgba(28,37,86,0.12)"} strokeWidth={3.5 * S} fill="none" />
+          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke={`url(#ringG-${bead.id})`} strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
+            strokeDasharray={`${C} ${C}`} animatedProps={arcProps} transform={`rotate(-90 ${ring / 2} ${ring / 2})`} />
+        </Svg>
+      </View>
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [arcProps, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+  const controls = useMemo(() => (
+    <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
+        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
+          <ResetIcon size={20 * S} color={inkL} />
+          <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
+        </PressableScale>
+        <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
+          accessibilityLabel={`${t("Beads & scene")}: ${beadName}, ${sceneName}. ${t("Choose your beads and scene")}`}>
+          <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
+          <View style={styles.flex}>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scene")}</FitText>
+            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{`${beadName} · ${sceneName}`}</FitText>
+          </View>
+          <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
+        </PressableScale>
+        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Sound and vibration")}>
+          <FeelIcon feel={feel} size={20 * S} color={inkL} />
+          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>
+            {feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}
+          </Text>
+        </PressableScale>
+      </View>
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [feel, beadName, sceneName, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+
+  return (
+    <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>
+      <StatusBar style={topLight ? "light" : "dark"} />
+      <TasbeehSky width={sw} height={sh} scene={scene} still={still} />
+
+      {/* Tap anywhere in the middle of the screen to count; a soft glow spreads from the finger. */}
+      <Pressable
+        accessible={false}
+        importantForAccessibility="no"
+        onPressIn={(e) => addRipple(e.nativeEvent.locationX, e.nativeEvent.locationY)}
+        onPress={onTap}
+        style={[styles.zone, { top: zoneTop, height: zoneH, width: sw }]}
+      >
+        {still ? null : <Ripples ref={ripple} size={340 * S} color={bead.glow} edge={bead.top} />}
+      </Pressable>
+
+      <Text style={[styles.zHead, shadowT, { top: T(46), left: X(0), width: 390 * S, fontSize: 34 * S, lineHeight: 40 * S, color: inkT }]} accessibilityRole="header">
+        {t("Tasbeeh")}
+      </Text>
+
+      {tabs}
+
+      {strip}
 
       {/* The count sits top left, far from the thumb, and never on the tap button. */}
       <View pointerEvents="none" style={[styles.zCount, { left: X(22), top: T(236), width: 150 * S }]}
@@ -284,23 +333,11 @@ export default function TasbeehScreen() {
       </View>
 
       <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
-        <BeadMala scale={S} width={sw} bead={bead} tick={tick} still={still} day={scene.photo ? !night : !lowLight} />
+        <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} />
       </View>
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
-      <View pointerEvents="none" style={[styles.abs, { left: X(88), top: B(468), width: ring, height: ring }]}>
-        <Svg width={ring} height={ring}>
-          <Defs>
-            <LinearGradient id={`ringG-${bead.id}`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={bead.glow} />
-              <Stop offset="1" stopColor={bead.top} />
-            </LinearGradient>
-          </Defs>
-          <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={lowLight ? "rgba(255,255,255,0.18)" : "rgba(28,37,86,0.12)"} strokeWidth={3.5 * S} fill="none" />
-          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke={`url(#ringG-${bead.id})`} strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
-            strokeDasharray={`${C} ${C}`} animatedProps={arcProps} transform={`rotate(-90 ${ring / 2} ${ring / 2})`} />
-        </Svg>
-      </View>
+      {goalRing}
       <PressableScale
         onPress={() => {
           addRipple(X(195) - 0, B(575) - zoneTop);
@@ -311,7 +348,7 @@ export default function TasbeehScreen() {
         accessibilityLabel={`${t("Count")}. ${count} ${ofText}`}
         style={[styles.abs, { left: X(95), top: B(475), width: disc, height: disc, borderRadius: disc / 2 }]}
       >
-        <GemButton size={disc} bead={bead} S={S} />
+        <GemButton size={disc} bead={bead} S={S} lang={lang} />
       </PressableScale>
       {/* First visit: a hand shows where to tap, until the first tap. */}
       {(state.tasbeehTotal || 0) === 0 && count === 0 ? (
@@ -321,29 +358,9 @@ export default function TasbeehScreen() {
       ) : null}
 
       {/* Reset, Beads & scene and Vibration, in one row at the bottom. */}
-      <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
-        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
-          <ResetIcon size={20 * S} color={inkL} />
-          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{t("Reset")}</Text>
-        </PressableScale>
-        <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scene")}: ${beadName}, ${sceneName}. ${t("Choose your beads and scene")}`}>
-          <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
-          <View style={styles.flex}>
-            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1}>{t("Beads & scene")}</FitText>
-            <Text style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{`${beadName} · ${sceneName}`}</Text>
-          </View>
-          <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
-        </PressableScale>
-        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Sound and vibration")}>
-          <FeelIcon feel={feel} size={20 * S} color={inkL} />
-          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>
-            {feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}
-          </Text>
-        </PressableScale>
-      </View>
+      {controls}
 
-      <BeadSheet
+      <OpenBeadSheet
         visible={beadSheet}
         onClose={() => setBeadSheet(false)}
         bead={tb.bead}
@@ -369,15 +386,15 @@ export default function TasbeehScreen() {
         </View>
       </Modal>
 
-      <ZikrSheet
+      <OpenZikrSheet
         visible={picker}
         onClose={() => setPicker(false)}
         state={state}
         update={update}
         onPicked={() => setPicker(false)}
       />
-      <GoalSheet visible={goalSheet} onClose={() => setGoalSheet(false)} target={target} update={update} plain={plainMode} />
-      <FeelSheet visible={feelSheet} onClose={() => setFeelSheet(false)} feel={feel} update={update} />
+      <OpenGoalSheet visible={goalSheet} onClose={() => setGoalSheet(false)} target={target} update={update} plain={plainMode} />
+      <OpenFeelSheet visible={feelSheet} onClose={() => setFeelSheet(false)} feel={feel} update={update} />
 
       <Modal transparent visible={confirmReset} animationType="fade" onRequestClose={() => setConfirmReset(false)}>
         <View style={styles.overlay}>
@@ -484,7 +501,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
       subtitle={adding ? t("It stays on your phone only") : t("Drag down or tap outside to close")}
     >
       {adding ? (
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingBottom: 8 }}>
+        <SheetScroll keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10, paddingBottom: 8 }}>
           <Text style={sheetStyles.fieldLabel}>{t("Name")}</Text>
           <TextInput
             value={form.title}
@@ -526,9 +543,9 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
               <Text style={sheetStyles.btnText}>{t("Save and start counting")}</Text>
             </PressableScale>
           </View>
-        </ScrollView>
+        </SheetScroll>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 8 }} style={{ maxHeight: height * 0.66 }}>
+        <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 8 }} style={{ maxHeight: height * 0.66 }}>
           <PressableScale onPress={() => setAdding(true)} style={sheetStyles.add} accessibilityLabel={t("Add your own dua")}>
             <Text style={sheetStyles.addPlus}>+</Text>
             <View style={styles.flex}>
@@ -540,7 +557,7 @@ function ZikrSheet({ visible, onClose, state, update, onPicked }) {
           {state.customZikrs.map(row)}
           <Text style={sheetStyles.section}>{t("Zikr and duas")}</Text>
           {ZIKR_LIST.map(row)}
-        </ScrollView>
+        </SheetScroll>
       )}
     </Sheet>
   );
@@ -636,40 +653,6 @@ function FeelIcon({ feel, color, size = 22 }) {
         </>
       )}
     </Svg>
-  );
-}
-
-// Choose how a tap feels: vibration strength and a bead sound. Picking an
-// option plays it once so you can hear and feel it.
-function FeelSheet({ visible, onClose, feel, update }) {
-  const pick = (patch) => {
-    const next = { ...feel, ...patch };
-    update((s) => setFeel(s, patch));
-    tapFeel(next);
-  };
-  const Group = ({ title, k, options }) => (
-    <>
-      <Text style={sheetStyles.fieldLabel}>{title}</Text>
-      <View style={sheetStyles.feelRow}>
-        {options.map(([v, label, sub]) => {
-          const on = feel[k] === v;
-          return (
-            <PressableScale key={v} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}: ${label}`}
-              onPress={() => pick({ [k]: v })} style={[sheetStyles.feelOpt, on && sheetStyles.goalOn]}>
-              <Text style={[sheetStyles.feelName, on && { color: "#141A3A" }]}>{label}</Text>
-              <FitText style={[sheetStyles.goalSub, on && { color: "#141A3A" }]} numberOfLines={1}>{sub}</FitText>
-            </PressableScale>
-          );
-        })}
-      </View>
-    </>
-  );
-  return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Sound and vibration")} subtitle={t("How each tap feels")}>
-      <Group title={t("Vibration")} k="haptic" options={[["off", t("Off"), t("silent")], ["light", t("Light"), t("soft tick")], ["strong", t("Strong"), t("firm knock")]]} />
-      <Group title={t("Sound")} k="sound" options={[["off", t("Off"), t("silent")], ["soft", t("Tick"), t("counter click")], ["bead", t("Bead"), t("bead clack")]]} />
-      <Text style={sheetStyles.note}>{t("Sounds follow your phone's silent switch. A finished round plays a soft chime when sound is on.")}</Text>
-    </Sheet>
   );
 }
 
@@ -839,9 +822,6 @@ const sheetStyles = StyleSheet.create({
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
   goal: { width: "31%", flexGrow: 1, height: 70, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" },
   goalOn: { backgroundColor: gold.bright, borderColor: gold.bright },
-  feelRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
-  feelOpt: { flex: 1, height: 62, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  feelName: { fontFamily: fonts.display, fontSize: 19, color: "#F7F3E8" },
   goalNum: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#B8B3D6" },
   note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#B8B3D6", marginTop: 12, marginBottom: 4 },
@@ -850,7 +830,7 @@ const sheetStyles = StyleSheet.create({
 // The tap button: a soft gem in the chosen stone's colours that fades into
 // the scene, with light falling from the top. No hard rim, so it feels part
 // of the background.
-function GemButton({ size, bead, S }) {
+const GemButton = memo(function GemButton({ size, bead, S }) {
   const c = size / 2;
   const g = size * 0.9; // the gem itself; the rest is its glow
   const id = `gem-${bead.id}`;
@@ -883,7 +863,7 @@ function GemButton({ size, bead, S }) {
       <Text style={[styles.zTap, { color: bead.ink, fontSize: 17 * S, letterSpacing: 4 * S, marginTop: 2 * S }]}>{t("Tap").toUpperCase()}</Text>
     </View>
   );
-}
+});
 
 // A small gold pill, like "Goal 100" or "Change".
 function Chip({ S, label, a11y, onPress, arrow, bead }) {
@@ -899,14 +879,36 @@ function Chip({ S, label, a11y, onPress, arrow, bead }) {
 // One soft glow that spreads out from a tap and fades.
 // Each ripple has its own gradient id: on the web the first gradient with an
 // id wins, so a shared id kept the first stone's colour after a change.
-function Ripple({ id, x, y, size, color, edge }) {
-  const v = useSharedValue(0);
+// The glow of a tap. Four are always there, unseen, and take turns: a tap only
+// moves and lights the next one, on the UI thread.
+const RIPPLES = [0, 1, 2, 3];
+const Ripples = memo(function Ripples({ ref, size, color, edge }) {
+  const all = useRef([]);
+  const turn = useRef(0);
+  useImperativeHandle(ref, () => ({
+    at: (x, y) => {
+      all.current[turn.current]?.(x, y);
+      turn.current = (turn.current + 1) % RIPPLES.length;
+    },
+  }), []);
+  return RIPPLES.map((i) => <Ripple key={i} id={i} start={(f) => { all.current[i] = f; }} size={size} color={color} edge={edge} />);
+});
+function Ripple({ id, start, size, color, edge }) {
+  const v = useSharedValue(1);
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
   useEffect(() => {
-    v.value = withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) });
-  }, [v]);
-  const style = useAnimatedStyle(() => ({ opacity: 0.9 * (1 - v.value), transform: [{ scale: 0.25 + 0.85 * v.value }] }));
+    start((px, py) => {
+      x.value = px;
+      y.value = py;
+      v.value = 0;
+      v.value = withTiming(1, { duration: 750, easing: Easing.out(Easing.quad) });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const style = useAnimatedStyle(() => ({ opacity: 0.9 * (1 - v.value), transform: [{ translateX: x.value - size / 2 }, { translateY: y.value - size / 2 }, { scale: 0.25 + 0.85 * v.value }] }));
   return (
-    <Animated.View pointerEvents="none" style={[styles.abs, { left: x - size / 2, top: y - size / 2, width: size, height: size }, style]}>
+    <Animated.View pointerEvents="none" style={[styles.abs, { left: 0, top: 0, width: size, height: size }, style]}>
       <Svg width={size} height={size}>
         <Defs>
           <RadialGradient id={`rip-${id}`} cx="50%" cy="50%" r="50%">
@@ -920,3 +922,8 @@ function Ripple({ id, x, y, size, color, edge }) {
     </Animated.View>
   );
 }
+
+const OpenBeadSheet = whileOpen(BeadSheet);
+const OpenFeelSheet = whileOpen(FeelSheet);
+const OpenZikrSheet = whileOpen(ZikrSheet);
+const OpenGoalSheet = whileOpen(GoalSheet);

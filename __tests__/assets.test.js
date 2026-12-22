@@ -29,12 +29,14 @@ describe("logo and app size", () => {
     expect(w).toBe(h);
   });
 
-  test("logo source writes Barakah in Arabic inside the star, ringed by 99 beads", () => {
+  test("logo source writes Zahra in Arabic inside the star, ringed by 99 beads", () => {
     const src = fs.readFileSync(path.join(root, "design/logo.py"), "utf8");
-    expect(src).toContain("بَرَكَة");
+    expect(src).toContain("زَهْرَاء");
+    expect(src).not.toContain("بَرَكَة");
     expect(src).toMatch(/range\(99\)/);
     expect(src).toMatch(/def star8/);
-    expect(src).toContain("BARAKAH");
+    expect(src).toContain("ZAHRA");
+    expect(src).not.toContain("BARAKAH");
   });
 
   test("logo files stay light", () => {
@@ -68,4 +70,10 @@ describe("logo and app size", () => {
     list(path.join(root, "assets/pages"));
     expect(total).toBeLessThan(18 * 1024 * 1024);
   });
+});
+
+test("only the font weights the app uses are packed", () => {
+  const app = require("fs").readFileSync(require("path").join(__dirname, "../App.js"), "utf8");
+  expect(app).not.toMatch(/from "@expo-google-fonts\/[a-z-]+";/);
+  expect(app.match(/from "@expo-google-fonts\//g)).toHaveLength(8);
 });

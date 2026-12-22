@@ -54,7 +54,7 @@ describe("place defaults", () => {
     expect(regionDefaults("IN")).toEqual({ method: "Karachi", asr: "Hanafi" });
     expect(regionDefaults("SA")).toEqual({ method: "UmmAlQura", asr: "Shafi" });
     expect(regionDefaults("us")).toEqual({ method: "NorthAmerica", asr: "Shafi" });
-    expect(regionDefaults("TR").asr).toBe("Hanafi");
+    expect(regionDefaults("TR").asr).toBe("Shafi"); // as in the official timetable
     expect(regionDefaults("ZZ")).toEqual({ method: "MuslimWorldLeague", asr: "Shafi" });
     expect(regionDefaults(undefined).method).toBe("MuslimWorldLeague");
   });

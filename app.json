@@ -74,7 +74,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#FFF2D5",
           "dark": {
-            "image": "./assets/splash-icon.png",
+            "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#0B2A23"
           }
         }
@@ -92,6 +92,7 @@
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
             "usesCleartextTraffic": false,
+            "useLegacyPackaging": true,
             "buildArchs": [
               "armeabi-v7a",
               "arm64-v8a"
@@ -102,7 +103,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Zahra uses your location once to work out prayer times on your phone. It is never sent anywhere.",
+          "locationWhenInUsePermission": "Zahra uses your location on your phone for prayer times and the Qibla compass. It is never sent anywhere.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }

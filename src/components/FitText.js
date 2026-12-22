@@ -65,7 +65,7 @@ function WebFit({ style, numberOfLines, min, children, ...rest }) {
   const fit = () => {
     const el = ref.current;
     if (!el || !el.scrollWidth) return;
-    const over = el.scrollWidth > el.clientWidth || (numberOfLines > 1 && el.scrollHeight > el.clientHeight + 1) || (numberOfLines === 1 && squeezed(el) && textWidth(el) > el.clientWidth + 0.5);
+    const over = el.scrollWidth > el.clientWidth || (numberOfLines > 1 && el.scrollHeight > el.clientHeight + 1) || (numberOfLines === 1 && squeezed(el) && textWidth(el) > el.clientWidth - 1);
     const next = fitScale(scale, over, min);
     if (next !== scale) setScale(next);
   };

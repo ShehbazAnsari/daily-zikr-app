@@ -1,6 +1,6 @@
 // What the home screen widget shows. Pure, so it can be tested.
 // Props are flat strings and numbers: the widget runs outside the app.
-import { fmtTime, prayerDay, prayerStatus } from "./prayer";
+import { fmtTime, placeTime, prayerDay, prayerStatus } from "./prayer";
 import { fullDaysStreak, localDate, visibleStreak } from "./state/logic";
 import { formatHijri, toHijri } from "./hijri";
 import { t } from "./i18n";
@@ -31,7 +31,7 @@ export function widgetProps(state, now = new Date()) {
   const row = {};
   five.forEach((p, i) => {
     row[`n${i}`] = p.label;
-    row[`t${i}`] = short(p.time);
+    row[`t${i}`] = short(placeTime(state.prayer, p.time));
   });
   return {
     ...base,
@@ -40,8 +40,8 @@ export function widgetProps(state, now = new Date()) {
     on, // -1 after Isha: the next prayer is tomorrow's Fajr
     over: t("Next prayer").toUpperCase(),
     title: ps.next.label,
-    time: short(ps.next.time),
-    ampm: ampm(ps.next.time),
+    time: short(placeTime(state.prayer, ps.next.time)),
+    ampm: ampm(placeTime(state.prayer, ps.next.time)),
     ar: ps.next.arabic,
     sub: base.place,
   };
@@ -51,8 +51,9 @@ export function widgetProps(state, now = new Date()) {
 // and at midnight, even when the app is closed. Today and tomorrow.
 export function widgetTimeline(state, now = new Date()) {
   const moments = [now];
+  const local = placeTime(state.prayer, now);
   for (let d = 0; d < 2; d++) {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 12);
+    const date = new Date(local.getFullYear(), local.getMonth(), local.getDate() + d, 12);
     const day = prayerDay(state.prayer, date);
     if (day) day.filter((p) => !p.notPrayer && p.time > now).forEach((p) => moments.push(new Date(p.time.getTime() + 1000)));
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d + 1, 0, 0, 5);

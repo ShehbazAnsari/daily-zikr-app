@@ -29,6 +29,7 @@ export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "F
   body: "Jumu'ah Mubarak. Read Surah Al-Kahf and send blessings on the Prophet ﷺ today." };
 export const RAMADAN = { key: "ramadan", title: "Sehri and iftar in Ramadan", when: "{n} min before sehri ends · at iftar with the dua", vars: { n: SEHRI_MINUTES } };
 export const QURAN = { key: "quran", title: "Come back to the Quran", when: "If a day passes without reading · 7:30 PM" };
+export const WEEKLY = { key: "weekly", title: "Your weekly report", when: "Every Sunday · 10:00 AM", weekday: 1, hour: 10, minute: 0 };
 export const NUDGE = { key: "nudge", title: "Missed reading nudge", when: "Only if nothing read by 8:00 PM", hour: 20, minute: 0 };
 
 let configured = false;
@@ -80,6 +81,24 @@ export async function askPermission() {
   return status === "granted";
 }
 
+// Calls onWeek when the weekly notification is tapped, also when that tap is
+// what started the app.
+export function watchWeekTap(onWeek) {
+  if (Platform.OS === "web") return () => {};
+  const open = (r) => {
+    if (r?.notification?.request?.content?.data?.open !== "week") return;
+    try {
+      Notifications.clearLastNotificationResponse(); // or it would open again next time
+    } catch {}
+    onWeek();
+  };
+  try {
+    open(Notifications.getLastNotificationResponse());
+  } catch {}
+  const sub = Notifications.addNotificationResponseReceivedListener(open);
+  return () => sub.remove();
+}
+
 // Rebuild the whole schedule from the current settings. Cheap and always correct.
 export async function syncReminders(state) {
   if (Platform.OS === "web") return;
@@ -128,6 +147,17 @@ export async function syncReminders(state) {
       trigger: hour
         ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: hour.at, channelId: CHANNEL }
         : { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FALLBACK.weekday, hour: FALLBACK.hour, minute: FALLBACK.minute, channelId: CHANNEL },
+    });
+  }
+
+  // Sunday morning: the week that ended last night. A tap opens the report.
+  // The version follows the week, not the day, so it changes every Sunday.
+  if (state.reminders.weekly) {
+    const sunday = new Date(now);
+    sunday.setDate(now.getDate() + ((7 - now.getDay()) % 7));
+    await Notifications.scheduleNotificationAsync({
+      content: { ...invite("week", sunday), data: { open: "week" } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: WEEKLY.weekday, hour: WEEKLY.hour, minute: WEEKLY.minute, channelId: CHANNEL },
     });
   }
 

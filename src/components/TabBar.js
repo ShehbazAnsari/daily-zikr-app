@@ -11,12 +11,14 @@ import Animated, {
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 import { BeadsIcon, BookIcon, HeartIcon, HomeIcon, MoonStarIcon } from "./Icons";
-import { useApp } from "../state/AppState";
+import { useLook } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
 
 const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
+const READY_AFTER = 1400;
+const READY_STEP = 450;
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 
 // Floating tab bar whose colour follows the section you are in.
@@ -24,7 +26,7 @@ const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 // the others shrink back, and a soft highlight slides to the chosen tab.
 export default function TabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mother, tasbeehColors, duas, quran } = useApp();
+  const { colors, mother, tasbeehColors, duas, quran } = useLook();
   const current = state.routes[state.index].name;
   const [barW, setBarW] = useState(0);
   const count = state.routes.length;
@@ -48,6 +50,15 @@ export default function TabBar({ state, navigation }) {
     idle = mother.navIdle;
     active = mother.navActive;
   }
+
+  // Once Home is on screen, the other tabs are made ready one by one in the
+  // quiet, so the first touch on each opens it at once.
+  useEffect(() => {
+    const others = state.routes.filter((_, i) => i !== state.index).map((r) => r.name);
+    const timers = others.map((name, i) => setTimeout(() => navigation.preload(name), READY_AFTER + i * READY_STEP));
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const slide = useSharedValue(state.index);
   useEffect(() => {
@@ -125,7 +136,7 @@ function TabItem({ name, focused, active, idle, onPress }) {
         <Icon color={focused ? active : idle} />
       </Animated.View>
       <Animated.Text
-        style={[styles.label, { color: focused ? active : idle, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }, labelStyle]}
+        style={[styles.label, { color: focused ? active : idle, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }, t(name).length > 8 && { fontSize: t(name).length > 10 ? 8.5 : 9.5 }, labelStyle]}
         numberOfLines={1}
       >
         {t(name)}

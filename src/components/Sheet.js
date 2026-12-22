@@ -8,6 +8,9 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarMark } from "./Icons";
 import { t } from "../i18n";
+import PullDown, { shouldClose } from "./PullDown";
+
+export { SheetList, SheetScroll } from "./PullDown";
 
 // Each part of the app has its own sheet colours.
 const TONES = {
@@ -16,17 +19,16 @@ const TONES = {
   tasbeeh: { bg: ["#232C5E", "#161D44", "#0D122E"], sub: "#C3C0E0", border: "#C9A24D" },
   duas: { bg: ["#43275E", "#2E1B45", "#1D1031"], sub: "#CDBEDC", border: "#C9A24D" },
   mothers: { bg: ["#6A3D4B", "#4A2935", "#311A23"], sub: "#EBC9CF", border: "#E0B3BB" },
-  // The Tasbeeh bead and scene picker: ivory and gold, like the counter by day.
-  cream: { bg: ["#FFFDF7", "#FBF4E4", "#F4E9D1"], sub: "#8A6A2B", border: "#C9A24D", ink: "#1C2556" },
 };
 
 // Smooth, calm motion: a quick ease-out to open, a softer ease-in to close,
 // no bounce.
-const OPEN = { duration: 360, easing: Easing.bezier(0.22, 1, 0.36, 1) };
-const CLOSE = { duration: 240, easing: Easing.bezier(0.4, 0, 1, 1) };
+const OPEN = { duration: 280, easing: Easing.bezier(0.22, 1, 0.36, 1) };
+const CLOSE = { duration: 190, easing: Easing.bezier(0.4, 0, 1, 1) };
 
-// A bottom sheet that slides up, and closes when you drag it down by its
-// top, tap outside it, or press back.
+// A bottom sheet that slides up, and closes when you pull it down (from
+// anywhere on it), tap outside it, or press back. Lists inside are SheetScroll
+// or SheetList.
 export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran" }) {
   const tn = TONES[tone] || TONES.quran;
   const insets = useSafeAreaInsets();
@@ -40,7 +42,7 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
       setMounted(true);
       y.value = height;
       y.value = withTiming(0, OPEN);
-      fade.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) });
+      fade.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) });
     } else if (mounted) {
       fade.value = withTiming(0, CLOSE);
       y.value = withTiming(height, CLOSE, (done) => done && runOnJS(setMounted)(false));
@@ -48,13 +50,16 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
+  // With a mouse (web), the panel is dragged by its top; fingers can pull it
+  // from anywhere (see PullDown).
   const drag = Gesture.Pan()
+    .enabled(Platform.OS === "web")
     .activeOffsetY(6)
     .onUpdate((e) => {
       y.value = Math.max(0, e.translationY);
     })
     .onEnd((e) => {
-      if (e.translationY > 90 || e.velocityY > 800) runOnJS(onClose)();
+      if (shouldClose(e.translationY, e.velocityY)) runOnJS(onClose)();
       else y.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });
     });
 
@@ -66,6 +71,19 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
   const backdropStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   if (!mounted) return null;
+  const head = (
+    <View style={styles.head} accessibilityHint={t("Drag down to close")}>
+      <View style={styles.handle} />
+      <View style={styles.titleRow}>
+        <StarMark size={26} color={gold.bright} />
+        <View style={styles.flex}>
+          <Text style={styles.title}>{title}</Text>
+          {subtitle ? <Text style={[styles.subtitle, { color: tn.sub }]}>{subtitle}</Text> : null}
+        </View>
+      </View>
+      <View style={styles.rule} />
+    </View>
+  );
   return (
     <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <GestureHandlerRootView style={styles.flex}>
@@ -74,23 +92,11 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
             <Pressable accessibilityRole="button" accessibilityLabel={t("Close")} style={StyleSheet.absoluteFill} onPress={onClose} />
           </Animated.View>
           <View style={styles.bottom} pointerEvents="box-none">
-            <Animated.View style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14, borderColor: tn.border }, sheetStyle]}>
+            <PullDown y={y} onClose={onClose} style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14, borderColor: tn.border }, sheetStyle]}>
               <LinearGradient colors={tn.bg} style={StyleSheet.absoluteFill} />
-              <GestureDetector gesture={drag}>
-                <View style={styles.head} accessibilityHint={t("Drag down to close")}>
-                  <View style={styles.handle} />
-                  <View style={styles.titleRow}>
-                    <StarMark size={26} color={gold.bright} />
-                    <View style={styles.flex}>
-                      <Text style={[styles.title, tn.ink && { color: tn.ink }]}>{title}</Text>
-                      {subtitle ? <Text style={[styles.subtitle, { color: tn.sub }]}>{subtitle}</Text> : null}
-                    </View>
-                  </View>
-                  <View style={styles.rule} />
-                </View>
-              </GestureDetector>
+              {Platform.OS === "web" ? <GestureDetector gesture={drag}>{head}</GestureDetector> : head}
               <Animated.View style={[styles.content, contentStyle]}>{children}</Animated.View>
-            </Animated.View>
+            </PullDown>
           </View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

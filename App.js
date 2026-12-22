@@ -5,17 +5,26 @@ import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
-import { ScheherazadeNew_400Regular } from "@expo-google-fonts/scheherazade-new";
-import { AlexBrush_400Regular } from "@expo-google-fonts/alex-brush";
-import { CormorantGaramond_600SemiBold, CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond";
-import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold } from "@expo-google-fonts/manrope";
+// Each weight on its own: importing a whole family would put all its weights in the app.
+import { ScheherazadeNew_400Regular } from "@expo-google-fonts/scheherazade-new/400Regular";
+import { AlexBrush_400Regular } from "@expo-google-fonts/alex-brush/400Regular";
+import { CormorantGaramond_600SemiBold } from "@expo-google-fonts/cormorant-garamond/600SemiBold";
+import { CormorantGaramond_700Bold } from "@expo-google-fonts/cormorant-garamond/700Bold";
+import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
+import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
+import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
+import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
 import AppNavigator from "./navigation/AppNavigator";
 import Welcome from "./src/components/Welcome";
 import { WELCOME, welcomeColors, welcomeDone } from "./src/welcome";
 import PreviewBar from "./src/components/PreviewBar";
-import { AppStateProvider, useApp } from "./src/state/AppState";
-import { askPermission, syncReminders } from "./src/notifications";
+import { AppStateProvider, useApp, useLook } from "./src/state/AppState";
+import { askPermission, syncReminders, watchWeekTap } from "./src/notifications";
+import { onOpenWeek, openWeek } from "./src/weekOpen";
+import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
+import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
+import { homePictures } from "./src/homePictures";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // The native splash fades onto the welcome screen, which looks the same.
@@ -25,20 +34,20 @@ try {
 
 // Keeps phone reminders in step with the settings and with today's reading.
 function ReminderSync() {
-  const { state, loaded } = useApp();
+  const { state, loaded, moon } = useApp();
   const { reminders, today, streak, prayer } = state;
   useEffect(() => {
     if (!loaded) return;
     syncReminders(state).catch(() => {});
     // Only re-run when something that changes the schedule changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang]);
+  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon]);
 
   // Home screen widget: next prayer, today's rounds and the streak.
   useEffect(() => {
     if (loaded) syncWidget(state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count]);
+  }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count, moon]);
 
   // First launch: ask once whether reminders may be shown.
   useEffect(() => {
@@ -48,8 +57,17 @@ function ReminderSync() {
   return null;
 }
 
+// The weekly report sits above every screen, so a notification can open it
+// wherever the person is.
+function WeekHost() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => onOpenWeek(() => setOpen(true)), []);
+  useEffect(() => watchWeekTap(openWeek), []);
+  return <WeekReport visible={open} onClose={() => setOpen(false)} />;
+}
+
 function Root() {
-  const { loaded, colors } = useApp();
+  const { getState, loaded, colors, night, now } = useLook();
   const [fontsLoaded, fontError] = useFonts({
     ScheherazadeNew_400Regular,
     AlexBrush_400Regular,
@@ -70,7 +88,24 @@ function Root() {
     const id = setTimeout(() => setElapsed(WELCOME.minMs), WELCOME.minMs);
     return () => clearTimeout(id);
   }, []);
-  const leaving = welcomeDone({ ready, elapsed });
+  // In the browser Home's pictures are fetched first, beside the fonts, and the
+  // welcome waits for them (not for ever), so Home never opens with gaps.
+  const [pictures, setPictures] = useState(!inBrowser);
+  useEffect(() => {
+    if (loaded && inBrowser) warmHome(homePictures(getState(), night, now)).finally(() => setPictures(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+  useEffect(() => {
+    if (!ready || pictures) return undefined;
+    const id = setTimeout(() => setPictures(true), HOME_WAIT_MS);
+    return () => clearTimeout(id);
+  }, [ready, pictures]);
+  const leaving = welcomeDone({ ready: ready && pictures, elapsed });
+
+  // Home is up: get the other screens' pictures ready before they are opened.
+  useEffect(() => {
+    if (leaving) warmPictures(night);
+  }, [leaving, night]);
 
   // Hide the native splash only once our identical medallion is on screen
   // (with a safety net), so there is never a blank frame between them.
@@ -87,6 +122,7 @@ function Root() {
         <>
           <ReminderSync />
           <AppNavigator />
+          <WeekHost />
           <PreviewBar />
         </>
       ) : null}

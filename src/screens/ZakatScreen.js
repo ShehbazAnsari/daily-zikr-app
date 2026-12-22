@@ -5,15 +5,17 @@ import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { setZakat } from "../state/logic";
 import { CURRENCIES, KARATS, NISAB_G, RECIPIENTS, ZAKAT_DEFAULT, fmtMoney, parseAmount, zakatCalc } from "../zakat";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
+import { duasHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
@@ -72,7 +74,7 @@ function Field({ label, hint, value, onChange, prefix, suffix, colors }) {
 
 function Section({ title, sub, children, colors, delay = 0, total }) {
   return (
-    <Animated.View entering={FadeInDown.delay(delay).duration(340)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <Animated.View entering={rise(delay)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
       <View style={styles.cardHead}>
         <View style={styles.flex}>
           <Text style={[styles.h, { color: colors.ink }]}>{title}</Text>
@@ -86,7 +88,7 @@ function Section({ title, sub, children, colors, delay = 0, total }) {
 }
 
 export default function ZakatScreen({ navigation }) {
-  const { state, update, duas: colors } = useApp();
+  const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
@@ -112,7 +114,7 @@ export default function ZakatScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + 110, alignItems: "center" }}
         showsVerticalScrollIndicator={false}
@@ -120,16 +122,16 @@ export default function ZakatScreen({ navigation }) {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
       >
-        <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} />
-        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: -22 }}>
-          <Animated.View entering={FadeInDown.duration(340)} style={styles.heroWrap}>
+        <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="zakat" photo={duasHeader(night)} />
+        <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
+          <Animated.View entering={rise()} style={styles.heroWrap}>
             <LinearGradient colors={["#4A2A66", "#2E1A44", "#1B1030"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
             <View style={styles.heroTop}>
               <View style={styles.heroIcon}><CoinsIcon color={gold.bright} size={20} /></View>
               <Text style={styles.heroOver}>{r.due ? t("Your zakat this year") : t("Zakat due")}</Text>
             </View>
-            <FitText style={styles.heroBig} numberOfLines={1} accessibilityLiveRegion="polite">{money(r.zakat)}</FitText>
+            <FitText style={styles.heroBig} numberOfLines={1} minimumFontScale={0.4} accessibilityLiveRegion="polite">{money(r.zakat)}</FitText>
             <Text style={styles.heroSub}>{status}</Text>
             {r.nisab ? (
               <View style={styles.nisabBar} accessibilityLabel={t("{n} percent of the nisab", { n: Math.round(r.progress * 100) })}>
@@ -138,24 +140,24 @@ export default function ZakatScreen({ navigation }) {
             ) : null}
             {anything ? (
               <View style={styles.heroStats}>
-                <View style={styles.stat}><Text style={styles.statLabel}>{t("You own")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.assets)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("You own")}</Text><FitText style={styles.statValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.assets)}</FitText></View>
                 <View style={styles.statRule} />
-                <View style={styles.stat}><Text style={styles.statLabel}>{t("Debts due")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.debts)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("Debts due")}</Text><FitText style={styles.statValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.debts)}</FitText></View>
                 <View style={styles.statRule} />
-                <View style={styles.stat}><Text style={styles.statLabel}>{t("Zakatable")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.net)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("Zakatable")}</Text><FitText style={styles.statValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.net)}</FitText></View>
               </View>
             ) : null}
             {r.missingPrice ? <Text style={styles.heroWarn}>{t("Add the gold or silver price below so your metal is counted.")}</Text> : null}
           </Animated.View>
 
-          <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={40} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
+          <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={1} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
             <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
             <Field colors={colors} label={t("Bank, UPI & wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
             <Field colors={colors} label={t("Gold")} hint={t("Total weight, jewellery too")} suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
             <Field colors={colors} label={t("Silver")} hint={t("Total weight")} suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
           </Section>
 
-          <Section title={`2 · ${t("Today's price")}`} sub={t("Ask your jeweller, or check online")} colors={colors} delay={80}>
+          <Section title={`2 · ${t("Today's price")}`} sub={t("Ask your jeweller, or check online")} colors={colors} delay={1}>
             <View style={styles.chips}>
               {CURRENCIES.map((c) => (
                 <PressableScale key={c} onPress={() => set({ currency: c })} accessibilityLabel={`${t("Currency")} ${c}`} accessibilityState={{ selected: c === cur }}
@@ -169,7 +171,7 @@ export default function ZakatScreen({ navigation }) {
             <Field colors={colors} label={t("Silver price")} hint={per} prefix={cur} value={z.silverPrice} onChange={(v) => set({ silverPrice: v })} />
           </Section>
 
-          <Section title={`3 · ${t("What you owe")}`} sub={t("Only what you must pay now")} colors={colors} delay={120} total={z.debts ? `− ${money(z.debts)}` : null}>
+          <Section title={`3 · ${t("What you owe")}`} sub={t("Only what you must pay now")} colors={colors} delay={2} total={z.debts ? `− ${money(z.debts)}` : null}>
             <Field colors={colors} label={t("Debts & bills due")} hint={t("Loan instalments, rent and bills due now")} prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
             <Text style={[styles.small, { color: colors.sub }]}>{t("Your home, car, clothes and things you use are not counted.")}</Text>
           </Section>
@@ -213,7 +215,7 @@ export default function ZakatScreen({ navigation }) {
             </>
           ) : null}
 
-          <Section title={t("Who receives zakat")} sub={t("Surah At-Tawbah 9:60")} colors={colors} delay={240}>
+          <Section title={t("Who receives zakat")} sub={t("Surah At-Tawbah 9:60")} colors={colors} delay={4}>
             {RECIPIENTS.map((rc, i) => (
               <View key={rc} style={styles.recipient}>
                 <View style={[styles.recNum, { borderColor: gold.base }]}><Text style={[styles.recNumText, { color: colors.goldText }]}>{i + 1}</Text></View>
@@ -235,8 +237,8 @@ export default function ZakatScreen({ navigation }) {
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} pointerEvents="none">
         <View style={styles.footerInner}>
-          <Text style={styles.footerLabel}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</Text>
-          <FitText style={styles.footerValue} numberOfLines={1}>{money(r.zakat)}</FitText>
+          <FitText style={styles.footerLabel} numberOfLines={2} minimumFontScale={0.7}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</FitText>
+          <FitText style={styles.footerValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.zakat)}</FitText>
         </View>
       </View>
     </View>
@@ -250,14 +252,14 @@ const styles = StyleSheet.create({
   heroWrap: { borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", padding: 18, gap: 6, overflow: "hidden", shadowColor: "#1B1030", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 8, backgroundColor: "#2E1A44" },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   heroIcon: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
-  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: gold.soft },
+  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: gold.soft, flexShrink: 1 },
   heroBig: { fontFamily: fonts.displaySemi, fontSize: 44, color: "#F7F3E8", marginTop: 4 },
   heroSub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: "#DCCDE8" },
   heroWarn: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: gold.bright, marginTop: 4 },
   nisabBar: { height: 4, borderRadius: 2, backgroundColor: "rgba(233,200,119,0.18)", overflow: "hidden", marginTop: 6 },
   nisabFill: { height: 4, borderRadius: 2, backgroundColor: gold.bright },
   heroStats: { flexDirection: "row", marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)" },
-  stat: { flex: 1, alignItems: "center", paddingHorizontal: 4 },
+  stat: { minWidth: 46, flex: 1, alignItems: "center", paddingHorizontal: 4 },
   statRule: { width: 1, backgroundColor: "rgba(255,255,255,0.14)" },
   statLabel: { fontFamily: fonts.bodySemi, fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
   statValue: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8", marginTop: 2 },
@@ -276,7 +278,7 @@ const styles = StyleSheet.create({
   field: { flexDirection: "row", alignItems: "center", gap: 12 },
   fieldLabel: { fontFamily: fonts.bodySemi, fontSize: 14 },
   fieldHint: { fontFamily: fonts.body, fontSize: 11.5, marginTop: 1 },
-  inputWrap: { width: 150, height: 46, borderRadius: 14, borderWidth: 1.2, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 6 },
+  inputWrap: { width: "43%", maxWidth: 160, height: 46, borderRadius: 14, borderWidth: 1.2, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 6 },
   input: { flex: 1, height: 46, fontFamily: fonts.bodyBold, fontSize: 16, textAlign: "right", padding: 0, minWidth: 0 },
   affix: { fontFamily: fonts.bodySemi, fontSize: 13 },
   karatRow: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -290,5 +292,5 @@ const styles = StyleSheet.create({
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: 16 },
   footerInner: { width: "100%", maxWidth: 528, height: 58, borderRadius: 29, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 22, backgroundColor: "#1D1031", borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 10 },
   footerLabel: { fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
-  footerValue: { fontFamily: fonts.displaySemi, fontSize: 24, color: "#F7F3E8", flexShrink: 1, marginLeft: 12 },
+  footerValue: { fontFamily: fonts.displaySemi, fontSize: 24, color: "#F7F3E8", flexGrow: 1, minWidth: 60, textAlign: "right", marginLeft: 12 },
 });
