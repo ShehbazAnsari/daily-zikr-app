@@ -11,7 +11,8 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
-import { homeHeader } from "../data/photos";
+import CardPhoto from "../components/CardPhoto";
+import { homeHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
 import { t } from "../i18n";
@@ -39,6 +40,8 @@ export default function NamesScreen({ navigation }) {
         <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="names" photo={homeHeader(now, night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: 14 }}>
           <PressableScale onPress={() => setOpen(today)} accessibilityLabel={`${t("Name of the day")}: ${today.name}, ${t(today.meaning)}`} style={[styles.today, { backgroundColor: colors.hero }]}>
+            <CardPhoto photo={tilePhoto("names", true)} color={night ? "#241336" : "#3A2152"} radius={22} words={0.5} />
+            <View pointerEvents="none" style={styles.todayFrame} />
             <Text style={styles.todayOver}>{t("Name of the day")} · {t("{n} of 99", { n: today.n })}</Text>
             <Text style={styles.todayAr}>{today.arabic}</Text>
             <Text style={styles.todayName}>{today.name}</Text>
@@ -93,7 +96,8 @@ export default function NamesScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  today: { borderRadius: 24, padding: 18, alignItems: "center", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 2 },
+  todayFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 19, borderWidth: 1, borderColor: "rgba(233,200,119,0.28)" },
+  today: { overflow: "hidden", borderRadius: 24, padding: 18, alignItems: "center", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 2 },
   todayOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   todayAr: { fontFamily: fonts.quran, fontSize: 40, lineHeight: 100, color: gold.bright },
   todayName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },

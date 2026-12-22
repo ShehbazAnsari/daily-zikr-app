@@ -144,8 +144,8 @@ export default function SettingsScreen({ navigation }) {
             <View style={styles.heroRow}>
               {[[GlobeIcon, (LANGS.find(([k]) => k === state.lang) || LANGS[0])[1]], [night ? MoonStarIcon : SunIcon, state.theme === "auto" ? t("Auto by time") : night ? t("Night") : t("Day")], [PinIcon, state.prayer.place || t("Set your city")]].map(([I, label], i) => (
                 <View key={i} style={styles.heroPill}>
-                  <I size={15} color="#F6DE9A" />
-                  <FitText style={styles.heroPillText} minimumFontScale={0.62}>{label}</FitText>
+                  {width < 350 ? null : <I size={15} color="#F6DE9A" />}
+                  <FitText style={styles.heroPillText} minimumFontScale={0.5}>{label}</FitText>
                 </View>
               ))}
             </View>
@@ -170,7 +170,7 @@ export default function SettingsScreen({ navigation }) {
                     ]}
                   >
                     {on ? <LinearGradient colors={["#1F6350", "#0B2E26"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-                    <FitText style={[styles.langText, { color: on ? "#F6DE9A" : colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{label}</FitText>
+                    <View style={styles.langWord}><FitText style={[styles.langText, { color: on ? "#F6DE9A" : colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{label}</FitText></View>
                   </PressableScale>
                 );
               })}
@@ -416,6 +416,7 @@ const styles = StyleSheet.create({
   segText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
   langGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   langChip: { height: 46, borderRadius: 15, borderWidth: 1.2, overflow: "hidden", alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  langWord: { alignSelf: "stretch" },
   langText: { fontFamily: fonts.bodySemi, fontSize: 13.5, textAlign: "center" },
   small: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
   warn: { borderWidth: 1, borderRadius: 12, padding: 10 },

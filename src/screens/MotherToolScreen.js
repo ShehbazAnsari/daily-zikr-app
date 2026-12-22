@@ -10,7 +10,9 @@ import { AFFIRMATIONS, AFTER_BIRTH, BAG_DEFAULTS, BOY_NAMES, FASTING_NOTE, GIRL_
 import { fonts } from "../theme/fonts";
 import { Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { BackIcon, CheckIcon, HeartIcon } from "../components/Icons";
+import ScreenHeader from "../components/ScreenHeader";
+import { motherHeader } from "../data/photos";
+import { CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
 
@@ -25,7 +27,7 @@ export const TOOLS = {
 
 
 export default function MotherToolScreen({ route, navigation }) {
-  const { mother: m } = useApp();
+  const { mother: m, motherNight } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
@@ -35,20 +37,11 @@ export default function MotherToolScreen({ route, navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
-      <StatusBar style={m.statusBar} />
-      <Ornament color={m.rose} />
-      <View style={[styles.header, { paddingTop: insets.top + 8, width: w, alignSelf: "center" }]}>
-        <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { backgroundColor: m.card, borderColor: m.border }]}>
-          <BackIcon color={m.ink} />
-        </PressableScale>
-        <View style={styles.flex}>
-          <FitText style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t(tk.title)}</FitText>
-          <FitText style={[styles.small, { color: m.sub }]} numberOfLines={2}>{t(tk.sub)}</FitText>
-        </View>
-        <Text style={[styles.titleAr, { color: m.rose }]}>{t(tk.arabic)}</Text>
-      </View>
+      <StatusBar style="light" />
+      <Ornament color={m.rose} opacity={0.12} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <View style={{ width: w, paddingHorizontal: 18, gap: 12 }}>
+        <ScreenHeader title={t(tk.title)} sub={t(tk.sub)} arabic={tk.arabic} onBack={() => navigation.goBack()} color={motherNight ? "#3E2029" : "#6E3445"} bg={m.bg} photo={motherHeader(motherNight)} />
+        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <Body m={m} navigation={navigation} />
         </View>
       </ScrollView>
@@ -263,7 +256,7 @@ function Bag({ m }) {
     <>
       <Card m={m} style={{ gap: 8 }}>
         <Text style={[styles.over, { color: m.rose }]}>{t("Packed")}</Text>
-        <Text style={[styles.big, { color: m.ink }]}>{packed} of {bag.length}</Text>
+        <Text style={[styles.big, { color: m.ink }]}>{t("{n} of {m}", { n: packed, m: bag.length })}</Text>
         <View style={[styles.bar, { backgroundColor: m.badge }]}>
           <View style={[styles.barFill, { width: `${bag.length ? Math.round((packed / bag.length) * 100) : 0}%`, backgroundColor: m.rose }]} />
         </View>
@@ -336,10 +329,7 @@ function AfterBirth({ m }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12 },
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 26 },
-  titleAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 43 },
   card: { borderRadius: 22, borderWidth: 1, padding: 16 },
   rowCard: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },

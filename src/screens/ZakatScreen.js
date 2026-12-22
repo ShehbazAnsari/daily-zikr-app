@@ -237,7 +237,7 @@ export default function ZakatScreen({ navigation }) {
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} pointerEvents="none">
         <View style={styles.footerInner}>
-          <Text style={styles.footerLabel}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</Text>
+          <FitText style={styles.footerLabel} numberOfLines={2} minimumFontScale={0.7}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</FitText>
           <FitText style={styles.footerValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.zakat)}</FitText>
         </View>
       </View>
@@ -252,14 +252,14 @@ const styles = StyleSheet.create({
   heroWrap: { borderRadius: 26, borderWidth: 1, borderColor: "rgba(233,200,119,0.65)", padding: 18, gap: 6, overflow: "hidden", shadowColor: "#1B1030", shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 8, backgroundColor: "#2E1A44" },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   heroIcon: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", alignItems: "center", justifyContent: "center" },
-  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: gold.soft },
+  heroOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1.1, textTransform: "uppercase", color: gold.soft, flexShrink: 1 },
   heroBig: { fontFamily: fonts.displaySemi, fontSize: 44, color: "#F7F3E8", marginTop: 4 },
   heroSub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, color: "#DCCDE8" },
   heroWarn: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: gold.bright, marginTop: 4 },
   nisabBar: { height: 4, borderRadius: 2, backgroundColor: "rgba(233,200,119,0.18)", overflow: "hidden", marginTop: 6 },
   nisabFill: { height: 4, borderRadius: 2, backgroundColor: gold.bright },
   heroStats: { flexDirection: "row", marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)" },
-  stat: { flex: 1, alignItems: "center", paddingHorizontal: 4 },
+  stat: { minWidth: 46, flex: 1, alignItems: "center", paddingHorizontal: 4 },
   statRule: { width: 1, backgroundColor: "rgba(255,255,255,0.14)" },
   statLabel: { fontFamily: fonts.bodySemi, fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
   statValue: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#F7F3E8", marginTop: 2 },
@@ -292,5 +292,5 @@ const styles = StyleSheet.create({
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: 16 },
   footerInner: { width: "100%", maxWidth: 528, height: 58, borderRadius: 29, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 22, backgroundColor: "#1D1031", borderWidth: 1, borderColor: "rgba(233,200,119,0.7)", shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 10 },
   footerLabel: { fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.8, textTransform: "uppercase", color: gold.soft },
-  footerValue: { fontFamily: fonts.displaySemi, fontSize: 24, color: "#F7F3E8", flexShrink: 1, marginLeft: 12 },
+  footerValue: { fontFamily: fonts.displaySemi, fontSize: 24, color: "#F7F3E8", flexGrow: 1, minWidth: 60, textAlign: "right", marginLeft: 12 },
 });
