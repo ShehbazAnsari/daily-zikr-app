@@ -38,8 +38,8 @@ export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
 export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
 export const prayerHeader = (night) => (night ? H.prayerNight : H.prayerDay);
 
-// The day and night pictures on the Appearance choices in Settings.
-export const THEME_PHOTO = { day: H.day, night: H.night };
+// The day and night pictures, cropped so the whole masjid shows, on the Appearance choices in Settings.
+export const THEME_PHOTO = { day: require("../../assets/tiles/theme_day.jpg"), night: require("../../assets/tiles/theme_night.jpg") };
 
 export const weekHeader = (night) => (night ? H.weekNight : H.weekDay);
 

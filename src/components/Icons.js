@@ -177,3 +177,18 @@ export const DuaHandsIcon = ({ size = 26, color }) => (
     <Path d="M12 4.6V15" />
   </Svg>
 );
+
+// A masjid: dome with a crescent tip between two minarets.
+export const MasjidIcon = ({ size = 22, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M2.5 20.5h19M4 20.5V9.5L5 7l1 2.500v11M18 20.500V9.500L19 7l1 2.500v11" />
+    <Path d="M7.500 20.500V13.500C7.500 11 12 9.500 12 7C12 9.500 16.500 11 16.500 13.500v7M12 4.200V7M10.500 20.500v-3a1.500 1.500 0 0 1 3 0v3" />
+  </Svg>
+);
+
+// Bars of a week.
+export const ChartIcon = ({ size = 22, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round">
+    <Path d="M3.500 20.500h17M6.500 17v-4M12 17V5.500M17.500 17V9.500" />
+  </Svg>
+);

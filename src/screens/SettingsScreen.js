@@ -12,31 +12,40 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
-import { BellIcon, CheckIcon, ChevronIcon, ShieldIcon } from "../components/Icons";
+import { BeadsIcon, BellIcon, BookIcon, ChartIcon, CheckIcon, ChevronIcon, LanternIcon, MasjidIcon, MoonStarIcon, ShieldIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
 import ScreenHeader from "../components/ScreenHeader";
 import GoldSwitch from "../components/GoldSwitch";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { WORDMARK } from "../data/wordmark";
-import { SOUND_PHOTO, THEME_PHOTO, homeHeader, tilePhoto, weekHeader } from "../data/photos";
+import { THEME_PHOTO, homeHeader, tilePhoto } from "../data/photos";
 import { LANGS, t } from "../i18n";
 import Lux, { shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import useQuickPick from "../components/useQuickPick";
 import { PRIVACY_URL, SUPPORT_EMAIL, mailtoLink } from "../contact";
 
-// Each reminder wears the picture of the page it opens.
-const REMINDER_PHOTO = {
-  yaseen: () => tilePhoto("quran", false),
-  mulk: () => tilePhoto("mulk", true),
-  waqiah: () => tilePhoto("waqiah", true),
-  tasbeeh: () => SOUND_PHOTO.misbaha,
-  friday: () => tilePhoto("kahf", false),
-  ramadan: () => tilePhoto("ramadan", true),
-  quran: () => tilePhoto("qcont", true),
-  weekly: () => weekHeader(false),
-  nudge: () => tilePhoto("evening", true),
+// Each reminder has one plain icon, all in the same gold on emerald, so the
+// list reads at a glance.
+const REMINDER_ICON = {
+  yaseen: SunriseIcon,
+  mulk: MoonStarIcon,
+  waqiah: SunsetIcon,
+  tasbeeh: BeadsIcon,
+  friday: MasjidIcon,
+  ramadan: LanternIcon,
+  quran: BookIcon,
+  weekly: ChartIcon,
+  nudge: BellIcon,
+};
+const ReminderIcon = ({ id, on }) => {
+  const Icon = REMINDER_ICON[id];
+  return (
+    <View style={[styles.badge, !on && { opacity: 0.5 }]}>
+      <Icon size={22} color="#F0D386" />
+    </View>
+  );
 };
 
 // A section's name: large, with a gold gem and a fine line.
@@ -146,13 +155,14 @@ export default function SettingsScreen({ navigation }) {
                 return (
                   <PressableScale key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label} onPress={() => chooseTheme(k)}
                     style={[styles.theme, { borderColor: on ? gold.bright : "rgba(201,162,77,0.4)" }, on && styles.themeOn]}>
-                    {k === "night" ? null : <Image source={THEME_PHOTO.day} style={k === "auto" ? styles.themeDayHalf : StyleSheet.absoluteFill} contentFit="cover" contentPosition="78% 50%" />}
-                    {k === "day" ? null : (
-                      <View style={[styles.themeNight, k === "auto" && styles.themeHalf]}>
-                        <Image source={THEME_PHOTO.night} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="78% 50%" />
+                    <Image source={THEME_PHOTO[k === "night" ? "night" : "day"]} style={StyleSheet.absoluteFill} contentFit="cover" />
+                    {/* Auto: the left half by day, the right half by night. */}
+                    {k === "auto" ? (
+                      <View style={styles.themeHalf}>
+                        <Image source={THEME_PHOTO.night} style={styles.themeHalfPhoto} contentFit="cover" />
                       </View>
-                    )}
-                    <LinearGradient colors={["rgba(6,24,20,0)", "rgba(6,24,20,0.88)"]} locations={[0.35, 0.85]} style={StyleSheet.absoluteFill} />
+                    ) : null}
+                    <LinearGradient colors={["rgba(6,24,20,0)", "rgba(6,24,20,0.9)"]} locations={[0.5, 0.95]} style={StyleSheet.absoluteFill} />
                     {on ? <View style={styles.themeTick}><CheckIcon size={13} color="#0B2230" /></View> : null}
                     <FitText style={styles.themeText} numberOfLines={2}>{label}</FitText>
                   </PressableScale>
@@ -200,7 +210,7 @@ export default function SettingsScreen({ navigation }) {
             ) : null}
             {rows.map((r, i) => (
               <View key={r.key} style={[styles.row, i < rows.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }]}>
-                <Image source={REMINDER_PHOTO[r.key]()} style={[styles.thumb, !state.reminders[r.key] && { opacity: 0.45 }]} contentFit="cover" />
+                <ReminderIcon id={r.key} on={state.reminders[r.key]} />
                 <View style={styles.flex}>
                   <Text style={[styles.rowTitle, { color: colors.ink }]}>{t(r.title)}</Text>
                   <Text style={[styles.small, { color: colors.sub }]}>{t(r.when, r.vars)}</Text>
@@ -390,15 +400,14 @@ const styles = StyleSheet.create({
   photoCard: { borderColor: "rgba(201,162,77,0.6)" },
   photoFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.26)" },
   themes: { flexDirection: "row", gap: 9 },
-  theme: { flex: 1, height: 116, borderRadius: 18, borderWidth: 1.5, overflow: "hidden", justifyContent: "flex-end", padding: 9, backgroundColor: "#0F3D33" },
+  theme: { flex: 1, aspectRatio: 0.8, maxHeight: 190, borderRadius: 18, borderWidth: 1.5, overflow: "hidden", justifyContent: "flex-end", padding: 9, backgroundColor: "#0F3D33" },
   themeOn: { borderWidth: 2.5 },
-  themeNight: { position: "absolute", top: 0, bottom: 0, right: 0, left: 0, overflow: "hidden" },
-  themeDayHalf: { position: "absolute", top: 0, bottom: 0, left: 0, width: "50%" },
-  themeHalf: { left: "50%", borderLeftWidth: 1.5, borderLeftColor: gold.bright },
+  themeHalf: { position: "absolute", top: 0, bottom: 0, right: 0, width: "50%", overflow: "hidden", borderLeftWidth: 1.5, borderLeftColor: gold.bright },
+  themeHalfPhoto: { position: "absolute", top: 0, bottom: 0, right: 0, width: "200%" },
   themeTick: { position: "absolute", top: 7, left: 7, width: 22, height: 22, borderRadius: 11, backgroundColor: gold.bright, alignItems: "center", justifyContent: "center" },
   themeText: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 17, color: "#FBF4E4", textAlign: "center" },
   sample: { borderRadius: 16, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", overflow: "hidden", paddingVertical: 2, paddingHorizontal: 10 },
-  thumb: { width: 46, height: 46, borderRadius: 13, borderWidth: 1, borderColor: "rgba(201,162,77,0.65)" },
+  badge: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: gold.base, backgroundColor: "#0F3D33", alignItems: "center", justifyContent: "center" },
   azan: { flexDirection: "row", gap: 4, marginTop: 6 },
   azanCol: { flex: 1, alignItems: "center", paddingVertical: 4 },
   azanBell: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(233,200,119,0.5)", backgroundColor: "rgba(0,0,0,0.28)", alignItems: "center", justifyContent: "center", marginBottom: 7 },
