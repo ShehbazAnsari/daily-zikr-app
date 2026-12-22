@@ -18,6 +18,7 @@ import { askPermission, syncReminders, watchWeekTap } from "./src/notifications"
 import { onOpenWeek, openWeek } from "./src/weekOpen";
 import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
+import { warmPictures } from "./src/warm";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // The native splash fades onto the welcome screen, which looks the same.
@@ -60,7 +61,7 @@ function WeekHost() {
 }
 
 function Root() {
-  const { loaded, colors } = useApp();
+  const { loaded, colors, night } = useApp();
   const [fontsLoaded, fontError] = useFonts({
     ScheherazadeNew_400Regular,
     AlexBrush_400Regular,
@@ -82,6 +83,11 @@ function Root() {
     return () => clearTimeout(id);
   }, []);
   const leaving = welcomeDone({ ready, elapsed });
+
+  // Home is up: get the other screens' pictures ready before they are opened.
+  useEffect(() => {
+    if (leaving) warmPictures(night);
+  }, [leaving, night]);
 
   // Hide the native splash only once our identical medallion is on screen
   // (with a safety net), so there is never a blank frame between them.
