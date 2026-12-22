@@ -25,8 +25,10 @@ describe("welcome screen", () => {
     expect(src).toMatch(/<Spinner size=\{84\}/);
     expect(src).toContain("Your daily companion for Quran, Dhikr and Prayer");
     expect(src).toContain("Quran · Tasbeeh · Dua · Mothers");
-    expect(src).toContain("assets/brand/zahra-day.png");
-    expect(src).toContain("assets/brand/zahra-night.png");
+    // Drawn as a shape, so the name is there with the loader on the first
+    // frame; a font or picture came in up to 0.7 s later.
+    expect(src).toContain("WORDMARK.d");
+    expect(src).not.toMatch(/require\([^)]*\.png/);
     expect(src).toMatch(/backgroundColor: c.bg/);
   });
 
