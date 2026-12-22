@@ -17,6 +17,7 @@ const STOPS = [
   ["19 Feb · 8 PM", "Day 12 · after iftar", new Date(2027, 1, 19, 20, 0)],
   ["3 Mar · 8:30 PM", "25th night (odd)", new Date(2027, 2, 3, 20, 30)],
   ["10 Mar · 9 AM", "Eid day", new Date(2027, 2, 10, 9, 0)],
+  ["10 Mar · 9 PM", "Eid night", new Date(2027, 2, 10, 21, 0)],
   ["13 Mar · 10 AM", "After Eid (normal Home)", new Date(2027, 2, 13, 10, 0)],
   ["Today", "Real date and time", null],
 ];
