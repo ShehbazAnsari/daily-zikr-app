@@ -30,6 +30,12 @@ describe("welcome screen", () => {
     expect(src).toContain("WORDMARK.d");
     expect(src).not.toMatch(/require\([^)]*\.png/);
     expect(src).toMatch(/backgroundColor: c.bg/);
+    // The flower opens around the loader, within the second the screen stays.
+    const ends = [...src.matchAll(/delay: (\d+), ms: (\d+)/g)].map((m) => Number(m[1]) + Number(m[2]));
+    expect(ends).toHaveLength(3);
+    expect(Math.max(...ends)).toBeLessThanOrEqual(WELCOME.minMs + 50);
+    // The line under the name stays on one line.
+    expect(src).toMatch(/<FitText style=\{\[styles\.line[^>]*numberOfLines=\{1\}/);
   });
 
   test("every loader waits one second, not one and a half", () => {
