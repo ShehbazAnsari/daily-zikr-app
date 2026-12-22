@@ -223,6 +223,7 @@ export default function HomeScreen({ navigation }) {
           <Animated.View entering={FadeInDown.duration(380)}>
             {R.phase === "ramadan" ? (
               <RamadanCard
+                night={night}
                 r={R}
                 h={L.cardH}
                 w={w}
@@ -234,7 +235,7 @@ export default function HomeScreen({ navigation }) {
                 onJuz={() => setParaOpen(true)}
               />
             ) : R.phase === "eid" ? (
-              <EidCard e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
+              <EidCard night={night} e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
             ) : (
             <PressableScale
               onPress={reading.onPress}
@@ -272,7 +273,7 @@ export default function HomeScreen({ navigation }) {
               accessibilityLabel={streak > 0 ? `${t("{n}-day streak", { n: streak })}. ${t("See your week")}` : t("Start a streak today")}
               style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
               <FlameIcon color={gold.base} />
-              <Text style={[styles.streakText, { color: colors.goldText }]}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</Text>
+              <FitText style={[styles.streakText, { color: colors.goldText }]} minimumFontScale={0.65}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</FitText>
             </PressableScale>
           </View>
 
@@ -343,7 +344,7 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop
         <LinearGradient colors={["rgba(0,0,0,0)", c.light ? "rgba(255,255,255,0.35)" : short ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.32)"]} start={{ x: 0, y: short ? 0.25 : 0.45 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
         {short && !keepTop ? null : top}
         <View>
-          <FitText style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={2}>{nice(title)}</FitText>
+          <FitText style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={over ? 1 : 2} minimumFontScale={over ? 0.55 : 0.72}>{nice(title)}</FitText>
           <FitText style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2}>{nice(sub)}</FitText>
         </View>
       </PressableScale>
@@ -407,8 +408,8 @@ const styles = StyleSheet.create({
   ruleWrap: { flex: 1, flexDirection: "row", alignItems: "center" },
   rule: { flex: 1, height: 1 },
   diamond: { width: 6, height: 6, transform: [{ rotate: "45deg" }], marginLeft: 3 },
-  streak: { flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingLeft: 8, paddingRight: 11, borderRadius: 14, borderWidth: 1 },
-  streakText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  streak: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 4, height: 28, paddingLeft: 8, paddingRight: 11, borderRadius: 14, borderWidth: 1 },
+  streakText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 12 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   tileWrap: { width: "48.3%" },
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },

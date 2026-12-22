@@ -80,6 +80,13 @@ describe("round 21: Eid card fits, Namaz day shade, Sunnah photos, inner headers
     expect(s).toContain("onLayout={(ev) => setRoom(ev.nativeEvent.layout.height)}");
     expect(s).toContain("TAKBEER_LINES");
   });
+  it("the Ramadan and Eid cards have a photo and colours of their own by day and at night", () => {
+    const s = read("src/components/RamadanCard.js");
+    ["ramadan", "eid"].forEach((k) => ["day", "night"].forEach((d) => expect(fs.existsSync(`${__dirname}/../assets/tiles/card_${k}_${d}.jpg`)).toBe(true)));
+    expect(s).toContain('LOOK.ramadan[night ? "night" : "day"]');
+    expect(s).toContain('LOOK.eid[night ? "night" : "day"]');
+    expect((read("src/screens/HomeScreen.js").match(/(<EidCard night|night=\{night\}\n\s+r=\{R\})/g) || []).length).toBe(2);
+  });
   it("the Namaz tile gets a warm shade by day", () => {
     expect(read("src/components/TileArt.js")).toContain("rgba(90,30,40,0.35)");
   });

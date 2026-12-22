@@ -83,6 +83,12 @@ export const TILE = {
   s_masjid: { day: require("../../assets/tiles/s_masjid.jpg") },
   iftar: { day: require("../../assets/tiles/iftar.jpg") },
 };
+// The Ramadan and Eid cards on Home, by day and at night.
+export const CARD_PHOTO = {
+  ramadan: { day: require("../../assets/tiles/card_ramadan_day.jpg"), night: require("../../assets/tiles/card_ramadan_night.jpg") },
+  eid: { day: require("../../assets/tiles/card_eid_day.jpg"), night: require("../../assets/tiles/card_eid_night.jpg") },
+};
+
 // The Tasbeeh sounds, each with its own picture.
 export const SOUND_PHOTO = {
   misbaha: require("../../assets/tiles/snd_misbaha.jpg"),

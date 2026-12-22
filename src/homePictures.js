@@ -1,6 +1,7 @@
 import { beadById, PHOTO_SCENES, photoSceneId } from "./data/beads";
-import { homeHeader, tilePhoto } from "./data/photos";
+import { CARD_PHOTO, homeHeader, tilePhoto } from "./data/photos";
 import { homeSurahNow } from "./homeTiles";
+import { ramadanHome } from "./ramadan";
 
 // The two pictures of Home's Duas tile.
 export const DUA_DAY = require("../assets/scenes/dua_day.jpg");
@@ -11,9 +12,10 @@ export const DUA_NIGHT = require("../assets/scenes/dua_night.jpg");
 export function homePictures(state, night, now = new Date()) {
   const bead = beadById(state.tasbeeh.bead, night);
   const surah = homeSurahNow(state, now);
+  const card = CARD_PHOTO[ramadanHome(state, now).phase];
   return [
     homeHeader(now, night, state.hijriOffset),
-    tilePhoto("qcont", night),
+    card ? card[night ? "night" : "day"] : tilePhoto("qcont", night),
     tilePhoto(["kahf", "waqiah", "mulk"].includes(surah) ? surah : "quran", night),
     tilePhoto("namaz_rug", night),
     PHOTO_SCENES[photoSceneId(bead.id, night)].photo,
