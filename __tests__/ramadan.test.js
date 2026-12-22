@@ -23,9 +23,9 @@ describe("ramadanPhase", () => {
     expect(ramadanPhase(at(2027, 3, 4))).toMatchObject({ phase: "ramadan", day: 25, last10: true, odd: true });
   });
   it("shows Eid for three days only", () => {
-    expect(ramadanPhase(at(2027, 3, 10))).toMatchObject({ phase: "eid", day: 1 });
-    expect(ramadanPhase(at(2027, 3, 12)).phase).toBe("eid");
-    expect(ramadanPhase(at(2027, 3, 13)).phase).toBe("none");
+    expect(ramadanPhase(at(2027, 3, 9))).toMatchObject({ phase: "eid", day: 1 });
+    expect(ramadanPhase(at(2027, 3, 11)).phase).toBe("eid");
+    expect(ramadanPhase(at(2027, 3, 12)).phase).toBe("none");
   });
   it("follows the moon-sighting offset", () => {
     expect(ramadanPhase(at(2027, 2, 8), -1).phase).toBe("pre");

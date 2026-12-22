@@ -1,7 +1,7 @@
 // Ramadan mode: what Home shows depends on where today falls in the Hijri
 // year. Everything here is pure so it can be tested without a phone.
-import { toHijri } from "./hijri";
-import { prayerDay } from "./prayer";
+import { moonShift, toHijri } from "./hijri";
+import { placeTime, prayerDay } from "./prayer";
 import { t } from "./i18n";
 
 // Show the "get ready" line this many days before 1 Ramadan.
@@ -76,7 +76,8 @@ export function ramadanPhase(now = new Date(), offset = 0) {
 // Where the fasting day stands right now: before sehri ends, fasting, or
 // after iftar. Needs a city for prayer times.
 export function fastClock(prayer, now = new Date()) {
-  const today = prayerDay(prayer, now);
+  const local = placeTime(prayer, now);
+  const today = prayerDay(prayer, local);
   if (!today) return null;
   const fajr = today.find((t) => t.key === "fajr");
   const maghrib = today.find((t) => t.key === "maghrib");
@@ -84,7 +85,7 @@ export function fastClock(prayer, now = new Date()) {
   const mins = (t) => Math.max(0, Math.round((t - now) / 60000));
   if (now < fajr.time) return { stage: "sehri", at: fajr.time, minutesLeft: mins(fajr.time), sehri: fajr.time, iftar: maghrib.time };
   if (now < maghrib.time) return { stage: "fasting", at: maghrib.time, minutesLeft: mins(maghrib.time), sehri: fajr.time, iftar: maghrib.time };
-  const next = prayerDay(prayer, noon(now, 1));
+  const next = prayerDay(prayer, noon(local, 1));
   const nf = next && next.find((t) => t.key === "fajr");
   return { stage: "night", at: nf ? nf.time : null, minutesLeft: nf ? mins(nf.time) : null, sehri: nf ? nf.time : fajr.time, iftar: maghrib.time };
 }
@@ -123,7 +124,7 @@ export function ramadanAlerts(state, from = new Date(), days = 7) {
   if (p.lat === null || p.lon === null || !ramadanOn(state)) return [];
   const out = [];
   for (let d = 0; d < days; d++) {
-    const date = noon(from, d);
+    const date = noon(placeTime(p, from), d);
     const h = toHijri(date, state.hijriOffset);
     if (h.month !== 9) continue;
     const day = prayerDay(p, date);
@@ -146,7 +147,7 @@ export const isRamadanDate = (date, offset = 0) => toHijri(date, offset).month =
 // The Gregorian dates of each day of Ramadan in a Hijri year (29 or 30).
 const startCache = new Map();
 export function ramadanDates(year, offset = 0, around = new Date()) {
-  const key = `${year}:${offset}`;
+  const key = `${year}:${offset + moonShift()}`;
   let start = startCache.get(key);
   if (!start) {
     for (let i = -400; i <= 400 && !start; i++) {

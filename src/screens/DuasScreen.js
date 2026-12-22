@@ -6,7 +6,7 @@ import { useApp } from "../state/AppState";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { SUNNAH_TOPICS } from "../data/sunnah";
 import { nameOfTheDay } from "../data/names";
-import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
+import { fmtLeft, fmtAt, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -93,7 +93,7 @@ export default function DuasScreen({ navigation }) {
         <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} id="duas" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
           <Animated.View entering={FadeInDown.duration(340)}>
-            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtTime(status.next.time)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
+            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtAt(status.next.time, state.prayer)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
               <CardPhoto photo={prayerHeader(night)} color={shade(colors.hero, -0.2)} radius={24} strength={0.8} />
               <View style={styles.prayerTop}>
@@ -108,12 +108,12 @@ export default function DuasScreen({ navigation }) {
                     <Text style={styles.nextName}>{status.next.label}</Text>
                     <Text style={styles.nextAr}>{status.next.arabic}</Text>
                   </View>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtTime(status.next.time)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
+                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtAt(status.next.time, state.prayer)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
                   <View style={styles.mini}>
                     {status.today.filter((p) => !p.notPrayer).map((p) => (
                       <View key={p.key} style={[styles.miniCell, p.key === status.next.key && styles.miniOn]}>
                         <Text style={[styles.miniLabel, p.key === status.next.key && { color: "#0B2230" }]}>{p.label}</Text>
-                        <Text style={[styles.miniTime, p.key === status.next.key && { color: "#0B2230" }]}>{fmtTime(p.time).replace(/ (AM|PM)/, "")}</Text>
+                        <Text style={[styles.miniTime, p.key === status.next.key && { color: "#0B2230" }]}>{fmtAt(p.time, state.prayer).replace(/ (AM|PM)/, "")}</Text>
                       </View>
                     ))}
                   </View>

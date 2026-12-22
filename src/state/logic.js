@@ -63,7 +63,7 @@ export const initialState = (today = localDate()) => ({
   tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last LOG_DAYS days, for the week of light and the weekly report
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
-  prayer: { lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
+  prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
 
 export const PRAYER_METHODS = {
@@ -79,6 +79,13 @@ export const PRAYER_METHODS = {
   Singapore: "Singapore, Malaysia",
   Turkey: "Turkey",
   Tehran: "Tehran (Iran)",
+  Malaysia: "Malaysia",
+  Indonesia: "Indonesia",
+  Morocco: "Morocco",
+  Tunisia: "Tunisia",
+  Jordan: "Jordan",
+  Russia: "Russia",
+  France: "France",
 };
 
 // Saved data comes from the phone's storage. Never trust its shape: keep only
@@ -264,6 +271,8 @@ export function sanitize(raw, today = localDate()) {
     lat: lat !== null && lon !== null ? lat : null,
     lon: lat !== null && lon !== null ? lon : null,
     place: lat !== null && lon !== null ? text(pr.place, 40) : "",
+    country: lat !== null && lon !== null && /^[A-Z]{2}$/.test(pr.country) ? pr.country : "",
+    tz: lat !== null && lon !== null && typeof pr.tz === "string" && /^[A-Za-z_]{2,20}(\/[A-Za-z_-]{2,30}){0,2}$/.test(pr.tz) ? pr.tz : "",
     method: Object.prototype.hasOwnProperty.call(PRAYER_METHODS, pr.method) ? pr.method : "Karachi",
     asr: pr.asr === "Shafi" ? "Shafi" : "Hanafi",
     auto: bool(pr.auto, true),
@@ -708,10 +717,12 @@ export function countDua(state, set, id, max, today = localDate()) {
 // Location is kept only to about 1 km, and only on the phone.
 // Save a place (rounded to about 1 km). While the method is on "auto", the
 // calculation method and Asr follow what is usual in that country.
-export function setPrayerPlace(state, lat, lon, place = "", defaults = null) {
+// `where` is { country, tz }: tz only for a city picked from the list, whose own
+// clock is then shown. With the phone's location, the phone's clock is right.
+export function setPrayerPlace(state, lat, lon, place = "", defaults = null, where = {}) {
   const r = (v) => Math.round(v * 100) / 100;
   if (typeof lat !== "number" || typeof lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return state;
-  const next = { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40) };
+  const next = { ...state.prayer, lat: r(lat), lon: r(lon), place: text(place, 40), country: where.country || "", tz: where.tz || "" };
   if (state.prayer.auto && defaults && PRAYER_METHODS[defaults.method]) {
     next.method = defaults.method;
     next.asr = defaults.asr === "Shafi" ? "Shafi" : "Hanafi";

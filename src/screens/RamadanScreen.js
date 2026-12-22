@@ -9,7 +9,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Tabs from "../components/Tabs";
 import { toHijri } from "../hijri";
 import { RAMADAN_DUAS, ramadanHome, untilRamadan } from "../ramadan";
-import { fmtLeft, fmtTime } from "../prayer";
+import { fmtLeft, fmtAt } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -69,9 +69,9 @@ export default function RamadanScreen({ navigation, route }) {
                 <Text style={styles.heroOver}>{clock.stage === "fasting" ? t("Iftar in") : clock.stage === "sehri" ? t("Sehri ends in") : t("Next sehri ends in")}</Text>
                 <Text style={styles.heroBig}>{fmtLeft(clock.minutesLeft || 0)}</Text>
                 <View style={styles.heroRow}>
-                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Sehri ends")}</Text><Text style={styles.heroTime}>{fmtTime(clock.sehri)}</Text></View>
+                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Sehri ends")}</Text><Text style={styles.heroTime}>{fmtAt(clock.sehri, state.prayer)}</Text></View>
                   <View style={styles.heroRule} />
-                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Iftar")}</Text><Text style={styles.heroTime}>{fmtTime(clock.iftar)}</Text></View>
+                  <View style={styles.heroCell}><Text style={styles.heroLabel}>{t("Iftar")}</Text><Text style={styles.heroTime}>{fmtAt(clock.iftar, state.prayer)}</Text></View>
                 </View>
               </>
             ) : (
