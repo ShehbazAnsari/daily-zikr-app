@@ -28,6 +28,7 @@ import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
+import { DUA_DAY, DUA_NIGHT } from "../homePictures";
 import CardPhoto from "../components/CardPhoto";
 import { PrayerArcArt } from "../components/TileArt";
 import { homeHeader, tilePhoto } from "../data/photos";
@@ -41,8 +42,6 @@ const MAX_W = 560;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // The Duas tile's pictures: a sunrise arch in the morning, a moonlit one later.
-const DUA_DAY = require("../../assets/scenes/dua_day.jpg");
-const DUA_NIGHT = require("../../assets/scenes/dua_night.jpg");
 
 export default function HomeScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();

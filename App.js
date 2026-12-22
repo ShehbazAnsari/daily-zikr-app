@@ -18,7 +18,8 @@ import { askPermission, syncReminders, watchWeekTap } from "./src/notifications"
 import { onOpenWeek, openWeek } from "./src/weekOpen";
 import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
-import { warmPictures } from "./src/warm";
+import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
+import { homePictures } from "./src/homePictures";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // The native splash fades onto the welcome screen, which looks the same.
@@ -61,7 +62,7 @@ function WeekHost() {
 }
 
 function Root() {
-  const { loaded, colors, night } = useApp();
+  const { state, loaded, colors, night, now } = useApp();
   const [fontsLoaded, fontError] = useFonts({
     ScheherazadeNew_400Regular,
     AlexBrush_400Regular,
@@ -82,7 +83,19 @@ function Root() {
     const id = setTimeout(() => setElapsed(WELCOME.minMs), WELCOME.minMs);
     return () => clearTimeout(id);
   }, []);
-  const leaving = welcomeDone({ ready, elapsed });
+  // In the browser Home's pictures are fetched first, beside the fonts, and the
+  // welcome waits for them (not for ever), so Home never opens with gaps.
+  const [pictures, setPictures] = useState(!inBrowser);
+  useEffect(() => {
+    if (loaded && inBrowser) warmHome(homePictures(state, night, now)).finally(() => setPictures(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+  useEffect(() => {
+    if (!ready || pictures) return undefined;
+    const id = setTimeout(() => setPictures(true), HOME_WAIT_MS);
+    return () => clearTimeout(id);
+  }, [ready, pictures]);
+  const leaving = welcomeDone({ ready: ready && pictures, elapsed });
 
   // Home is up: get the other screens' pictures ready before they are opened.
   useEffect(() => {

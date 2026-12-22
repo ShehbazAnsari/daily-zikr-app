@@ -13,7 +13,7 @@ export function uriOf(source) {
   return typeof source === "string" ? source : source.uri || source.default || null;
 }
 
-export async function warmAll(sources, load) {
+export async function warmAll(sources, load, atOnce = AT_ONCE) {
   const todo = [...new Set(sources.map(uriOf).filter(Boolean))].filter((u) => !kept.has(u));
   const worker = async () => {
     while (todo.length) {
@@ -26,7 +26,7 @@ export async function warmAll(sources, load) {
       }
     }
   };
-  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  await Promise.all(Array.from({ length: atOnce }, worker));
   return kept.size;
 }
 
@@ -36,7 +36,13 @@ const loadInBrowser = (u) => {
   return img.decode().then(() => img);
 };
 
+export const inBrowser = Platform.OS === "web" && typeof window !== "undefined" && !!window.Image;
+export const HOME_WAIT_MS = 2500; // on a very slow line, Home opens without waiting longer
+
+// Home's own pictures, all at once.
+export const warmHome = (sources) => (inBrowser ? warmAll(sources, loadInBrowser, sources.length) : Promise.resolve());
+
 export function warmPictures(night) {
-  if (Platform.OS !== "web" || typeof window === "undefined" || !window.Image) return;
+  if (!inBrowser) return;
   warmAll(photosFor(night), loadInBrowser).then(() => warmAll(photosFor(!night), loadInBrowser)).catch(() => {});
 }
