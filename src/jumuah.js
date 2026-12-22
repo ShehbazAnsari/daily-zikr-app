@@ -1,6 +1,6 @@
 // Jumu'ah (Friday): the reminder for the hour of acceptance, an hour before
 // Maghrib. Pure, so it can be tested.
-import { prayerDay } from "./prayer";
+import { placeTime, prayerDay } from "./prayer";
 import { t } from "./i18n";
 
 export const HOUR_BEFORE = 60; // minutes before Maghrib
@@ -12,8 +12,9 @@ export const isFriday = (d = new Date()) => d.getDay() === 5;
 export function fridayHourAlert(state, from = new Date()) {
   const p = state.prayer;
   if (p.lat === null || p.lon === null) return null;
+  const local = placeTime(p, from);
   for (let d = 0; d < 8; d++) {
-    const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + d, 12);
+    const date = new Date(local.getFullYear(), local.getMonth(), local.getDate() + d, 12);
     if (date.getDay() !== 5) continue;
     const day = prayerDay(p, date);
     const maghrib = day && day.find((x) => x.key === "maghrib");

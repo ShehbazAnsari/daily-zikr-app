@@ -6,7 +6,7 @@ import { useApp } from "../state/AppState";
 import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setLanguage, setTextScale, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
 import Sheet from "../components/Sheet";
 import { formatHijri, toHijri } from "../hijri";
-import { PRAYERS, fmtTime, prayerStatus } from "../prayer";
+import { PRAYERS, fmtAt, prayerStatus } from "../prayer";
 import { askPermission, hasPermission, previewReminder, FRIDAY, NUDGE, QURAN, RAMADAN, REMINDERS, WAQIAH, WEEKLY } from "../notifications";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -247,7 +247,7 @@ export default function SettingsScreen({ navigation }) {
                     style={[styles.azanCol, state.prayer.lat === null && { opacity: 0.55 }]}>
                     <View style={[styles.azanBell, on && styles.azanOn]}><BellIcon color={on ? "#2A1540" : "rgba(233,200,119,0.75)"} size={21} /></View>
                     <FitText style={[styles.azanName, !on && { color: "rgba(251,244,228,0.7)" }]} minimumFontScale={0.6}>{t(p.label)}</FitText>
-                    {at ? <FitText style={styles.azanTime} minimumFontScale={0.6}>{fmtTime(at.time)}</FitText> : null}
+                    {at ? <FitText style={styles.azanTime} minimumFontScale={0.6}>{fmtAt(at.time, state.prayer)}</FitText> : null}
                   </PressableScale>
                 );
               })}
@@ -275,7 +275,7 @@ export default function SettingsScreen({ navigation }) {
               })}
             </View>
             <Text style={[styles.small, { color: "#D5E0DC" }]}>
-              {t("Worked out by calculation. If your masjid's moon sighting is a day ahead or behind, move it here.")}
+              {t("Set for your country by itself. If your masjid's moon sighting is a day ahead or behind, move it here.")}
             </Text>
           </PhotoCard>
 

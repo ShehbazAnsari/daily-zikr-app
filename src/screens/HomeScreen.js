@@ -9,7 +9,7 @@ import { useApp } from "../state/AppState";
 import { homeLayout } from "./homeLayout";
 import { localDate, resumePage, setFast, tasbeehWeek, visibleStreak } from "../state/logic";
 import { duasPeriod, homeSurahNow, isFriday } from "../homeTiles";
-import { fmtLeft, fmtTime, prayerStatus } from "../prayer";
+import { fmtLeft, fmtAt, prayerStatus } from "../prayer";
 import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
 import { pageTitle } from "../components/QuranContinue";
 import { DaySheet } from "../components/PrayerTracker";
@@ -106,7 +106,7 @@ export default function HomeScreen({ navigation }) {
   const prayedN = prayed.filter(Boolean).length;
   const friday = isFriday(now);
   const ps0 = prayerStatus(state.prayer, now);
-  const namazTitle = prayedN === 5 ? t("All five today") : ps0 ? `${ps0.next.label} · ${fmtTime(ps0.next.time)}` : t("Namaz");
+  const namazTitle = prayedN === 5 ? t("All five today") : ps0 ? `${ps0.next.label} · ${fmtAt(ps0.next.time, state.prayer)}` : t("Namaz");
   const namazSub = prayedN === 5 ? t("MashaAllah") : ps0 ? t("in {time}", { time: fmtLeft(ps0.minutesLeft) }) : t("Set your city for times");
   // Namaz tile: the five prayers on the day's arc, at today's times (or usual
   // times until a city is set), the next one glowing and a sun for now.
@@ -223,6 +223,7 @@ export default function HomeScreen({ navigation }) {
           <Animated.View entering={FadeInDown.duration(380)}>
             {R.phase === "ramadan" ? (
               <RamadanCard
+                place={state.prayer}
                 night={night}
                 r={R}
                 h={L.cardH}

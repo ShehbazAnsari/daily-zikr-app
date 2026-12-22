@@ -8,7 +8,7 @@ import { Image } from "expo-image";
 import { CARD_PHOTO } from "../data/photos";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { fmtTime, fmtLeft } from "../prayer";
+import { fmtAt, fmtLeft } from "../prayer";
 import { RAMADAN_DUAS } from "../ramadan";
 import { shareCard } from "../share";
 import PressableScale from "./PressableScale";
@@ -106,7 +106,7 @@ export function DuaSheet({ visible, onClose, first }) {
   );
 }
 
-export function RamadanCard({ night, r, h, f, reading, onOpen, onFast, onJuz, onCity }) {
+export function RamadanCard({ night, place, r, h, f, reading, onOpen, onFast, onJuz, onCity }) {
   const ref = useRef(null);
   const [dua, setDua] = useState(false);
   const c = r.clock;
@@ -120,7 +120,7 @@ export function RamadanCard({ night, r, h, f, reading, onOpen, onFast, onJuz, on
     if (c.stage === "sehri") big = t("Sehri ends in {time}", { time: fmtLeft(c.minutesLeft) });
     else if (c.stage === "fasting") big = t("Iftar in {time}", { time: fmtLeft(c.minutesLeft) });
     else big = qadr ? (r.oddNight ? t("Laylatul Qadr may be tonight") : t("The last ten nights")) : t("Taraweeh tonight");
-    sub = c.stage === "night" ? `${t("Sehri ends")} ${fmtTime(c.sehri)}` : `${t("Sehri")} ${fmtTime(c.sehri)} · ${t("Iftar")} ${fmtTime(c.iftar)}`;
+    sub = c.stage === "night" ? `${t("Sehri ends")} ${fmtAt(c.sehri, place)}` : `${t("Sehri")} ${fmtAt(c.sehri, place)} · ${t("Iftar")} ${fmtAt(c.iftar, place)}`;
   }
   const fastLabel = t("Fasting today");
   const parasLabel = `${t("Quran")} · ${r.paras}/30`;

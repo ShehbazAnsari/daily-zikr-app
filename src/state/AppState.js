@@ -4,6 +4,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
 import { clockNow, setClock } from "../clock";
 import { setLang } from "../i18n";
+import { setMoonCountry } from "../hijri";
+import { countryOf } from "../data/cities";
 import { motherPalettes, palettes, tasbeehPalettes, duasPalettes, quranPalettes } from "../theme/colors";
 import { syncWidget } from "../widgetSync";
 
@@ -90,6 +92,10 @@ export function AppStateProvider({ children }) {
 
   // The chosen language is set before anything below renders.
   setLang(state.lang);
+  // So is the country, whose moon the Hijri date follows.
+  const { lat, lon, country } = state.prayer;
+  const moonCountry = useMemo(() => countryOf({ lat, lon, country }), [lat, lon, country]);
+  setMoonCountry(moonCountry);
   const getState = useCallback(() => stateRef.current, []);
   const look = useMemo(() => {
     const night = isNight(state.theme, now);
@@ -110,7 +116,7 @@ export function AppStateProvider({ children }) {
       travel,
       lang: state.lang,
     };
-  }, [state.theme, state.lang, loaded, update, getState, now, travel]);
+  }, [state.theme, state.lang, moonCountry, loaded, update, getState, now, travel]);
   const value = useMemo(() => ({ ...look, state }), [look, state]);
 
   return (

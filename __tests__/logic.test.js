@@ -188,7 +188,7 @@ describe("duas and prayer settings", () => {
     expect(s.prayer).toMatchObject({ lat: 19.08, lon: 72.88 });
     expect(setPrayerPlace(s, 500, 1).prayer.lat).toBe(19.08);
     const bad = sanitize({ ...initialState(D1), prayer: { lat: "x", lon: 2, method: "evil", asr: 3 }, adhkar: { date: D1, counts: { "<script>": 4, "kids:k-eat": 2 } } }, D1);
-    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] });
+    expect(bad.prayer).toEqual({ lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] });
     expect(bad.adhkar.counts).toEqual({ "kids:k-eat": 2 });
   });
 });
