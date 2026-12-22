@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import Svg, { Path } from "react-native-svg";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { rise } from "../motion";
+import { useShown } from "../later";
 import { countPulse } from "../feel";
 import { useApp } from "../state/AppState";
 import { countDua, favDuaItems, isFavDua, toggleFavDua } from "../state/logic";
@@ -26,6 +27,7 @@ const FAVS_INFO = { title: "My duas", sub: "The duas you saved", arabic: "أَد
 export default function AdhkarScreen({ route, navigation }) {
   const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(3);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const set = SETS.includes(route.params?.set) ? route.params.set : "morning";
@@ -80,7 +82,7 @@ export default function AdhkarScreen({ route, navigation }) {
           </View>
           )}
 
-          {list.map(({ set: s, d }, i) => (
+          {list.slice(0, shown).map(({ set: s, d }, i) => (
             <React.Fragment key={`${s}-${d.id}`}>
             {!favs && d.group && d.group !== list[i - 1]?.d.group ? <GroupHeader text={t(d.group)} colors={colors} first={i === 0} /> : null}
             <DuaCard
@@ -100,7 +102,7 @@ export default function AdhkarScreen({ route, navigation }) {
                       if (d.open.surah) return navigation.navigate("Reader", { surah: d.open.surah });
                       // Salawat on Friday: open the counter on that zikr (keeping the count if it is already there).
                       if (d.open.zikr) update((st) => (st.tasbeeh.mode === "free" && st.tasbeeh.zikr === d.open.zikr ? st : { ...st, tasbeeh: { ...st.tasbeeh, mode: "free", zikr: d.open.zikr, freeCount: 0 } }));
-                      return navigation.navigate("Main", { screen: d.open.tab });
+                      return navigation.popTo("Main", { screen: d.open.tab });
                     }
                   : null
               }
@@ -225,7 +227,7 @@ const styles = StyleSheet.create({
   divGem: { width: 7, height: 7, borderWidth: 1.2, transform: [{ rotate: "45deg" }] },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
   title: { fontFamily: fonts.display, fontSize: 20, flex: 1 },
-  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%" },
+  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%", flexShrink: 0 },
   arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "right", writingDirection: "rtl" },
   translit: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, fontStyle: "italic" },
   meaning: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },

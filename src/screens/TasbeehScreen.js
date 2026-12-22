@@ -272,14 +272,14 @@ export default function TasbeehScreen() {
     <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
         <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
           <ResetIcon size={20 * S} color={inkL} />
-          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{t("Reset")}</Text>
+          <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
           accessibilityLabel={`${t("Beads & scene")}: ${beadName}, ${sceneName}. ${t("Choose your beads and scene")}`}>
           <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
-            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1}>{t("Beads & scene")}</FitText>
-            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.65}>{`${beadName} · ${sceneName}`}</FitText>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scene")}</FitText>
+            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{`${beadName} · ${sceneName}`}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>

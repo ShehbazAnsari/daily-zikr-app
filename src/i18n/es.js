@@ -115,7 +115,7 @@ export default [
   /* 111 */ "Para futuras mamás",
   /* 112 */ "Para el bebé",
   /* 113 */ "Para ti",
-  /* 114 */ "De {name}",
+  /* 114 */ "Desde {name}",
   /* 115 */ "El Corán completo",
   /* 116 */ "Prepárate",
   /* 117 */ "Niñas",

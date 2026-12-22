@@ -6,13 +6,13 @@ import { LinearGradient } from "expo-linear-gradient";
 // Half picture, half colour: a real picture on the right, melting into the
 // card's own solid colour on the left, where the words are always clear.
 
-// For wide cards.
-export default function CardPhoto({ photo, color, radius = 22, strength = 1 }) {
+// For wide cards. `words`: how much of the width stays plain for the words.
+export default function CardPhoto({ photo, color, radius = 22, strength = 1, words = 0.38 }) {
   if (!photo) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}>
       <Image source={photo} style={styles.photo} contentFit="cover" contentPosition="right" transition={0} />
-      <LinearGradient colors={[color, color, hexA(color, 0.55 * strength), hexA(color, 0.15 * strength)]} locations={[0, 0.38, 0.68, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[color, color, hexA(color, 0.55 * strength), hexA(color, 0.15 * strength)]} locations={[0, words, words + (1 - words) * 0.48, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={["rgba(0,0,0,0)", hexA(color, 0.5)]} start={{ x: 0, y: 0.5 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
     </View>
   );

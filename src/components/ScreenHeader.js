@@ -14,6 +14,7 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const h = height + insets.top;
+  const small = width < 350;
   return (
     <View style={{ width, height: h }}>
       <HeaderBand width={width} height={h} color={color} photo={photo} id={id || "sh"} />
@@ -24,10 +25,10 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
           </PressableScale>
         ) : null}
         <View style={styles.flex}>
-          <FitText style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={1} minimumFontScale={0.55}>{title}</FitText>
-          {sub ? <FitText style={styles.sub} numberOfLines={2} minimumFontScale={0.7}>{sub}</FitText> : null}
+          <FitText style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={title.length > 15 ? 2 : 1} minimumFontScale={0.6}>{title}</FitText>
+          {sub ? <FitText style={styles.sub} numberOfLines={3} minimumFontScale={0.62}>{sub}</FitText> : null}
         </View>
-        {arabic ? <FitText style={styles.arabic} numberOfLines={1}>{arabic}</FitText> : null}
+        {arabic ? <FitText style={[styles.arabic, small && { fontSize: 18, lineHeight: 45, maxWidth: "34%" }]} numberOfLines={1} minimumFontScale={0.6}>{arabic}</FitText> : null}
       </View>
     </View>
   );

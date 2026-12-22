@@ -14,15 +14,17 @@ export const listTones = (night) =>
     ? { card: ["#2E1116", "#1D0A0D"], border: "#5C2E2A", ink: "#F4E9D3", sub: "#CDB892", gold: "#E9C877", star: ["#F3D58A", "#B8893E"], starInk: "#2A0C12", here: "#E9C877", track: "#4A2A24", ar: "#E9C877" }
     : { card: ["#FFFCF4", "#F7EAD2"], border: "#E4CC9E", ink: "#3E0D16", sub: "#7A6248", gold: "#A8792E", star: ["#7A1F2B", "#4A0F1A"], starInk: "#F7E6C0", here: "#7A1F2B", track: "#EEDDBC", ar: "#7A1F2B" };
 
-// Eight-point star (khatam) holding the number.
+// A soft eight-petal flower holding the number, the same flower as the rest of
+// the app.
+export const petalEdge = (c, r, dip = 0.86) => {
+  const p = (a, k) => `${(c + r * k * Math.cos(a)).toFixed(2)} ${(c + r * k * Math.sin(a)).toFixed(2)}`;
+  const step = Math.PI / 4;
+  let d = `M${p(-step / 2, dip)}`;
+  for (let i = 0; i < 8; i++) d += `Q${p(i * step, 1.14)} ${p((i + 0.5) * step, dip)}`;
+  return `${d}Z`;
+};
+
 function StarBadge({ n, tone, size = 46, list }) {
-  const c = size / 2;
-  const pts = [];
-  for (let i = 0; i < 16; i++) {
-    const a = (Math.PI / 8) * i - Math.PI / 2;
-    const r = i % 2 ? c * 0.8 : c - 1;
-    pts.push(`${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`);
-  }
   // Both lists stay on the page, one hidden: on the web, a gradient borrowed
   // from the hidden one draws nothing, so each list has its own ids.
   const id = `sb${list}${n}${tone.ink.slice(1, 3)}`;
@@ -35,7 +37,7 @@ function StarBadge({ n, tone, size = 46, list }) {
             <Stop offset="1" stopColor={tone.star[1]} />
           </SvgGrad>
         </Defs>
-        <Path d={`M${pts.join("L")}Z`} fill={`url(#${id})`} stroke={tone.gold} strokeWidth={1} />
+        <Path d={petalEdge(size / 2, size / 2 - 1)} fill={`url(#${id})`} stroke={tone.gold} strokeWidth={1} />
       </Svg>
       <Text style={[styles.starNum, { color: tone.starInk, fontSize: n > 99 ? 12 : 14 }]}>{n}</Text>
     </View>
@@ -63,8 +65,8 @@ export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, her
       label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={j.n} tone={tone} list="p" />
       <View style={styles.mid}>
-        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1}>{j.name}</FitText>
-        <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1}>{`${from} · ${t("{n} pages", { n: pages })}`}</FitText>
+        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={2} minimumFontScale={0.7}>{j.name}</FitText>
+        <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{`${from} · ${t("{n} pages", { n: pages })}`}</FitText>
         {here ? (
           <View style={styles.hereRow}>
             <View style={[styles.track, { backgroundColor: tone.track }]}>
@@ -86,8 +88,8 @@ export const SurahRow = React.memo(function SurahRow({ x, here, tone, page, onOp
     <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={x.n} tone={tone} list="s" />
       <View style={styles.mid}>
-        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1}>{x.name}</FitText>
-        <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1}>{meta}</FitText>
+        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.6}>{x.name}</FitText>
+        <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1} minimumFontScale={0.6}>{meta}</FitText>
         {here ? <Text style={[styles.hereText, { color: tone.here, marginTop: 3 }]}>{t("Reading now")}</Text> : null}
       </View>
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>
@@ -100,9 +102,9 @@ const styles = StyleSheet.create({
   inner: { position: "absolute", top: 4, left: 4, right: 4, bottom: 4, borderRadius: 16, borderWidth: 1 },
   starNum: { fontFamily: fonts.bodyBold, textAlign: "center" },
   mid: { flex: 1 },
-  name: { fontFamily: fonts.display, fontSize: 19 },
-  meta: { fontFamily: fonts.body, fontSize: 12, marginTop: 1 },
-  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "36%", textAlign: "right" },
+  name: { fontFamily: fonts.display, fontSize: 19, lineHeight: 23 },
+  meta: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, marginTop: 1 },
+  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "32%", textAlign: "right" },
   hereRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 },
   track: { flex: 1, height: 5, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
   fill: { height: 5, borderRadius: 3 },

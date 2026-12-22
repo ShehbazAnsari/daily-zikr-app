@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } fr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { rise } from "../motion";
+import { useShown } from "../later";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -33,6 +34,7 @@ const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 export default function QuranScreen({ navigation }) {
   const { state, update, quran: colors, night } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(4);
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const bandH = 140 + insets.top;
@@ -211,7 +213,7 @@ export default function QuranScreen({ navigation }) {
               </Shown>
               <Shown on={list === "juz"}>
                 <View style={styles.listGap}>
-                  {JUZ.map((j) => {
+                  {JUZ.slice(0, shown).map((j) => {
                     const [a, b] = juzRange(j.n);
                     const here = j.n === hereJuz;
                     return (

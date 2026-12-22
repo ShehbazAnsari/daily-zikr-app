@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   nextName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, color: gold.base },
+  nextAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.85)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
   nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 4 },
   rowNext: { backgroundColor: "rgba(201,162,77,0.14)", borderRadius: 12, paddingHorizontal: 10 },

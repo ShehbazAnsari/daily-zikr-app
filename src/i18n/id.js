@@ -224,7 +224,7 @@ export default [
   /* 220 */ "Nama sebelumnya",
   /* 221 */ "Sebelumnya ›",
   /* 222 */ "Properti atau tanah yang dibeli untuk dijual kembali",
-  /* 223 */ "Kesucian",
+  /* 223 */ "Kemurnian",
   /* 224 */ "Doa Lailatul Qadar",
   /* 225 */ "Al-Qur'an",
   /* 226 */ "Al-Qur'an dalam 30 hari",

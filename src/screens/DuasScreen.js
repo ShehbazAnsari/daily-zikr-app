@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated from "react-native-reanimated";
 import { rise } from "../motion";
+import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { SUNNAH_TOPICS } from "../data/sunnah";
@@ -35,6 +36,7 @@ import FitText from "../components/FitText";
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(6);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
   const status = prayerStatus(state.prayer, now);
@@ -147,11 +149,11 @@ export default function DuasScreen({ navigation }) {
             <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
-              <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} />
+              <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} words={0.62} />
               <View><StarMark size={22} color={gold.bright} /></View>
-              <View style={styles.flex}>
+              <View style={[styles.flex, { paddingRight: "14%" }]}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
-                <FitText style={styles.ayahLine} numberOfLines={6} minimumFontScale={0.8}>{t(daily.meaning)}</FitText>
+                <Text style={styles.ayahLine}>{t(daily.meaning)}</Text>
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
@@ -174,7 +176,7 @@ export default function DuasScreen({ navigation }) {
           ) : null}
 
           <View style={styles.grid}>
-            {tiles.map((s, i) => {
+            {tiles.slice(0, shown).map((s, i) => {
               const tone = {
                 bg: night ? [shade(s.tone[0], -0.18), shade(s.tone[1], -0.1)] : s.tone,
                 border: "rgba(201,162,77,0.55)",
@@ -238,7 +240,7 @@ const styles = StyleSheet.create({
   prayerOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
   nextName: { fontFamily: fonts.display, fontSize: 28, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: gold.base },
+  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.85)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
   nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
   mini: { flexDirection: "row", gap: 6, marginTop: 10 },
   miniCell: { flex: 1, borderRadius: 12, paddingVertical: 6, alignItems: "center", backgroundColor: "rgba(255,255,255,0.07)" },

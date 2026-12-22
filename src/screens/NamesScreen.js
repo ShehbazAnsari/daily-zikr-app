@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated from "react-native-reanimated";
 import { rise } from "../motion";
+import { useShown } from "../later";
 import { useLook } from "../state/AppState";
 import { NAMES, nameOfTheDay } from "../data/names";
 import { fonts } from "../theme/fonts";
@@ -21,6 +22,7 @@ const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧�
 export default function NamesScreen({ navigation }) {
   const { duas: colors, night, now } = useLook();
   const insets = useSafeAreaInsets();
+  const shown = useShown(15);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const cols = w >= 520 ? 4 : 3;
@@ -48,7 +50,7 @@ export default function NamesScreen({ navigation }) {
           </Text>
 
           <View style={[styles.grid, { gap }]} accessibilityLabel={t("Names, read from right to left")}>
-            {NAMES.map((n) => (
+            {NAMES.slice(0, shown).map((n) => (
               <Animated.View key={n.n} entering={n.n < 16 ? rise(n.n / 3) : undefined}>
                 <PressableScale
                   onPress={() => setOpen(n)}
@@ -56,9 +58,9 @@ export default function NamesScreen({ navigation }) {
                   style={[styles.cell, { width: cellW, backgroundColor: colors.tile, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
                 >
                   <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
-                  <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.5}>{n.arabic}</FitText>
-                  <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.6}>{n.name}</FitText>
-                  <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.85}>{t(n.meaning)}</FitText>
+                  <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.4}>{n.arabic}</FitText>
+                  <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{n.name}</FitText>
+                  <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.7}>{t(n.meaning)}</FitText>
                 </PressableScale>
               </Animated.View>
             ))}

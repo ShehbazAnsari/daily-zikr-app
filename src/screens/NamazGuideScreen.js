@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated from "react-native-reanimated";
 import { rise } from "../motion";
+import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { FARD_RAKAHS, NAMAZ_STEPS } from "../data/namaz";
 import { fonts } from "../theme/fonts";
@@ -23,6 +24,7 @@ import { t } from "../i18n";
 export default function NamazGuideScreen({ navigation }) {
   const { state, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(4);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const ts = state.textScale || 1;
@@ -48,7 +50,7 @@ export default function NamazGuideScreen({ navigation }) {
             <Text style={styles.heroNote}>{t("One rak'ah is: standing with Al-Fatihah, one ruku and two sajdahs. Below is a 2 rak'ah prayer, like the fard of Fajr.")}</Text>
           </Animated.View>
 
-          {NAMAZ_STEPS.map((s, i) => (
+          {NAMAZ_STEPS.slice(0, shown).map((s, i) => (
             <React.Fragment key={s.id}>
             {s.section ? (
               <View style={styles.section} accessibilityRole="header">
@@ -57,7 +59,7 @@ export default function NamazGuideScreen({ navigation }) {
                 <View style={[styles.sectionLine, { backgroundColor: gold.base }]} />
               </View>
             ) : null}
-            <Animated.View entering={rise(i)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Animated.View entering={i < 4 ? rise(i) : undefined} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.top}>
                 <View style={[styles.poseBox, { borderColor: colors.cardBorder }]}>
                   <PrayerPose pose={s.pose} color={colors.goldText} size={44} />
@@ -83,7 +85,7 @@ export default function NamazGuideScreen({ navigation }) {
                 {s.count ? <Text style={[styles.count, { color: colors.goldText }]}>× {s.count}</Text> : null}
               </View>
               {s.open ? (
-                <PressableScale onPress={() => navigation.navigate("Main", { screen: s.open.tab })} style={[styles.openBtn, { backgroundColor: colors.accent }]} accessibilityRole="button">
+                <PressableScale onPress={() => navigation.popTo("Main", { screen: s.open.tab })} style={[styles.openBtn, { backgroundColor: colors.accent }]} accessibilityRole="button">
                   <Text style={styles.openText}>{t("Open Tasbeeh")}</Text>
                   <ChevronIcon color="#F2E3B8" size={16} />
                 </PressableScale>

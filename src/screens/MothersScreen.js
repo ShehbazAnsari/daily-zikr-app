@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated from "react-native-reanimated";
 import { rise } from "../motion";
+import { useShown } from "../later";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -37,6 +38,7 @@ const GOLD_NIGHT = { base: "#33191F", edge: "#B8934A", frame: "rgba(233,200,119,
 export default function MothersScreen({ navigation }) {
   const { state, update, mother: m, motherNight } = useApp();
   const insets = useSafeAreaInsets();
+  const shown = useShown(1);
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const preg = pregnancyInfo(state.mothers.due);
@@ -81,13 +83,13 @@ export default function MothersScreen({ navigation }) {
             {preg ? (
               <>
                 <View style={styles.pregTop}>
-                  <View>
+                  <View style={styles.flex}>
                     <Text style={[styles.over, { color: G.gold }]}>{t(preg.trimester.name)}</Text>
                     <Text style={[styles.pregWeek, { color: G.ink }]}>{t("Week {n}", { n: preg.week })}<Text style={[styles.pregDays, { color: G.sub }]}>{preg.days ? `  +${preg.days === 1 ? t("1 day") : t("{n} days", { n: preg.days })}` : ""}</Text></Text>
                   </View>
                   <View style={[styles.leftPill, { backgroundColor: G.pill, borderColor: G.edge }]}>
                     <Text style={[styles.pregLeft, { color: G.gold }]}>{preg.overdue ? t("Due date passed") : `${preg.left}`}</Text>
-                    {!preg.overdue ? <Text style={[styles.sub, { color: G.sub }]}>{t("days to go")}</Text> : null}
+                    {!preg.overdue ? <Text style={[styles.sub, { color: G.sub, textAlign: "center" }]}>{t("days to go")}</Text> : null}
                   </View>
                 </View>
                 <View style={[styles.pregBar, { backgroundColor: G.track }]}>
@@ -160,7 +162,7 @@ export default function MothersScreen({ navigation }) {
             </View>
             <Text style={[styles.seeMonth, { color: m.rose }]}>{t("See the month")} ›</Text>
           </PressableScale>
-          {MOTHER_IDS.map((id, i) => {
+          {MOTHER_IDS.slice(0, shown).map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
             const saved = state.pages[id];
@@ -177,7 +179,7 @@ export default function MothersScreen({ navigation }) {
                   </View>
                   <View style={styles.flex}>
                     <Text style={[styles.name, { color: m.ink }]}>{t(s.name)}</Text>
-                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={2}>
+                    <FitText style={[styles.sub, { color: m.sub }]} numberOfLines={4}>
                       {t(s.note)}{saved > 0 ? ` · ${t("on page {n}", { n: saved + 1 })}` : ""}
                     </FitText>
                   </View>
@@ -336,7 +338,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   preg: { borderRadius: 22, borderWidth: 1.4, padding: 18, gap: 8, overflow: "hidden" },
-  pregTop: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  pregTop: { flexDirection: "row", gap: 10, alignItems: "flex-end", justifyContent: "space-between" },
   pregWeek: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36 },
   pregDays: { fontFamily: fonts.body, fontSize: 13 },
   pregLeft: { fontFamily: fonts.display, fontSize: 26 },
@@ -351,7 +353,7 @@ const styles = StyleSheet.create({
   duaWords: { width: "70%" },
   duaHeart: { marginBottom: -14 },
   goldFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
-  leftPill: { alignItems: "center", borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
+  leftPill: { alignItems: "center", maxWidth: "36%", borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
   pregNote: { width: "66%", lineHeight: 18 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
   title: { fontFamily: fonts.display, fontSize: 27, textAlign: "center" },

@@ -11,7 +11,7 @@ import { fonts } from "../theme/fonts";
 // sit, and a picture on the right. Used on the Duas and Mothers tabs, Sunnah
 // and Prayer times. `art(size)` can draw something of its own over the colour.
 // `tone` = { bg: [top, bottom], border, ink, sub, frame, light }.
-export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPress, label, height = 128, dim, big, titleLines = 1 }) {
+export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPress, label, height = 128, dim, big, titleLines = 3 }) {
   const [size, setSize] = useState(null);
   const measure = art ? (e) => setSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) }) : undefined;
   return (
@@ -27,8 +27,8 @@ export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPr
         {badge}
       </View>
       <View>
-        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }]} numberOfLines={titleLines} minimumFontScale={0.55}>{title}</FitText>
-        {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }]} numberOfLines={2}>{sub}</FitText> : null}
+        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }]} numberOfLines={titleLines} minimumFontScale={0.66}>{title}</FitText>
+        {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }]} numberOfLines={4} minimumFontScale={0.85}>{sub}</FitText> : null}
       </View>
     </PressableScale>
   );

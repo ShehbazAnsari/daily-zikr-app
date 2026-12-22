@@ -12,6 +12,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
 import CardPhoto from "../components/CardPhoto";
+import { useShown } from "../later";
 import PressableScale from "../components/PressableScale";
 import { BeadsIcon, BellIcon, BookIcon, ChartIcon, CheckIcon, ChevronIcon, LanternIcon, MasjidIcon, MoonStarIcon, ShieldIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
 import ScreenHeader from "../components/ScreenHeader";
@@ -72,6 +73,7 @@ const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
 export default function SettingsScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
+  const below = useShown(0) > 0; // reminders and all that follows
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
   // Three language chips to a row, sized from the grid's real width so phones and tablets match.
@@ -164,7 +166,7 @@ export default function SettingsScreen({ navigation }) {
                     ) : null}
                     <LinearGradient colors={["rgba(6,24,20,0)", "rgba(6,24,20,0.9)"]} locations={[0.5, 0.95]} style={StyleSheet.absoluteFill} />
                     {on ? <View style={styles.themeTick}><CheckIcon size={13} color="#0B2230" /></View> : null}
-                    <FitText style={styles.themeText} numberOfLines={2}>{label}</FitText>
+                    <FitText style={styles.themeText} numberOfLines={2} minimumFontScale={0.5}>{label}</FitText>
                   </PressableScale>
                 );
               })}
@@ -200,6 +202,8 @@ export default function SettingsScreen({ navigation }) {
             </View>
           </View>
 
+          {below ? (
+            <>
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingBottom: 10 }]}>
             <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F8F1E1"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             <Heading color={colors.ink}>{t("Reminders")}</Heading>
@@ -334,6 +338,8 @@ export default function SettingsScreen({ navigation }) {
             <Svg width={104} height={(104 * WORDMARK.h) / WORDMARK.w} viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`}><Path d={WORDMARK.d} fill={colors.goldText} /></Svg>
             <FitText style={[styles.footText, { color: colors.sub }]} minimumFontScale={0.6}>{t("Your daily companion for Quran, Dhikr and Prayer")}</FitText>
           </View>
+            </>
+          ) : null}
         </View>
       </ScrollView>
       <Sheet tone="quran" visible={restoring} onClose={() => setRestoring(false)} title={t("Restore a backup")} subtitle={t("Paste the whole backup message")}>

@@ -131,7 +131,7 @@ export default function ZakatScreen({ navigation }) {
               <View style={styles.heroIcon}><CoinsIcon color={gold.bright} size={20} /></View>
               <Text style={styles.heroOver}>{r.due ? t("Your zakat this year") : t("Zakat due")}</Text>
             </View>
-            <FitText style={styles.heroBig} numberOfLines={1} accessibilityLiveRegion="polite">{money(r.zakat)}</FitText>
+            <FitText style={styles.heroBig} numberOfLines={1} minimumFontScale={0.4} accessibilityLiveRegion="polite">{money(r.zakat)}</FitText>
             <Text style={styles.heroSub}>{status}</Text>
             {r.nisab ? (
               <View style={styles.nisabBar} accessibilityLabel={t("{n} percent of the nisab", { n: Math.round(r.progress * 100) })}>
@@ -140,11 +140,11 @@ export default function ZakatScreen({ navigation }) {
             ) : null}
             {anything ? (
               <View style={styles.heroStats}>
-                <View style={styles.stat}><Text style={styles.statLabel}>{t("You own")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.assets)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("You own")}</Text><FitText style={styles.statValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.assets)}</FitText></View>
                 <View style={styles.statRule} />
-                <View style={styles.stat}><Text style={styles.statLabel}>{t("Debts due")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.debts)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("Debts due")}</Text><FitText style={styles.statValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.debts)}</FitText></View>
                 <View style={styles.statRule} />
-                <View style={styles.stat}><Text style={styles.statLabel}>{t("Zakatable")}</Text><Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{money(r.net)}</Text></View>
+                <View style={styles.stat}><Text style={styles.statLabel}>{t("Zakatable")}</Text><FitText style={styles.statValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.net)}</FitText></View>
               </View>
             ) : null}
             {r.missingPrice ? <Text style={styles.heroWarn}>{t("Add the gold or silver price below so your metal is counted.")}</Text> : null}
@@ -238,7 +238,7 @@ export default function ZakatScreen({ navigation }) {
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} pointerEvents="none">
         <View style={styles.footerInner}>
           <Text style={styles.footerLabel}>{r.due ? t("Zakat to pay") : r.nisabNeedsPrice ? t("Add a price to check") : t("No zakat due yet")}</Text>
-          <FitText style={styles.footerValue} numberOfLines={1}>{money(r.zakat)}</FitText>
+          <FitText style={styles.footerValue} numberOfLines={1} minimumFontScale={0.5}>{money(r.zakat)}</FitText>
         </View>
       </View>
     </View>
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   field: { flexDirection: "row", alignItems: "center", gap: 12 },
   fieldLabel: { fontFamily: fonts.bodySemi, fontSize: 14 },
   fieldHint: { fontFamily: fonts.body, fontSize: 11.5, marginTop: 1 },
-  inputWrap: { width: 150, height: 46, borderRadius: 14, borderWidth: 1.2, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 6 },
+  inputWrap: { width: "43%", maxWidth: 160, height: 46, borderRadius: 14, borderWidth: 1.2, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 6 },
   input: { flex: 1, height: 46, fontFamily: fonts.bodyBold, fontSize: 16, textAlign: "right", padding: 0, minWidth: 0 },
   affix: { fontFamily: fonts.bodySemi, fontSize: 13 },
   karatRow: { flexDirection: "row", alignItems: "center", gap: 6 },

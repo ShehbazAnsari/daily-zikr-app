@@ -61,7 +61,7 @@ export default function BeadTileArt({ w, h, bead, count, label, photo, color, sh
       </View>
       <View style={[styles.abs, styles.countBox, { left: cx - r * 0.78, top: cy - r * 0.75, width: r * 1.56, height: r * 1.5 }]}>
         <Text style={[styles.count, { fontSize: Math.max(13, r * 0.52) }]} numberOfLines={1} adjustsFontSizeToFit>{count.toLocaleString()}</Text>
-        <Text style={[styles.label, { fontSize: Math.max(9, r * 0.22) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
+        <Text style={[styles.label, { fontSize: Math.max(7.5, r * (label.length > 8 ? 0.155 : 0.22)) }]} numberOfLines={1}>{label}</Text>
       </View>
     </View>
   );

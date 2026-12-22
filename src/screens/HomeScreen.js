@@ -250,7 +250,7 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.22)" : "rgba(201,162,77,0.34)" }]} pointerEvents="none" />
               <ProgressMedal pct={pct} size={Math.round(56 * f)} />
               <View style={styles.flex}>
-                <FitText style={[styles.overline, { color: colors.goldText }]} numberOfLines={1} minimumFontScale={0.7}>{reading.over}</FitText>
+                <FitText style={[styles.overline, { color: colors.goldText }]} numberOfLines={1} minimumFontScale={0.5}>{reading.over}</FitText>
                 <FitText style={[styles.continueTitle, { color: colors.ink, fontSize: 19 * Math.min(f, 1), marginTop: 2 * f }]} numberOfLines={1}>
                   {reading.title}
                 </FitText>
@@ -339,7 +339,7 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop
         {short && !keepTop ? null : top}
         <View>
           <FitText style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={over ? 1 : 2} minimumFontScale={over ? 0.55 : 0.72}>{nice(title)}</FitText>
-          <FitText style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2}>{nice(sub)}</FitText>
+          <FitText style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2} minimumFontScale={0.6}>{nice(sub)}</FitText>
         </View>
       </PressableScale>
       {/* A second button lying on the tile (the compass), beside it and not inside, so screen readers find both. */}

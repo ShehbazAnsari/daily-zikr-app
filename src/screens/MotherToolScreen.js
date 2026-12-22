@@ -43,7 +43,7 @@ export default function MotherToolScreen({ route, navigation }) {
         </PressableScale>
         <View style={styles.flex}>
           <FitText style={[styles.title, { color: m.ink }]} accessibilityRole="header" numberOfLines={1}>{t(tk.title)}</FitText>
-          <FitText style={[styles.small, { color: m.sub }]} numberOfLines={1}>{t(tk.sub)}</FitText>
+          <FitText style={[styles.small, { color: m.sub }]} numberOfLines={2}>{t(tk.sub)}</FitText>
         </View>
         <Text style={[styles.titleAr, { color: m.rose }]}>{t(tk.arabic)}</Text>
       </View>
