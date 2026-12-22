@@ -13,7 +13,7 @@ import { RAMADAN_DUAS } from "../ramadan";
 import { shareCard } from "../share";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
-import { BookIcon, CheckIcon, ChevronIcon, DuaHandsIcon, ShareIcon } from "./Icons";
+import { BookIcon, CheckIcon, ChevronIcon, ShareIcon } from "./Icons";
 import { t } from "../i18n";
 import FitText from "./FitText";
 
@@ -34,13 +34,16 @@ const LOOK = {
   },
 };
 
+// The three buttons share the row by the length of their words.
+const share3 = (label) => [...label].length + 7;
+
 function Pill({ c, on, label, onPress, a11y, h, grow = 1 }) {
   return (
     <PressableScale onPress={onPress} accessibilityLabel={a11y} accessibilityState={{ checked: on }} style={[styles.pill, { height: h, borderRadius: h / 2, flex: grow }, { borderColor: on ? gold.bright : c.line, backgroundColor: on ? c.on : c.glass }]}>
       <View style={[styles.box, on ? { backgroundColor: c.tick, borderColor: c.tick } : { borderColor: c.over }]}>
         {on ? <CheckIcon size={11} color={c.tickInk} /> : null}
       </View>
-      <FitText style={[styles.pillText, { color: on ? c.onInk : c.ink }]} numberOfLines={1} minimumFontScale={0.55}>{label}</FitText>
+      <FitText style={[styles.pillText, { color: on ? c.onInk : c.ink }]} numberOfLines={1} minimumFontScale={0.5}>{label}</FitText>
     </PressableScale>
   );
 }
@@ -55,7 +58,7 @@ function Reading({ c, reading, h }) {
       </View>
       <View style={styles.flex}>
         <FitText style={[styles.readOver, { color: c.over }]} minimumFontScale={0.7}>{reading.over}</FitText>
-        <FitText style={[styles.readTitle, { color: c.ink }]} numberOfLines={1}>{reading.title}</FitText>
+        <FitText style={[styles.readTitle, { color: c.ink }]} numberOfLines={1} minimumFontScale={0.6}>{reading.title}</FitText>
       </View>
       <ChevronIcon color={c.over} size={18} />
       <View style={[styles.readTrack, { backgroundColor: c.track }]} pointerEvents="none">
@@ -119,6 +122,9 @@ export function RamadanCard({ night, r, h, f, reading, onOpen, onFast, onJuz, on
     else big = qadr ? (r.oddNight ? t("Laylatul Qadr may be tonight") : t("The last ten nights")) : t("Taraweeh tonight");
     sub = c.stage === "night" ? `${t("Sehri ends")} ${fmtTime(c.sehri)}` : `${t("Sehri")} ${fmtTime(c.sehri)} · ${t("Iftar")} ${fmtTime(c.iftar)}`;
   }
+  const fastLabel = t("Fasting today");
+  const parasLabel = `${t("Quran")} · ${r.paras}/30`;
+  const duaLabel = qadr ? t("Qadr dua") : t("Iftar dua");
   const two = !compact && big.length > 24; // a long line (the night of Qadr) takes two
   const share = () =>
     shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.paras ? ` ${t("{n}/30 paras read.", { n: r.paras })}` : ""}\n\n${t("Tracking my fasts, paras and duas with Zahra.")}`);
@@ -141,11 +147,12 @@ export function RamadanCard({ night, r, h, f, reading, onOpen, onFast, onJuz, on
             )}
           </View>
           <View style={styles.pills}>
-            <Pill c={look} h={compact ? 30 : 34} on={r.fasting} label={t("Fasting today")} onPress={onFast} a11y={t("I'm fasting today")} />
-            <Pill c={look} h={compact ? 30 : 34} grow={1.22} on={r.parasToday > 0} label={t("Quran · {n}/30 paras", { n: r.paras })} onPress={onJuz} a11y={`${t("Quran in Ramadan")}: ${t("Quran · {n}/30 paras", { n: r.paras })}`} />
+            <Pill c={look} h={compact ? 30 : 34} grow={share3(fastLabel)} on={r.fasting} label={fastLabel} onPress={onFast} a11y={t("I'm fasting today")} />
+            <Pill c={look} h={compact ? 30 : 34} grow={share3(parasLabel)} on={r.parasToday > 0} label={parasLabel} onPress={onJuz} a11y={`${t("Quran in Ramadan")}: ${t("Quran · {n}/30 paras", { n: r.paras })}`} />
+            {/* A plain gold button with its name on it: no picture to guess at. */}
             <PressableScale onPress={() => setDua(true)} accessibilityLabel={qadr ? t("Dua for Laylatul Qadr") : t("Dua at iftar")}
-              style={[styles.duaBtn, { width: compact ? 32 : 36, height: compact ? 30 : 34, borderColor: look.line, backgroundColor: look.glass }]}>
-              <DuaHandsIcon size={compact ? 18 : 20} color={look.over} />
+              style={[styles.duaBtn, { flex: share3(duaLabel) - 4, height: compact ? 30 : 34 }]}>
+              <FitText style={styles.duaText} minimumFontScale={0.5}>{duaLabel}</FitText>
             </PressableScale>
           </View>
           <Reading c={look} reading={reading} h={compact ? 42 : 48} />
@@ -213,9 +220,10 @@ const styles = StyleSheet.create({
   big: { fontFamily: fonts.display, fontVariant: ["lining-nums"], marginTop: 1, marginRight: "38%", marginLeft: 4 },
   subRow: { flexDirection: "row", alignItems: "center", gap: 10, marginLeft: 4, marginRight: "36%" },
   sub: { fontFamily: fonts.body, fontSize: 12.5, color: SUB },
-  duaBtn: { borderRadius: 17, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  duaBtn: { borderRadius: 17, borderWidth: 1, borderColor: "#FFF0C4", backgroundColor: gold.bright, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  duaText: { fontFamily: fonts.bodyBold, fontSize: 12, color: "#12241F", textAlign: "center" },
   pills: { flexDirection: "row", gap: 6 },
-  pill: { paddingHorizontal: 9, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1 },
+  pill: { paddingHorizontal: 8, flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1 },
   box: { width: 16, height: 16, borderRadius: 5, borderWidth: 1.4, alignItems: "center", justifyContent: "center" },
   pillText: { flex: 1, fontFamily: fonts.bodySemi, fontSize: 12 },
   reading: { flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 7, paddingRight: 10, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(247,243,232,0.08)", overflow: "hidden" },

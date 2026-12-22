@@ -87,6 +87,12 @@ describe("round 21: Eid card fits, Namaz day shade, Sunnah photos, inner headers
     expect(s).toContain('LOOK.eid[night ? "night" : "day"]');
     expect((read("src/screens/HomeScreen.js").match(/(<EidCard night|night=\{night\}\n\s+r=\{R\})/g) || []).length).toBe(2);
   });
+  it("the dua button on the Ramadan card says its name in words", () => {
+    const s = read("src/components/RamadanCard.js");
+    expect(s).toContain('qadr ? t("Qadr dua") : t("Iftar dua")');
+    expect(s).toContain("{duaLabel}</FitText>");
+    expect(s).not.toContain("DuaHandsIcon");
+  });
   it("the Namaz tile gets a warm shade by day", () => {
     expect(read("src/components/TileArt.js")).toContain("rgba(90,30,40,0.35)");
   });
