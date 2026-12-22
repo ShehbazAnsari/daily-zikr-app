@@ -125,7 +125,7 @@ export function RamadanCard({ night, place, r, h, f, reading, onOpen, onFast, on
   const fastLabel = t("Fasting today");
   const parasLabel = `${t("Quran")} · ${r.paras}/30`;
   const duaLabel = qadr ? t("Qadr dua") : t("Iftar dua");
-  const two = !compact && big.length > 24; // a long line (the night of Qadr) takes two
+  const two = !compact && big.length > 20; // a long line (Urdu, or the night of Qadr) takes two
   const share = () =>
     shareCard(ref, `${t("Day {n} of Ramadan", { n: r.day })} 🌙${r.fasting ? ` ${t("I'm fasting today.")}` : ""}${r.paras ? ` ${t("{n}/30 paras read.", { n: r.paras })}` : ""}\n\n${t("Tracking my fasts, paras and duas with Zahra.")}`);
 
