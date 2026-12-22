@@ -10,12 +10,13 @@ import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
 
 const GOLD = "#C9A24D";
-const INK = "#1C2556";
+const INK = "#1B1740"; // on gold
+const SOFT = "#C6C0E2";
 
 function Check() {
   return (
     <View style={styles.check}>
-      <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round">
         <Path d="M5 12.5l4.5 4.5L19 7.5" />
       </Svg>
     </View>
@@ -59,13 +60,14 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
   const tileW = cell - 10;
   const tileH = Math.round(tileW * 0.66);
   return (
-    <Sheet tone="cream" visible={visible} onClose={onClose} title={t("Choose your beads")} subtitle={t("The tassel and the tap button change with the stone")}>
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Choose your beads")} subtitle={t("The tassel and the tap button change with the stone")}>
       <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <View style={styles.grid}>
           {/* Auto: Pearl by day, Amber by night, half and half. */}
           <PressableScale accessibilityRole="radio" accessibilityState={{ checked: bead === "auto" }} accessibilityLabel={`${t("Auto")}. ${t("Pearl by day, Amber by night")}`}
             onPress={() => onBead("auto")} style={[styles.cell, { width: cell }]}>
+            <View>
             <View style={[styles.ring, { width: ball + 10, height: ball + 10, borderRadius: (ball + 10) / 2, overflow: "hidden" }, bead === "auto" && styles.ringOn]}>
               <View style={[styles.half, { left: 0, width: (ball + 10) / 2, backgroundColor: "#FFF8EA" }]}>
                 <Image source={beadById(AUTO_BEADS.day).bead} style={{ width: ball * 0.62, height: ball * 0.62, marginLeft: ball * 0.12 }} contentFit="contain" />
@@ -73,7 +75,8 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
               <View style={[styles.half, { right: 0, width: (ball + 10) / 2, backgroundColor: "#1C2556" }]}>
                 <Image source={beadById(AUTO_BEADS.night).bead} style={{ width: ball * 0.62, height: ball * 0.62, marginRight: ball * 0.12 }} contentFit="contain" />
               </View>
-              {bead === "auto" ? <Check /> : null}
+            </View>
+            {bead === "auto" ? <Check /> : null}
             </View>
             <Text style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t("Auto")}</Text>
             <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t("Day & night")}</Text>
@@ -93,7 +96,13 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           })}
         </View>
 
-        <Text style={styles.heading}>{t("Choose your scene")}</Text>
+        <View style={styles.head}>
+          <View style={styles.headLine} />
+          <View style={styles.headGem} />
+          <Text style={styles.heading}>{t("Choose your scene")}</Text>
+          <View style={styles.headGem} />
+          <View style={styles.headLine} />
+        </View>
         <View style={styles.grid}>
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
@@ -117,7 +126,8 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
         </View>
 
         <PressableScale onPress={onClose} style={styles.done} accessibilityLabel={t("Done")}>
-          <Text style={styles.doneText}>{t("Done")}</Text>
+          <LinearGradient colors={["#F8E3A6", "#D2A851"]} style={StyleSheet.absoluteFill} />
+          <View><Text style={styles.doneText}>{t("Done")}</Text></View>
         </PressableScale>
       </ScrollView>
     </Sheet>
@@ -127,17 +137,20 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginTop: 6 },
   cell: { alignItems: "center", paddingVertical: 7 },
-  ring: { alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "rgba(201,162,77,0.55)", backgroundColor: "#FFFFFF" },
-  ringOn: { borderWidth: 3, borderColor: GOLD, shadowColor: "#B9862F", shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 5 },
+  ring: { alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)", backgroundColor: "rgba(255,255,255,0.08)" },
+  ringOn: { borderWidth: 2.5, borderColor: "#F3D58A", backgroundColor: "rgba(243,213,138,0.2)" },
   half: { position: "absolute", top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   row2: { flexDirection: "row" },
-  tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(201,162,77,0.55)" },
-  tileOn: { borderWidth: 3, borderColor: GOLD },
-  check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: GOLD, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#FFFFFF" },
-  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#4A4636", marginTop: 6 },
-  nameOn: { fontFamily: fonts.bodySemi, color: INK },
-  sub: { fontFamily: fonts.body, fontSize: 10.5, color: "#8A7F62", marginTop: 1 },
-  heading: { fontFamily: fonts.display, fontSize: 24, color: INK, textAlign: "center", marginTop: 14 },
-  done: { marginTop: 16, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "#C9A24D", borderWidth: 1, borderColor: "#E9C877" },
+  tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)" },
+  tileOn: { borderWidth: 2.5, borderColor: "#F3D58A" },
+  check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: "#F3D58A", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#1A2150" },
+  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 6 },
+  nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },
+  sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1 },
+  head: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 14, marginBottom: 2 },
+  headLine: { flex: 1, height: 1, backgroundColor: "rgba(233,200,119,0.28)" },
+  headGem: { width: 7, height: 7, backgroundColor: "#E9C877", transform: [{ rotate: "45deg" }] },
+  heading: { fontFamily: fonts.display, fontSize: 22, color: "#F3D58A", textAlign: "center", flexShrink: 1 },
+  done: { marginTop: 16, height: 52, borderRadius: 26, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   doneText: { fontFamily: fonts.display, fontSize: 22, color: INK },
 });
