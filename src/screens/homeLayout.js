@@ -18,5 +18,6 @@ export function homeLayout(height, insets, big = false, tablet = false) {
   const tilesArea = avail - (bandInner - overlap) - cardH - rowH - 6;
   const tileH = Math.floor(clamp((tilesArea - 12) / 2, 76, tablet ? 380 : 200));
   const tf = clamp(tileH / 146, 0.78, tablet ? 1.3 : 1.1); // text scale inside tiles
-  return { bandH: insets.top + bandInner, f, overlap, cardH, rowH, tileH, tf, tabSpace, fits: 2 * tileH + 12 <= tilesArea + 1 };
+  const snug = f < 0.8; // the smallest phones: lines closer, so the date stays above the curve
+  return { snug, bandH: insets.top + bandInner, f, overlap, cardH, rowH, tileH, tf, tabSpace, fits: 2 * tileH + 12 <= tilesArea + 1 };
 }

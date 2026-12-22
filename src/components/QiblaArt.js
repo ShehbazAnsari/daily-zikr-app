@@ -1,6 +1,6 @@
 import React from "react";
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
-import { letters } from "../qibla";
+import { letters, turnTo } from "../qibla";
 import { fonts } from "../theme/fonts";
 
 // The drawn parts of the Qibla dial, all in one drawing space with 0,0 in the
@@ -99,6 +99,31 @@ export function SunMark() {
 
 export function Letter({ a }) {
   return <SvgText y={6} textAnchor="middle" fontSize={a === "N" ? 18 : 15} fontFamily={fonts.bodyBold} fill={a === "N" ? "#FF9E7A" : "#E8D6B0"}>{a}</SvgText>;
+}
+
+// The small compass on Home's Namaz tile: north up, the Kaaba on its rim.
+// Before a city is set there is no Kaaba yet. (Kaaba art is 58 wide.)
+export function MiniCompass({ id, r, bearing = null }) {
+  const north = bearing === null || Math.abs(turnTo(0, bearing)) >= 40; // the N, unless the Kaaba is there
+  const ticks = Array.from({ length: 12 }, (_, i) => (i === 0 && north ? "" : `M${xy(i * 30, r - 3)}L${xy(i * 30, r - (i % 3 ? 6 : 8))}`)).join("");
+  const q = r * 0.29;
+  const k = bearing === null ? null : at(bearing, r);
+  return (
+    <G>
+      <Defs>
+        <LinearGradient id={`${id}mr`} x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#F8E3A6" /><Stop offset="0.5" stopColor="#B98C34" /><Stop offset="1" stopColor={BRIGHT} /></LinearGradient>
+        <RadialGradient id={`${id}mf`} cx="50%" cy="50%" r="50%"><Stop offset="0" stopColor="#43213A" /><Stop offset="1" stopColor="#1A0D1C" /></RadialGradient>
+      </Defs>
+      <Circle r={r + 3} fill="#000" fillOpacity={0.3} />
+      <Circle r={r} fill={`url(#${id}mf)`} stroke={`url(#${id}mr)`} strokeWidth={2} />
+      <Path d={ticks} stroke={GOLD} strokeWidth={1.1} />
+      {[0, 45].map((a) => <Rect key={a} x={-q} y={-q} width={q * 2} height={q * 2} fill="none" stroke={GOLD} strokeOpacity={0.5} strokeWidth={0.8} transform={`rotate(${a})`} />)}
+      {k ? <Path d={`M0 0L${xy(bearing - 13, r - 2)}L${xy(bearing + 13, r - 2)}Z`} fill={BRIGHT} fillOpacity={0.5} /> : null}
+      <Circle r={r * 0.09} fill={GOLD} />
+      {!north ? null : <SvgText y={-r * 0.6} textAnchor="middle" fontSize={r * 0.3} fontFamily={fonts.bodyBold} fill="#FF9E7A">N</SvgText>}
+      {k ? <G transform={`translate(${k.x.toFixed(1)} ${k.y.toFixed(1)}) scale(${(r * 0.0135).toFixed(3)})`}><Kaaba /></G> : null}
+    </G>
+  );
 }
 
 // The whole dial, still, with north at the top: the picture on a tile.

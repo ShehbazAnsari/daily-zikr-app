@@ -40,3 +40,31 @@ export function sunOnArc(status, now) {
 // A short adhkar set still shows a full string of beads, filled in proportion.
 export const beadCount = (total) => (total < 8 ? 12 : total);
 export const beadsLit = (done, total) => (total > 0 ? Math.round((Math.min(done, total) / total) * beadCount(total)) : 0);
+
+// The Namaz tile's arc: the prayers stand at equal steps, so Asr, Maghrib and
+// Isha never sit on top of each other, and the sun moves between them in step.
+export function evenArc(marks, sun) {
+  const n = marks.length;
+  const even = marks.map((m, i) => ({ ...m, at: n < 2 ? 0.5 : 0.04 + (0.92 * i) / (n - 1) }));
+  if (sun == null) return { marks: even, sun: null };
+  const i = marks.findIndex((m) => m.at >= sun);
+  if (i === 0) return { marks: even, sun: even[0].at };
+  if (i < 0) return { marks: even, sun: even[n - 1].at };
+  const k = (sun - marks[i - 1].at) / (marks[i].at - marks[i - 1].at || 1);
+  return { marks: even, sun: even[i - 1].at + k * (even[i].at - even[i - 1].at) };
+}
+
+// Where everything on the arc goes in a tile of w x h. The compass sits in the
+// window under the arc, above the words; tiles too short for it go without.
+export function arcLayout(w, h, short, n = 5) {
+  const grow = Math.max(1, Math.min(w, h) / 175);
+  const r = Math.max(6.5, Math.min(9.5 * grow, (w - 20) / (n * 2.5), h / 13.5));
+  const left = r + 6;
+  const right = w - r - 6;
+  const peak = Math.max(r + 5, h * 0.1);
+  const base = h * 0.4;
+  const room = (h * 0.585 - (peak + r + 6)) / 2;
+  const c = Math.min(room, w * 0.16);
+  const compass = !short && c >= 15 ? { x: w / 2, y: h * 0.585 - c, r: c } : null;
+  return { r, left, right, peak, base, compass };
+}

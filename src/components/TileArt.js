@@ -2,7 +2,8 @@ import { Image } from "expo-image";
 import { LinearGradient as ExpoGradient } from "expo-linear-gradient";
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import { beadCount, beadsLit } from "../tileMath";
+import { arcLayout, beadCount, beadsLit, evenArc } from "../tileMath";
+import { MiniCompass } from "./QiblaArt";
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 
 // Pictures drawn inside the Home tiles. Each one is sized to its tile (w x h)
@@ -221,16 +222,10 @@ export function LanternArt({ w, h, id }) {
 // Namaz: the sun's path over the day, with today's prayers placed on it at
 // their times. Prayed ones are gold; the next one glows; a small sun marks now.
 // `marks` = [{ letter, at (0..1 across the day), done, next }].
-export function PrayerArcArt({ w, h, id, marks, sun, photo, short, night }) {
-  const left = 16;
-  const right = w - 16;
-  // On short tiles the arc keeps to the top, clear of the words below.
-  const tight = short || w < 175;
-  const base = tight ? h * 0.4 : h * 0.52;
-  const peak = tight ? h * 0.08 : h * 0.13;
+export function PrayerArcArt({ w, h, id, marks: times, sun: sunTime, photo, short, night, bearing }) {
+  const { marks, sun } = evenArc(times, sunTime);
+  const { r, left, right, peak, base, compass } = arcLayout(w, h, short, marks.length);
   const pt = (t) => ({ x: left + t * (right - left), y: base - (base - peak) * Math.sin(Math.PI * t) });
-  // Smaller rings and masjid on short tiles (Ramadan on small phones).
-  const r = Math.max(6.5, Math.min(10 * grow(w, h), w / 17, h / 13.5));
   const domeW = Math.min(w * 0.22, h * 0.19);
   const dx = w / 2;
   const path = Array.from({ length: 41 }, (_, i) => {
@@ -272,6 +267,7 @@ export function PrayerArcArt({ w, h, id, marks, sun, photo, short, night }) {
           <Circle cx={s.x} cy={s.y} r={3.2} fill="#FFF0C4" />
         </G>
       ) : null}
+      {compass ? <G transform={`translate(${compass.x} ${compass.y.toFixed(1)})`}><MiniCompass id={id} r={compass.r} bearing={bearing} /></G> : null}
       {marks.map((m, i) => {
         const p = pt(m.at);
         return (

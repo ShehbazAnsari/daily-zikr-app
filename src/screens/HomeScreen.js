@@ -34,7 +34,8 @@ import { homeHeader, tilePhoto } from "../data/photos";
 import BeadTileArt, { PhotoTileArt } from "../components/BeadTileArt";
 import { beadById, PHOTO_SCENES, photoSceneId } from "../data/beads";
 
-import { prayerMarks, sunOnArc } from "../tileMath";
+import { arcLayout, prayerMarks, sunOnArc } from "../tileMath";
+import { hasPlace, qiblaBearing } from "../qibla";
 
 const MAX_W = 560;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -112,6 +113,14 @@ export default function HomeScreen({ navigation }) {
   // times until a city is set), the next one glowing and a sun for now.
   const marks = prayerMarks(ps0, prayed, friday);
   const sunAt = sunOnArc(ps0, now);
+  const qibla = hasPlace(state.prayer) ? qiblaBearing(state.prayer.lat, state.prayer.lon) : null;
+  // Touching the compass on the tile opens the Qibla; the rest of the tile, the prayers.
+  const qiblaSpot = (a) => {
+    const c = arcLayout(a.w, a.h, a.short, a.n).compass;
+    if (!c) return null;
+    const s = Math.max(48, c.r * 2 + 8);
+    return <PressableScale onPress={() => navigation.navigate("Qibla")} accessibilityLabel={t("Qibla")} style={{ position: "absolute", width: s, height: s, left: c.x - s / 2, top: c.y - s / 2, borderRadius: s / 2 }} />;
+  };
   // Ramadan tiles.
   const tar = big && R.phase === "ramadan" ? !!(state.taraweeh[R.year] || [])[R.day - 1] : false;
   const [dayOpen, setDayOpen] = useState(false);
@@ -169,7 +178,7 @@ export default function HomeScreen({ navigation }) {
   const namazTile = (
     <Tile w={tileW} h={L.tileH} f={L.tf} delay={240} c={tl.namaz} onPress={() => navigation.navigate("Prayer")}
       label={`${t("Namaz")}. ${t("{n}/5 prayed", { n: prayedN })}. ${namazTitle}. ${namazSub}`}
-      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} photo={tilePhoto("namaz_rug", night)} night={night} />} title={namazTitle} sub={namazSub} />
+      art={(a) => <PrayerArcArt {...a} id="namaz" marks={marks} sun={sunAt} photo={tilePhoto("namaz_rug", night)} night={night} bearing={qibla} />} over={qiblaSpot} title={namazTitle} sub={namazSub} />
   );
 
   return (
@@ -188,10 +197,10 @@ export default function HomeScreen({ navigation }) {
                 <GearIcon color={gold.soft} />
               </PressableScale>
             </View>
-            <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 60 * f, marginTop: -6 * f, marginBottom: -10 * f }]}>{BISMILLAH}</Text>
+            <Text style={[styles.bismillah, { fontSize: 24 * f, lineHeight: 60 * f, marginTop: (L.snug ? -13 : -6) * f, marginBottom: (L.snug ? -15 : -10) * f }]}>{BISMILLAH}</Text>
             <View style={styles.titleRow}>
               <Flourish f={f} />
-              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: 56 * f }]} accessibilityRole="header">Zahra</Text>
+              <Text style={[styles.title, { fontSize: 46 * f, lineHeight: (L.snug ? 49 : 56) * f }]} accessibilityRole="header">Zahra</Text>
               <Flourish f={f} flip />
             </View>
             {R.phase === "pre" ? (
@@ -275,7 +284,7 @@ export default function HomeScreen({ navigation }) {
                 {R.phase === "ramadan" ? (
                 <Tile w={tileW} h={L.tileH} f={L.tf} delay={60} c={tl.namaz} onPress={() => setDayOpen(true)}
                   label={`${t("Namaz & Taraweeh")}. ${t("{n}/5 prayed", { n: prayedN })}`}
-                  art={(a) => <PrayerArcArt {...a} id="namazr" photo={tilePhoto("namaz_rug", night)} night={night} marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} />} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
+                  art={(a) => <PrayerArcArt {...a} id="namazr" photo={tilePhoto("namaz_rug", night)} night={night} marks={[...marks, { letter: "T", at: 1, done: tar, next: false }]} sun={sunAt} bearing={qibla} />} over={(a) => qiblaSpot({ ...a, n: 6 })} title={t("Namaz & Taraweeh")} sub={`${prayedN}/5 · ${tar ? t("Taraweeh ✓") : t("Taraweeh tonight")}`} />
                 ) : namazTile}
 {surahTile}
                 {tasbeehTile}
@@ -314,7 +323,7 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop }) {
+function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop, over }) {
   // Short tiles (Ramadan on small phones) keep just the title and line.
   const short = h < 100;
   // Break lines between words, never inside "Al-Kahf" or between "4" and "pages".
@@ -339,6 +348,8 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop
           <FitText style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2}>{nice(sub)}</FitText>
         </View>
       </PressableScale>
+      {/* A second button lying on the tile (the compass), beside it and not inside, so screen readers find both. */}
+      {over ? over({ w, h, short }) : null}
     </Animated.View>
   );
 }
