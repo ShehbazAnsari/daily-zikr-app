@@ -38,6 +38,9 @@ export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
 export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
 export const prayerHeader = (night) => (night ? H.prayerNight : H.prayerDay);
 
+// The day and night pictures on the Appearance choices in Settings.
+export const THEME_PHOTO = { day: H.day, night: H.night };
+
 export const weekHeader = (night) => (night ? H.weekNight : H.weekDay);
 
 export const TILE = {
