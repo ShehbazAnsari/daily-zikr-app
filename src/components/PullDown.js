@@ -65,10 +65,11 @@ export default function PullDown({ y, onClose, style, children }) {
     };
     // The finger is pulling, not pressing: whatever is under it lets go, so a
     // pull that starts on a bead never picks that bead.
-    const letGo = (target) => {
+    const letGo = (target, finger) => {
       try {
         const off = new Event("touchcancel", { bubbles: true });
-        off.touches = off.changedTouches = off.targetTouches = [];
+        off.touches = off.targetTouches = [];
+        off.changedTouches = [finger];
         target.dispatchEvent(off);
       } catch {}
     };
@@ -90,7 +91,7 @@ export default function PullDown({ y, onClose, style, children }) {
         }
         if (dy < 3) return;
         g.on = true;
-        letGo(e.target);
+        letGo(e.target, p);
       }
       e.preventDefault();
       g.path.push([e.timeStamp, p.clientY]);
