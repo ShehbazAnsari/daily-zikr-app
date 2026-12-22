@@ -6,7 +6,7 @@ import * as Location from "expo-location";
 import { useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, visiblePrayStreak } from "../state/logic";
 import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
-import { fmtAt, fmtLeft, placeTime, prayerDay, prayerStatus } from "../prayer";
+import { fmtAt, fmtLeft, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { StarPattern } from "../components/Pattern";
@@ -71,11 +71,6 @@ export default function PrayerScreen({ navigation }) {
     }
   };
 
-  // Both Asr times today, so anyone can match their own masjid.
-  const asrAt = (k) => {
-    const day = prayerDay({ ...p, asr: k }, placeTime(p, now));
-    return day ? fmtAt(day.find((x) => x.key === "asr").time, p) : "";
-  };
   const prayedCount = state.prayed.date === state.today.date ? state.prayed.done.filter(Boolean).length : 0;
   const qibla = hasPlace(p) ? qiblaBearing(p.lat, p.lon) : null;
   const qiblaLine = qibla === null ? t("Set your city") : `${Math.round(qibla) % 360}° ${t(windOf(qibla))}`;
@@ -197,10 +192,14 @@ export default function PrayerScreen({ navigation }) {
               <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
                 <SettingRow label={t("Location")} value={placeLabel} colors={colors} onPress={() => setCities(true)} />
+                <PressableScale onPress={useMyLocation} disabled={busy} style={[styles.secondary, { borderColor: gold.base, marginTop: 6 }]}>
+                  <Text style={[styles.secondaryText, { color: colors.ink }]}>{busy ? t("Finding your location…") : t("Update to my current location")}</Text>
+                </PressableScale>
+                {msg ? <Text style={styles.msg}>{msg}</Text> : null}
                 <SettingRow label={t("Calculation")} value={`${t(PRAYER_METHODS[p.method]).replace(/\s*[(（].*$/, "")}${p.auto ? ` · ${t("auto")}` : ""}`} colors={colors} onPress={() => setMethods(true)} />
                 <Text style={[styles.label, { color: colors.goldText }]}>{t("Asr time")}</Text>
                 <View style={[styles.segment, { backgroundColor: colors.track }]}>
-                  {[["Shafi", t("Earlier")], ["Hanafi", t("Later")]].map(([k, label]) => (
+                  {[["Hanafi", t("Hanafi (later)")], ["Shafi", t("Shafi, Maliki, Hanbali")]].map(([k, label]) => (
                     <PressableScale
                       key={k}
                       accessibilityRole="radio"
@@ -208,15 +207,11 @@ export default function PrayerScreen({ navigation }) {
                       onPress={() => update((s) => setPrayerMethod(s, s.prayer.method, k))}
                       style={[styles.segBtn, p.asr === k && { backgroundColor: colors.accent }]}
                     >
-                      <FitText style={[styles.segText, { color: p.asr === k ? "#F2E3B8" : colors.sub }]} numberOfLines={1} minimumFontScale={0.6}>{`${label} · \u2066${asrAt(k)}\u2069`}</FitText>
+                      <FitText style={[styles.segText, { color: p.asr === k ? "#F2E3B8" : colors.sub }]} numberOfLines={1} minimumFontScale={0.6}>{label}</FitText>
                     </PressableScale>
                   ))}
                 </View>
                 <Text style={[styles.small, { color: colors.sub }]}>{t("Set for your place by itself. Change it only if your masjid prays Asr at the other time.")}</Text>
-                <PressableScale onPress={useMyLocation} disabled={busy} style={[styles.secondary, { borderColor: gold.base, marginTop: 6 }]}>
-                  <Text style={[styles.secondaryText, { color: colors.ink }]}>{busy ? t("Finding your location…") : t("Update to my current location")}</Text>
-                </PressableScale>
-                {msg ? <Text style={styles.msg}>{msg}</Text> : null}
                 {!p.auto ? (
                   <PressableScale
                     onPress={() => {
@@ -238,6 +233,18 @@ export default function PrayerScreen({ navigation }) {
       </ScrollView>
 
       <Sheet tone="duas" visible={cities} onClose={() => setCities(false)} title={t("Pick your city")} subtitle={t("Times are shown on the city's own clock")}>
+        <PressableScale
+          onPress={() => {
+            setCities(false);
+            useMyLocation();
+          }}
+          disabled={busy}
+          style={[styles.primary, { marginBottom: 12 }]}
+          accessibilityLabel={t("Use my location")}
+        >
+          <PinIcon color="#0B2230" />
+          <Text style={styles.primaryText}>{t("Use my location")}</Text>
+        </PressableScale>
         <View style={styles.searchWrap}>
           <TextInput
           value={query}

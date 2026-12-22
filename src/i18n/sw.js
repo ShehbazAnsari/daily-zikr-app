@@ -1770,4 +1770,5 @@ export default [
   /* 1766 */ "Yordani",
   /* 1767 */ "Urusi",
   /* 1768 */ "Ufaransa",
+  /* 1769 */ "Ukurasa wako wa mwisho, hesabu za tasbihi, mfululizo na mipangilio hubaki kwenye kifaa chako. Hakuna akaunti, hakuna kinachopakiwa. Programu husoma tu tarehe za mwezi kwenye tovuti yetu.",
 ];

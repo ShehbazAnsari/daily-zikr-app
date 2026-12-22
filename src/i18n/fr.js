@@ -1770,4 +1770,5 @@ export default [
   /* 1766 */ "Jordanie",
   /* 1767 */ "Russie",
   /* 1768 */ "France",
+  /* 1769 */ "Votre dernière page, vos comptes de tasbih, votre série et vos réglages restent sur votre appareil. Aucun compte, rien n'est envoyé. L'application lit seulement les dates de la lune sur notre site.",
 ];

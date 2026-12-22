@@ -1771,4 +1771,5 @@ export default [
   /* 1766 */ "Jordan",
   /* 1767 */ "Russia",
   /* 1768 */ "France",
+  /* 1769 */ "Your last page, tasbeeh counts, streak and settings stay on your device. No account, nothing uploaded. The app only reads the moon dates from our website.",
 ];

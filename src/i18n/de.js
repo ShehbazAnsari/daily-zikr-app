@@ -1770,4 +1770,5 @@ export default [
   /* 1766 */ "Jordanien",
   /* 1767 */ "Russland",
   /* 1768 */ "Frankreich",
+  /* 1769 */ "Deine letzte Seite, Tasbih-Zahlen, Serie und Einstellungen bleiben auf deinem Gerät. Kein Konto, nichts wird hochgeladen. Die App liest nur die Mondtermine von unserer Website.",
 ];

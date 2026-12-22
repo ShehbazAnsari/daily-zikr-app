@@ -5,8 +5,8 @@ import { FIRST_DAY, FIRST_YEAR, YEARS } from "./data/ummalqura";
 // (Saudi Arabia and the Gulf). Countries that go by their own moon sighting,
 // such as India, Pakistan and Bangladesh, are usually one day behind it, so
 // their date is moved by that day (see moonShiftFor). No calculation can know
-// a sighting before it happens, so the user can still move it by up to two
-// days in Settings.
+// a sighting before it happens: announced months come from a short list (see
+// moonList.js), and the user can still move the date by up to two days.
 export const HIJRI_MONTHS = [
   "Muharram",
   "Safar",
@@ -33,26 +33,78 @@ const julianDay = (y, m, d) => {
 const DAY_BEHIND = ["IN", "PK", "BD", "NP", "LK", "MY", "SG", "BN", "ID", "OM", "IR", "MA"];
 export const moonShiftFor = (country) => (DAY_BEHIND.includes(country) ? -1 : 0);
 
-// The country's own day, set once from the app's state before anything draws.
-let shift = 0;
-export const setMoonCountry = (country) => {
-  shift = moonShiftFor(country);
-};
-export const moonShift = () => shift;
+// The first day (Julian day number) of every month in the table, for one
+// country: the calculated day, corrected by the announced ones. Months next to
+// an announced one keep to 29 or 30 days.
+const CALC = [];
+YEARS.reduce((first, bits) => {
+  for (let m = 0; m < 12; m++) {
+    CALC.push(first);
+    first += 29 + ((bits >> m) & 1);
+  }
+  return first;
+}, FIRST_DAY);
+
+const MAX_OFF = 2; // an announced day further than this from the calculation is a mistake
+export function monthStarts(country, announced = {}) {
+  const out = CALC.map((d) => d - moonShiftFor(country));
+  const known = Object.entries((announced && announced[country]) || {})
+    .map(([k, v]) => {
+      const [y, m] = k.split("-").map(Number);
+      return [(y - FIRST_YEAR) * 12 + m - 1, julianDay(...v.split("-").map(Number))];
+    })
+    .filter(([i, d]) => i >= 0 && i < out.length && Math.abs(d - out[i]) <= MAX_OFF)
+    .sort((a, b) => a[0] - b[0])
+    // Two announced days must leave room for whole months between them.
+    .filter(([i, d], n, all) => n === 0 || (d - all[n - 1][1] >= 29 * (i - all[n - 1][0]) && d - all[n - 1][1] <= 30 * (i - all[n - 1][0])));
+  if (!known.length) return out;
+  const keep = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  known.forEach(([i, d], n) => {
+    out[i] = d;
+    const next = known[n + 1];
+    for (let k = i + 1; k < (next ? next[0] : out.length); k++) {
+      let lo = out[k - 1] + 29;
+      let hi = out[k - 1] + 30;
+      if (next) {
+        lo = Math.max(lo, next[1] - 30 * (next[0] - k));
+        hi = Math.min(hi, next[1] - 29 * (next[0] - k));
+      }
+      out[k] = keep(out[k], lo, hi);
+    }
+  });
+  for (let k = known[0][0] - 1; k >= 0; k--) out[k] = keep(out[k], out[k + 1] - 30, out[k + 1] - 29);
+  return out;
+}
+
+// Set by the app's state before anything draws: the country, whose moon the
+// date follows, and the list of announced months.
+let country = "";
+let list = {};
+let starts = monthStarts("");
+let version = 0;
+export function setMoon(nextCountry, nextList = list) {
+  if (nextCountry === country && nextList === list) return;
+  country = nextCountry;
+  list = nextList;
+  starts = monthStarts(country, list);
+  version += 1;
+}
+export const setMoonCountry = (c) => setMoon(c);
+// Changes whenever dates may have changed, for anything that remembers them.
+export const moonVersion = () => version;
 
 export function toHijri(date = new Date(), offset = 0) {
-  const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) + shift + offset;
-  let left = jd - FIRST_DAY;
-  if (left >= 0) {
-    for (let i = 0; i < YEARS.length; i++) {
-      for (let m = 0; m < 12; m++) {
-        const len = 29 + ((YEARS[i] >> m) & 1);
-        if (left < len) return { day: left + 1, month: m + 1, year: FIRST_YEAR + i, monthName: HIJRI_MONTHS[m] };
-        left -= len;
-      }
-    }
+  const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate()) + offset;
+  let lo = 0;
+  let hi = starts.length - 1;
+  if (jd < starts[0] || jd >= starts[hi] + 29) return tabular(jd + moonShiftFor(country));
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (starts[mid] <= jd) lo = mid;
+    else hi = mid - 1;
   }
-  return tabular(jd);
+  const m = lo % 12;
+  return { day: jd - starts[lo] + 1, month: m + 1, year: FIRST_YEAR + Math.floor(lo / 12), monthName: HIJRI_MONTHS[m] };
 }
 
 // Outside the years of the table: the standard arithmetic calendar.

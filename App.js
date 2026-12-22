@@ -29,20 +29,20 @@ try {
 
 // Keeps phone reminders in step with the settings and with today's reading.
 function ReminderSync() {
-  const { state, loaded } = useApp();
+  const { state, loaded, moon } = useApp();
   const { reminders, today, streak, prayer } = state;
   useEffect(() => {
     if (!loaded) return;
     syncReminders(state).catch(() => {});
     // Only re-run when something that changes the schedule changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang]);
+  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon]);
 
   // Home screen widget: next prayer, today's rounds and the streak.
   useEffect(() => {
     if (loaded) syncWidget(state);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count]);
+  }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count, moon]);
 
   // First launch: ask once whether reminders may be shown.
   useEffect(() => {

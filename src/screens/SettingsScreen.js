@@ -311,7 +311,7 @@ export default function SettingsScreen({ navigation }) {
             <View style={styles.flex}>
               <Text style={[styles.rowTitle, { color: "#FBF4E4" }]}>{t("Saved on this phone")}</Text>
               <Text style={[styles.small, { color: "#CFE0D8" }]}>
-                {t("Your last page, tasbeeh counts, streak and settings stay on your device. No account, no internet, nothing uploaded. Reminders are free and work offline.")}
+                {t("Your last page, tasbeeh counts, streak and settings stay on your device. No account, nothing uploaded. The app only reads the moon dates from our website.")}
               </Text>
             </View>
           </View>
