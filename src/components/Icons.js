@@ -76,11 +76,12 @@ export const FlameIcon = ({ size = 14, color }) => (
 export const ResetIcon = ({ size = 16, color }) => (
   <Svg {...base(size, color)}><Path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></Svg>
 );
+// The app's small mark: a flower of eight petals round a gold seed.
+const PETALS = Array.from({ length: 8 }, (_, i) => i * 45);
 export const StarMark = ({ size = 56, color }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.2}>
-    <Rect x={6} y={6} width={12} height={12} />
-    <Rect x={6} y={6} width={12} height={12} transform="rotate(45 12 12)" />
-    <Circle cx={12} cy={12} r={2.5} fill={color} />
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.1}>
+    {PETALS.map((a) => <Path key={a} d="M12 8.6C9.9 6.6 10.3 3.6 12 1.4C13.7 3.6 14.1 6.6 12 8.6Z" transform={`rotate(${a} 12 12)`} />)}
+    <Circle cx={12} cy={12} r={2.1} fill={color} />
   </Svg>
 );
 
@@ -105,19 +106,6 @@ export const BedIcon = ({ size = 26, color }) => (
     <Path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5M7 12a2 2 0 100-4 2 2 0 000 4z" />
   </Svg>
 );
-export const NamesIcon = ({ size = 26, color }) => (
-  <Svg {...base(size, color, 1.6)}>
-    <Rect x={5} y={5} width={14} height={14} />
-    <Rect x={5} y={5} width={14} height={14} transform="rotate(45 12 12)" />
-    <Circle cx={12} cy={12} r={2.2} />
-  </Svg>
-);
-export const ChildIcon = ({ size = 26, color }) => (
-  <Svg {...base(size, color, 1.6)}>
-    <Circle cx={12} cy={6} r={3} />
-    <Path d="M6 21v-3a6 6 0 0112 0v3M9 13l-3 3M15 13l3 3" />
-  </Svg>
-);
 export const CompassIcon = ({ size = 26, color }) => (
   <Svg {...base(size, color, 1.6)}>
     <Circle cx={12} cy={12} r={9} />
@@ -140,14 +128,6 @@ export const CheckIcon = ({ size = 16, color }) => (
   <Svg {...base(size, color, 2.4)}><Path d="M5 12l5 5 9-10" /></Svg>
 );
 
-export const FamilyIcon = ({ size = 26, color }) => (
-  <Svg {...base(size, color, 1.6)}>
-    <Circle cx={7.5} cy={7} r={2.5} />
-    <Circle cx={16.5} cy={7} r={2.5} />
-    <Circle cx={12} cy={13.2} r={1.9} />
-    <Path d="M3.5 19.5v-2.2a4 4 0 014-4h0.6M20.5 19.5v-2.2a4 4 0 00-4-4h-0.6M9 20v-.8a3 3 0 016 0v.8" />
-  </Svg>
-);
 export const LanternIcon = ({ size = 26, color }) => (
   <Svg {...base(size, color, 1.6)}>
     <Path d="M12 2v2M9 4h6M8 7h8l1 2v8l-1 2H8l-1-2V9z" />

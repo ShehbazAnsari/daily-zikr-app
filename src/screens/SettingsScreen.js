@@ -10,7 +10,8 @@ import { PRAYERS, fmtAt, prayerStatus } from "../prayer";
 import { askPermission, hasPermission, previewReminder, FRIDAY, NUDGE, QURAN, RAMADAN, REMINDERS, WAQIAH, WEEKLY } from "../notifications";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
+import CardPhoto from "../components/CardPhoto";
 import PressableScale from "../components/PressableScale";
 import { BeadsIcon, BellIcon, BookIcon, ChartIcon, CheckIcon, ChevronIcon, LanternIcon, MasjidIcon, MoonStarIcon, ShieldIcon, SunriseIcon, SunsetIcon } from "../components/Icons";
 import ScreenHeader from "../components/ScreenHeader";
@@ -57,11 +58,10 @@ const Heading = ({ children, color }) => (
   </View>
 );
 
-// A dark card with a real picture behind it.
-const PhotoCard = ({ photo, tint, children }) => (
-  <View style={[styles.card, styles.photoCard, { backgroundColor: tint[1] }]}>
-    <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
-    <LinearGradient colors={tint} style={StyleSheet.absoluteFill} />
+// A dark card: its own colour under the words, a picture on the right.
+const PhotoCard = ({ photo, color, children }) => (
+  <View style={[styles.card, styles.photoCard, { backgroundColor: color }]}>
+    <CardPhoto photo={photo} color={color} radius={22} strength={1.1} />
     <View pointerEvents="none" style={styles.photoFrame} />
     {children}
   </View>
@@ -115,7 +115,7 @@ export default function SettingsScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 30 }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Settings")} arabic="ٱلْإِعْدَادَات" onBack={() => navigation.goBack()} color={colors.band} id="settings" photo={homeHeader(now, night, state.hijriOffset)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 16, marginTop: 14 }}>
@@ -230,7 +230,7 @@ export default function SettingsScreen({ navigation }) {
             {note ? <Text style={[styles.small, { color: colors.sub, marginBottom: 8, textAlign: "center" }]}>{note}</Text> : null}
           </View>
 
-          <PhotoCard photo={tilePhoto("evening", true)} tint={["rgba(38,20,56,0.72)", "rgba(24,13,36,0.95)"]}>
+          <PhotoCard photo={tilePhoto("evening", true)} color="#2A1740">
             <Heading color="#FBF4E4">{t("Azan at prayer times")}</Heading>
             {state.prayer.lat === null ? (
               <PressableScale onPress={() => navigation.navigate("Prayer")} style={[styles.warn, { borderColor: gold.base }]}>
@@ -254,7 +254,7 @@ export default function SettingsScreen({ navigation }) {
             </View>
           </PhotoCard>
 
-          <PhotoCard photo={tilePhoto("mulk", true)} tint={["rgba(10,34,38,0.25)", "rgba(8,26,29,0.95)"]}>
+          <PhotoCard photo={tilePhoto("mulk", true)} color="#0C2A2E">
             <Heading color="#FBF4E4">{t("Hijri date")}</Heading>
             <FitText style={styles.hijri}>{formatHijri(toHijri(now, state.hijriOffset))}</FitText>
             <View style={[styles.segment, { backgroundColor: "rgba(0,0,0,0.38)" }]}>

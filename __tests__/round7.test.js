@@ -134,7 +134,7 @@ describe("Home, Duas, Mothers and Tasbeeh", () => {
   it("Duas and Mothers tiles each have their own picture", () => {
     const d = read("src/screens/DuasScreen.js");
     ["morning", "evening", "sleep", "wudu", "names", "kids", "family", "relief", "namaz", "ramadan", "zakat"].forEach((a) => expect(d).toContain(`photo: "${a}"`));
-    expect(d).toContain("<PhotoTileArt photo={tilePhoto(s.photo, night)}");
+    expect(d).toContain("photo={tilePhoto(s.photo, night)}");
     expect(d).toContain("<ArtTile");
     const m = read("src/screens/MothersScreen.js");
     expect(m).toContain("tilePhoto(`m_${k}`, motherNight)");

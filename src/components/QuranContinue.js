@@ -1,7 +1,8 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
 import CardPhoto from "./CardPhoto";
@@ -28,7 +29,7 @@ export default function QuranContinue({ state, onOpen, night }) {
   const history = (q.history || []).filter((h) => h.to < MUSHAF_TOTAL);
 
   return (
-    <Animated.View entering={FadeInDown.duration(360)} style={styles.wrap}>
+    <Animated.View entering={rise()} style={styles.wrap}>
       <PressableScale onPress={() => onOpen(p)} accessibilityLabel={`${started ? t("Continue reading") : t("Start reading")}. ${pageTitle(p)}, ${t("Para {n}", { n: juzAt(p) })}, ${t("Page {n}", { n: pageNo(p) })}`}>
         <LinearGradient colors={night ? ["#3A0E16", "#250A0E"] : ["#5A1420", "#3A0B14"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           {/* Half picture, half the card's own deep red: the open mushaf on its stand. */}

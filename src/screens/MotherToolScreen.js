@@ -2,12 +2,13 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import Animated, { FadeOut } from "react-native-reanimated";
+import { appear } from "../motion";
 import { useApp } from "../state/AppState";
 import { LETTER_MAX, addLetter, removeLetter, setBag, toggleName, togglePractice } from "../state/logic";
 import { AFFIRMATIONS, AFTER_BIRTH, BAG_DEFAULTS, BOY_NAMES, FASTING_NOTE, GIRL_NAMES, PRACTICES } from "../data/mothers";
 import { fonts } from "../theme/fonts";
-import { PetalPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon, CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
@@ -35,7 +36,7 @@ export default function MotherToolScreen({ route, navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
       <StatusBar style={m.statusBar} />
-      <PetalPattern color={m.rose} />
+      <Ornament color={m.rose} />
       <View style={[styles.header, { paddingTop: insets.top + 8, width: w, alignSelf: "center" }]}>
         <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { backgroundColor: m.card, borderColor: m.border }]}>
           <BackIcon color={m.ink} />
@@ -121,7 +122,7 @@ function Calm({ m }) {
   const go = (d) => setI((x) => (x + d + AFFIRMATIONS.length) % AFFIRMATIONS.length);
   return (
     <>
-      <Animated.View key={i} entering={FadeIn.duration(420)} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
+      <Animated.View key={i} entering={appear()} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
         <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
@@ -183,7 +184,7 @@ function Letters({ m }) {
         </View>
       </Card>
       {letters.map((l) => (
-        <Animated.View key={l.at} entering={FadeIn.duration(300)}>
+        <Animated.View key={l.at} entering={appear()}>
           <Card m={m} style={{ gap: 6 }}>
             <View style={styles.rowBetween}>
               <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>

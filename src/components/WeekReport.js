@@ -7,7 +7,8 @@ import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import Animated, { FadeInDown, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { rise } from "../motion";
 import PullDown, { SheetScroll } from "./PullDown";
 import Svg, { Circle, ClipPath, Defs, Image as SvgImage, LinearGradient as SvgGrad, Path, RadialGradient, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -218,7 +219,7 @@ function Report({ onClose }) {
             </View>
 
             <View style={{ width: w, alignSelf: "center", paddingHorizontal: pad }}>
-              <Animated.View entering={FadeInDown.delay(120).duration(420)} style={styles.trio}>
+              <Animated.View entering={rise(2)} style={styles.trio}>
                 {[
                   [t("Quran"), duration(r.minutes, t), r.pages > 0 ? t("{n} pages", { n: r.pages }) : r.readDays === 1 ? t("1 day") : t("{n} days", { n: r.readDays })],
                   [t("Namaz"), `${r.prayed}/${r.possible}`, r.fullDays === 1 ? t("1 full day") : t("{n} full days", { n: r.fullDays })],
@@ -232,7 +233,7 @@ function Report({ onClose }) {
                 ))}
               </Animated.View>
 
-              <Animated.View entering={FadeInDown.delay(220).duration(420)} style={[styles.panel, { backgroundColor: c.panel, borderColor: c.line }]}>
+              <Animated.View entering={rise(4)} style={[styles.panel, { backgroundColor: c.panel, borderColor: c.line }]}>
                 <FitText style={[styles.panelTitle, { color: c.ink }]} numberOfLines={1}>{r.best ? t("{name} was your best day", { name: t(DAY_NAMES[r.best.i]) }) : t("Day by day")}</FitText>
                 <View style={styles.grid}>
                   <View style={{ width: labelW }}>

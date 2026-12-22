@@ -93,8 +93,8 @@ describe("round 21: Eid card fits, Namaz day shade, Sunnah photos, inner headers
     expect(s).toContain("{duaLabel}</FitText>");
     expect(s).not.toContain("DuaHandsIcon");
   });
-  it("the Namaz tile gets a warm shade by day", () => {
-    expect(read("src/components/TileArt.js")).toContain("rgba(90,30,40,0.35)");
+  it("the Namaz tile is half colour, half picture like the others", () => {
+    expect(read("src/components/TileArt.js")).toContain("<PhotoTileArt photo={photo} color={color} />");
   });
   it("every Sunnah topic has a picture and every inner page has a photo header", () => {
     const s = read("src/screens/SunnahScreen.js");

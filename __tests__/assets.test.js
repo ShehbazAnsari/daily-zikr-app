@@ -71,3 +71,9 @@ describe("logo and app size", () => {
     expect(total).toBeLessThan(18 * 1024 * 1024);
   });
 });
+
+test("only the font weights the app uses are packed", () => {
+  const app = require("fs").readFileSync(require("path").join(__dirname, "../App.js"), "utf8");
+  expect(app).not.toMatch(/from "@expo-google-fonts\/[a-z-]+";/);
+  expect(app.match(/from "@expo-google-fonts\//g)).toHaveLength(8);
+});

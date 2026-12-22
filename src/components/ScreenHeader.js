@@ -25,7 +25,7 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
         ) : null}
         <View style={styles.flex}>
           <FitText style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={1} minimumFontScale={0.55}>{title}</FitText>
-          {sub ? <FitText style={styles.sub} numberOfLines={2} minimumFontScale={0.85}>{sub}</FitText> : null}
+          {sub ? <FitText style={styles.sub} numberOfLines={2} minimumFontScale={0.7}>{sub}</FitText> : null}
         </View>
         {arabic ? <FitText style={styles.arabic} numberOfLines={1}>{arabic}</FitText> : null}
       </View>

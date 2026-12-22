@@ -13,7 +13,7 @@ import { SURAH_INFO, SURAHS, isSurahId } from "../data/surahs";
 import { SurahLoader } from "../components/Loader";
 import { fonts } from "../theme/fonts";
 import { surahColors } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BackIcon } from "../components/Icons";
 import CurlPage from "../components/CurlPage";
@@ -95,7 +95,7 @@ export default function ReaderScreen({ route, navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: bg }]}>
       <StatusBar style={night ? "light" : "dark"} />
-      <StarPattern color={sc.accent} opacity={night ? 0.16 : 0.18} />
+      <Ornament color={sc.accent} opacity={night ? 0.16 : 0.18} />
 
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={[styles.round, { borderColor: sc.accent }]}>

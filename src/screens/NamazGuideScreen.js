@@ -2,12 +2,13 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
 import { useApp } from "../state/AppState";
 import { FARD_RAKAHS, NAMAZ_STEPS } from "../data/namaz";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { prayerHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
@@ -29,11 +30,11 @@ export default function NamazGuideScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="guide" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <Animated.View entering={FadeInDown.duration(320)} style={[styles.hero, { backgroundColor: colors.hero }]}>
+          <Animated.View entering={rise()} style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={22} />
             <Text style={styles.heroOver}>{t("Fard rak'ahs")}</Text>
             <View style={styles.rakahs}>
@@ -56,7 +57,7 @@ export default function NamazGuideScreen({ navigation }) {
                 <View style={[styles.sectionLine, { backgroundColor: gold.base }]} />
               </View>
             ) : null}
-            <Animated.View entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(300)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <Animated.View entering={rise(i)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.top}>
                 <View style={[styles.poseBox, { borderColor: colors.cardBorder }]}>
                   <PrayerPose pose={s.pose} color={colors.goldText} size={44} />

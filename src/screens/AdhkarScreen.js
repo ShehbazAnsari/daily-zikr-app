@@ -4,14 +4,15 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-n
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Path } from "react-native-svg";
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
+import { rise } from "../motion";
 import { countPulse } from "../feel";
 import { useApp } from "../state/AppState";
 import { countDua, favDuaItems, isFavDua, toggleFavDua } from "../state/logic";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { duasHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
@@ -41,7 +42,7 @@ export default function AdhkarScreen({ route, navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t(info.title)} sub={t(info.sub)} arabic={info.arabic} onBack={() => navigation.goBack()} color={colors.band} id="adhkar" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
@@ -134,7 +135,7 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
     onCount();
   };
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(i, 6) * 40).duration(320)}>
+    <Animated.View entering={rise(i)}>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: done ? gold.base : night ? colors.cardBorder : "#E6D3A3" }, done && styles.cardDone]}>
         <Lux from={night ? shade(colors.card, 0.05) : "#FFFFFF"} to={night ? shade(colors.card, -0.18) : done ? "#FBF3DF" : "#F7F0F9"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
         {/* A gold ribbon along the top and a numbered medallion give each dua card a finished look. */}

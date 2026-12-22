@@ -23,8 +23,8 @@ const TONES = {
 
 // Smooth, calm motion: a quick ease-out to open, a softer ease-in to close,
 // no bounce.
-const OPEN = { duration: 360, easing: Easing.bezier(0.22, 1, 0.36, 1) };
-const CLOSE = { duration: 240, easing: Easing.bezier(0.4, 0, 1, 1) };
+const OPEN = { duration: 280, easing: Easing.bezier(0.22, 1, 0.36, 1) };
+const CLOSE = { duration: 190, easing: Easing.bezier(0.4, 0, 1, 1) };
 
 // A bottom sheet that slides up, and closes when you pull it down (from
 // anywhere on it), tap outside it, or press back. Lists inside are SheetScroll
@@ -42,7 +42,7 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
       setMounted(true);
       y.value = height;
       y.value = withTiming(0, OPEN);
-      fade.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) });
+      fade.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) });
     } else if (mounted) {
       fade.value = withTiming(0, CLOSE);
       y.value = withTiming(height, CLOSE, (done) => done && runOnJS(setMounted)(false));

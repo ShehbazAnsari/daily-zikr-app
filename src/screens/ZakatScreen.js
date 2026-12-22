@@ -5,14 +5,15 @@ import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { setZakat } from "../state/logic";
 import { CURRENCIES, KARATS, NISAB_G, RECIPIENTS, ZAKAT_DEFAULT, fmtMoney, parseAmount, zakatCalc } from "../zakat";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { duasHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
@@ -73,7 +74,7 @@ function Field({ label, hint, value, onChange, prefix, suffix, colors }) {
 
 function Section({ title, sub, children, colors, delay = 0, total }) {
   return (
-    <Animated.View entering={FadeInDown.delay(delay).duration(340)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <Animated.View entering={rise(delay)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
       <View style={styles.cardHead}>
         <View style={styles.flex}>
           <Text style={[styles.h, { color: colors.ink }]}>{title}</Text>
@@ -113,7 +114,7 @@ export default function ZakatScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + 110, alignItems: "center" }}
         showsVerticalScrollIndicator={false}
@@ -123,7 +124,7 @@ export default function ZakatScreen({ navigation }) {
       >
         <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} id="zakat" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
-          <Animated.View entering={FadeInDown.duration(340)} style={styles.heroWrap}>
+          <Animated.View entering={rise()} style={styles.heroWrap}>
             <LinearGradient colors={["#4A2A66", "#2E1A44", "#1B1030"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
             <View style={styles.heroTop}>
@@ -149,14 +150,14 @@ export default function ZakatScreen({ navigation }) {
             {r.missingPrice ? <Text style={styles.heroWarn}>{t("Add the gold or silver price below so your metal is counted.")}</Text> : null}
           </Animated.View>
 
-          <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={40} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
+          <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={1} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
             <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
             <Field colors={colors} label={t("Bank, UPI & wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
             <Field colors={colors} label={t("Gold")} hint={t("Total weight, jewellery too")} suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
             <Field colors={colors} label={t("Silver")} hint={t("Total weight")} suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
           </Section>
 
-          <Section title={`2 · ${t("Today's price")}`} sub={t("Ask your jeweller, or check online")} colors={colors} delay={80}>
+          <Section title={`2 · ${t("Today's price")}`} sub={t("Ask your jeweller, or check online")} colors={colors} delay={1}>
             <View style={styles.chips}>
               {CURRENCIES.map((c) => (
                 <PressableScale key={c} onPress={() => set({ currency: c })} accessibilityLabel={`${t("Currency")} ${c}`} accessibilityState={{ selected: c === cur }}
@@ -170,7 +171,7 @@ export default function ZakatScreen({ navigation }) {
             <Field colors={colors} label={t("Silver price")} hint={per} prefix={cur} value={z.silverPrice} onChange={(v) => set({ silverPrice: v })} />
           </Section>
 
-          <Section title={`3 · ${t("What you owe")}`} sub={t("Only what you must pay now")} colors={colors} delay={120} total={z.debts ? `− ${money(z.debts)}` : null}>
+          <Section title={`3 · ${t("What you owe")}`} sub={t("Only what you must pay now")} colors={colors} delay={2} total={z.debts ? `− ${money(z.debts)}` : null}>
             <Field colors={colors} label={t("Debts & bills due")} hint={t("Loan instalments, rent and bills due now")} prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
             <Text style={[styles.small, { color: colors.sub }]}>{t("Your home, car, clothes and things you use are not counted.")}</Text>
           </Section>
@@ -214,7 +215,7 @@ export default function ZakatScreen({ navigation }) {
             </>
           ) : null}
 
-          <Section title={t("Who receives zakat")} sub={t("Surah At-Tawbah 9:60")} colors={colors} delay={240}>
+          <Section title={t("Who receives zakat")} sub={t("Surah At-Tawbah 9:60")} colors={colors} delay={4}>
             {RECIPIENTS.map((rc, i) => (
               <View key={rc} style={styles.recipient}>
                 <View style={[styles.recNum, { borderColor: gold.base }]}><Text style={[styles.recNumText, { color: colors.goldText }]}>{i + 1}</Text></View>

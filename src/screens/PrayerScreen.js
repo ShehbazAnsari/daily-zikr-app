@@ -9,10 +9,9 @@ import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
 import { fmtAt, fmtLeft, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
-import { PhotoTileArt } from "../components/BeadTileArt";
-import { Image } from "expo-image";
+import CardPhoto from "../components/CardPhoto";
 import { prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import ArtTile from "../components/ArtTile";
@@ -81,13 +80,13 @@ export default function PrayerScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="prayer" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <View style={styles.pair}>
           <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={150} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
-            art={() => <PhotoTileArt photo={tilePhoto("guide", night)} shade="rgba(10,8,20,0.55)" />} titleLines={2} title={t("How to pray")} sub={t("Every position, what to say and what it means")} /></View>
+            photo={tilePhoto("guide", night)} titleLines={2} title={t("How to pray")} sub={t("Every position, what to say and what it means")} /></View>
           <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={150} onPress={() => navigation.navigate("Qibla")} label={`${t("Qibla")}. ${qiblaLine}`}
             art={({ w: tw, h: th }) => { const d = Math.min(tw, th) * 0.98; return <View style={{ position: "absolute", right: -d * 0.1, top: -d * 0.12 }}><QiblaStill id="qtile" size={d} bearing={qibla ?? 0} /></View>; }}
             title={t("Qibla")} sub={qiblaLine} /></View>
@@ -111,9 +110,7 @@ export default function PrayerScreen({ navigation }) {
             <>
               <View style={[styles.next, { backgroundColor: colors.hero }]}>
                 <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
-                {/* The sky over the hills, day or night, behind the next prayer. */}
-                <Image source={tilePhoto("pray_land", night)} style={[StyleSheet.absoluteFill, { borderRadius: 24, opacity: 0.55 }]} contentFit="cover" contentPosition="bottom" />
-                <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 24, backgroundColor: "rgba(10,14,30,0.28)" }]} />
+                <CardPhoto photo={prayerHeader(night)} color={shade(colors.hero, -0.2)} radius={24} strength={0.8} />
                 <Text style={styles.over}>{t("Next prayer")}</Text>
                 <View style={styles.nextRow}>
                   <Text style={styles.nextName}>{status.next.label}</Text>

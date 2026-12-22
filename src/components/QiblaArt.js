@@ -14,6 +14,16 @@ export const at = (deg, r) => ({ x: r * Math.sin((deg * Math.PI) / 180), y: -r *
 const xy = (deg, r) => { const p = at(deg, r); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; };
 const TICKS = [0, 1].map((long) => Array.from({ length: 72 }, (_, i) => i * 5).filter((a) => (a % 30 === 0) === !!long)
   .map((a) => `M${xy(a, RIM - 5)}L${xy(a, RIM - (long ? 18 : 11))}`).join(""));
+// The flower round the rug: twelve wide petals with twelve narrow ones between
+// them, and a pearl at every tip. Each is one path, so the dial turns lightly.
+const petals = (n, turn, r1, r2, half) => Array.from({ length: n }, (_, i) => {
+  const a = turn + (i * 360) / n;
+  const m = r1 + (r2 - r1) * 0.52;
+  return `M${xy(a, r1)}Q${xy(a - half, m)} ${xy(a, r2)}Q${xy(a + half, m)} ${xy(a, r1)}Z`;
+}).join("");
+const FLOWER_WIDE = petals(12, 0, 43, 92, 17);
+const FLOWER_FINE = petals(12, 15, 43, 80, 8);
+const PEARLS = Array.from({ length: 12 }, (_, i) => `M${xy(i * 30 + 15, 87)}l0.01 0`).join("");
 const RAYS = Array.from({ length: 8 }, (_, i) => `M${xy(i * 45, 10.5)}L${xy(i * 45, 14)}`).join("");
 
 export function Dial({ size, children, half = HALF }) {
@@ -39,7 +49,7 @@ export function Plate({ id, on }) {
   );
 }
 
-// What turns with the compass: ticks, two star rosettes, the beam to the Kaaba.
+// What turns with the compass: ticks, an open flower, the beam to the Kaaba.
 export function Rose({ id, bearing }) {
   return (
     <G>
@@ -49,11 +59,12 @@ export function Rose({ id, bearing }) {
       <Path d={TICKS[0]} stroke={GOLD} strokeOpacity={0.45} strokeWidth={1} />
       <Path d={TICKS[1]} stroke={GOLD} strokeOpacity={0.95} strokeWidth={1.8} />
       <G fill="none" stroke={GOLD}>
-        {[0, 45].map((a) => <Rect key={a} x={-66} y={-66} width={132} height={132} strokeOpacity={0.5} transform={`rotate(${a})`} />)}
-        {[0, 45].map((a) => <Rect key={a} x={-46} y={-46} width={92} height={92} strokeOpacity={0.28} transform={`rotate(${a})`} />)}
-        <Circle r={66} strokeOpacity={0.4} />
-        <Circle r={93.5} strokeOpacity={0.3} />
+        <Path d={FLOWER_WIDE} strokeOpacity={0.55} strokeWidth={1.1} />
+        <Path d={FLOWER_FINE} strokeOpacity={0.35} strokeWidth={0.9} />
+        <Circle r={43} strokeOpacity={0.5} />
+        <Circle r={95} strokeOpacity={0.4} />
       </G>
+      <Path d={PEARLS} stroke={GOLD} strokeOpacity={0.6} strokeWidth={2.6} strokeLinecap="round" />
       <Path d={`M0 0L${xy(bearing - 9, 128)}A128 128 0 0 1 ${xy(bearing + 9, 128)}Z`} fill={`url(#${id}beam)`} />
     </G>
   );
@@ -106,7 +117,6 @@ export function Letter({ a }) {
 export function MiniCompass({ id, r, bearing = null }) {
   const north = bearing === null || Math.abs(turnTo(0, bearing)) >= 40; // the N, unless the Kaaba is there
   const ticks = Array.from({ length: 12 }, (_, i) => (i === 0 && north ? "" : `M${xy(i * 30, r - 3)}L${xy(i * 30, r - (i % 3 ? 6 : 8))}`)).join("");
-  const q = r * 0.29;
   const k = bearing === null ? null : at(bearing, r);
   return (
     <G>
@@ -117,7 +127,7 @@ export function MiniCompass({ id, r, bearing = null }) {
       <Circle r={r + 3} fill="#000" fillOpacity={0.3} />
       <Circle r={r} fill={`url(#${id}mf)`} stroke={`url(#${id}mr)`} strokeWidth={2} />
       <Path d={ticks} stroke={GOLD} strokeWidth={1.1} />
-      {[0, 45].map((a) => <Rect key={a} x={-q} y={-q} width={q * 2} height={q * 2} fill="none" stroke={GOLD} strokeOpacity={0.5} strokeWidth={0.8} transform={`rotate(${a})`} />)}
+      <Path d={petals(8, 0, r * 0.13, r * 0.44, 24)} fill="none" stroke={GOLD} strokeOpacity={0.55} strokeWidth={0.8} />
       {k ? <Path d={`M0 0L${xy(bearing - 13, r - 2)}L${xy(bearing + 13, r - 2)}Z`} fill={BRIGHT} fillOpacity={0.5} /> : null}
       <Circle r={r * 0.09} fill={GOLD} />
       {!north ? null : <SvgText y={-r * 0.6} textAnchor="middle" fontSize={r * 0.3} fontFamily={fonts.bodyBold} fill="#FF9E7A">N</SvgText>}

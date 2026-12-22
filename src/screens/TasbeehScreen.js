@@ -279,7 +279,7 @@ export default function TasbeehScreen() {
           <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
             <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1}>{t("Beads & scene")}</FitText>
-            <Text style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>{`${beadName} · ${sceneName}`}</Text>
+            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.65}>{`${beadName} · ${sceneName}`}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>

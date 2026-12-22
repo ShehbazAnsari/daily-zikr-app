@@ -12,7 +12,7 @@ import { RAMADAN_DUAS, ramadanHome, untilRamadan } from "../ramadan";
 import { fmtLeft, fmtAt } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { homeHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
@@ -54,7 +54,7 @@ export default function RamadanScreen({ navigation, route }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} id="ramadan" photo={homeHeader(now, night, state ? state.hijriOffset : 0)} />
 

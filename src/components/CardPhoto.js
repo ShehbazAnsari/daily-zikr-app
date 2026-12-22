@@ -3,8 +3,10 @@ import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 
-// A real picture on the right half of a card, melting into the card's own
-// colour on the left so the words there stay clear. Half picture, half shade.
+// Half picture, half colour: a real picture on the right, melting into the
+// card's own solid colour on the left, where the words are always clear.
+
+// For wide cards.
 export default function CardPhoto({ photo, color, radius = 22, strength = 1 }) {
   if (!photo) return null;
   return (
@@ -16,6 +18,19 @@ export default function CardPhoto({ photo, color, radius = 22, strength = 1 }) {
   );
 }
 
+// For the tiles, two in a row. `light`: a pale tile with dark words.
+export function PhotoTileArt({ photo, color, light }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: color }]} pointerEvents="none">
+      <Image source={photo} style={styles.tilePhoto} contentFit="cover" contentPosition="right" transition={0} />
+      <LinearGradient colors={[color, color, hexA(color, 0.6), hexA(color, 0)]} locations={[0, 0.42, 0.6, 0.86]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      {/* The words' own line at the foot: the colour comes a little further across. */}
+      <LinearGradient colors={[hexA(color, 0), hexA(color, 0.78)]} start={{ x: 0, y: 0.55 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+      {light ? null : <LinearGradient colors={["rgba(255,255,255,0.1)", "rgba(255,255,255,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.5, y: 0.7 }} style={StyleSheet.absoluteFill} />}
+    </View>
+  );
+}
+
 function hexA(hex, a) {
   if (!hex || hex[0] !== "#" || hex.length < 7) return hex;
   return `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
@@ -23,4 +38,5 @@ function hexA(hex, a) {
 
 const styles = StyleSheet.create({
   photo: { position: "absolute", right: 0, top: 0, bottom: 0, width: "62%" },
+  tilePhoto: { position: "absolute", right: 0, top: 0, bottom: 0, width: "60%" },
 });

@@ -61,12 +61,12 @@ const Tabs = createBottomTabNavigator();
 // so the change is soft on the eyes and never jumps.
 export const TAB_TRANSITION = {
   animation: "timing",
-  config: { duration: 240, easing: Easing.out(Easing.cubic) },
+  config: { duration: 160, easing: Easing.out(Easing.cubic) },
 };
 export const tabScene = ({ current }) => ({
   sceneStyle: {
     opacity: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }),
-    transform: [{ translateY: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-6, 0, 10] }) }],
+    transform: [{ translateY: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 0, 6] }) }],
   },
 });
 const TAB_OPTIONS = {
@@ -109,7 +109,7 @@ export default function AppNavigator() {
           headerShown: false,
           freezeOnBlur: true,
           animation: "slide_from_right",
-          animationDuration: 280,
+          animationDuration: 220,
           gestureEnabled: true,
           fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
           contentStyle: { backgroundColor: colors.bg },

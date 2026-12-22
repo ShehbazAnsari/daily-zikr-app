@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { rise } from "../motion";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
 import { fonts } from "../theme/fonts";
 import { gold, surahColors } from "../theme/colors";
-import { HeaderBand, StarPattern } from "../components/Pattern";
+import { HeaderBand, Ornament } from "../components/Pattern";
 import { quranHeader, tilePhoto } from "../data/photos";
 import CardPhoto from "../components/CardPhoto";
 import PressableScale from "../components/PressableScale";
@@ -80,7 +81,7 @@ export default function QuranScreen({ navigation }) {
     const total = s.pages.length;
     const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
-      <Animated.View key={id} entering={FadeInDown.delay(40 * i).duration(340)}>
+      <Animated.View key={id} entering={rise(i)}>
         <PressableScale
           onPress={() => navigation.navigate("Reader", { surah: id })}
           accessibilityLabel={`${t(s.name)}. ${meta}`}
@@ -108,7 +109,7 @@ export default function QuranScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} id="quran" photo={quranHeader(night)} />

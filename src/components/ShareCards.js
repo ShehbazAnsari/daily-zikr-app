@@ -9,7 +9,7 @@ import { gold } from "../theme/colors";
 import { formatHijri } from "../hijri";
 import { shareCard } from "../share";
 import { t } from "../i18n";
-import { StarPattern } from "./Pattern";
+import { Ornament } from "./Pattern";
 import { DayRing } from "./Rings";
 import { FlameIcon, ShareIcon, StarMark } from "./Icons";
 import PressableScale from "./PressableScale";
@@ -55,7 +55,7 @@ function Card({ kind, d, S }) {
   return (
     <View style={StyleSheet.absoluteFill}>
       <LinearGradient colors={THEMES[kind]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <StarPattern color="#C9A24D" opacity={0.12} size={S / 6} />
+      <Ornament color="#C9A24D" opacity={0.12} size={S / 6} />
       <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 0.6 }} style={StyleSheet.absoluteFill} />
       <View style={[st.frame, { top: 3 * u, left: 3 * u, right: 3 * u, bottom: 3 * u, borderRadius: 4.5 * u }]} />
       <View style={[st.frame, { top: 4.6 * u, left: 4.6 * u, right: 4.6 * u, bottom: 4.6 * u, borderRadius: 3.6 * u, borderColor: "rgba(233,200,119,0.25)" }]} />

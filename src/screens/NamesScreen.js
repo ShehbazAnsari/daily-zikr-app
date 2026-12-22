@@ -2,12 +2,13 @@ import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
+import { rise } from "../motion";
 import { useLook } from "../state/AppState";
 import { NAMES, nameOfTheDay } from "../data/names";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { StarPattern } from "../components/Pattern";
+import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { homeHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
@@ -31,7 +32,7 @@ export default function NamesScreen({ navigation }) {
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
-      <StarPattern color={colors.pattern} opacity={colors.patternOpacity} />
+      <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} id="names" photo={homeHeader(now, night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 14, marginTop: 14 }}>
@@ -48,7 +49,7 @@ export default function NamesScreen({ navigation }) {
 
           <View style={[styles.grid, { gap }]} accessibilityLabel={t("Names, read from right to left")}>
             {NAMES.map((n) => (
-              <Animated.View key={n.n} entering={n.n < 16 ? FadeIn.delay(n.n * 25) : undefined}>
+              <Animated.View key={n.n} entering={n.n < 16 ? rise(n.n / 3) : undefined}>
                 <PressableScale
                   onPress={() => setOpen(n)}
                   accessibilityLabel={`${n.n}. ${n.name}, ${t(n.meaning)}`}
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   todayMeaning: { fontFamily: fonts.bodyMedium, fontSize: 14, color: "#CFE0D8", textAlign: "center" },
   lead: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center", paddingHorizontal: 8 },
   grid: { flexDirection: "row-reverse", flexWrap: "wrap" },
-  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 158 },
+  cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 174 },
   num: { fontFamily: fonts.quran, fontSize: 13, lineHeight: 33 },
   cellAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55 },
   cellName: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
