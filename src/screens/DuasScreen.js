@@ -149,7 +149,7 @@ export default function DuasScreen({ navigation }) {
             <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
-              <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} words={0.62} />
+              <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} words={0.5} />
               <View><StarMark size={22} color={gold.bright} /></View>
               <View style={[styles.flex, { paddingRight: "14%" }]}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>

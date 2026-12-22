@@ -27,8 +27,8 @@ export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPr
         {badge}
       </View>
       <View>
-        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }]} numberOfLines={titleLines} minimumFontScale={0.66}>{title}</FitText>
-        {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }]} numberOfLines={4} minimumFontScale={0.85}>{sub}</FitText> : null}
+        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }, !tone.light && styles.shadow]} numberOfLines={titleLines} minimumFontScale={0.66}>{title}</FitText>
+        {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }, !tone.light && styles.shadow]} numberOfLines={4} minimumFontScale={0.85}>{sub}</FitText> : null}
       </View>
     </PressableScale>
   );
@@ -36,6 +36,7 @@ export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPr
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  shadow: { textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   tile: { borderRadius: 22, borderWidth: 1, padding: 14, justifyContent: "space-between", overflow: "hidden" },
   frame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
   topRow: { flexDirection: "row", alignItems: "flex-start", minHeight: 20 },

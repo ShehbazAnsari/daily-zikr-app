@@ -63,7 +63,7 @@ export default function MothersScreen({ navigation }) {
         {/* The dua and the pregnancy card: a real picture on the right melting
             into the card, with the gold edge and frame of the best cards. */}
         <View style={[styles.duaCard, { width: w - 40, backgroundColor: G.base, borderColor: G.edge }]}>
-          <CardPhoto photo={tilePhoto("m_dua", motherNight)} color={G.base} radius={22} strength={0.7} />
+          <CardPhoto photo={tilePhoto("m_dua", motherNight)} color={G.base} radius={22} strength={0.7} words={0.44} />
           <View pointerEvents="none" style={[styles.goldFrame, { borderColor: G.frame }]} />
           <View style={styles.duaWords}>
           <View style={styles.duaHeart}><HeartIcon color={G.gold} size={22} inner /></View>

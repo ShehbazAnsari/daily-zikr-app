@@ -338,8 +338,8 @@ function Tile({ c, top, art, title, sub, onPress, label, delay, w, h, f, keepTop
         <View style={[styles.tileFrame, { borderColor: "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
         {short && !keepTop ? null : top}
         <View>
-          <FitText style={[styles.tileTitle, { color: c.title, fontSize: 20 * f }]} numberOfLines={over ? 1 : 2} minimumFontScale={over ? 0.55 : 0.72}>{nice(title)}</FitText>
-          <FitText style={[styles.tileSub, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2} minimumFontScale={0.6}>{nice(sub)}</FitText>
+          <FitText style={[styles.tileTitle, styles.tileShadow, { color: c.title, fontSize: 20 * f }]} numberOfLines={over ? 1 : 2} minimumFontScale={over ? 0.55 : 0.72}>{nice(title)}</FitText>
+          <FitText style={[styles.tileSub, styles.tileShadow, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2} minimumFontScale={0.6}>{nice(sub)}</FitText>
         </View>
       </PressableScale>
       {/* A second button lying on the tile (the compass), beside it and not inside, so screen readers find both. */}
@@ -418,6 +418,7 @@ const styles = StyleSheet.create({
   paraN: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
   paraOf: { fontFamily: fonts.body, fontSize: 11.5, color: "#BFD6CC" },
   tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "left" },
+  tileShadow: { textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   tileTitle: { fontFamily: fonts.display, fontSize: 20, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 5 },
   rounds: { fontFamily: fonts.display, fontSize: 30 },

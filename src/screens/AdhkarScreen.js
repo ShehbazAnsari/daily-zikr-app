@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   divLine: { flex: 1, height: 1 },
   divGem: { width: 7, height: 7, borderWidth: 1.2, transform: [{ rotate: "45deg" }] },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
-  title: { fontFamily: fonts.display, fontSize: 20, flex: 1 },
+  title: { fontFamily: fonts.display, fontSize: 20, flex: 1, minWidth: 0 },
   source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%", flexShrink: 0 },
   arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "right", writingDirection: "rtl" },
   translit: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, fontStyle: "italic" },
