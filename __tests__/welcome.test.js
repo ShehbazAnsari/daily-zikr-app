@@ -46,9 +46,14 @@ describe("welcome screen", () => {
     expect(reader).not.toMatch(/1500/);
   });
 
-  test("splash image is square, so it sits in the Android 12 circle", () => {
-    const b = fs.readFileSync(path.join(__dirname, "..", splash.image));
-    expect(b.readUInt32BE(16)).toBe(b.readUInt32BE(20));
+  test("splash images (the flower, day and night) are square, so they sit in the Android 12 circle", () => {
+    expect(splash.dark.image).not.toBe(splash.image);
+    [splash.image, splash.dark.image].forEach((f) => {
+      const b = fs.readFileSync(path.join(__dirname, "..", f));
+      expect(b.readUInt32BE(16)).toBe(b.readUInt32BE(20));
+    });
+    // The circle shows 192 dp; the flower's own picture is 200 dp with a margin.
+    expect(splash.imageWidth).toBe(WELCOME.markWidth);
   });
 
   test("stays until ready, and at least the minimum time", () => {

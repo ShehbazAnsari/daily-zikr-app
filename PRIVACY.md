@@ -27,7 +27,8 @@ Android backups of the app's data are switched off.
 
 ## Location (optional)
 
-Location is used only to work out prayer times, on the phone. If you tap
+Location is used only on the phone, to work out prayer times and to point the
+Qibla compass (your phone's compass needs the location permission). If you tap
 "Use my location", the app asks your phone for your position once, rounds it to
 about 1 km and saves it only on your phone. It is never sent anywhere, and the app
 never uses location in the background. You can pick a city from the list instead

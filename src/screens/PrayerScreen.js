@@ -16,6 +16,8 @@ import { Image } from "expo-image";
 import { prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import ArtTile from "../components/ArtTile";
+import { QiblaStill } from "../components/QiblaArt";
+import { hasPlace, qiblaBearing, windOf } from "../qibla";
 
 // "How to pray" wears the same colour as this screen's prayer card, so it belongs to the page.
 const guideTone = (hero) => ({ bg: [shade(hero, 0.1), shade(hero, -0.4)], border: "rgba(201,162,77,0.6)", frame: "rgba(233,200,119,0.3)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.85)" });
@@ -71,6 +73,8 @@ export default function PrayerScreen({ navigation }) {
   };
 
   const prayedCount = state.prayed.date === state.today.date ? state.prayed.done.filter(Boolean).length : 0;
+  const qibla = hasPlace(p) ? qiblaBearing(p.lat, p.lon) : null;
+  const qiblaLine = qibla === null ? t("Set your city") : `${Math.round(qibla) % 360}° ${t(windOf(qibla))}`;
   const prayStreak = visiblePrayStreak(state);
   const season = ramadanPhase(now, state.hijriOffset);
   const placeLabel = p.place || (p.lat !== null ? `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? "N" : "S"}, ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? "E" : "W"}` : "");
@@ -82,8 +86,13 @@ export default function PrayerScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} id="prayer" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <ArtTile tone={guideTone(colors.hero)} height={150} big onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
-            art={() => <PhotoTileArt photo={tilePhoto("guide", night)} shade="rgba(10,8,20,0.55)" />} title={t("How to pray")} sub={t("Every position, what to say and what it means")} />
+          <View style={styles.pair}>
+          <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={150} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
+            art={() => <PhotoTileArt photo={tilePhoto("guide", night)} shade="rgba(10,8,20,0.55)" />} titleLines={2} title={t("How to pray")} sub={t("Every position, what to say and what it means")} /></View>
+          <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={150} onPress={() => navigation.navigate("Qibla")} label={`${t("Qibla")}. ${qiblaLine}`}
+            art={({ w: tw, h: th }) => { const d = Math.min(tw, th) * 0.98; return <View style={{ position: "absolute", right: -d * 0.1, top: -d * 0.12 }}><QiblaStill id="qtile" size={d} bearing={qibla ?? 0} /></View>; }}
+            title={t("Qibla")} sub={qiblaLine} /></View>
+          </View>
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <Text style={[styles.h, { color: colors.ink }]}>{t("Where are you?")}</Text>
@@ -295,6 +304,7 @@ const styles = StyleSheet.create({
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   tickSpace: { width: 26 },
   flex: { flex: 1 },
+  pair: { flexDirection: "row", gap: 12, alignItems: "stretch" },
   card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
   h: { fontFamily: fonts.display, fontSize: 22 },
   body: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },

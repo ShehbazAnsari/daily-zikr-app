@@ -10,7 +10,7 @@ import { fonts } from "../theme/fonts";
 // frame, the picture at the top right, and the words at the bottom left
 // over a soft shade so they always read. Used on the Duas and Mothers tabs.
 // `tone` = { bg: [top, bottom], border, ink, sub, frame, light }.
-export default function ArtTile({ tone, art, title, sub, top, badge, onPress, label, height = 128, dim, big }) {
+export default function ArtTile({ tone, art, title, sub, top, badge, onPress, label, height = 128, dim, big, titleLines = 1 }) {
   const [size, setSize] = useState(null);
   return (
     <PressableScale onPress={onPress} accessibilityLabel={label}
@@ -25,7 +25,7 @@ export default function ArtTile({ tone, art, title, sub, top, badge, onPress, la
         {badge}
       </View>
       <View>
-        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.72}>{title}</FitText>
+        <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }]} numberOfLines={titleLines} minimumFontScale={0.55}>{title}</FitText>
         {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }]} numberOfLines={2}>{sub}</FitText> : null}
       </View>
     </PressableScale>
