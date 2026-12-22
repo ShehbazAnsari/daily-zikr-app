@@ -27,6 +27,7 @@ import { HeaderBand, StarPattern } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
+import CardPhoto from "../components/CardPhoto";
 import { PrayerArcArt } from "../components/TileArt";
 import { homeHeader, tilePhoto } from "../data/photos";
 import BeadTileArt, { PhotoTileArt } from "../components/BeadTileArt";
@@ -231,10 +232,12 @@ export default function HomeScreen({ navigation }) {
               style={[styles.continue, { height: L.cardH, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}
             >
               <LinearGradient colors={night ? ["#163A32", colors.card] : ["#FFFEF9", "#FBF3E1"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              {/* The open mushaf on its stand, melting into the card from the right. */}
+              <CardPhoto photo={tilePhoto("qcont", night)} color={night ? "#123029" : "#FBF3E1"} radius={22} strength={night ? 0.9 : 0.75} />
               <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.22)" : "rgba(201,162,77,0.34)" }]} pointerEvents="none" />
               <ProgressMedal pct={pct} size={Math.round(56 * f)} />
               <View style={styles.flex}>
-                <Text style={[styles.overline, { color: colors.goldText }]}>{reading.over}</Text>
+                <FitText style={[styles.overline, { color: colors.goldText }]} numberOfLines={1} minimumFontScale={0.7}>{reading.over}</FitText>
                 <FitText style={[styles.continueTitle, { color: colors.ink, fontSize: 19 * Math.min(f, 1), marginTop: 2 * f }]} numberOfLines={1}>
                   {reading.title}
                 </FitText>
@@ -242,7 +245,7 @@ export default function HomeScreen({ navigation }) {
                   <LinearGradient colors={["#E9C877", gold.base, "#A9833A"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.fill, { width: `${Math.max(4, Math.round(pct * 100))}%` }]} />
                 </View>
               </View>
-              <View style={[styles.goBtn, { borderColor: night ? "rgba(201,162,77,0.5)" : "#E2C98E", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF9EA" }]}>
+              <View style={[styles.goBtn, { borderColor: night ? "rgba(201,162,77,0.5)" : "#E2C98E", backgroundColor: night ? "rgba(14,38,33,0.82)" : "#FFF9EA" }]}>
                 <ChevronIcon color={colors.goldText} />
               </View>
             </PressableScale>
