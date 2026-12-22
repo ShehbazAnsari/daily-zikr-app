@@ -1,6 +1,6 @@
 # Privacy policy — Zahra
 
-_Last updated: 22 December 2026_
+_Last updated: 23 December 2026_
 
 Zahra ("Zahra: Quran, Tasbeeh, Namaz") is a free app made by Shehbaaz Ansari,
 an independent developer in India. This policy explains what happens to your
@@ -49,7 +49,12 @@ does not upload it.
 
 ## Internet
 
-The app does not need the internet and does not send data over the network.
+The app works without the internet and does not send your data over the network.
+When there is internet, it reads one short list from our own website
+(zahra-privacy.netlify.app): the days on which the Islamic months began, so the
+Islamic date is right. Nothing about you, your phone's location or your use of
+the app is sent with that request. As with any website, the company that hosts it
+(Netlify) sees the internet address (IP address) it came from.
 Opening the store page, this policy or an email link uses your phone's own browser
 or email app.
 
@@ -65,7 +70,7 @@ knowingly collect any information from anyone, including children.
 
 ## Your choices
 
-Because your data never leaves your phone, you are always in control: change or
+Because your data stays on your phone, you are always in control: change or
 clear it inside the app, or uninstall the app to delete all of it.
 
 ## Changes

@@ -1770,4 +1770,5 @@ export default [
   /* 1766 */ "Jordan",
   /* 1767 */ "Rusia",
   /* 1768 */ "Perancis",
+  /* 1769 */ "Halaman terakhir, kiraan tasbih, rekod dan tetapan kekal pada peranti anda. Tiada akaun, tiada apa dimuat naik. Aplikasi hanya membaca tarikh anak bulan dari laman web kami.",
 ];

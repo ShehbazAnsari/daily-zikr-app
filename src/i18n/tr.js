@@ -1770,4 +1770,5 @@ export default [
   /* 1766 */ "Ürdün",
   /* 1767 */ "Rusya",
   /* 1768 */ "Fransa",
+  /* 1769 */ "Son sayfanız, tesbih sayılarınız, seriniz ve ayarlarınız cihazınızda kalır. Hesap yok, hiçbir şey yüklenmez. Uygulama sitemizden yalnızca hilal tarihlerini okur.",
 ];

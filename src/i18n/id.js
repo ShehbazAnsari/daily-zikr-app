@@ -1770,4 +1770,5 @@ export default [
   /* 1766 */ "Yordania",
   /* 1767 */ "Rusia",
   /* 1768 */ "Prancis",
+  /* 1769 */ "Halaman terakhir, hitungan tasbih, rekor, dan pengaturan tetap di perangkat Anda. Tanpa akun, tidak ada yang diunggah. Aplikasi hanya membaca tanggal hilal dari situs kami.",
 ];

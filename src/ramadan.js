@@ -1,6 +1,6 @@
 // Ramadan mode: what Home shows depends on where today falls in the Hijri
 // year. Everything here is pure so it can be tested without a phone.
-import { moonShift, toHijri } from "./hijri";
+import { moonVersion, toHijri } from "./hijri";
 import { placeTime, prayerDay } from "./prayer";
 import { t } from "./i18n";
 
@@ -147,7 +147,7 @@ export const isRamadanDate = (date, offset = 0) => toHijri(date, offset).month =
 // The Gregorian dates of each day of Ramadan in a Hijri year (29 or 30).
 const startCache = new Map();
 export function ramadanDates(year, offset = 0, around = new Date()) {
-  const key = `${year}:${offset + moonShift()}`;
+  const key = `${year}:${offset}:${moonVersion()}`;
   let start = startCache.get(key);
   if (!start) {
     for (let i = -400; i <= 400 && !start; i++) {

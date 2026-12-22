@@ -74,12 +74,13 @@ describe("the place's own clock", () => {
   });
 });
 
-describe("Asr by country, without asking anyone their school", () => {
+describe("Asr by country", () => {
   it.each(["Mumbai", "Karachi", "Dhaka", "Kabul", "Kathmandu", "Tashkent"])("%s: later", (n) => expect(city(n).asr).toBe("Hanafi"));
   it.each(["Kozhikode", "Colombo", "Male", "Jakarta", "Kuala Lumpur", "Makkah", "Dubai", "Istanbul", "Cairo", "London", "New York"])("%s: earlier", (n) => expect(city(n).asr).toBe("Shafi"));
-  it("the screen names no school", () => {
+  it("the choice is there for anyone who follows the other time", () => {
     const src = require("fs").readFileSync(require("path").join(__dirname, "../src/screens/PrayerScreen.js"), "utf8");
-    expect(src).not.toMatch(/t\("[^"]*(Hanafi|Shafi|Maliki|Hanbali)/);
+    expect(src).toContain('t("Hanafi (later)")');
+    expect(src).toContain('t("Shafi, Maliki, Hanbali")');
   });
 });
 
