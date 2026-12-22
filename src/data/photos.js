@@ -80,6 +80,15 @@ export const TILE = {
   s_masjid: { day: require("../../assets/tiles/s_masjid.jpg") },
   iftar: { day: require("../../assets/tiles/iftar.jpg") },
 };
+// The Tasbeeh sounds, each with its own picture.
+export const SOUND_PHOTO = {
+  misbaha: require("../../assets/tiles/snd_misbaha.jpg"),
+  wood: require("../../assets/tiles/snd_wood.jpg"),
+  stone: require("../../assets/tiles/snd_stone.jpg"),
+  water: require("../../assets/tiles/snd_water.jpg"),
+  bead: require("../../assets/tiles/snd_bead.jpg"),
+  soft: require("../../assets/tiles/snd_soft.jpg"),
+};
 // The picture for a tile at this time of day; one that has only a day or a
 // night picture uses it all the time.
 export function tilePhoto(key, night = false) {

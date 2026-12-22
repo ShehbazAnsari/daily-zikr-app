@@ -117,16 +117,29 @@ describe("weekly report", () => {
 describe("new bead sounds and Mothers cards", () => {
   it("offers misbaha, wood, stone and water, three takes each, all small", () => {
     const feel = read("src/feel.js");
-    const sheet = read("src/screens/TasbeehScreen.js");
+    const sheet = read("src/components/FeelSheet.js");
     for (const k of ["misbaha", "wood", "stone", "water"]) {
       expect(SOUNDS).toContain(k);
       expect(setFeel(initialState(TODAY), { sound: k }).feel.sound).toBe(k);
-      expect(sheet).toContain(`["${k}", t(`);
+      expect(sheet).toMatch(new RegExp(`\\["${k}", "`));
       for (const i of [1, 2, 3]) {
         expect(feel).toContain(`sounds/${k}${i}.wav`);
         expect(fs.statSync(path.join(__dirname, `../assets/sounds/${k}${i}.wav`)).size).toBeLessThan(30000);
       }
     }
+  });
+  it("every sound has a name of its own, never tasbeeh or misbaha, and a picture", () => {
+    const sheet = read("src/components/FeelSheet.js");
+    const cards = [...sheet.matchAll(/^  \["(misbaha|wood|stone|water|bead|soft)", "([^"]+)"/gm)];
+    expect(cards.map((m) => m[2])).toEqual(["Sukoon", "Zaytoon", "Aqeeq", "Shabnam", "Moti", "Lamha"]);
+    for (const l of LANG_CODES) {
+      setLang(l);
+      const names = cards.map((m) => t(m[2]));
+      expect(new Set(names).size).toBe(6);
+      expect(names.join(" ")).not.toMatch(/misbah|tasb/i);
+    }
+    setLang("en");
+    for (const m of cards) expect(fs.existsSync(path.join(__dirname, `../assets/tiles/snd_${m[1]}.jpg`))).toBe(true);
   });
   it("the two top cards on Mothers carry pictures", () => {
     const s = read("src/screens/MothersScreen.js");
