@@ -847,16 +847,18 @@ export function setPrayerNotify(state, index, on) {
 // Everything lives on the phone (no account, no server). A backup is the saved
 // data as text the user can keep (e.g. send to themselves) and paste back on a
 // new phone. Restoring runs the same checks as loading from storage.
-const BACKUP_TAG = "BARAKAH-BACKUP-1:";
+const BACKUP_TAG = "ZAHRA-BACKUP-1:";
+const OLD_BACKUP_TAG = "BARAKAH-BACKUP-1:"; // backups made in test builds before the app was named Zahra
 
 export const makeBackup = (state) => BACKUP_TAG + JSON.stringify(state);
 
 export function readBackup(text, today = localDate()) {
   if (typeof text !== "string" || text.length > 500_000) return null;
-  const at = text.indexOf(BACKUP_TAG);
+  const tag = text.includes(BACKUP_TAG) ? BACKUP_TAG : OLD_BACKUP_TAG;
+  const at = text.indexOf(tag);
   if (at < 0) return null;
   try {
-    const raw = JSON.parse(text.slice(at + BACKUP_TAG.length).trim());
+    const raw = JSON.parse(text.slice(at + tag.length).trim());
     if (!raw || raw.v !== STATE_VERSION) return null;
     return rollDay(sanitize(raw, today), today);
   } catch {
