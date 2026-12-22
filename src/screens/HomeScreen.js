@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   dotText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: "#E9C877" },
   paraN: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#F7F3E8" },
   paraOf: { fontFamily: fonts.body, fontSize: 11.5, color: "#BFD6CC" },
-  tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "left" },
+  tileArabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "left", textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 7, textShadowOffset: { width: 0, height: 1 } },
   tileShadow: { textShadowColor: "rgba(0,0,0,0.55)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   tileTitle: { fontFamily: fonts.display, fontSize: 20, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   tileSub: { fontFamily: fonts.body, fontSize: 12, marginTop: 2, textShadowColor: "rgba(0,0,0,0.45)", textShadowRadius: 5 },

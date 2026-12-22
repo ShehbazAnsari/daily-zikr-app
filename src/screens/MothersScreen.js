@@ -116,7 +116,7 @@ export default function MothersScreen({ navigation }) {
                 <Animated.View key={k} entering={rise(i)} style={styles.toolWrap}>
                   <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
                     photo={tilePhoto(`m_${k}`, motherNight)}
-                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#E9C877" : "#A8792E" }]} numberOfLines={1}>{tk.arabic}</FitText>}
+                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#F2D58A" : "#7E5516" }, motherNight && styles.toolArNight]} numberOfLines={1}>{tk.arabic}</FitText>}
                     title={t(tk.title)} sub={t(tk.sub)} />
                 </Animated.View>
               );
@@ -347,6 +347,7 @@ const styles = StyleSheet.create({
   tools: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
   toolWrap: { width: "48.4%" },
   tool: { overflow: "hidden", height: 112, borderRadius: 20, borderWidth: 1, padding: 14, justifyContent: "space-between" },
+  toolArNight: { textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 7, textShadowOffset: { width: 0, height: 1 } },
   toolAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 38, textAlign: "left", maxWidth: "58%", paddingTop: 2 },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
   duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1.4, paddingHorizontal: 18, paddingVertical: 16, gap: 6, overflow: "hidden" },

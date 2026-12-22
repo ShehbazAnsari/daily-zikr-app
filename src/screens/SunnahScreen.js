@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   cell: { width: "48.5%" },
   cellWide: { width: "100%" },
-  tileAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, marginTop: -12, marginBottom: -12, color: "#F2D58A", textAlign: "left", alignSelf: "flex-start" },
+  tileAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, marginTop: -12, marginBottom: -12, color: "#F2D58A", textAlign: "left", alignSelf: "flex-start", textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 7, textShadowOffset: { width: 0, height: 1 } },
   nextOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.6 },
   allBtn: { height: 48, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center", alignSelf: "stretch" },
   allText: { fontFamily: fonts.bodySemi, fontSize: 14, textAlign: "center" },

@@ -23,7 +23,7 @@ describe("tiles: solid colour under the words, picture on the right", () => {
   });
   it("no tile fills itself with a picture edge to edge", () => {
     const s = read("src/components/CardPhoto.js");
-    expect(s).toMatch(/tilePhoto: \{[^}]*width: "78%"/);
+    expect(s).toMatch(/tilePhoto: \{[^}]*width: "94%"/);
     for (const f of ["ArtTile", "TileArt", "BeadTileArt"]) expect(read(`src/components/${f}.js`)).toContain("<PhotoTileArt");
   });
 });
