@@ -1,6 +1,6 @@
 # Privacy policy — Zahra
 
-_Last updated: 14 December 2026_
+_Last updated: 22 December 2026_
 
 Zahra ("Zahra: Quran, Tasbeeh, Namaz") is a free app made by Shehbaaz Ansari,
 an independent developer in India. This policy explains what happens to your
@@ -28,7 +28,8 @@ Android backups of the app's data are switched off.
 ## Location (optional)
 
 Location is used only on the phone, to work out prayer times and to point the
-Qibla compass (your phone's compass needs the location permission). If you tap
+Qibla compass (your phone's compass needs the location permission). The compass is read only
+while the Qibla screen is open, and its readings are never saved. If you tap
 "Use my location", the app asks your phone for your position once, rounds it to
 about 1 km and saves it only on your phone. It is never sent anywhere, and the app
 never uses location in the background. You can pick a city from the list instead
@@ -36,7 +37,7 @@ and never share your location at all.
 
 ## Notifications (optional)
 
-Reminders (prayer, Yaseen, Mulk, Tasbeeh, Friday, Ramadan, Quran) are scheduled
+Reminders (prayer, Yaseen, Mulk, Tasbeeh, Friday, Ramadan, Quran, weekly report) are scheduled
 on your phone itself. No server is involved. You can turn each one off in the
 app's Settings, or turn off notifications for the app in your phone's settings.
 
