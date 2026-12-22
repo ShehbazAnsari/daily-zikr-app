@@ -99,3 +99,15 @@ export function tilePhoto(key, night = false) {
   if (!t) return null;
   return (night ? t.night || t.day : t.day || t.night) || null;
 }
+
+// Every picture of the app for one time of day, headers first: the list the web
+// preview fetches ahead (src/warm.js), so a tab never opens before its photos.
+export function photosFor(night = false) {
+  const other = new Set(night ? ["day", "quranDay", "duasDay", "motherDay", "weekDay", "prayerDay"] : ["night", "quranNight", "duasNight", "motherNight", "weekNight", "prayerNight"]);
+  return [...new Set([
+    ...Object.keys(H).filter((k) => !other.has(k) && !/^(ram|eid|friday)/.test(k)).map((k) => H[k]),
+    ...Object.keys(TILE).map((k) => tilePhoto(k, night)),
+    THEME_PHOTO.day, THEME_PHOTO.night,
+    ...Object.values(SOUND_PHOTO),
+  ])];
+}
