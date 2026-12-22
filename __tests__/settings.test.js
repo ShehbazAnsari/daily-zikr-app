@@ -5,9 +5,9 @@ const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const s = read("src/screens/SettingsScreen.js");
 
 describe("Settings", () => {
-  it("wears the app's photo header, and every reminder has a picture", () => {
+  it("wears the app's photo header, and every reminder has its own icon in one style", () => {
     expect(s).toContain("<ScreenHeader");
-    const pics = s.slice(s.indexOf("REMINDER_PHOTO = {"), s.indexOf("};", s.indexOf("REMINDER_PHOTO = {")));
+    const pics = s.slice(s.indexOf("REMINDER_ICON = {"), s.indexOf("};", s.indexOf("REMINDER_ICON = {")));
     ["yaseen", "mulk", "waqiah", "tasbeeh", "friday", "ramadan", "quran", "weekly", "nudge"].forEach((k) => expect(pics).toMatch(new RegExp(`  ${k}: `)));
   });
   it("uses the app's own switch, which screen readers hear as a switch", () => {
