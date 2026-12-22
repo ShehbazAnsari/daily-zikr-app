@@ -50,10 +50,12 @@ describe("bead sounds in the browser", () => {
     loadWebSound("a", get);
     loadWebSound("a", get);
     loadWebSound("bad", get);
+    global.fetch = get;
     await new Promise((r) => setTimeout(r, 5));
     expect(get).toHaveBeenCalledTimes(2);
     for (let i = 0; i < 40; i++) expect(playWebSound("a")).toBe(true);
     expect(started).toBe(40);
     expect(playWebSound("bad")).toBe(false);
+    expect(playWebSound("not loaded yet", 1)).toBe(false); // the usual player takes this tap
   });
 });
