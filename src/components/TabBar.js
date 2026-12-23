@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { BeadsIcon, BookIcon, HeartIcon, HomeIcon, MoonStarIcon } from "./Icons";
 import { useLook } from "../state/AppState";
 import { fonts } from "../theme/fonts";
@@ -17,7 +18,7 @@ import { gold } from "../theme/colors";
 import { t } from "../i18n";
 
 const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
-const READY_AFTER = 1000;
+const READY_AFTER = 1300;
 const READY_STEP = 450;
 const READY_LATER = 2500;
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
@@ -101,6 +102,10 @@ export default function TabBar({ state, navigation }) {
             focused={state.index === i}
             active={active}
             idle={idle}
+            onLift={() => {
+              "worklet";
+              slide.value = withSpring(i, SPRING);
+            }}
             onPress={() => {
               const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
               if (state.index !== i && !e.defaultPrevented) {
@@ -115,7 +120,7 @@ export default function TabBar({ state, navigation }) {
   );
 }
 
-function TabItem({ name, focused, active, idle, onPress }) {
+function TabItem({ name, focused, active, idle, onPress, onLift }) {
   const Icon = ICONS[name];
   const p = useSharedValue(focused ? 1 : 0);
   const pop = useSharedValue(1);
@@ -123,6 +128,28 @@ function TabItem({ name, focused, active, idle, onPress }) {
   useEffect(() => {
     p.value = withSpring(focused ? 1 : 0, SPRING);
   }, [focused, p]);
+
+  // The answer to a finger is drawn on the UI thread: the icon gives way and the
+  // highlight sets off at once, even while the phone is still busy starting up.
+  // It only watches (it never takes the touch), so the press itself is untouched.
+  const size = useSharedValue(0);
+  const watch = useMemo(() => Gesture.Manual()
+    .onTouchesDown(() => {
+      "worklet";
+      pop.value = withTiming(0.82, { duration: 90 });
+    })
+    .onTouchesUp((e, manager) => {
+      "worklet";
+      const f = e.changedTouches[0];
+      pop.value = withSequence(withSpring(1.18, { damping: 6, stiffness: 320 }), withSpring(1, SPRING));
+      if (f && f.x >= 0 && f.x <= size.value && f.y >= 0 && f.y <= 58) onLift();
+      manager.fail();
+    })
+    .onTouchesCancelled((e, manager) => {
+      "worklet";
+      pop.value = withSpring(1, SPRING);
+      manager.fail();
+    }), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const iconStyle = useAnimatedStyle(() => ({
     transform: [
@@ -137,21 +164,17 @@ function TabItem({ name, focused, active, idle, onPress }) {
   const dot = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: p.value }] }));
 
   return (
+    <GestureDetector gesture={watch}>
+    <View collapsable={false} style={styles.item} onLayout={(e) => { size.value = e.nativeEvent.layout.width; }}>
     <Pressable
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
       accessibilityLabel={t(name)}
-      onPressIn={() => {
-        pop.value = withTiming(0.82, { duration: 90 });
-      }}
-      onPressOut={() => {
-        pop.value = withSequence(withSpring(1.18, { damping: 6, stiffness: 320 }), withSpring(1, SPRING));
-      }}
       onPress={() => {
         if (!focused) Haptics.selectionAsync().catch(() => {});
         onPress();
       }}
-      style={styles.item}
+      style={styles.press}
     >
       <Animated.View style={iconStyle}>
         <Icon color={focused ? active : idle} />
@@ -164,6 +187,8 @@ function TabItem({ name, focused, active, idle, onPress }) {
       </Animated.Text>
       <Animated.View style={[styles.dot, { backgroundColor: active }, dot]} />
     </Pressable>
+    </View>
+    </GestureDetector>
   );
 }
 
@@ -184,7 +209,8 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   pill: { position: "absolute", left: 0, top: 6, bottom: 6, borderRadius: 20, borderWidth: 1 },
-  item: { flex: 1, height: 58, alignItems: "center", justifyContent: "center", gap: 2 },
+  item: { flex: 1, height: 58 },
+  press: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
   label: { fontSize: 10.5, textAlign: "center" },
   dot: { width: 4, height: 4, borderRadius: 2, marginTop: 1 },
 });

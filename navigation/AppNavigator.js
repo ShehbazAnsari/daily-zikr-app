@@ -1,10 +1,11 @@
-import React, { memo, useMemo } from "react";
+import React, { memo, startTransition, useEffect, useMemo, useState } from "react";
 import { Easing } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
 import TabBar from "../src/components/TabBar";
+import TabShell from "../src/components/TabShell";
 import HomeScreen from "../src/screens/HomeScreen";
 import QuranScreen from "../src/screens/QuranScreen";
 import TasbeehScreen from "../src/screens/TasbeehScreen";
@@ -38,17 +39,27 @@ const NamazGuide = withSwipeBack(NamazGuideScreen);
 const Qibla = withSwipeBack(QiblaScreen);
 
 // The five tabs stay in memory; the ones not on screen stand still.
-const asTab = (Screen) => {
+// A tab other than Home is drawn in small pieces that give way to a finger
+// (startTransition): made ready in the quiet, it never blocks a tap, and if it
+// is opened before it is ready, its own background and header come up at once
+// and the page follows.
+const asTab = (Screen, first = false) => {
   const Inside = memo(Screen);
   return function Tab(props) {
+    const focused = useIsFocused();
+    const [ready, setReady] = useState(first);
+    useEffect(() => {
+      if (!first) startTransition(() => setReady(true));
+    }, []);
+    if (!ready) return <TabShell name={props.route.name} />;
     return (
-      <HoldWhileAway active={useIsFocused()}>
+      <HoldWhileAway active={focused}>
         <Inside {...props} />
       </HoldWhileAway>
     );
   };
 };
-const HomeTab = asTab(HomeScreen);
+const HomeTab = asTab(HomeScreen, true);
 const QuranTab = asTab(QuranScreen);
 const TasbeehTab = asTab(TasbeehScreen);
 const DuasTab = asTab(DuasScreen);

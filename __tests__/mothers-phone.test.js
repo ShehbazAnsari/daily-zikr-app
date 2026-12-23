@@ -134,6 +134,22 @@ describe("background flowers", () => {
   });
 });
 
+describe("the first tap after the app opens", () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  it("tabs are drawn in pieces that give way to a finger, and show their own colours until then", () => {
+    const nav = read("navigation/AppNavigator.js");
+    expect(nav).toContain("startTransition(() => setReady(true))");
+    expect(nav).toContain("if (!ready) return <TabShell name={props.route.name} />");
+    expect(nav).toContain("asTab(HomeScreen, true)");
+  });
+  it("the highlight answers on the UI thread and never takes the touch", () => {
+    const bar = read("src/components/TabBar.js");
+    expect(bar).toMatch(/Gesture\.Manual\(\)/);
+    expect(bar).not.toMatch(/manager\.activate/);
+    expect(bar).toMatch(/opened\(route\.name\);\s*navigation\.navigate/);
+  });
+});
+
 describe("two tabs instead of a long page", () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   it("sound, beads and namaz each have their two tabs", () => {
