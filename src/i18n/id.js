@@ -1793,4 +1793,6 @@ export default [
   /* 1789 */ "Al-Qur'an selesai. Masya Allah!",
   /* 1790 */ "Mulai lagi",
   /* 1791 */ "Buka Zahra sekali untuk memperbarui waktu.",
+  /* 1792 */ "Cuaca",
+  /* 1793 */ "Hujan & salju",
 ];

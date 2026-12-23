@@ -43,6 +43,6 @@ describe("what passes across the tasbeeh sky", () => {
     const s = fs.readFileSync("src/components/SkyVisitors.js", "utf8");
     expect(s).not.toContain("useState");
     expect(s.match(/if \(!seen\) return undefined/g)).toHaveLength(2);
-    expect(fs.readFileSync("src/components/TasbeehSky.js", "utf8")).toContain("{still ? null : (scene.photo ? scene.night");
+    expect(fs.readFileSync("src/components/TasbeehSky.js", "utf8")).toContain("{still || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night");
   });
 });

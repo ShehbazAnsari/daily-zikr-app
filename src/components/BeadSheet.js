@@ -7,6 +7,7 @@ import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
 import Tabs from "./Tabs";
+import { PLACES } from "./Weather";
 import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
 import { colsFor } from "../sheetGrid";
 import { fonts } from "../theme/fonts";
@@ -113,10 +114,15 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
-              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Weather")}. ${t("Rain & snow")}` : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
                 onPress={() => onScene(s.id)} style={[styles.cell, { width: sceneCell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
-                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "beads" ? (
+                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "weather" ? (
+                    <View style={[styles.row2, { width: tileW, height: tileH }]}>
+                      <Image source={PLACES.fall.day} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
+                      <Image source={PLACES.snow.day} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
+                    </View>
+                  ) : s.id === "beads" ? (
                     <View style={[styles.row2, { width: tileW, height: tileH }]}>
                       <Image source={PHOTO_SCENES.warm_day.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
                       <Image source={PHOTO_SCENES.warm_night.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />

@@ -54,7 +54,7 @@ export const initialState = (today = localDate()) => ({
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
   feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound: one of SOUNDS
-  tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE }, // plain*: the simple counter for any dua; bead and scene: the look
+  tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE, wx: 1 }, // plain*: the simple counter for any dua; bead and scene: the look
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
   reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true, weekly: true },
@@ -234,7 +234,9 @@ export function sanitize(raw, today = localDate()) {
     plainTotal: int(t.plainTotal, 0, 1_000_000_000, 0),
     bead: BEAD_IDS.includes(t.bead) ? t.bead : DEFAULT_BEAD,
     // "auto" (by prayer time) was the old default; the stone's own day/night scene replaces it.
-    scene: SCENE_IDS.includes(t.scene) && t.scene !== "auto" ? t.scene : DEFAULT_SCENE,
+    // "beads" was the default before the weather came (wx): that opens on the weather once.
+    scene: SCENE_IDS.includes(t.scene) && t.scene !== "auto" && (t.wx || t.scene !== "beads") ? t.scene : DEFAULT_SCENE,
+    wx: 1,
   };
   // One all-time number for the whole Tasbeeh tab. Saved data from before it
   // existed starts from the dhikr totals and the simple counter.

@@ -1,4 +1,4 @@
-import React, { memo, useEffect } from "react";
+import React, { memo, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { SvgXml } from "react-native-svg";
@@ -6,6 +6,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { SCENE_ART } from "../data/sceneArt";
 import { Birds, ShootingStar } from "./SkyVisitors";
+import { PLACES, WaterFilms, WeatherSky } from "./Weather";
+import { openSky } from "../weather";
 
 // The Tasbeeh background: one of ten scenes we drew ourselves (dawn, noon,
 // afternoon, sunset, night, garden, rain, desert, Ramzan lanterns and
@@ -204,7 +206,7 @@ const Scene = memo(function Scene({ id, width, height, clock }) {
   );
 });
 
-export default memo(function TasbeehSky({ width, height, scene, still }) {
+export default memo(function TasbeehSky({ width, height, scene, still, weather }) {
   const clock = useSharedValue(STILL_AT);
   useEffect(() => {
     cancelAnimation(clock);
@@ -218,18 +220,46 @@ export default memo(function TasbeehSky({ width, height, scene, still }) {
   }, [still, clock]);
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
-      {scene.photo ? (
+      {weather ? (
+        <>
+          <Places width={width} height={height} scene={scene} place={weather.place} dry={openSky(weather.sky)} clock={clock} />
+          <WeatherSky width={width} height={height} sky={weather.sky} night={!!scene.night} clock={clock} />
+        </>
+      ) : scene.photo ? (
         <PhotoScene key={scene.id} scene={scene} width={width} height={height} clock={clock} />
       ) : (
         <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
       )}
       {/* Passing now and then: a shooting star by night, birds by day. The drawn scenes
           have their own, except the fireflies' night. Not when the phone asks for less motion. */}
-      {still ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />
+      {still || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />
         : scene.photo ? <Birds width={width} height={height} clock={clock} /> : null}
     </View>
   );
 });
+
+// The place the weather belongs to: the stone's own scene, the waterfall or the snow valley.
+// The next one comes up softly over the last, which is then taken away.
+const FADE = 2400;
+function Places({ width, height, scene, place, dry, clock }) {
+  const id = place === "home" ? scene.id : `${place}_${scene.night ? "night" : "day"}`;
+  const [shown, setShown] = useState([{ id, place, scene }]);
+  if (shown[shown.length - 1].id !== id) setShown([shown[shown.length - 1], { id, place, scene }]);
+  useEffect(() => {
+    if (shown.length < 2) return undefined;
+    const timer = setTimeout(() => setShown((a) => a.slice(-1)), FADE + 300);
+    return () => clearTimeout(timer);
+  }, [shown]);
+  return shown.map((p) => {
+    const night = !!p.scene.night;
+    const photo = p.place === "home" ? p.scene.photo : PLACES[p.place][night ? "night" : "day"];
+    return (
+      <PhotoScene key={p.id} scene={{ photo, night }} width={width} height={height} clock={clock} fade={FADE} dry={dry}>
+        {p.place === "fall" ? <WaterFilms width={width} height={height} night={night} /> : null}
+      </PhotoScene>
+    );
+  });
+}
 
 // A real scene for the chosen stone: the photo breathes very slowly (a soft
 // zoom and drift over a minute), a few stars twinkle at night and motes of
@@ -254,20 +284,21 @@ function Mote({ m, width, height, clock, night }) {
     <Animated.View style={[styles.abs, { left: fx * width, top: fy * height + (night ? 0 : height * 0.3), width: size, height: size, borderRadius: size, backgroundColor: night ? "#FFFFFF" : "#FFF4D6", shadowColor: "#FFFFFF", shadowOpacity: 0.9, shadowRadius: 4 }, style]} />
   );
 }
-function PhotoScene({ scene, width, height, clock }) {
+function PhotoScene({ scene, width, height, clock, fade = 700, dry = true, children }) {
   const style = useAnimatedStyle(() => {
     const u = swingOf(clock.value, 30, 0, false);
     return { transform: [{ scale: 1.04 + 0.05 * u }, { translateX: -8 + 16 * u }, { translateY: 6 - 12 * u }] };
   });
   const night = !!scene.night;
   return (
-    <Animated.View entering={FadeIn.duration(700)} style={StyleSheet.absoluteFill}>
+    <Animated.View entering={FadeIn.duration(fade)} style={StyleSheet.absoluteFill}>
       <Animated.View style={[StyleSheet.absoluteFill, style]}>
         <Image source={scene.photo} style={{ width, height }} contentFit="cover" contentPosition="center" transition={0} />
+        {children}
       </Animated.View>
       <LinearGradient colors={night ? ["rgba(6,8,24,0.55)", "rgba(6,8,24,0)"] : ["rgba(255,250,240,0.42)", "rgba(255,250,240,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 0.26 }} style={StyleSheet.absoluteFill} />
       <LinearGradient colors={["rgba(0,0,0,0)", night ? "rgba(4,6,18,0.62)" : "rgba(20,14,10,0.42)"]} start={{ x: 0, y: 0.6 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
-      {MOTES.map((m, i) => <Mote key={i} m={m} width={width} height={height} clock={clock} night={night} />)}
+      {(dry ? MOTES : []).map((m, i) => <Mote key={i} m={m} width={width} height={height} clock={clock} night={night} />)}
     </Animated.View>
   );
 }

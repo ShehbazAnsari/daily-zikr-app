@@ -1793,4 +1793,6 @@ export default [
   /* 1789 */ "Qurani imekamilika. MashaAllah!",
   /* 1790 */ "Anza tena",
   /* 1791 */ "Fungua Zahra mara moja ili kusasisha nyakati.",
+  /* 1792 */ "Hali ya hewa",
+  /* 1793 */ "Mvua na theluji",
 ];

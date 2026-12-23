@@ -74,6 +74,8 @@ export function photoSceneId(beadId, night) {
 // the sky behind the top bars / the bottom buttons is dark, so text there is
 // light. tile: the colours of its button in the picker.
 export const SCENES = [
+  // the stone's own scene under a clear sky; rain, snow and birds pass by themselves (weather.js)
+  { id: "weather", name: "Weather", sub: "Rain & snow", tile: ["#9FB9D6", "#33465F"] },
   { id: "beads", name: "Your beads", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
   { id: "auto", hidden: true, name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
   { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
@@ -102,10 +104,10 @@ export function autoScene(date = new Date()) {
 // the time of day pick a real photo; the bottom always sits on a soft dark
 // shade, so the buttons there wear light words.
 export const sceneById = (id, date, look) => {
-  if (id === "beads" || id === "auto" || !id) {
+  if (id === "weather" || id === "beads" || id === "auto" || !id) {
     const night = !!(look && look.night);
     const pid = photoSceneId(look && look.bead, night);
-    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night };
+    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, weather: id === "weather" };
   }
   const real = id === "auto" ? autoScene(date) : id;
   return SCENES.find((s) => s.id === real) || SCENES.find((s) => s.id === "isha");

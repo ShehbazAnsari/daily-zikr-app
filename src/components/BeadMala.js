@@ -1,4 +1,4 @@
-import React, { memo, useImperativeHandle, useMemo, useRef } from "react";
+import React, { memo, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -19,6 +19,11 @@ export const LAYER_TOP = 196; // the string's layer starts here (room for the ta
 export const LAYER_H = 330;
 const TASSEL = 0.5; // the tassel pictures are drawn at twice the size we show them
 const SLIDE_MS = 480;
+const WET = require("../../assets/weather/wet.webp");
+const CAP_DAY = require("../../assets/weather/cap_day.webp");
+const CAP_NIGHT = require("../../assets/weather/cap_night.webp");
+const TOP_DAY = require("../../assets/weather/top_day.webp");
+const TOP_NIGHT = require("../../assets/weather/top_night.webp");
 
 // Points along the thread every 2 units of length, from the left end to the
 // right end; half is half the screen's width in design units.
@@ -51,7 +56,7 @@ export function stringTable(half) {
   return { X, Y, len, count };
 }
 
-function Bead({ i, phase, scale, cx, src, table }) {
+function Bead({ i, phase, scale, cx, src, table, coats }) {
   const size = BEAD_SIZE * scale;
   const { X, Y, len, count } = table;
   const total = count * BEAD_GAP;
@@ -74,6 +79,11 @@ function Bead({ i, phase, scale, cx, src, table }) {
   return (
     <Animated.View style={[styles.bead, { width: size, height: size }, style]}>
       <Image source={src} style={{ width: size, height: size }} contentFit="contain" />
+      {coats ? coats.map(([pic, style], n) => (
+        <Animated.View key={n} style={[styles.abs, { left: -7 * scale, top: -7 * scale, width: 64 * scale, height: 64 * scale }, style]}>
+          <Image source={pic} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} />
+        </Animated.View>
+      )) : null}
     </Animated.View>
   );
 }
@@ -81,7 +91,7 @@ function Bead({ i, phase, scale, cx, src, table }) {
 // width: the screen's width in pixels. ref.current.pull() moves the string by one
 // bead; it runs on the UI thread, so nothing is drawn again for it.
 // bead: one of BEAD_STYLES. Place it at LAYER_TOP * scale in the design frame.
-export default memo(function BeadMala({ ref, scale, width, bead, still, day }) {
+export default memo(function BeadMala({ ref, scale, width, bead, still, day, sky }) {
   const phase = useSharedValue(0);
   const swing = useSharedValue(0);
   const flash = useSharedValue(0);
@@ -89,8 +99,25 @@ export default memo(function BeadMala({ ref, scale, width, bead, still, day }) {
   const half = width / 2 / scale;
   const table = useMemo(() => stringTable(half), [half]);
 
+  // Under rain the beads are wet, under snow a cap grows on each and on the tassel; a tap
+  // shakes most of it off. Without weather (sky undefined) none of this is there.
+  const wet = useSharedValue(0);
+  const cap = useSharedValue(0);
+  useEffect(() => {
+    wet.value = withTiming(sky === "rain" ? 1 : 0, { duration: sky === "rain" ? 5000 : 9000 });
+    cap.value = withTiming(sky === "snow" ? 1 : 0, { duration: sky === "snow" ? 16000 : 9000 });
+  }, [sky, wet, cap]);
+  // In steps, so that a slow change does not repaint every bead on every frame.
+  const wetStyle = useAnimatedStyle(() => ({ opacity: 0.9 * (Math.round(wet.value * 12) / 12) }));
+  const capStyle = useAnimatedStyle(() => {
+    const c = Math.round(cap.value * 12) / 12;
+    return { opacity: Math.min(1, c * 2.5), transform: [{ translateY: 2.5 * scale * (1 - c) }] };
+  });
+  const coats = useMemo(() => (sky ? [[WET, wetStyle], [day ? CAP_DAY : CAP_NIGHT, capStyle]] : null), [!sky, day, wetStyle, capStyle]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const pull = () => {
     at.current += 1;
+    if (sky === "snow") cap.value = withSequence(withTiming(0.25, { duration: 160 }), withTiming(1, { duration: 14000 }));
     if (still) {
       phase.value = at.current;
       return;
@@ -104,7 +131,15 @@ export default memo(function BeadMala({ ref, scale, width, bead, still, day }) {
     );
     flash.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 520 }));
   };
-  useImperativeHandle(ref, () => ({ pull }), [still]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A bird has landed: the tassel gives and settles.
+  const nudge = (dir) => {
+    swing.value = withSequence(
+      withTiming(2.6 * dir, { duration: 160, easing: Easing.out(Easing.quad) }),
+      withTiming(-1.2 * dir, { duration: 300, easing: Easing.inOut(Easing.sin) }),
+      withTiming(0, { duration: 340, easing: Easing.out(Easing.sin) })
+    );
+  };
+  useImperativeHandle(ref, () => ({ pull, nudge }), [still, sky]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cx = width / 2;
   const imamY = (STRING_Y - LAYER_TOP) * scale;
@@ -130,7 +165,7 @@ export default memo(function BeadMala({ ref, scale, width, bead, still, day }) {
         <Path d={thread} fill="none" stroke={day ? "rgba(120,84,30,0.55)" : "rgba(233,200,119,0.6)"} strokeWidth={1.8 * scale} />
       </Svg>
       {Array.from({ length: table.count }).map((_, i) => (
-        <Bead key={`${bead.id}-${i}`} i={i} phase={phase} scale={scale} cx={cx} src={bead.bead} table={table} />
+        <Bead key={`${bead.id}-${i}`} i={i} phase={phase} scale={scale} cx={cx} src={bead.bead} table={table} coats={coats} />
       ))}
       <Animated.View style={[styles.abs, { left: cx - halo / 2, top: imamY - halo / 2, width: halo, height: halo }, haloStyle]}>
         <Svg width={halo} height={halo}>
@@ -145,6 +180,11 @@ export default memo(function BeadMala({ ref, scale, width, bead, still, day }) {
       </Animated.View>
       <Animated.View style={[styles.abs, { left: cx - ox, top: imamY - oy, width: tw, height: th, transformOrigin: [ox, oy, 0] }, tasselStyle]}>
         <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
+        {sky ? (
+          <Animated.View style={[styles.abs, { left: ox - 55 * scale, top: -18 * scale, width: 110 * scale, height: 40 * scale }, capStyle]}>
+            <Image source={day ? TOP_DAY : TOP_NIGHT} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} />
+          </Animated.View>
+        ) : null}
       </Animated.View>
     </View>
   );

@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, {
@@ -31,7 +32,9 @@ import { t } from "../i18n";
 import FeelSheet from "../components/FeelSheet";
 import FitText from "../components/FitText";
 import TapHint from "../components/TapHint";
-import BeadMala, { LAYER_TOP } from "../components/BeadMala";
+import BeadMala, { LAYER_TOP, STRING_Y } from "../components/BeadMala";
+import { PerchBird, WeatherFront, useClock, useWeather } from "../components/Weather";
+import { darkSky, openSky } from "../weather";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
 import { beadById, sceneById } from "../data/beads";
@@ -78,6 +81,10 @@ export default function TasbeehScreen() {
   const night = !day;
   const bead = useMemo(() => beadById(tb.bead, night), [tb.bead, night]);
   const scene = useMemo(() => sceneById(tb.scene, undefined, { bead: bead.id, night }), [tb.scene, bead.id, night]);
+  const wx = useWeather(!!scene.weather, still);
+  const rainClock = useClock(!!wx && !still);
+  const bird = useRef(null);
+  const focused = useIsFocused();
   const feel = state.feel;
   const lang = state.lang;
   useEffect(() => readySound(feel.sound), [feel.sound]);
@@ -106,13 +113,14 @@ export default function TasbeehScreen() {
   const X = (x) => fl + x * S;
   const T = (y) => topY + y * S;
   const B = (y) => botY + y * S;
+  const perchY = B(STRING_Y) - (bead.imam[1] * 0.5 - 13) * S; // the top of the tassel
   const ring = 214 * S;
   const R = 103 * S; // the gold goal ring around the tap button
   const C = 2 * Math.PI * R;
   const disc = 200 * S;
 
   // Light words on a dark sky, dark words on a light one.
-  const topLight = !!scene.topDark;
+  const topLight = !!scene.topDark || (!!wx && darkSky(wx.sky));
   const lowLight = !!scene.lowDark;
   const inkT = topLight ? "#FFF8E7" : "#1C2556";
   const inkL = lowLight ? "#FFF8E7" : "#1C2556";
@@ -144,6 +152,7 @@ export default function TasbeehScreen() {
     if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
     mala.current?.pull();
+    bird.current?.scare();
     update((s) => tapLogic(s).state);
   };
 
@@ -199,7 +208,7 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t(scene.name);
+  const sceneName = tb.scene === "weather" ? t("Weather") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t(scene.name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
@@ -322,7 +331,7 @@ export default function TasbeehScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>
       <StatusBar style={topLight ? "light" : "dark"} />
-      <TasbeehSky width={sw} height={sh} scene={scene} still={still} />
+      <TasbeehSky width={sw} height={sh} scene={scene} still={still} weather={wx} />
 
       {/* Tap anywhere in the middle of the screen to count; a soft glow spreads from the finger. */}
       <Pressable
@@ -359,8 +368,11 @@ export default function TasbeehScreen() {
       </View>
 
       <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
-        <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} />
+        <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} sky={wx ? wx.sky : undefined} />
       </View>
+      {/* The weather in front of the beads, and by day a bird that comes to sit on the tassel. */}
+      {wx && !still ? <WeatherFront width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
+      {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}
