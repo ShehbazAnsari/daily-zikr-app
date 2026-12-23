@@ -27,14 +27,14 @@ p{margin:0;color:var(--soft);font-size:14px}
 <p class="hint">Mausam aur jagah chuno, phir tasbeeh par tap karo.</p>
 <div class="row" id="mausam"><button data-v="auto">Apne aap</button><button data-v="clear">Saaf</button><button data-v="cloud">Badal</button><button data-v="rain">Barish</button><button data-v="snow">Baraf</button></div>
 <div class="row" id="jagah"><button data-v="wf">Jharna</button><button data-v="sn">Baraf ki waadi</button><button data-v="ma">Masjid</button></div>
-<div class="row"><button id="day" aria-pressed="false">Suraj / Chaand</button><button id="bird">Chidiya bulao</button></div>
+<div class="row"><button id="day" aria-pressed="false">Suraj / Chaand</button><button id="bird" hidden>Chidiya bulao</button></div>
 </div>
 <script>
 (()=>{
 const W=390,H=720,cv=document.getElementById('c'),x=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const q=new URLSearchParams(location.search);
-const names=['wf_day.jpg','wf_night.jpg','sn_day.jpg','sn_night.jpg','ma_day.jpg','ma_night.jpg','cloud.webp','bird_sit.webp','bird_up.webp','bird_down.webp','b_pearl.webp','t_pearl.webp','b_amber.webp','t_amber.webp'];
+const names=['wf_day.jpg','wf_night.jpg','sn_day.jpg','sn_night.jpg','ma_day.jpg','ma_night.jpg','cloud.webp','fall_day.webp','fall_night.webp','fall_m.webp','pool_day.webp','pool_night.webp','pool_m.webp','b_pearl.webp','t_pearl.webp','b_amber.webp','t_amber.webp'];
 const I={};for(const n of names){const i=new Image();i.src=n;I[n.split('.')[0]]=i}
 const S={place:'wf',night:0,mode:'auto',count:0};
 const cur={cloud:0,dark:0,rain:0,snow:0,night:0,bow:0,cap:0,wet:0};
@@ -53,7 +53,8 @@ const capB=Array(BN).fill(0);let capT=0;
 const rainP=Array.from({length:115},()=>({x:R(-30,W+60),y:R(-H,H),z:R(.45,1)})),snowP=Array.from({length:85},()=>({x:R(0,W),y:R(0,H),z:R(.35,1),p:R(0,7)}));
 let bits=[],drips=[];
 const bird={s:'away',t:0,from:[0,0],dir:1,next:5,flip:1,sat:0};
-function call(){if(bird.s!=='away')return;bird.s='come';bird.t=0;bird.dir=Math.random()<.5?1:-1;bird.from=[bird.dir>0?-60:W+60,R(60,130)];bird.flip=bird.dir}
+const BIRDS=false; // the old sparrow is off until the filmed birds are in
+function call(){if(!BIRDS||bird.s!=='away')return;bird.s='come';bird.t=0;bird.dir=Math.random()<.5?1:-1;bird.from=[bird.dir>0?-60:W+60,R(60,130)];bird.flip=bird.dir}
 function leave(){if(bird.s!=='sit')return;bird.s='go';bird.t=0;bird.dir=bird.flip;bird.at=seat()}
 function top(){const b=stone(),h=TS[b][3]*.5-6,a=swing*Math.PI/180;return[195+Math.sin(a)*h,CY-Math.cos(a)*h]}
 function seat(){const p=top();return[p[0]-bird.flip*6,p[1]-26+(bird.s==='sit'?Math.sin(t*2.2)*.4:0)]}
@@ -72,13 +73,11 @@ document.getElementById('day').onclick=()=>{S.night=1-S.night;set()};
 document.getElementById('bird').onclick=()=>{if(bird.s==='away')call();else leave()};
 function auto(){const k=(t-modeAt)%46,wet=S.place==='sn'?'snow':'rain';return k<8?'clear':k<15?'cloud':k<33?wet:k<37?'cloud':'clear'}
 function cover(im,zoom){const r=Math.max(W/im.width,H/im.height)*zoom,w=im.width*r,h=im.height*r;return[(W-w)/2,(H-h)/2,w,h]}
-// the falling water: the photo's own water, moved down and blended with itself
-const fc=document.createElement('canvas'),fx=fc.getContext('2d');fc.width=200;fc.height=480;
-const fm=document.createElement('canvas'),mx=fm.getContext('2d');fm.width=200;fm.height=480;
-mx.filter='blur(4px)';mx.beginPath();mx.moveTo(24,8);mx.lineTo(120,8);mx.lineTo(148,118);mx.lineTo(170,268);mx.lineTo(182,420);mx.lineTo(36,420);mx.lineTo(44,248);mx.lineTo(32,98);mx.closePath();mx.fill();
-function fall(im,b,al){const k=im.width/1152,sx=260*k,sy=832*k,s=b[2]/im.width;for(let i=0;i<2;i++){const p=(t*.55+i*.5)%1,d=p*70;fx.globalCompositeOperation='source-over';fx.clearRect(0,0,200,480);fx.drawImage(im,sx,sy,200*k,(480-d)*k,0,d,200,480-d);fx.drawImage(im,sx,sy,200*k,70*k,0,d-70,200,70);fx.globalCompositeOperation='destination-in';fx.drawImage(fm,0,0);x.globalAlpha=al*(1-Math.abs(2*p-1));x.drawImage(fc,b[0]+sx*s,b[1]+sy*s,200*k*s,480*k*s)}
-  for(let i=0;i<7;i++){const p=(t*.16+i/7)%1,a=Math.sin(p*3.14)*.16*al,cx=b[0]+(360+Math.sin(i*2.4)*90+p*60)*k*s,cy=b[1]+(1262-p*110)*k*s,r=(40+p*95)*k*s,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}x.globalAlpha=1}
-function place(id,al){const z=1.03+.02*Math.sin(t*.1);const d=I[id+'_day'],n=I[id+'_night'];if(!d.width||!n.width)return;const b=cover(d,z),c=cover(n,z);x.globalAlpha=al;x.drawImage(d,...b);if(cur.night>0){x.globalAlpha=al*cur.night;x.drawImage(n,...c)}x.globalAlpha=1;if(id==='wf'){fall(d,b,al*(1-cur.night));if(cur.night>0)fall(n,c,al*cur.night)}}
+// the falling water and the pool: 60 frames of a real video, looped, laid softly over the photo
+const wc=document.createElement('canvas'),wx=wc.getContext('2d');wc.width=306;wc.height=256;
+function film(name,tm,w,h,r,b,al){const im=I[name+'_'+tm],m=I[name+'_m'];if(!im.width||!m.width||al<=0)return;const i=Math.floor(t*24)%60,s=b[2]/864;wx.globalCompositeOperation='source-over';wx.clearRect(0,0,306,256);wx.drawImage(im,i%10*w,(i/10|0)*h,w,h,0,0,w,h);wx.globalCompositeOperation='destination-in';wx.drawImage(m,0,0,w,h);x.globalAlpha=al;x.drawImage(wc,0,0,w,h,b[0]+r[0]*s,b[1]+r[1]*s,r[2]*s,r[3]*s);x.globalAlpha=1}
+function fall(tm,b,al){film('pool',tm,306,210,[0,934.5,863.4,590.6],b,al);film('fall',tm,246,256,[146.25,597,345.4,360],b,al)}
+function place(id,al){const z=1.03+.02*Math.sin(t*.1);const d=I[id+'_day'],n=I[id+'_night'];if(!d.width||!n.width)return;const b=cover(d,z),c=cover(n,z);x.globalAlpha=al;x.drawImage(d,...b);if(cur.night>0){x.globalAlpha=al*cur.night;x.drawImage(n,...c)}x.globalAlpha=1;if(id==='wf'){if(cur.night<1)fall('day',b,al);if(cur.night>0)fall('night',c,al*cur.night)}}
 const cc={};function cloudOf(kind){if(cc[kind])return cc[kind];const im=I.cloud;if(!im.width)return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle={fair:'rgba(255,255,255,0)',dark:'rgba(38,46,62,.74)',night:'rgba(20,28,56,.72)'}[kind];g.fillRect(0,0,c.width,c.height);return cc[kind]=c}
 function band(kind,y,w,sp,al,flip){const c=cloudOf(kind);if(!c||al<=.01)return;const h=w*c.height/c.width,o=((t*sp)%w+w)%w;x.globalAlpha=al;for(let k=-1;k<2;k++){x.save();x.translate(o+k*w,y);if(flip){x.translate(w,0);x.scale(-1,1)}x.drawImage(c,0,0,w,h);x.restore()}x.globalAlpha=1}
 function snowCap(cx,cy,r,a){if(a<.04)return;const h=1.5+a*5,rx=r*.95,q=.27;x.save();x.beginPath();x.ellipse(cx,cy,rx,r+h,0,Math.PI*(1+q*.62),Math.PI*(2-q*.62));const ex=cx+rx*Math.cos(q*1.95),ey=cy-(r+h)*Math.sin(q*1.95),d=.35+a*.65;for(let k=1;k<=5;k++){const u=k/5,px=ex-(ex-cx)*2*u,bow=Math.sin(u*Math.PI),py=ey-bow*r*(.62-.12*d),dip=(k%2?4.6:2.8)*d;x.quadraticCurveTo(px+(ex-cx)*.2,ey-Math.sin((u-.1)*Math.PI)*r*(.62-.12*d)+dip,px,py)}x.closePath();const g=x.createLinearGradient(0,cy-r-h,0,cy-r*.4);g.addColorStop(0,S.night?'#EAF0FF':'#FFFFFF');g.addColorStop(1,S.night?'#A9B9DC':'#CFDCEE');x.globalAlpha=cl(a*4);x.fillStyle=g;x.shadowColor='rgba(40,60,100,.35)';x.shadowBlur=3;x.shadowOffsetY=1;x.fill();x.restore()}
