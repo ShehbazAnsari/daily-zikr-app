@@ -45,9 +45,11 @@ describe("Tasbeeh and tabs", () => {
     expect(s).toContain("{invite && !still ? <Animated.View pointerEvents=\"none\" style={[styles.modeGlow, { borderColor: bead.glow }, inviteGlow]} /> : null}");
   });
 
-  it("tabs change at once, with nothing to wait for", () => {
+  it("tabs glide in from the side that was pressed, in under a quarter of a second", () => {
     const s = read("navigation/AppNavigator.js");
-    expect(s).toContain('animation: "none"');
+    expect(s).toContain("duration: 210, easing: Easing.out(Easing.cubic)");
+    expect(s).toContain("outputRange: [-far, 0, far]");
+    expect(s).toContain("sceneStyleInterpolator: tabScene");
   });
 });
 

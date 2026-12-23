@@ -1,4 +1,5 @@
 import React, { memo, startTransition, useEffect, useMemo, useState } from "react";
+import { Dimensions, Easing } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -67,13 +68,30 @@ const MothersTab = asTab(MothersScreen);
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
-// Switching tabs is immediate: the page is already drawn, so it is simply put in
-// front. The gold highlight in the bar does the gliding.
+// Switching tabs: the new page glides in a little from the side of the tab that
+// was pressed. It is solid before the old one lets go, so nothing shows through.
+// Only moved and faded on the phone's own drawing thread; no page is redrawn.
+export const TAB_TRANSITION = {
+  animation: "timing",
+  config: { duration: 210, easing: Easing.out(Easing.cubic) },
+};
+const SOLID = 0.4;
+export const tabScene = ({ current }) => {
+  const far = Math.min(Dimensions.get("window").width * 0.09, 48);
+  return {
+    sceneStyle: {
+      opacity: current.progress.interpolate({ inputRange: [-1, -SOLID, SOLID, 1], outputRange: [0, 1, 1, 0] }),
+      transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-far, 0, far] }) }],
+    },
+  };
+};
 const TAB_OPTIONS = {
   headerShown: false,
   lazy: true,
   freezeOnBlur: false,
-  animation: "none",
+  animation: "shift",
+  transitionSpec: TAB_TRANSITION,
+  sceneStyleInterpolator: tabScene,
 };
 
 function MainTabs() {
