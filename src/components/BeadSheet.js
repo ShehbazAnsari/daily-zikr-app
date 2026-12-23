@@ -91,8 +91,8 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
             </View>
             {bead === "auto" ? <Check /> : null}
             </View>
-            <FitText style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} minimumFontScale={0.55}>{t("Auto")}</FitText>
-            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.55}>{t("Day & night")}</FitText>
+            <FitText style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} minimumFontScale={0.45}>{t("Auto")}</FitText>
+            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.45}>{t("Day & night")}</FitText>
           </PressableScale>
           {BEAD_STYLES.map((b) => {
             const on = b.id === bead;
@@ -103,7 +103,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
                   <Image source={b.bead} style={{ width: ball, height: ball }} contentFit="contain" />
                   {on ? <Check /> : null}
                 </View>
-                <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.55}>{t(b.name)}</FitText>
+                <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.45}>{t(b.name)}</FitText>
               </PressableScale>
             );
           })}
@@ -124,8 +124,8 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
                   ) : <SceneTile colors={s.tile} w={tileW} h={tileH} />}
                   {on ? <Check /> : null}
                 </View>
-                <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.55}>{t(s.name)}</FitText>
-                <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.55}>{t(s.sub)}</FitText>
+                <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.45}>{t(s.name)}</FitText>
+                <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.45}>{t(s.sub)}</FitText>
               </PressableScale>
             );
           })}
