@@ -1777,4 +1777,9 @@ export default [
   /* 1773 */ "Voir les neuf mois",
   /* 1774 */ "Ajoutez la date prévue d'accouchement pour suivre les neuf mois ici.",
   /* 1775 */ "Semaines {a} à {b}",
+  /* 1776 */ "Décors",
+  /* 1777 */ "Activé",
+  /* 1778 */ "Après la prière",
+  /* 1779 */ "La localisation est désactivée sur ce téléphone. Activez-la puis réessayez.",
+  /* 1780 */ "La première fois peut prendre jusqu'à une demi-minute.",
 ];

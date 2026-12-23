@@ -1,6 +1,7 @@
 import React, { memo, useId } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import { DEEP, rowStrength, rowsFor } from "../ornamentRows";
 import Svg, { Circle, Defs, LinearGradient, Path, Pattern as SvgPattern, RadialGradient, Stop, Rect } from "react-native-svg";
 
 // The app's quiet background: a lattice of four-petalled flowers in fine
@@ -21,18 +22,23 @@ const useName = () => `p${useId().replace(/\W/g, "")}`;
 const S = 60;
 const FLOWER = flowerPath(S);
 
-export const Ornament = memo(function Ornament({ color = "#C9A24D", opacity = 0.24, size = S }) {
+export const Ornament = memo(function Ornament({ color = "#C9A24D", opacity = 0.24, size = S, even = false }) {
   const id = useName();
+  const { height } = useWindowDimensions();
+  const rows = even ? 1 : rowsFor(height, size);
+  const k = even ? 1 : DEEP;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none"><Svg width="100%" height="100%">
       <Defs>
         <SvgPattern id={id} width={size} height={size} patternUnits="userSpaceOnUse">
-          <Path d={size === S ? FLOWER : flowerPath(size)} fill="none" stroke={color} strokeWidth={0.8} strokeOpacity={opacity * 0.42} />
-          <Circle cx={size / 2} cy={0} r={1.1} fill={color} fillOpacity={opacity * 0.55} />
-          <Circle cx={0} cy={size / 2} r={1.1} fill={color} fillOpacity={opacity * 0.55} />
+          <Path d={size === S ? FLOWER : flowerPath(size)} fill="none" stroke={color} strokeWidth={0.8} strokeOpacity={Math.min(1, opacity * 0.42 * k)} />
+          <Circle cx={size / 2} cy={0} r={1.1} fill={color} fillOpacity={Math.min(1, opacity * 0.55 * k)} />
+          <Circle cx={0} cy={size / 2} r={1.1} fill={color} fillOpacity={Math.min(1, opacity * 0.55 * k)} />
         </SvgPattern>
       </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      {even ? <Rect width="100%" height="100%" fill={`url(#${id})`} /> : Array.from({ length: rows }, (_, i) => (
+        <Rect key={i} y={i * size} width="100%" height={size} fill={`url(#${id})`} opacity={+rowStrength(i, rows).toFixed(3)} />
+      ))}
     </Svg></View>
   );
 });

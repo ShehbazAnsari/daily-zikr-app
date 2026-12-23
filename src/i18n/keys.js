@@ -1778,4 +1778,9 @@ export default [
   /* 1773 */ "See all nine months",
   /* 1774 */ "Add your due date to follow all nine months here.",
   /* 1775 */ "Weeks {a} to {b}",
+  /* 1776 */ "Scenes",
+  /* 1777 */ "On",
+  /* 1778 */ "After namaz",
+  /* 1779 */ "Location is switched off on this phone. Turn it on and try again.",
+  /* 1780 */ "The first time can take up to half a minute.",
 ];

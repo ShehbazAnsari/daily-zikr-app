@@ -73,7 +73,7 @@ describe("one tap circle and one total for all three counters", () => {
   it("keeps the same space for every mode and a big centred button", () => {
     const src = read("src/screens/TasbeehScreen.js");
     // One layout for all three counters, scaled from a 390-wide design.
-    expect(src).toMatch(/const S = Math\.max\(0\.72, Math\.min\(1\.6, sw \/ 390/);
+    expect(src).toMatch(/const S = Math\.max\(0\.55, Math\.min\(1\.6, sw \/ 390/);
     expect(src).toContain("<GemButton size={disc} bead={bead} S={S} lang={lang} />");
     expect(src).not.toMatch(/height: fatima \? 104 : 136/);
   });

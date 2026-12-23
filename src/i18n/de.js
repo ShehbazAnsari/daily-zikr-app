@@ -1777,4 +1777,9 @@ export default [
   /* 1773 */ "Alle neun Monate ansehen",
   /* 1774 */ "Trage den Geburtstermin ein, um hier alle neun Monate zu verfolgen.",
   /* 1775 */ "Wochen {a} bis {b}",
+  /* 1776 */ "Szenen",
+  /* 1777 */ "An",
+  /* 1778 */ "Nach dem Gebet",
+  /* 1779 */ "Der Standort ist auf diesem Telefon ausgeschaltet. Schalte ihn ein und versuche es erneut.",
+  /* 1780 */ "Beim ersten Mal kann es bis zu einer halben Minute dauern.",
 ];

@@ -25,7 +25,7 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import PressableScale from "../components/PressableScale";
 import { makeFingers } from "../fingers";
-import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
+import { ChevronIcon, ResetIcon, SpeakerIcon, StarMark, VibrateIcon } from "../components/Icons";
 import Sheet, { SheetScroll } from "../components/Sheet";
 import { t } from "../i18n";
 import FeelSheet from "../components/FeelSheet";
@@ -99,7 +99,7 @@ export default function TasbeehScreen() {
   // buttons stay at the bottom; extra height goes in between. The bead string
   // always runs across the whole screen.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
-  const S = Math.max(0.72, Math.min(1.6, sw / 390, (sh - insets.top - tabSpace) / 714));
+  const S = Math.max(0.55, Math.min(1.6, sw / 390, (sh - insets.top - tabSpace) / 714));
   const fl = (sw - 390 * S) / 2; // where the design's left edge sits
   const topY = insets.top - 38 * S;
   const botY = Math.max(topY, sh - tabSpace - 752 * S);
@@ -292,7 +292,7 @@ export default function TasbeehScreen() {
   ), [arcProps, S, fl, topY, botY, bead, topLight, lowLight, lang]);
   const controls = useMemo(() => (
     <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
-        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
+        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 66 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
           <ResetIcon size={20 * S} color={inkL} />
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
@@ -305,11 +305,15 @@ export default function TasbeehScreen() {
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>
-        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Sound and vibration")}>
-          <FeelIcon feel={feel} size={20 * S} color={inkL} />
-          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>
-            {feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}
-          </Text>
+        {/* Sound and vibration, each with its picture and On or Off under it. */}
+        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 100 * S, borderRadius: 20 * S, flexDirection: "row", gap: 0, paddingHorizontal: 5 * S }]}
+          accessibilityLabel={`${t("Sound and vibration")}. ${t("Sound")}: ${feel.sound !== "off" ? t("On") : t("Off")}. ${t("Vibration")}: ${feel.haptic !== "off" ? t("On") : t("Off")}`}>
+          {[[SpeakerIcon, feel.sound !== "off"], [VibrateIcon, feel.haptic !== "off"]].map(([Icon, on], i) => (
+            <View key={i} style={[styles.zFeel, i ? { borderLeftWidth: 1, borderLeftColor: inkL + "33" } : null, !on && { opacity: 0.62 }]}>
+              <Icon size={20 * S} color={inkL} off={!on} />
+              <FitText style={[styles.zCtrlText, { fontSize: 11 * S, lineHeight: 15 * S, color: inkL, textAlign: "center" }]} numberOfLines={1} minimumFontScale={0.5}>{on ? t("On") : t("Off")}</FitText>
+            </View>
+          ))}
         </PressableScale>
       </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -650,31 +654,6 @@ function GoalSheet({ visible, onClose, target, update, plain }) {
 
 // A speaker when the beads make a sound, a buzzing phone when they only
 // vibrate, and a quiet phone when both are off.
-function FeelIcon({ feel, color, size = 22 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-      {feel.sound !== "off" ? (
-        <>
-          <Path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-          <Path d="M15.5 9a4 4 0 0 1 0 6" />
-          <Path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
-        </>
-      ) : (
-        <>
-          <Rect x={8} y={4} width={8} height={16} rx={2} />
-          {feel.haptic !== "off" ? (
-            <>
-              <Path d="M4.5 9v6" />
-              <Path d="M19.5 9v6" />
-            </>
-          ) : (
-            <Path d="M4 4l16 16" />
-          )}
-        </>
-      )}
-    </Svg>
-  );
-}
 
 const NONE = {};
 const DAY = { ink: "#1C2556", sub: "#59618E" };
@@ -715,13 +694,14 @@ const styles = StyleSheet.create({
   zChip: { flexDirection: "row", alignItems: "center", overflow: "hidden", borderWidth: 1, borderColor: "#C9A24D", flexShrink: 0 },
   zChipText: { fontFamily: fonts.bodyBold, color: "#1C2556" },
   zCount: { position: "absolute" },
-  zCountNum: { fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
-  zOf: { fontFamily: fonts.bodyBold, opacity: 0.9, marginTop: -2 },
+  zCountNum: { textAlign: "left", fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
+  zOf: { fontFamily: fonts.bodyBold, opacity: 0.9, marginTop: -2, textAlign: "left" },
   zInfo: { position: "absolute", alignItems: "flex-end" },
   zInfoSmall: { fontFamily: fonts.bodySemi, opacity: 0.85, textAlign: "right" },
   zInfoBig: { fontFamily: fonts.bodyBold, textAlign: "right" },
   zTap: { fontFamily: fonts.bodyBold, textShadowColor: "rgba(0,0,0,0.3)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   zCtrl: { height: "100%", alignItems: "center", justifyContent: "center", gap: 3 },
+  zFeel: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2 },
   zCtrlText: { fontFamily: fonts.bodyBold },
   zBeads: { flex: 1, height: "100%", flexDirection: "row", alignItems: "center" },
   zBeadsTitle: { fontFamily: fonts.bodyBold },

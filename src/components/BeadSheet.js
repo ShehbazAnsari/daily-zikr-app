@@ -1,11 +1,14 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
+import FitText from "./FitText";
+import Tabs from "./Tabs";
 import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
+import { colsFor } from "../sheetGrid";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
 
@@ -49,20 +52,30 @@ function SceneTile({ colors, w, h }) {
   );
 }
 
-// Choose your beads and your scene. Picking changes the counter at once.
+// Choose your beads or your scene, one tab each. Picking changes the counter at once.
 export default function BeadSheet({ visible, onClose, bead, scene, onBead, onScene }) {
-  const { width, height } = useWindowDimensions();
-  // Measure the real space inside the sheet, so four stones always fit in a
-  // row and the grid stays centred on phones and tablets alike.
+  const { width } = useWindowDimensions();
+  const [tab, setTab] = useState("beads");
+  // Measure the real space inside the sheet, so a row always fits exactly and
+  // the grid stays centred on phones and tablets alike.
   const [inner, setInner] = useState(Math.min(width, 620) - 40);
-  const cell = Math.floor(inner / 4);
-  const ball = Math.min(72, cell - 20);
-  const tileW = cell - 10;
-  const tileH = Math.round(tileW * 0.66);
+  const cols = colsFor(inner);
+  const cell = Math.floor(inner / cols);
+  const ball = Math.min(66, cell - 18);
+  const sceneCols = cols > 5 ? 6 : 4;
+  const sceneCell = Math.floor(inner / sceneCols);
+  const tileW = sceneCell - 10;
+  const tileH = Math.round(tileW * 0.6);
+  const scenes = SCENES.filter((s) => !s.hidden).length;
+  const tall = Math.max(Math.ceil((BEAD_STYLES.length + 1) / cols) * (ball + 10 + 40), Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
   return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Choose your beads")} subtitle={t("The tassel and the tap button change with the stone")}>
-      <SheetScroll showsVerticalScrollIndicator={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={{ paddingBottom: 6 }}
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scene")} subtitle={t("Choose your beads and scene")}>
+      <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
+        <Tabs dark value={tab} onChange={setTab} tabs={[{ key: "beads", label: t("Beads") }, { key: "scenes", label: t("Scenes") }]} />
+        {/* Both parts are as tall as each other, so the panel stays still when you switch. */}
+        <View style={{ minHeight: tall }}>
+        {tab === "beads" ? (
         <View style={styles.grid}>
           {/* Auto: Pearl by day, Amber by night, half and half. */}
           <PressableScale accessibilityRole="radio" accessibilityState={{ checked: bead === "auto" }} accessibilityLabel={`${t("Auto")}. ${t("Pearl by day, Amber by night")}`}
@@ -78,8 +91,8 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
             </View>
             {bead === "auto" ? <Check /> : null}
             </View>
-            <Text style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t("Auto")}</Text>
-            <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t("Day & night")}</Text>
+            <FitText style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} minimumFontScale={0.55}>{t("Auto")}</FitText>
+            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.55}>{t("Day & night")}</FitText>
           </PressableScale>
           {BEAD_STYLES.map((b) => {
             const on = b.id === bead;
@@ -90,25 +103,18 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
                   <Image source={b.bead} style={{ width: ball, height: ball }} contentFit="contain" />
                   {on ? <Check /> : null}
                 </View>
-                <Text style={[styles.name, on && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(b.name)}</Text>
+                <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.55}>{t(b.name)}</FitText>
               </PressableScale>
             );
           })}
         </View>
-
-        <View style={styles.head}>
-          <View style={styles.headLine} />
-          <View style={styles.headGem} />
-          <Text style={styles.heading}>{t("Choose your scene")}</Text>
-          <View style={styles.headGem} />
-          <View style={styles.headLine} />
-        </View>
+        ) : (
         <View style={styles.grid}>
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
               <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
-                onPress={() => onScene(s.id)} style={[styles.cell, { width: cell }]}>
+                onPress={() => onScene(s.id)} style={[styles.cell, { width: sceneCell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
                   {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "beads" ? (
                     <View style={[styles.row2, { width: tileW, height: tileH }]}>
@@ -118,17 +124,14 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
                   ) : <SceneTile colors={s.tile} w={tileW} h={tileH} />}
                   {on ? <Check /> : null}
                 </View>
-                <Text style={[styles.name, on && styles.nameOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(s.name)}</Text>
-                <Text style={styles.sub} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(s.sub)}</Text>
+                <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.55}>{t(s.name)}</FitText>
+                <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.55}>{t(s.sub)}</FitText>
               </PressableScale>
             );
           })}
         </View>
-
-        <PressableScale onPress={onClose} style={styles.done} accessibilityLabel={t("Done")}>
-          <LinearGradient colors={["#F8E3A6", "#D2A851"]} style={StyleSheet.absoluteFill} />
-          <View><Text style={styles.doneText}>{t("Done")}</Text></View>
-        </PressableScale>
+        )}
+        </View>
       </SheetScroll>
     </Sheet>
   );
@@ -136,7 +139,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
 
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginTop: 6 },
-  cell: { alignItems: "center", paddingVertical: 7 },
+  cell: { alignItems: "center", paddingVertical: 5 },
   ring: { alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)", backgroundColor: "rgba(255,255,255,0.08)" },
   ringOn: { borderWidth: 2.5, borderColor: "#F3D58A", backgroundColor: "rgba(243,213,138,0.2)" },
   half: { position: "absolute", top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
@@ -144,13 +147,7 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)" },
   tileOn: { borderWidth: 2.5, borderColor: "#F3D58A" },
   check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: "#F3D58A", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#1A2150" },
-  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 6 },
+  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "100%", paddingHorizontal: 2, textAlign: "center" },
   nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },
-  sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1 },
-  head: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 14, marginBottom: 2 },
-  headLine: { flex: 1, height: 1, backgroundColor: "rgba(233,200,119,0.28)" },
-  headGem: { width: 7, height: 7, backgroundColor: "#E9C877", transform: [{ rotate: "45deg" }] },
-  heading: { fontFamily: fonts.display, fontSize: 22, color: "#F3D58A", textAlign: "center", flexShrink: 1 },
-  done: { marginTop: 16, height: 52, borderRadius: 26, overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  doneText: { fontFamily: fonts.display, fontSize: 22, color: INK },
+  sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1, maxWidth: "100%", paddingHorizontal: 2, textAlign: "center" },
 });

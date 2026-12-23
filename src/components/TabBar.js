@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
@@ -17,8 +17,9 @@ import { gold } from "../theme/colors";
 import { t } from "../i18n";
 
 const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
-const READY_AFTER = 1400;
+const READY_AFTER = 1000;
 const READY_STEP = 450;
+const READY_LATER = 2500;
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 
 // Floating tab bar whose colour follows the section you are in.
@@ -52,13 +53,30 @@ export default function TabBar({ state, navigation }) {
   }
 
   // Once Home is on screen, the other tabs are made ready one by one in the
-  // quiet, so the first touch on each opens it at once.
+  // quiet, so the first touch on each opens it at once. A touch stops that work
+  // and it goes on later: it must never compete with the tab being opened.
+  const queue = useRef(null);
+  const timer = useRef(null);
+  const readyNext = (wait) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const name = queue.current.shift();
+      if (!name) return;
+      navigation.preload(name);
+      readyNext(READY_STEP);
+    }, wait);
+  };
   useEffect(() => {
-    const others = state.routes.filter((_, i) => i !== state.index).map((r) => r.name);
-    const timers = others.map((name, i) => setTimeout(() => navigation.preload(name), READY_AFTER + i * READY_STEP));
-    return () => timers.forEach(clearTimeout);
+    queue.current = state.routes.filter((_, i) => i !== state.index).map((r) => r.name);
+    readyNext(READY_AFTER);
+    return () => clearTimeout(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const opened = (name) => {
+    if (!queue.current || !queue.current.length) return;
+    queue.current = queue.current.filter((n) => n !== name);
+    readyNext(READY_LATER);
+  };
 
   const slide = useSharedValue(state.index);
   useEffect(() => {
@@ -85,7 +103,10 @@ export default function TabBar({ state, navigation }) {
             idle={idle}
             onPress={() => {
               const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-              if (state.index !== i && !e.defaultPrevented) navigation.navigate(route.name);
+              if (state.index !== i && !e.defaultPrevented) {
+                opened(route.name);
+                navigation.navigate(route.name);
+              }
             }}
           />
         ))}

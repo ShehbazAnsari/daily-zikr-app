@@ -1777,4 +1777,9 @@ export default [
   /* 1773 */ "Lihat kesemua sembilan bulan",
   /* 1774 */ "Tambah tarikh jangkaan bersalin untuk mengikuti kesemua sembilan bulan di sini.",
   /* 1775 */ "Minggu {a} hingga {b}",
+  /* 1776 */ "Pemandangan",
+  /* 1777 */ "Buka",
+  /* 1778 */ "Selepas solat",
+  /* 1779 */ "Lokasi telefon ini ditutup. Hidupkan dan cuba lagi.",
+  /* 1780 */ "Kali pertama mungkin mengambil masa hingga setengah minit.",
 ];

@@ -1777,4 +1777,9 @@ export default [
   /* 1773 */ "Dokuz ayın tamamını gör",
   /* 1774 */ "Dokuz ayın tamamını burada izlemek için tahmini doğum tarihini ekleyin.",
   /* 1775 */ "{a}–{b}. haftalar",
+  /* 1776 */ "Manzaralar",
+  /* 1777 */ "Açık",
+  /* 1778 */ "Namazdan sonra",
+  /* 1779 */ "Bu telefonda konum kapalı. Açıp tekrar deneyin.",
+  /* 1780 */ "İlk seferinde yarım dakika kadar sürebilir.",
 ];

@@ -1777,4 +1777,9 @@ export default [
   /* 1773 */ "Tazama miezi yote tisa",
   /* 1774 */ "Weka tarehe ya kujifungua ili kufuatilia miezi yote tisa hapa.",
   /* 1775 */ "Wiki {a} hadi {b}",
+  /* 1776 */ "Mandhari",
+  /* 1777 */ "Washa",
+  /* 1778 */ "Baada ya swala",
+  /* 1779 */ "Huduma ya mahali imezimwa kwenye simu hii. Iwashe kisha ujaribu tena.",
+  /* 1780 */ "Mara ya kwanza inaweza kuchukua hadi nusu dakika.",
 ];

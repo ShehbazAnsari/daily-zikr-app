@@ -6,6 +6,7 @@ import * as Location from "expo-location";
 import { useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, visiblePrayStreak } from "../state/logic";
 import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
+import { findMe } from "../findMe";
 import { fmtAt, fmtLeft, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
@@ -51,13 +52,12 @@ export default function PrayerScreen({ navigation }) {
     setMsg("");
     setBusy(true);
     try {
-      const { status: st } = await Location.requestForegroundPermissionsAsync();
-      if (st !== "granted") {
-        setMsg(t("Location is off for this app. Pick your city instead."));
+      const me = await findMe(Location);
+      if (me.why) {
+        setMsg(me.why === "denied" ? t("Location is off for this app. Pick your city instead.") : me.why === "off" ? t("Location is switched off on this phone. Turn it on and try again.") : t("Couldn't get your location. Pick your city instead."));
         return;
       }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const { latitude: lat, longitude: lon } = pos.coords;
+      const { lat, lon } = me;
       // Name the place and find its country from the nearest listed city.
       // Done on the phone, so the location is never sent anywhere.
       const { near, country, area } = whereIs(lat, lon);
@@ -104,6 +104,7 @@ export default function PrayerScreen({ navigation }) {
               <PressableScale onPress={() => setCities(true)} style={[styles.secondary, { borderColor: gold.base }]}>
                 <Text style={[styles.secondaryText, { color: colors.ink }]}>{t("Pick my city")}</Text>
               </PressableScale>
+              {busy ? <Text style={[styles.wait, { color: colors.sub }]}>{t("The first time can take up to half a minute.")}</Text> : null}
               {msg ? <Text style={styles.msg}>{msg}</Text> : null}
             </View>
           ) : (
@@ -322,6 +323,7 @@ const styles = StyleSheet.create({
   primaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
   secondary: { paddingHorizontal: 14, height: 48, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   secondaryText: { textAlign: "center", fontFamily: fonts.bodySemi, fontSize: 14 },
+  wait: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center" },
   msg: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#C0392B", textAlign: "center" },
   next: { overflow: "hidden", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)" },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },

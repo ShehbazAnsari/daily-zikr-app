@@ -1777,4 +1777,9 @@ export default [
   /* 1773 */ "Lihat kesembilan bulan",
   /* 1774 */ "Tambahkan perkiraan lahir untuk mengikuti kesembilan bulan di sini.",
   /* 1775 */ "Minggu {a} sampai {b}",
+  /* 1776 */ "Pemandangan",
+  /* 1777 */ "Nyala",
+  /* 1778 */ "Setelah salat",
+  /* 1779 */ "Lokasi di ponsel ini mati. Nyalakan lalu coba lagi.",
+  /* 1780 */ "Pertama kali bisa memakan waktu hingga setengah menit.",
 ];

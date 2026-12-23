@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { FlatList, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { rise } from "../motion";
-import { useShown } from "../later";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -27,6 +26,8 @@ import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
 import { afterSettle } from "../afterSettle";
 
 const MAX_W = 560;
+const NONE = [];
+const keyOf = (x) => `${x.place === undefined ? "p" : "s"}${x.n}`;
 
 // A soft, slow-out curve for every switch on this screen.
 const EASE = Easing.bezier(0.22, 1, 0.36, 1);
@@ -34,7 +35,6 @@ const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 export default function QuranScreen({ navigation }) {
   const { state, update, quran: colors, night } = useApp();
   const insets = useSafeAreaInsets();
-  const shown = useShown(4);
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const bandH = 140 + insets.top;
@@ -49,19 +49,16 @@ export default function QuranScreen({ navigation }) {
   const hereSurah = started ? surahAt(qPage) : 0;
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  // Each list (Para, Surah, Selected surahs) is built once and then kept: a
-  // switch only shows one and hides the others, so it is instant. The lists not
-  // on screen are built quietly once the tab has settled.
-  const [built, setBuilt] = useState({ juz: true, surah: false, selected: false });
+  // The paras and surahs are one long list that draws only the rows near the
+  // screen: an older phone never has to draw all 144 at once, neither when the
+  // tab opens nor on a switch. The nine selected surahs are built once the tab
+  // has settled, then only shown or hidden.
+  const [built, setBuilt] = useState(false);
   useEffect(() => {
-    // One list at a time, the short one first, so the tab never stutters.
-    const one = afterSettle(() => setBuilt((x) => ({ ...x, selected: true })), 400);
-    const two = afterSettle(() => setBuilt((x) => ({ ...x, surah: true })), 900);
-    return () => { one.cancel(); two.cancel(); };
+    const one = afterSettle(() => setBuilt(true), 700);
+    return () => one.cancel();
   }, []);
-  const show = (key) => (built[key] ? null : setBuilt((b) => ({ ...b, [key]: true })));
-  const pickPart = useCallback((k) => { setPart(k); if (k === "selected") show("selected"); }, [built]);
-  const pickList = useCallback((k) => { setList(k); if (k === "surah") show("surah"); }, [built]);
+  const pickPart = useCallback((k) => { setPart(k); if (k === "selected") setBuilt(true); }, []);
   const openPage = useCallback((page) => navigation.navigate("Mushaf", { page }), [navigation]);
   const surahs = useMemo(
     () => (q ? SURAH_LIST.filter((x) => x.name.toLowerCase().replace(/[-']/g, "").includes(q.replace(/[-']/g, "")) || String(x.n) === q || x.meaning.toLowerCase().includes(q)) : SURAH_LIST),
@@ -109,10 +106,42 @@ export default function QuranScreen({ navigation }) {
     );
   };
 
+  const rows = part === "full" ? (list === "juz" ? JUZ : surahs) : NONE;
+  const renderRow = ({ item }) => (
+    <View style={[styles.item, { width: w }]}>{item.place === undefined ? paraRow(item) : (
+      <SurahRow x={item} tone={tone} here={item.n === hereSurah}
+        page={item.n === hereSurah ? qPage : SURAH_START[item.n - 1]} onOpen={openPage} />
+    )}</View>
+  );
+  const paraRow = (j) => {
+    const [a, b] = juzRange(j.n);
+    const here = j.n === hereJuz;
+    return (
+      <ParaRow j={j} arabic={j.arabic} tone={tone} here={here} pages={b - a + 1}
+        inPara={here ? (qPage - a + 1) / (b - a + 1) : 0}
+        from={t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
+        page={here ? qPage : JUZ_START[j.n - 1]} onOpen={openPage} />
+    );
+  };
+
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
-      <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+      <FlatList
+        data={rows}
+        keyExtractor={keyOf}
+        renderItem={renderRow}
+        extraData={`${qPage}|${night}|${getLang()}|${w}`}
+        initialNumToRender={2}
+        maxToRenderPerBatch={3}
+        updateCellsBatchingPeriod={40}
+        windowSize={7}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        ListFooterComponent={part === "full" && list === "surah" && surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center" }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
+        ListHeaderComponent={(
+      <View style={{ alignItems: "center", paddingBottom: 10 }}>
         <View style={{ width, height: bandH }}>
           <HeaderBand width={width} height={bandH} color={colors.band} bg={colors.bg} photo={quranHeader(night)} />
           <LinearGradient pointerEvents="none" colors={["rgba(233,200,119,0.12)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 0.9 }} style={[StyleSheet.absoluteFill, { height: bandH - 24 }]} />
@@ -178,7 +207,7 @@ export default function QuranScreen({ navigation }) {
             night={night}
           />
           <Shown on={part === "selected"}>
-            {built.selected ? (
+            {built ? (
               <View style={styles.listGap}>
                 <Text style={[styles.group, { color: colors.goldText }]}>{t("Daily")}</Text>
                 {DAILY_IDS.map(row)}
@@ -190,45 +219,24 @@ export default function QuranScreen({ navigation }) {
           <Shown on={part === "full"}>
             <View style={styles.listGap}>
               <QuranContinue state={state} night={night} colors={colors} onOpen={openPage} />
-              <Segment value={list} onChange={pickList} options={[["juz", t("Para")], ["surah", t("Surah")]]} colors={colors} night={night} small />
-              <Shown on={list === "surah"}>
-                {built.surah ? (
-                  <View style={styles.listGap}>
-                    <TextInput
-                      value={query}
-                      onChangeText={(t) => setQuery(t.slice(0, 30))}
-                      placeholder={t("Search by name, meaning or number")}
-                      placeholderTextColor={colors.sub}
-                      style={[styles.search, { color: colors.ink, borderColor: colors.cardBorder, backgroundColor: colors.card }]}
-                      accessibilityLabel={t("Search surahs")}
-                      autoCorrect={false}
-                    />
-                    {surahs.map((x) => (
-                      <SurahRow key={x.n} x={x} tone={tone} here={x.n === hereSurah}
-                        page={x.n === hereSurah ? qPage : SURAH_START[x.n - 1]} onOpen={openPage} />
-                    ))}
-                    {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center" }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
-                  </View>
-                ) : null}
-              </Shown>
-              <Shown on={list === "juz"}>
-                <View style={styles.listGap}>
-                  {JUZ.slice(0, shown).map((j) => {
-                    const [a, b] = juzRange(j.n);
-                    const here = j.n === hereJuz;
-                    return (
-                      <ParaRow key={j.n} j={j} arabic={j.arabic} tone={tone} here={here} pages={b - a + 1}
-                        inPara={here ? (qPage - a + 1) / (b - a + 1) : 0}
-                        from={t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
-                        page={here ? qPage : JUZ_START[j.n - 1]} onOpen={openPage} />
-                    );
-                  })}
-                </View>
-              </Shown>
+              <Segment value={list} onChange={setList} options={[["juz", t("Para")], ["surah", t("Surah")]]} colors={colors} night={night} small />
+              {list === "surah" ? (
+                <TextInput
+                  value={query}
+                  onChangeText={(t) => setQuery(t.slice(0, 30))}
+                  placeholder={t("Search by name, meaning or number")}
+                  placeholderTextColor={colors.sub}
+                  style={[styles.search, { color: colors.ink, borderColor: colors.cardBorder, backgroundColor: colors.card }]}
+                  accessibilityLabel={t("Search surahs")}
+                  autoCorrect={false}
+                />
+              ) : null}
             </View>
           </Shown>
         </View>
-      </ScrollView>
+      </View>
+        )}
+      />
       <Sheet tone="mushaf" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How many minutes of Quran a day?")}>
         <View style={styles.goalGrid}>
           {READ_GOALS.map((m) => (
@@ -339,6 +347,7 @@ const styles = StyleSheet.create({
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segPill: { position: "absolute", top: 4, bottom: 4, left: 4, borderRadius: 12 },
   listGap: { gap: 10 },
+  item: { alignSelf: "center", paddingHorizontal: 20, paddingBottom: 10 },
   hidden: { display: "none" },
   segBtn: { flex: 1, minHeight: 42, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   segText: { fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
