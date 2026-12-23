@@ -1792,4 +1792,5 @@ export default [
   /* 1788 */ "Marcar como leído",
   /* 1789 */ "Corán completo. ¡MashaAllah!",
   /* 1790 */ "Empezar de nuevo",
+  /* 1791 */ "Abre Zahra una vez para actualizar los horarios.",
 ];

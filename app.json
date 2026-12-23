@@ -116,6 +116,7 @@
         }
       ],
       "expo-sharing",
+      "./plugins/with-zahra-widgets",
       [
         "expo-widgets",
         {
@@ -123,8 +124,8 @@
           "widgets": [
             {
               "name": "TodayWidget",
-              "displayName": "Zahra today",
-              "description": "Next prayer, today's five prayer times and your streak",
+              "displayName": "Prayer times",
+              "description": "Today's five prayer times for your city",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
@@ -138,7 +139,36 @@
                 "minHeight": 110,
                 "targetCellWidth": 4,
                 "targetCellHeight": 2,
-                "resizeMode": "horizontal|vertical"
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/TodayWidget.android.js"
+              }
+            },
+            {
+              "name": "QuranWidget",
+              "displayName": "Continue the Quran",
+              "description": "Where you stopped reading, one tap away",
+              "ios": null,
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/QuranWidget.android.js"
+              }
+            },
+            {
+              "name": "MothersWidget",
+              "displayName": "My pregnancy week",
+              "description": "Your week of pregnancy and the days to go",
+              "ios": null,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/MothersWidget.android.js"
               }
             }
           ]

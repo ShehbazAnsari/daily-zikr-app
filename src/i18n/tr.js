@@ -1792,4 +1792,5 @@ export default [
   /* 1788 */ "Okundu say",
   /* 1789 */ "Kur'an tamamlandı. Maşallah!",
   /* 1790 */ "Yeniden başla",
+  /* 1791 */ "Vakitleri güncellemek için Zahra'yı bir kez açın.",
 ];

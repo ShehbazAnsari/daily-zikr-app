@@ -24,6 +24,7 @@ import SunnahScreen from "../src/screens/SunnahScreen";
 import NamazGuideScreen from "../src/screens/NamazGuideScreen";
 import QiblaScreen from "../src/screens/QiblaScreen";
 import withSwipeBack from "../src/components/SwipeBack";
+import { navRef, watchWidgetTaps } from "../src/widgetOpen";
 
 // Every inner page goes back with a left-to-right swipe (the reader keeps
 // its own swipes for turning pages).
@@ -122,8 +123,11 @@ export default function AppNavigator() {
     () => ({ ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } }),
     [base, colors],
   );
+  // A tap on a home screen widget.
+  const [up, setUp] = useState(false);
+  useEffect(() => (up ? watchWidgetTaps() : undefined), [up]);
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer ref={navRef} theme={theme} onReady={() => setUp(true)}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,

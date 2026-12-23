@@ -1792,4 +1792,5 @@ export default [
   /* 1788 */ "Marquer comme lu",
   /* 1789 */ "Coran terminé. Macha'Allah !",
   /* 1790 */ "Recommencer",
+  /* 1791 */ "Ouvrez Zahra une fois pour mettre les horaires à jour.",
 ];

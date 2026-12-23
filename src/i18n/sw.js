@@ -1792,4 +1792,5 @@ export default [
   /* 1788 */ "Weka kuwa imesomwa",
   /* 1789 */ "Qurani imekamilika. MashaAllah!",
   /* 1790 */ "Anza tena",
+  /* 1791 */ "Fungua Zahra mara moja ili kusasisha nyakati.",
 ];

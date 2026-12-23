@@ -1792,4 +1792,5 @@ export default [
   /* 1788 */ "Tandai sudah dibaca",
   /* 1789 */ "Al-Qur'an selesai. Masya Allah!",
   /* 1790 */ "Mulai lagi",
+  /* 1791 */ "Buka Zahra sekali untuk memperbarui waktu.",
 ];
