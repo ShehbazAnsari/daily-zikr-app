@@ -143,6 +143,11 @@ describe("the first tap after the app opens", () => {
     expect(nav).toContain("asTab(HomeScreen, true)");
     expect(read("src/components/SwipeBack.js")).toContain("startTransition(() => setReady(true))");
   });
+  it("one and the same touch moves the highlight and opens the tab", () => {
+    const bar = read("src/components/TabBar.js");
+    expect(bar).toMatch(/slide\.value = withSpring\(i, SPRING\);\s*runOnJS\(onPress\)\(i, true\);/);
+    expect(bar).toMatch(/lifted\.current < ECHO_MS\) return;/);
+  });
   it("the highlight answers on the UI thread and never takes the touch", () => {
     const bar = read("src/components/TabBar.js");
     expect(bar).toMatch(/Gesture\.Manual\(\)/);

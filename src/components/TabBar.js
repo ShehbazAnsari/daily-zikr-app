@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   interpolate,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -21,6 +22,7 @@ const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonS
 const READY_AFTER = 1300;
 const READY_STEP = 450;
 const READY_LATER = 2500;
+const ECHO_MS = 700;
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 
 // Floating tab bar whose colour follows the section you are in.
@@ -91,11 +93,21 @@ export default function TabBar({ state, navigation }) {
     const route = state.routes[i];
     const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
     if (state.index !== i && !e.defaultPrevented) {
+      Haptics.selectionAsync().catch(() => {});
       opened(route.name);
       navigation.navigate(route.name);
     }
   };
-  const onPress = useCallback((i) => press.current(i), []);
+  // The finger lifting on a tab opens it: the same touch that moves the gold
+  // highlight, so the two can never disagree. The ordinary press is for a mouse,
+  // a keyboard or a screen reader; right after a touch it is only its echo (and
+  // an iPhone's browser sometimes never sends it).
+  const lifted = useRef(0);
+  const onPress = useCallback((i, byTouch) => {
+    if (byTouch) lifted.current = Date.now();
+    else if (Date.now() - lifted.current < ECHO_MS) return;
+    press.current(i);
+  }, []);
   const face = useMemo(() => ({ index: state.index, active, idle, lang }), [state.index, active, idle, lang]);
 
   return (
@@ -122,7 +134,6 @@ const TabItem = memo(function TabItem({ name, i, slide, onPress }) {
   const pop = useSharedValue(1);
   // The answer to a finger is drawn on the UI thread: the icon gives way and the
   // highlight sets off at once, even while the phone is still busy starting up.
-  // It only watches (it never takes the touch), so the press itself is untouched.
   const size = useSharedValue(0);
   const watch = useMemo(() => Gesture.Manual()
     .onTouchesDown(() => {
@@ -133,14 +144,17 @@ const TabItem = memo(function TabItem({ name, i, slide, onPress }) {
       "worklet";
       const f = e.changedTouches[0];
       pop.value = withSequence(withSpring(1.18, { damping: 6, stiffness: 320 }), withSpring(1, SPRING));
-      if (f && f.x >= 0 && f.x <= size.value && f.y >= 0 && f.y <= 58) slide.value = withSpring(i, SPRING);
+      if (f && f.x >= 0 && f.x <= size.value && f.y >= 0 && f.y <= 58) {
+        slide.value = withSpring(i, SPRING);
+        runOnJS(onPress)(i, true);
+      }
       manager.fail();
     })
     .onTouchesCancelled((e, manager) => {
       "worklet";
       pop.value = withSpring(1, SPRING);
       manager.fail();
-    }), [i, slide, pop, size]);
+    }), [i, slide, pop, size, onPress]);
   return (
     <GestureDetector gesture={watch}>
       <View collapsable={false} style={styles.item} onLayout={(e) => { size.value = e.nativeEvent.layout.width; }}>
@@ -176,10 +190,7 @@ const TabFace = memo(function TabFace({ name, i, pop, onPress }) {
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
       accessibilityLabel={label}
-      onPress={() => {
-        if (!focused) Haptics.selectionAsync().catch(() => {});
-        onPress(i);
-      }}
+      onPress={() => onPress(i, false)}
       style={styles.press}
     >
       <Animated.View style={iconStyle}>
