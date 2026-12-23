@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -22,6 +22,7 @@ import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import { countRead, paraPages, surahPages } from "../quranRead";
 import { ProgressSheet } from "../components/QuranProgress";
+import { findSurahs } from "../surahSearch";
 import QuranContinue from "../components/QuranContinue";
 import { JUZ_START, MUSHAF_TOTAL, SURAH_START, juzAt, surahAt } from "../data/mushaf";
 import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
@@ -37,7 +38,7 @@ const EASE = Easing.bezier(0.22, 1, 0.36, 1);
 export default function QuranScreen({ navigation }) {
   const { state, update, quran: colors, night } = useApp();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const bandH = 140 + insets.top;
 
@@ -50,6 +51,19 @@ export default function QuranScreen({ navigation }) {
   const hereJuz = started ? juzAt(qPage) : 0;
   const hereSurah = started ? surahAt(qPage) : 0;
   const [query, setQuery] = useState("");
+  // Searching: the field goes to the top and stays there. Below the results the page
+  // keeps its length, so fewer results never pull it down again.
+  const [searching, setSearching] = useState(false);
+  const pageList = useRef(null);
+  const field = useRef(null);
+  const scrolled = useRef(0);
+  const toField = () => {
+    setSearching(true);
+    requestAnimationFrame(() => field.current?.measureInWindow?.((x, y) => {
+      const by = y - insets.top - 12;
+      if (Math.abs(by) > 4) pageList.current?.scrollToOffset({ offset: Math.max(0, scrolled.current + by), animated: true });
+    }));
+  };
   const q = query.trim().toLowerCase();
   // The paras and surahs are one long list that draws only the rows near the
   // screen: an older phone never has to draw all 144 at once, neither when the
@@ -62,10 +76,7 @@ export default function QuranScreen({ navigation }) {
   }, []);
   const pickPart = useCallback((k) => { setPart(k); if (k === "selected") setBuilt(true); }, []);
   const openPage = useCallback((page) => navigation.navigate("Mushaf", { page }), [navigation]);
-  const surahs = useMemo(
-    () => (q ? SURAH_LIST.filter((x) => x.name.toLowerCase().replace(/[-']/g, "").includes(q.replace(/[-']/g, "")) || String(x.n) === q || x.meaning.toLowerCase().includes(q)) : SURAH_LIST),
-    [q]
-  );
+  const surahs = useMemo(() => findSurahs(q), [q]);
 
   const today = state.habit.date === state.today.date;
   const mins = today ? Math.floor(state.habit.seconds / 60) : 0;
@@ -132,18 +143,26 @@ export default function QuranScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <FlatList
+        ref={pageList}
+        onScroll={(e) => { scrolled.current = e.nativeEvent.contentOffset.y; }}
+        scrollEventThrottle={16}
+        keyboardDismissMode="on-drag"
         data={rows}
         keyExtractor={keyOf}
         renderItem={renderRow}
         extraData={`${JSON.stringify(read)}|${qPage}|${night}|${getLang()}|${w}`}
         initialNumToRender={2}
-        maxToRenderPerBatch={3}
+        maxToRenderPerBatch={q ? 10 : 3}
         updateCellsBatchingPeriod={40}
         windowSize={7}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
         showsVerticalScrollIndicator={false}
-        ListFooterComponent={part === "full" && list === "surah" && surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center" }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
+        ListFooterComponent={part === "full" && list === "surah" && (searching || q) ? (
+          <View style={{ minHeight: height }}>
+            {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center", marginTop: 10 }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
+          </View>
+        ) : null}
         ListHeaderComponent={(
       <View style={{ alignItems: "center", paddingBottom: 10 }}>
         <View style={{ width, height: bandH }}>
@@ -225,15 +244,25 @@ export default function QuranScreen({ navigation }) {
               <QuranContinue state={state} night={night} onOpen={openPage} onManage={() => setProgress(true)} onAgain={() => update(countKhatam)} />
               <Segment value={list} onChange={setList} options={[["juz", t("Para")], ["surah", t("Surah")]]} colors={colors} night={night} small />
               {list === "surah" ? (
-                <TextInput
-                  value={query}
-                  onChangeText={(t) => setQuery(t.slice(0, 30))}
-                  placeholder={t("Search by name, meaning or number")}
-                  placeholderTextColor={colors.sub}
-                  style={[styles.search, { color: colors.ink, borderColor: colors.cardBorder, backgroundColor: colors.card }]}
-                  accessibilityLabel={t("Search surahs")}
-                  autoCorrect={false}
-                />
+                <View ref={field} collapsable={false}>
+                  <TextInput
+                    value={query}
+                    onChangeText={(v) => setQuery(v.slice(0, 30))}
+                    onFocus={toField}
+                    onBlur={() => setSearching(false)}
+                    placeholder={t("Search by name, meaning or number")}
+                    placeholderTextColor={colors.sub}
+                    style={[styles.search, { color: colors.ink, borderColor: searching ? gold.base : colors.cardBorder, backgroundColor: colors.card }]}
+                    accessibilityLabel={t("Search surahs")}
+                    autoCorrect={false}
+                    returnKeyType="search"
+                  />
+                  {query ? (
+                    <PressableScale onPress={() => setQuery("")} style={styles.clear} accessibilityLabel={t("Cancel")}>
+                      <Text style={[styles.clearText, { color: colors.goldText }]}>×</Text>
+                    </PressableScale>
+                  ) : null}
+                </View>
               ) : null}
             </View>
           </Shown>
@@ -360,7 +389,9 @@ const styles = StyleSheet.create({
   soonOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
   soonTitle: { fontFamily: fonts.display, fontSize: 24, color: "#F7F3E8" },
   soonBody: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: "#E8D6B0" },
-  search: { height: 46, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 16 },
+  clear: { position: "absolute", right: 2, top: 1, width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  clearText: { fontFamily: fonts.bodySemi, fontSize: 24, lineHeight: 28 },
+  search: { outlineWidth: 0, paddingRight: 44, height: 46, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, fontFamily: fonts.bodyMedium, fontSize: 16 },
   qRow: { minHeight: 64, borderRadius: 18, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 },
   num: { width: 38, height: 38, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", transform: [{ rotate: "45deg" }] },
   numText: { fontFamily: fonts.bodyBold, fontSize: 13, transform: [{ rotate: "-45deg" }] },

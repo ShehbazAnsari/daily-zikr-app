@@ -62,8 +62,8 @@ export function readProgress(read) {
   return { done, of: READ_PAGES, percent, complete: done === READ_PAGES, paras: JUZ_START.map((_, i) => paraPart(read, i + 1).share) };
 }
 
-// When does a page count? When it was turned forward after a real look at it, or
-// when it stayed open a while. Leafing through to find a place counts nothing.
-export const TURN_MS = 2000;
+// When does a page count? When you swipe on to the next one: the page you leave is
+// read. Going back, or jumping to a para or surah, counts nothing. The page you stop
+// on counts too once you have stayed on it this long.
 export const STAY_MS = 8000;
-export const turnedAfterReading = (from, to, ms) => to === from + 1 && ms >= TURN_MS;
+export const turnedOn = (from, to) => to === from + 1;

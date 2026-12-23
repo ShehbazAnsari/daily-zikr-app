@@ -1,6 +1,6 @@
 // Progress is the pages really read, not the place you jumped to.
 import fs from "fs";
-import { READ_PAGES, STAY_MS, TURN_MS, addRead, cleanRead, countRead, dropRead, hasRead, paraPages, paraPart, readProgress, surahPages, surahPart, turnedAfterReading } from "../src/quranRead";
+import { READ_PAGES, addRead, cleanRead, countRead, dropRead, hasRead, paraPages, paraPart, readProgress, surahPages, surahPart, turnedOn } from "../src/quranRead";
 import { JUZ_START, MUSHAF_TOTAL, surahsOn } from "../src/data/mushaf";
 import { countKhatam, initialState, keepSitting, markPagesRead, openQuranPage, resetQuran, sanitize, unreadPages } from "../src/state/logic";
 
@@ -59,12 +59,12 @@ describe("how much is read", () => {
     for (let p = 0; p < 849; p++) expect(hasRead(r, p)).toBe(by.has(p));
     expect(cleanRead(r)).toEqual(r);
   });
-  it("leafing through counts nothing; a page read and turned does", () => {
-    expect(turnedAfterReading(10, 11, TURN_MS)).toBe(true);
-    expect(turnedAfterReading(10, 11, 400)).toBe(false);
-    expect(turnedAfterReading(10, 9, 9000)).toBe(false);
-    expect(turnedAfterReading(10, 300, 9000)).toBe(false);
-    expect(STAY_MS).toBeGreaterThan(TURN_MS);
+  it("swiping on counts the page left, however quickly; back or a jump does not", () => {
+    expect(turnedOn(10, 11)).toBe(true);
+    expect(turnedOn(10, 9)).toBe(false);
+    expect(turnedOn(10, 10)).toBe(false);
+    expect(turnedOn(10, 300)).toBe(false);
+    expect(fs.readFileSync("src/screens/MushafScreen.js", "utf8")).toContain("seen.current = [was, false]; // a jump");
   });
 });
 
@@ -122,5 +122,17 @@ describe("saved data", () => {
   it("an older save keeps what was read in order from the start, never a jump", () => {
     expect(load({ page: 819, far: 12 })).toEqual([[2, 12]]);
     expect(load({ page: 819, far: 0 })).toEqual([]);
+  });
+});
+
+describe("finding a surah as people write it", () => {
+  const { findSurahs } = require("../src/surahSearch");
+  const first = (q) => (findSurahs(q)[0] || {}).n;
+  it("common spellings, Arabic and Urdu letters, numbers and meanings", () => {
+    const want = { yaseen: 36, yasin: 36, "surah yaseen": 36, "Ya Sin": 36, rehman: 55, rahman: 55, mulk: 67, waqia: 56, waqiah: 56, kahf: 18, "al kahf": 18, muzammil: 73, baqarah: 2, fatiha: 1, ikhlas: 112, "یس": 36, "الكهف": 18, "سورۃ الرحمن": 55, "67": 67, cave: 18 };
+    for (const [q, n] of Object.entries(want)) expect([q, first(q)]).toEqual([q, n]);
+    expect(findSurahs("zzz")).toEqual([]);
+    expect(findSurahs("  ")).toHaveLength(114);
+    findSurahs("al").forEach((x, i, all) => expect(all.indexOf(x)).toBe(i));
   });
 });

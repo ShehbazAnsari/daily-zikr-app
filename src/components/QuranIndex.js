@@ -5,6 +5,7 @@ import FitText from "./FitText";
 import PressableScale from "./PressableScale";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { JUZ_START, SURAH_START, juzAt, pageNo, surahsOn } from "../data/mushaf";
+import { findSurahs } from "../surahSearch";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
@@ -24,11 +25,8 @@ export default function QuranIndex({ mode, onClose, onPick, current = 0 }) {
     }
   }, [mode]);
 
-  const q = query.trim().toLowerCase().replace(/[-']/g, "");
-  const surahs = useMemo(
-    () => (q ? SURAH_LIST.filter((x) => x.name.toLowerCase().replace(/[-']/g, "").includes(q) || String(x.n) === q || t(x.meaning).toLowerCase().includes(q)) : SURAH_LIST),
-    [q]
-  );
+  const q = query.trim();
+  const surahs = useMemo(() => findSurahs(q), [q]);
   const here = surahsOn(current);
   const hereJuz = juzAt(current);
   const items = shown === "juz" ? JUZ : surahs;

@@ -1,7 +1,11 @@
 // How much of the Quran has been read: the card on the Quran tab, the cells in the
 // reader, and the panel where a para, a surah or all of it goes back to 0.
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import Svg, { Circle } from "react-native-svg";
+import { LinearGradient } from "expo-linear-gradient";
+import Lux from "./Lux";
+import ParaFlower from "./ParaFlower";
 import { LAST_PAGE, hasRead, paraPages, paraPart, readProgress, surahPages, surahPart } from "../quranRead";
 import { markPagesRead, resetQuran, unreadPages } from "../state/logic";
 import { JUZ, SURAH_LIST } from "../data/quran";
@@ -12,7 +16,7 @@ import FitText from "./FitText";
 import PressableScale from "./PressableScale";
 import Sheet, { SheetList } from "./Sheet";
 import Tabs from "./Tabs";
-import { CheckIcon, ChevronIcon, ResetIcon } from "./Icons";
+import { CheckIcon, ResetIcon } from "./Icons";
 
 // One cell for each page of a para, right to left like the mushaf.
 export function PageCells({ read, range: [a, b], here, night }) {
@@ -26,41 +30,53 @@ export function PageCells({ read, range: [a, b], here, night }) {
 }
 
 const useTone = (night) => night
-  ? { card: "#221012", line: "#4D3320", ink: "#F4E9D3", sub: "#BFA98A", gold: "#E2C26F", track: "#3A2420" }
-  : { card: "#FFFBF0", line: "#E2C98E", ink: "#3E0D16", sub: "#6E5A3E", gold: "#8A6A2B", track: "#EEE1C4" };
+  ? { from: "#2E1417", to: "#1A0A0C", line: "#5A3E26", frame: "rgba(233,200,119,0.28)", ink: "#F4E9D3", sub: "#CDB892", gold: "#E9C877" }
+  : { from: "#FFFDF6", to: "#F7E7C2", line: "#E2C98E", frame: "rgba(184,137,62,0.4)", ink: "#3E0D16", sub: "#6E5A3E", gold: "#8A6A2B" };
 
-// The card: the percent, the pages, thirty paras, and the way to the panel.
+// The card: the flower of thirty paras, what is read in words, and the way to the panel.
 export function ProgressCard({ read, here, night, onManage, onAgain }) {
   const c = useTone(night);
+  const { width } = useWindowDimensions();
   const p = useMemo(() => readProgress(read), [read]);
   const words = t("{n} of {m} pages read", { n: p.done, m: p.of });
   return (
-    <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
-      <View style={styles.top}>
-        <View style={styles.flex}>
-          <Text style={[styles.over, { color: c.gold }]}>{t("Quran progress")}</Text>
-          <FitText style={[styles.words, { color: c.ink }]} numberOfLines={1} minimumFontScale={0.7}>{p.complete ? t("Quran complete. MashaAllah!") : words}</FitText>
-        </View>
-        <Text style={[styles.big, { color: c.gold }]}>{`${p.percent}%`}</Text>
+    <View style={[styles.card, { borderColor: c.line }]}>
+      <Lux from={c.from} to={c.to} frame={c.frame} radius={24} />
+      <View accessible accessibilityLabel={`${t("Quran progress")} ${p.percent}%. ${words}`}>
+        <ParaFlower paras={p.paras} percent={p.percent} here={here} size={width < 350 ? 116 : 138} night={night} />
       </View>
-      <View style={styles.paras} accessible accessibilityLabel={`${t("Quran progress")} ${p.percent}%. ${words}`}>
-        {p.paras.map((f, i) => (
-          <View key={i} style={[styles.para, { backgroundColor: c.track }, i === here - 1 && { borderWidth: 1.2, borderColor: c.gold }]}>
-            {f > 0 ? <View style={[styles.paraFill, { width: `${Math.max(34, Math.round(f * 100))}%` }]} /> : null}
-          </View>
-        ))}
-      </View>
-      <View style={styles.actions}>
+      <View style={styles.side}>
+        <FitText style={[styles.head, { color: c.ink }]} numberOfLines={2} minimumFontScale={0.6}>{p.complete ? t("Quran complete. MashaAllah!") : t("Quran progress")}</FitText>
+        <View style={styles.rule}><View style={[styles.gem, { backgroundColor: c.gold }]} /><View style={[styles.ruleLine, { backgroundColor: c.gold }]} /></View>
+        <FitText style={[styles.words, { color: c.sub }]} numberOfLines={2} minimumFontScale={0.75}>{words}</FitText>
+        <FitText style={[styles.words, { color: c.gold }]} numberOfLines={1} minimumFontScale={0.7}>{`${p.paras.filter((f) => f === 1).length} / 30 ${t("paras")}`}</FitText>
         {p.complete ? (
-          <PressableScale onPress={onAgain} style={[styles.pill, { backgroundColor: gold.bright, borderColor: gold.bright }]}>
-            <Text style={[styles.pillText, { color: "#2A0A10" }]}>{t("Start again")}</Text>
+          <PressableScale onPress={onAgain} style={styles.pill}>
+            <LinearGradient colors={["#F8E3A6", "#D2A851"]} style={StyleSheet.absoluteFill} />
+            <FitText style={[styles.pillText, styles.shrink]} numberOfLines={1} minimumFontScale={0.6}>{t("Start again")}</FitText>
           </PressableScale>
         ) : null}
-        <PressableScale onPress={onManage} style={[styles.pill, styles.flex, { borderColor: c.line }]} accessibilityLabel={t("Progress and reset")}>
-          <FitText style={[styles.pillText, styles.shrink, { color: c.ink }]} numberOfLines={1} minimumFontScale={0.7}>{t("Progress and reset")}</FitText>
-          <ChevronIcon size={16} color={c.gold} />
+        <PressableScale onPress={onManage} style={[styles.pill, p.complete && { borderWidth: 1, borderColor: c.line }]} accessibilityLabel={t("Progress and reset")}>
+          {p.complete ? null : <LinearGradient colors={["#F8E3A6", "#D2A851"]} style={StyleSheet.absoluteFill} />}
+          <FitText style={[styles.pillText, styles.shrink, p.complete && { color: c.ink }]} numberOfLines={2} minimumFontScale={0.7}>{t("Progress and reset")}</FitText>
         </PressableScale>
       </View>
+    </View>
+  );
+}
+
+// A para's or surah's number, with a gold ring that closes as it is read.
+function RingBadge({ n, share }) {
+  const r = 18.5;
+  const len = 2 * Math.PI * r;
+  const full = share >= 1;
+  return (
+    <View style={styles.badge}>
+      <Svg width={42} height={42} style={StyleSheet.absoluteFill}>
+        <Circle cx={21} cy={21} r={r} fill={full ? "#E9C877" : "rgba(233,200,119,0.08)"} stroke="rgba(233,200,119,0.28)" strokeWidth={3} />
+        {share > 0 ? <Circle cx={21} cy={21} r={r} fill="none" stroke="#F3D58A" strokeWidth={3} strokeLinecap="round" strokeDasharray={`${len * Math.max(0.04, share)} ${len}`} transform="rotate(-90 21 21)" /> : null}
+      </Svg>
+      {full ? <View><CheckIcon size={18} color="#2A0A10" /></View> : <Text style={styles.numText}>{n}</Text>}
     </View>
   );
 }
@@ -81,12 +97,15 @@ export function ProgressSheet({ visible, onClose, read, update, onOpen, start = 
   return (
     <Sheet tone="mushaf" visible={visible} onClose={close} title={t("Quran progress")} subtitle={t("A page counts once you have read it and turned to the next.")} maxHeight={0.9}>
       <View style={styles.sum}>
-        <Text style={styles.sumBig}>{`${all.percent}%`}</Text>
-        <FitText style={[styles.sumText, styles.flex]} numberOfLines={2} minimumFontScale={0.75}>{t("{n} of {m} pages read", { n: all.done, m: all.of })}</FitText>
-        <PressableScale onPress={askAll} disabled={!all.done} style={[styles.resetAll, !all.done && styles.off]} accessibilityLabel={t("Reset the whole Quran?")}>
-          <ResetIcon size={15} color="#F3D58A" />
-          <FitText style={[styles.resetAllText, styles.shrink]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
-        </PressableScale>
+        <ParaFlower paras={all.paras} percent={all.percent} here={start} size={112} night />
+        <View style={styles.side}>
+          <FitText style={styles.sumText} numberOfLines={2} minimumFontScale={0.75}>{t("{n} of {m} pages read", { n: all.done, m: all.of })}</FitText>
+          <FitText style={[styles.sumText, { color: "#E9C877" }]} numberOfLines={1} minimumFontScale={0.7}>{`${all.paras.filter((f) => f === 1).length} / 30 ${t("paras")}`}</FitText>
+          <PressableScale onPress={askAll} disabled={!all.done} style={[styles.resetAll, !all.done && styles.off]} accessibilityLabel={t("Reset the whole Quran?")}>
+            <ResetIcon size={15} color="#F3D58A" />
+            <FitText style={[styles.resetAllText, styles.shrink]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
+          </PressableScale>
+        </View>
       </View>
       <Tabs dark value={tab} onChange={(k) => { setTab(k); setAsk(null); }} tabs={[{ key: "juz", label: t("Para") }, { key: "surah", label: t("Surah") }]} style={styles.tabs} />
       <SheetList
@@ -108,20 +127,17 @@ export function ProgressSheet({ visible, onClose, read, update, onOpen, start = 
             <View style={styles.row}>
               <PressableScale style={styles.rowMain} onPress={() => { close(); onOpen(firstUnread(read, range)); }}
                 accessibilityLabel={`${name}. ${t("{n} of {m} pages read", { n: p.done, m: p.of })}`}>
-                <View style={[styles.num, full && { backgroundColor: gold.bright }]}>
-                  {full ? <CheckIcon size={16} color="#2A0A10" /> : <Text style={styles.numText}>{x.n}</Text>}
-                </View>
+                <RingBadge n={x.n} share={p.share} />
                 <View style={styles.flex}>
                   <FitText style={styles.name} numberOfLines={1} minimumFontScale={0.65}>{x.name}</FitText>
-                  <View style={styles.bar}><View style={[styles.barFill, { width: `${p.done ? Math.max(3, Math.round(p.share * 100)) : 0}%` }]} /></View>
                   <FitText style={styles.meta} numberOfLines={1} minimumFontScale={0.65}>{t("{n} of {m} pages read", { n: p.done, m: p.of })}</FitText>
                 </View>
               </PressableScale>
-              <PressableScale disabled={full} onPress={() => { setAsk(null); update((s) => markPagesRead(s, range[0], range[1])); }} style={[styles.act, full && styles.off]} accessibilityLabel={`${t("Mark as read")}: ${name}`}>
-                <CheckIcon size={18} color="#F3D58A" />
+              <PressableScale hitSlop={4} disabled={full} onPress={() => { setAsk(null); update((s) => markPagesRead(s, range[0], range[1])); }} style={[styles.act, full && styles.off]} accessibilityLabel={`${t("Mark as read")}: ${name}`}>
+                <CheckIcon size={16} color="#F3D58A" />
               </PressableScale>
-              <PressableScale disabled={!p.done} onPress={() => askReset(name, range, p.done)} style={[styles.act, !p.done && styles.off]} accessibilityLabel={`${t("Reset")}: ${name}`}>
-                <ResetIcon size={18} color="#F3D58A" />
+              <PressableScale hitSlop={4} disabled={!p.done} onPress={() => askReset(name, range, p.done)} style={[styles.act, !p.done && styles.off]} accessibilityLabel={`${t("Reset")}: ${name}`}>
+                <ResetIcon size={16} color="#F3D58A" />
               </PressableScale>
             </View>
           );
@@ -153,33 +169,28 @@ const styles = StyleSheet.create({
   off: { opacity: 0.3 },
   cells: { flexDirection: "row-reverse", alignItems: "center", gap: 2, height: 12 },
   cell: { flex: 1, height: 7, borderRadius: 2 },
-  card: { borderRadius: 20, borderWidth: 1, padding: 14, gap: 10 },
-  top: { flexDirection: "row", alignItems: "center", gap: 10 },
-  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
-  words: { fontFamily: fonts.bodyMedium, fontSize: 14, marginTop: 3 },
-  big: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38 },
-  paras: { flexDirection: "row-reverse", gap: 2.5 },
-  para: { flex: 1, height: 11, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
-  paraFill: { height: "100%", backgroundColor: gold.base },
-  actions: { flexDirection: "row", gap: 8 },
-  pill: { minHeight: 40, borderRadius: 20, borderWidth: 1, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  pillText: { fontFamily: fonts.bodySemi, fontSize: 13.5, textAlign: "center" },
-  sum: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 10 },
-  sumBig: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, color: "#F3D58A" },
-  sumText: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: "#F2E3B8" },
-  resetAll: { minHeight: 40, maxWidth: "42%", borderRadius: 20, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 6 },
+  card: { borderRadius: 24, borderWidth: 1.2, overflow: "hidden", padding: 14, flexDirection: "row", alignItems: "center", gap: 14 },
+  side: { flex: 1, alignItems: "flex-start", gap: 5 },
+  head: { fontFamily: fonts.display, fontSize: 21, lineHeight: 26, textAlign: "left" },
+  rule: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "stretch" },
+  ruleLine: { flex: 1, height: 1, opacity: 0.35 },
+  gem: { width: 6, height: 6, transform: [{ rotate: "45deg" }] },
+  words: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, textAlign: "left" },
+  pill: { alignSelf: "stretch", minHeight: 42, paddingVertical: 5, marginTop: 4, borderRadius: 20, overflow: "hidden", paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 16, color: "#2A0A10", textAlign: "center" },
+  sum: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 12 },
+  sumText: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: "#F2E3B8", textAlign: "left" },
+  resetAll: { minHeight: 38, marginTop: 3, borderRadius: 19, borderWidth: 1, borderColor: "rgba(233,200,119,0.6)", backgroundColor: "rgba(233,200,119,0.08)", paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 6 },
   resetAllText: { fontFamily: fonts.bodySemi, fontSize: 13, color: "#F2E3B8" },
+  badge: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
+  act: { width: 38, height: 38, marginLeft: 4, borderRadius: 19, borderWidth: 1, borderColor: "rgba(233,200,119,0.4)", backgroundColor: "rgba(233,200,119,0.07)", alignItems: "center", justifyContent: "center" },
   tabs: { marginBottom: 10 },
   list: { maxHeight: 460 },
-  row: { height: ROW - 6, marginBottom: 6, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 10, paddingRight: 4, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.06)" },
+  row: { height: ROW - 6, marginBottom: 6, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 10, paddingRight: 8, borderRadius: 18, borderWidth: 1, borderColor: "rgba(233,200,119,0.16)", backgroundColor: "rgba(255,255,255,0.05)" },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, height: "100%" },
-  num: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: "#E9C877", alignItems: "center", justifyContent: "center" },
   numText: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#E9C877", textAlign: "center" },
   name: { fontFamily: fonts.display, fontSize: 16.5, lineHeight: 20, color: "#F7EEDB" },
-  bar: { height: 5, borderRadius: 3, marginTop: 3, backgroundColor: "rgba(233,200,119,0.18)", overflow: "hidden", flexDirection: "row-reverse" },
-  barFill: { height: 5, borderRadius: 3, backgroundColor: gold.bright },
   meta: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 15, color: "#D9C6A3", marginTop: 2 },
-  act: { width: 42, height: 44, alignItems: "center", justifyContent: "center" },
   ask: { marginTop: 10, padding: 14, borderRadius: 18, borderWidth: 1, borderColor: "#E9C877", backgroundColor: "rgba(0,0,0,0.3)", gap: 4 },
   askTitle: { fontFamily: fonts.display, fontSize: 19, color: "#F7EEDB" },
   askText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: "#E8D6B0" },

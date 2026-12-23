@@ -12,7 +12,7 @@ import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
 import { addReading, keepSitting, markPagesRead, markParaRead, openQuranPage } from "../state/logic";
 import { FIRST_READ_PAGE, JUZ_START, MUSHAF_TOTAL, isGuidePage, juzAt, pageNo, surahsOn } from "../data/mushaf";
-import { STAY_MS, paraPages, paraPart, turnedAfterReading } from "../quranRead";
+import { STAY_MS, paraPages, paraPart, turnedOn } from "../quranRead";
 import { PageCells } from "../components/QuranProgress";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { ramadanPhase } from "../ramadan";
@@ -105,8 +105,7 @@ export default function MushafScreen({ route, navigation }) {
     return () => clearTimeout(id);
   }, [cur, update]);
 
-  // A page counts as read when it is turned after a real look, or has stayed open
-  // a while. In Ramadan a para whose pages are all read is ticked by itself.
+  // A page counts as read when you swipe on from it, or have stayed on it a while. In Ramadan a para whose pages are all read is ticked by itself.
   const countPage = useCallback((p) => {
     update((s) => {
       const next = markPagesRead(s, p);
@@ -116,12 +115,12 @@ export default function MushafScreen({ route, navigation }) {
       return r.phase === "ramadan" && paraPart(next.quran.read, j).share === 1 ? markParaRead(next, r.year, j, r.day) : next;
     });
   }, [update]);
-  const seen = useRef([startPage, 0]); // the page in front, and since when (0: not drawn yet)
+  const seen = useRef([startPage, false]); // the page in front, and whether it came into view
   const drawn = mounted && minShown && waitFor === null;
   useEffect(() => {
-    const [was, since] = seen.current;
-    if (since && was !== cur && turnedAfterReading(was, cur, Date.now() - since)) countPage(was);
-    seen.current = [cur, drawn ? Date.now() : 0];
+    const [was, shown] = seen.current;
+    if (shown && turnedOn(was, cur)) countPage(was);
+    seen.current = [cur, drawn];
     if (!drawn) return undefined;
     const id = setTimeout(() => RNAppState.currentState !== "background" && countPage(cur), STAY_MS);
     return () => clearTimeout(id);
@@ -162,6 +161,7 @@ export default function MushafScreen({ route, navigation }) {
       const target = clampPage(p);
       const was = curRef.current;
       if (Math.abs(target - was) > 1) sitting.current = [Date.now(), target];
+      seen.current = [was, false]; // a jump is not a page read
       if (!loaded.current.has(target)) setWaitFor(target);
       turn.goTo(target);
     },
