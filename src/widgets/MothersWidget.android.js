@@ -12,8 +12,8 @@ const MothersWidget = (p, env) => {
   const hour = today.getHours();
   const night = p.theme === "night" || (p.theme !== "day" && (hour >= 19 || hour < 6));
   const c = night
-    ? { card: "#3B1A1C", line: "#C99A8C", ink: "#FFF6E6", sub: "#F3D6CC" }
-    : { card: "#FFF6F1", line: "#E3B9AC", ink: "#5A1E2A", sub: "#7A4A46" };
+    ? { card: "#4A2431", line: "#D99AA4", ink: "#FDEEEC", sub: "#F5CFD4" }
+    : { card: "#FDECEA", line: "#E0A9AE", ink: "#5A1E2A", sub: "#7E4650" };
   const w = Math.max(100, (env && env.width) || 160);
   const h = Math.max(90, (env && env.height) || 170);
   // The same count as src/pregnancy.js: 40 weeks, noon to noon.

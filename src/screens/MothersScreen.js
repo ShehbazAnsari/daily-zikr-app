@@ -31,9 +31,9 @@ import { motherHeader, tilePhoto } from "../data/photos";
 
 
 const MAX_W = 560;
-// The two cards at the top: ivory and gold by day, deep rose and gold at night.
-const GOLD_DAY = { base: "#FFF6EC", edge: "#D3AE5E", frame: "rgba(201,162,77,0.45)", gold: "#8F6720", ink: "#4E2A31", dua: "#8A3B4C", sub: "#6B434A", track: "rgba(201,162,77,0.25)", pill: "rgba(255,250,240,0.92)" };
-const GOLD_NIGHT = { base: "#33191F", edge: "#B8934A", frame: "rgba(233,200,119,0.35)", gold: "#F0D188", ink: "#FBEDE6", dua: "#F6DFA8", sub: "#E6C9C6", track: "rgba(233,200,119,0.2)", pill: "rgba(51,25,31,0.85)" };
+// The two cards at the top: soft pink by day, deep rose at night, with rose-gold lines.
+const ROSE_DAY = { base: "#FCE8E5", edge: "#DDA5A8", frame: "rgba(183,110,121,0.35)", accent: "#93465A", ink: "#4E2A31", dua: "#8A3B4C", sub: "#6B434A", track: "rgba(183,110,121,0.22)", fill: ["#E8AEB2", "#B76E79"], pill: "rgba(255,246,244,0.93)" };
+const ROSE_NIGHT = { base: "#43202C", edge: "#C98A96", frame: "rgba(242,184,198,0.32)", accent: "#F5C2CC", ink: "#FBEDE6", dua: "#F9D3D8", sub: "#E9CACC", track: "rgba(242,184,198,0.2)", fill: ["#F5C9CF", "#D98C9B"], pill: "rgba(67,32,44,0.88)" };
 
 export default function MothersScreen({ navigation }) {
   const { state, update, mother: m, motherNight } = useApp();
@@ -51,7 +51,7 @@ export default function MothersScreen({ navigation }) {
   const readToday = ((state.mothers.surahs || {})[today] || []).filter((id) => MOTHER_IDS.includes(id));
   const [monthOpen, setMonthOpen] = useState(false);
 
-  const G = motherNight ? GOLD_NIGHT : GOLD_DAY;
+  const G = motherNight ? ROSE_NIGHT : ROSE_DAY;
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
@@ -61,12 +61,12 @@ export default function MothersScreen({ navigation }) {
         {/* The same header band as Quran and Duas, in deep rose, with a real picture. */}
         <ScreenHeader title={t("For expecting mothers")} arabic="رَبِّ هَبْ لِي" color={motherNight ? "#3E2029" : "#6E3445"} id="mothers" bg={m.bg} photo={motherHeader(motherNight)} />
         {/* The dua and the pregnancy card: a real picture on the right melting
-            into the card, with the gold edge and frame of the best cards. */}
+            into the card, with a rose edge and frame. */}
         <View style={[styles.duaCard, { width: w - 40, backgroundColor: G.base, borderColor: G.edge }]}>
           <CardPhoto photo={tilePhoto("m_dua", motherNight)} color={G.base} radius={22} strength={0.7} words={0.44} />
-          <View pointerEvents="none" style={[styles.goldFrame, { borderColor: G.frame }]} />
+          <View pointerEvents="none" style={[styles.roseFrame, { borderColor: G.frame }]} />
           <View style={styles.duaWords}>
-          <View style={styles.duaHeart}><HeartIcon color={G.gold} size={22} inner /></View>
+          <View style={styles.duaHeart}><HeartIcon color={G.accent} size={22} inner /></View>
           <Text style={[styles.dua, { color: G.dua }]}>{MOTHERS_DUA.arabic}</Text>
           </View>
           <Text style={[styles.duaMeaning, { color: G.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
@@ -79,27 +79,27 @@ export default function MothersScreen({ navigation }) {
             style={[styles.preg, { backgroundColor: G.base, borderColor: G.edge }]}
           >
             <CardPhoto photo={tilePhoto("m_week", motherNight)} color={G.base} radius={22} strength={0.7} />
-            <View pointerEvents="none" style={[styles.goldFrame, { borderColor: G.frame }]} />
+            <View pointerEvents="none" style={[styles.roseFrame, { borderColor: G.frame }]} />
             {preg ? (
               <>
                 <View style={styles.pregTop}>
                   <View style={styles.flex}>
-                    <Text style={[styles.over, { color: G.gold }]}>{t(preg.trimester.name)}</Text>
+                    <Text style={[styles.over, { color: G.accent }]}>{t(preg.trimester.name)}</Text>
                     <Text style={[styles.pregWeek, { color: G.ink }]}>{t("Week {n}", { n: preg.week })}<Text style={[styles.pregDays, { color: G.sub }]}>{preg.days ? `  +${preg.days === 1 ? t("1 day") : t("{n} days", { n: preg.days })}` : ""}</Text></Text>
                   </View>
                   <View style={[styles.leftPill, { backgroundColor: G.pill, borderColor: G.edge }]}>
-                    <Text style={[styles.pregLeft, { color: G.gold }]}>{preg.overdue ? t("Due date passed") : `${preg.left}`}</Text>
+                    <Text style={[styles.pregLeft, { color: G.accent }]}>{preg.overdue ? t("Due date passed") : `${preg.left}`}</Text>
                     {!preg.overdue ? <Text style={[styles.sub, { color: G.sub, textAlign: "center" }]}>{t("days to go")}</Text> : null}
                   </View>
                 </View>
                 <View style={[styles.pregBar, { backgroundColor: G.track }]}>
-                  <LinearGradient colors={["#F0D084", "#C9A24D"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.pregFill, { width: `${Math.round(preg.progress * 100)}%` }]} />
+                  <LinearGradient colors={G.fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.pregFill, { width: `${Math.round(preg.progress * 100)}%` }]} />
                 </View>
                 <Text style={[styles.sub, styles.pregNote, { color: G.sub }]}>{preg.overdue ? t("May Allah make it easy for you and keep you both safe. Stay in touch with your doctor.") : t(preg.trimester.note)}</Text>
               </>
             ) : (
               <>
-                <Text style={[styles.over, { color: G.gold }]}>{t("Your pregnancy")}</Text>
+                <Text style={[styles.over, { color: G.accent }]}>{t("Your pregnancy")}</Text>
                 <Text style={[styles.name, { color: G.ink }]}>{t("Add your due date")}</Text>
                 <Text style={[styles.sub, styles.pregNote, { color: G.sub }]}>{t("See your week and trimester, with a gentle note for each stage. Saved only on this phone.")}</Text>
               </>
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1.4, paddingHorizontal: 18, paddingVertical: 16, gap: 6, overflow: "hidden" },
   duaWords: { width: "70%" },
   duaHeart: { marginBottom: -14 },
-  goldFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
+  roseFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },
   leftPill: { alignItems: "center", maxWidth: "36%", borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
   pregNote: { width: "66%", lineHeight: 18 },
   archInner: { position: "absolute", left: 22, right: 22, top: 26, bottom: 6, alignItems: "center", justifyContent: "center", gap: 2 },
