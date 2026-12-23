@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 import { findMe } from "../src/findMe";
-import { DEEP, rowStrength, rowsFor } from "../src/ornamentRows";
+import { TOP, rowStrength, rowsFor } from "../src/ornamentRows";
 import { colsFor } from "../src/sheetGrid";
 import { BEAD_STYLES } from "../src/data/beads";
 import { NAMAZ_STEPS } from "../src/data/namaz";
@@ -125,11 +125,11 @@ describe("location on the first try", () => {
 });
 
 describe("background flowers", () => {
-  it("are as light as before at the top and grow stronger downwards", () => {
+  it("are softest under the header and reach full strength at the foot", () => {
     const rows = rowsFor(800, 60);
-    const s = Array.from({ length: rows }, (_, i) => rowStrength(i, rows) * DEEP);
-    expect(s[0]).toBeCloseTo(1);
-    expect(s[rows - 1]).toBeCloseTo(DEEP);
+    const s = Array.from({ length: rows }, (_, i) => rowStrength(i, rows));
+    expect(s[0]).toBeCloseTo(TOP);
+    expect(s[rows - 1]).toBeCloseTo(1);
     s.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(s[i]));
   });
 });
@@ -141,6 +141,7 @@ describe("the first tap after the app opens", () => {
     expect(nav).toContain("startTransition(() => setReady(true))");
     expect(nav).toContain("if (!ready) return <TabShell name={props.route.name} />");
     expect(nav).toContain("asTab(HomeScreen, true)");
+    expect(read("src/components/SwipeBack.js")).toContain("startTransition(() => setReady(true))");
   });
   it("the highlight answers on the UI thread and never takes the touch", () => {
     const bar = read("src/components/TabBar.js");

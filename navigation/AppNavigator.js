@@ -1,5 +1,4 @@
 import React, { memo, startTransition, useEffect, useMemo, useState } from "react";
-import { Easing } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -27,16 +26,16 @@ import withSwipeBack from "../src/components/SwipeBack";
 
 // Every inner page goes back with a left-to-right swipe (the reader keeps
 // its own swipes for turning pages).
-const Settings = withSwipeBack(SettingsScreen);
+const Settings = withSwipeBack(SettingsScreen, "Home");
 const Adhkar = withSwipeBack(AdhkarScreen);
 const Names = withSwipeBack(NamesScreen);
 const Prayer = withSwipeBack(PrayerScreen);
-const MotherTool = withSwipeBack(MotherToolScreen);
+const MotherTool = withSwipeBack(MotherToolScreen, "Mothers");
 const Ramadan = withSwipeBack(RamadanScreen);
 const Zakat = withSwipeBack(ZakatScreen);
 const Sunnah = withSwipeBack(SunnahScreen);
 const NamazGuide = withSwipeBack(NamazGuideScreen);
-const Qibla = withSwipeBack(QiblaScreen);
+const Qibla = withSwipeBack(QiblaScreen, "Qibla");
 
 // The five tabs stay in memory; the ones not on screen stand still.
 // A tab other than Home is drawn in small pieces that give way to a finger
@@ -68,33 +67,23 @@ const MothersTab = asTab(MothersScreen);
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
 
-// Switching tabs: the new tab fades in while rising a few pixels, eased out,
-// so the change is soft on the eyes and never jumps.
-export const TAB_TRANSITION = {
-  animation: "timing",
-  config: { duration: 160, easing: Easing.out(Easing.cubic) },
-};
-export const tabScene = ({ current }) => ({
-  sceneStyle: {
-    opacity: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }),
-    transform: [{ translateY: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 0, 6] }) }],
-  },
-});
+// Switching tabs is immediate: the page is already drawn, so it is simply put in
+// front. The gold highlight in the bar does the gliding.
 const TAB_OPTIONS = {
   headerShown: false,
   lazy: true,
-  freezeOnBlur: true,
-  animation: "fade",
-  transitionSpec: TAB_TRANSITION,
-  sceneStyleInterpolator: tabScene,
+  freezeOnBlur: false,
+  animation: "none",
 };
 
 function MainTabs() {
   return (
     <Tabs.Navigator
       tabBar={(props) => <TabBar {...props} />}
-      // freezeOnBlur: tabs you are not looking at wait to redraw until you come back,
-      // so a tap in Settings or a tasbeeh count only redraws the screen in front.
+      // Tabs you are not looking at stand still (HoldWhileAway), so a tasbeeh count
+      // only redraws the screen in front. freezeOnBlur is off on purpose: it hides
+      // a tab by taking its page apart and builds it again on every return, which
+      // is what made switching slow on older phones.
       screenOptions={TAB_OPTIONS}
     >
       <Tabs.Screen name="Home" component={HomeTab} />
@@ -118,7 +107,7 @@ export default function AppNavigator() {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          freezeOnBlur: true,
+          freezeOnBlur: false,
           animation: "slide_from_right",
           animationDuration: 220,
           gestureEnabled: true,

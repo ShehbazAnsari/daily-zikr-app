@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppState as RNAppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
@@ -147,17 +147,22 @@ export function AppStateProvider({ children }) {
   );
 }
 
-// Around a tab: while another screen is in front, the saved data it sees stands
-// still, so counting on the tasbeeh does not also redraw Home behind it. It
-// catches up the moment it is shown again. Colours and language still change.
+// Around a tab: while another screen is in front, everything it sees stands
+// still, so counting on the tasbeeh or the clock moving on does not also redraw
+// the tabs behind. Colours and language still change at once. When it is shown
+// again it is on screen first, as it was, and catches up right after, in small
+// pieces that give way to a finger.
 export function HoldWhileAway({ active, children }) {
   const live = useContext(Ctx);
-  const look = useContext(LookCtx);
-  const held = useRef(live.state);
-  if (active) held.current = live.state;
-  const seen = held.current;
-  const value = useMemo(() => ({ ...look, state: seen }), [look, seen]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const held = useRef(live);
+  const [caught, setCaught] = useState(active);
+  useEffect(() => {
+    if (active) startTransition(() => setCaught(true));
+    else setCaught(false);
+  }, [active]);
+  const h = held.current;
+  if ((active && caught) || h.night !== live.night || h.lang !== live.lang || h.loaded !== live.loaded) held.current = live;
+  return <Ctx.Provider value={held.current}>{children}</Ctx.Provider>;
 }
 
 export function useLook() {

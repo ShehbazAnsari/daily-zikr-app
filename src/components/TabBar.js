@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
@@ -28,7 +28,7 @@ const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
 // the others shrink back, and a soft highlight slides to the chosen tab.
 export default function TabBar({ state, navigation }) {
   const insets = useSafeAreaInsets();
-  const { colors, mother, tasbeehColors, duas, quran } = useLook();
+  const { colors, mother, tasbeehColors, duas, quran, lang } = useLook();
   const current = state.routes[state.index].name;
   const [barW, setBarW] = useState(0);
   const count = state.routes.length;
@@ -85,6 +85,19 @@ export default function TabBar({ state, navigation }) {
   }, [state.index, slide]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: pad + slide.value * itemW }] }));
 
+  // The touch part of every tab never changes; what it does is looked up here.
+  const press = useRef(null);
+  press.current = (i) => {
+    const route = state.routes[i];
+    const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+    if (state.index !== i && !e.defaultPrevented) {
+      opened(route.name);
+      navigation.navigate(route.name);
+    }
+  };
+  const onPress = useCallback((i) => press.current(i), []);
+  const face = useMemo(() => ({ index: state.index, active, idle, lang }), [state.index, active, idle, lang]);
+
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View
@@ -95,40 +108,18 @@ export default function TabBar({ state, navigation }) {
         {itemW > 0 ? (
           <Animated.View pointerEvents="none" style={[styles.pill, { width: itemW, borderColor: active + "55", backgroundColor: active + "1F" }, pill]} />
         ) : null}
-        {state.routes.map((route, i) => (
-          <TabItem
-            key={route.key}
-            name={route.name}
-            focused={state.index === i}
-            active={active}
-            idle={idle}
-            onLift={() => {
-              "worklet";
-              slide.value = withSpring(i, SPRING);
-            }}
-            onPress={() => {
-              const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-              if (state.index !== i && !e.defaultPrevented) {
-                opened(route.name);
-                navigation.navigate(route.name);
-              }
-            }}
-          />
-        ))}
+        <FaceCtx.Provider value={face}>
+          {state.routes.map((route, i) => <TabItem key={route.key} name={route.name} i={i} slide={slide} onPress={onPress} />)}
+        </FaceCtx.Provider>
       </View>
     </View>
   );
 }
 
-function TabItem({ name, focused, active, idle, onPress, onLift }) {
-  const Icon = ICONS[name];
-  const p = useSharedValue(focused ? 1 : 0);
+const FaceCtx = createContext(null);
+
+const TabItem = memo(function TabItem({ name, i, slide, onPress }) {
   const pop = useSharedValue(1);
-
-  useEffect(() => {
-    p.value = withSpring(focused ? 1 : 0, SPRING);
-  }, [focused, p]);
-
   // The answer to a finger is drawn on the UI thread: the icon gives way and the
   // highlight sets off at once, even while the phone is still busy starting up.
   // It only watches (it never takes the touch), so the press itself is untouched.
@@ -142,15 +133,33 @@ function TabItem({ name, focused, active, idle, onPress, onLift }) {
       "worklet";
       const f = e.changedTouches[0];
       pop.value = withSequence(withSpring(1.18, { damping: 6, stiffness: 320 }), withSpring(1, SPRING));
-      if (f && f.x >= 0 && f.x <= size.value && f.y >= 0 && f.y <= 58) onLift();
+      if (f && f.x >= 0 && f.x <= size.value && f.y >= 0 && f.y <= 58) slide.value = withSpring(i, SPRING);
       manager.fail();
     })
     .onTouchesCancelled((e, manager) => {
       "worklet";
       pop.value = withSpring(1, SPRING);
       manager.fail();
-    }), []); // eslint-disable-line react-hooks/exhaustive-deps
+    }), [i, slide, pop, size]);
+  return (
+    <GestureDetector gesture={watch}>
+      <View collapsable={false} style={styles.item} onLayout={(e) => { size.value = e.nativeEvent.layout.width; }}>
+        <TabFace name={name} i={i} pop={pop} onPress={onPress} />
+      </View>
+    </GestureDetector>
+  );
+});
 
+// What is seen of a tab: only this is drawn again when another tab is chosen.
+const TabFace = memo(function TabFace({ name, i, pop, onPress }) {
+  const { index, active, idle } = useContext(FaceCtx);
+  const focused = index === i;
+  const Icon = ICONS[name];
+  const label = t(name);
+  const p = useSharedValue(focused ? 1 : 0);
+  useEffect(() => {
+    p.value = withSpring(focused ? 1 : 0, SPRING);
+  }, [focused, p]);
   const iconStyle = useAnimatedStyle(() => ({
     transform: [
       { translateY: interpolate(p.value, [0, 1], [2, -2]) },
@@ -162,17 +171,14 @@ function TabItem({ name, focused, active, idle, onPress, onLift }) {
     transform: [{ scale: interpolate(p.value, [0, 1], [0.94, 1]) }],
   }));
   const dot = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: p.value }] }));
-
   return (
-    <GestureDetector gesture={watch}>
-    <View collapsable={false} style={styles.item} onLayout={(e) => { size.value = e.nativeEvent.layout.width; }}>
     <Pressable
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
-      accessibilityLabel={t(name)}
+      accessibilityLabel={label}
       onPress={() => {
         if (!focused) Haptics.selectionAsync().catch(() => {});
-        onPress();
+        onPress(i);
       }}
       style={styles.press}
     >
@@ -180,17 +186,15 @@ function TabItem({ name, focused, active, idle, onPress, onLift }) {
         <Icon color={focused ? active : idle} />
       </Animated.View>
       <Animated.Text
-        style={[styles.label, { color: focused ? active : idle, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }, t(name).length > 8 && { fontSize: t(name).length > 10 ? 8.5 : 9.5 }, labelStyle]}
+        style={[styles.label, { color: focused ? active : idle, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }, label.length > 8 && { fontSize: label.length > 10 ? 8.5 : 9.5 }, labelStyle]}
         numberOfLines={1}
       >
-        {t(name)}
+        {label}
       </Animated.Text>
       <Animated.View style={[styles.dot, { backgroundColor: active }, dot]} />
     </Pressable>
-    </View>
-    </GestureDetector>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrap: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: 16 },

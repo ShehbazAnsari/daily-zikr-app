@@ -35,9 +35,10 @@ it("the Al-Kahf card opens the surah", () => {
   expect(read("src/screens/AdhkarScreen.js")).toContain('t("Open Surah Al-Kahf")');
 });
 
-it("nothing is drawn over a header's picture, and each header gets its page's colour", () => {
+it("the flowers lie on a header only lightly, and each header gets its page's colour", () => {
   const band = read("src/components/Pattern.js").split("export function HeaderBand")[1];
-  expect(band).not.toMatch(/flowerPath|SvgPattern/);
+  expect(band).toContain("strokeOpacity={HEADER_FLOWERS}");
+  expect(Number(read("src/components/Pattern.js").match(/HEADER_FLOWERS = ([\d.]+)/)[1])).toBeLessThanOrEqual(0.2);
   for (const f of fs.readdirSync("src/screens")) {
     const s = read(`src/screens/${f}`);
     for (const m of s.match(/<(ScreenHeader|HeaderBand)[^\n]*/g) || []) expect([f, /\bbg=\{/.test(m)]).toEqual([f, true]);
