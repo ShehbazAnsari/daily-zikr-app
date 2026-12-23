@@ -15,3 +15,16 @@ it("a field keeps its keyboard while the page moves by itself, and opens it on t
   expect(fs.readFileSync("src/keys.js", "utf8")).toContain('Platform.OS === "web" ? "none" : "on-drag"');
   expect(fs.readFileSync("src/webTouch.js", "utf8")).toContain("field.focus()");
 });
+
+it("a field that goes to the top is there before the keyboard comes, so an iPhone does not slide it away", () => {
+  const { lift, liftBeforeKeys } = require("../src/lift");
+  const node = {}; const seen = [];
+  const off = liftBeforeKeys(node, () => seen.push(1));
+  lift(node); lift({}); off(); lift(node);
+  expect(seen).toEqual([1]);
+  const touch = fs.readFileSync("src/webTouch.js", "utf8");
+  expect(touch).toContain("if (lift(field)) e.preventDefault();");
+  expect(touch).toContain("passive: false");
+  expect(touch.indexOf("lift(field)")).toBeLessThan(touch.indexOf("field.focus()"));
+  expect(fs.readFileSync("src/screens/QuranScreen.js", "utf8")).toContain("ref={holdTyping}");
+});

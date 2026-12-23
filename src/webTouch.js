@@ -7,6 +7,7 @@
 // second try. The app on a phone has no such thing. So if a clean tap brings no
 // click, it is sent here; a real one that comes late after that is dropped.
 import { Platform } from "react-native";
+import { lift } from "./lift";
 
 export const WEB_TOUCH_CSS = `
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -47,7 +48,11 @@ export function mendTaps(doc, win) {
     const field = el.closest("input,textarea");
     if (field) {
       // The keyboard opens on the first tap: an iPhone allows it only right here, in the touch.
-      if (doc.activeElement !== field && !field.disabled && !field.readOnly) field.focus();
+      if (doc.activeElement !== field && !field.disabled && !field.readOnly) {
+        // The page has moved under the finger: this tap must not also press what is there now.
+        if (lift(field)) e.preventDefault();
+        field.focus();
+      }
       return;
     }
     let came = false;
@@ -59,7 +64,7 @@ export function mendTaps(doc, win) {
       sent = { x: mine.x, y: mine.y, at: now() };
       el.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true, view: win, clientX: mine.x, clientY: mine.y, detail: 1 }));
     }, CLICK_WAIT_MS);
-  }, opts);
+  }, { capture: true, passive: false });
   win.addEventListener("click", (e) => {
     if (!sent || !e.isTrusted || now() - sent.at > 600 || Math.hypot(e.clientX - sent.x, e.clientY - sent.y) > 12) return;
     sent = null;

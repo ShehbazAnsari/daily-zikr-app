@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { FlatList, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { rise } from "../motion";
@@ -8,6 +8,7 @@ import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
 import { DISMISS } from "../keys";
+import { liftBeforeKeys } from "../lift";
 import { fonts } from "../theme/fonts";
 import { gold, surahColors } from "../theme/colors";
 import { HeaderBand, Ornament } from "../components/Pattern";
@@ -31,6 +32,7 @@ import { afterSettle } from "../afterSettle";
 
 const MAX_W = 560;
 const NONE = [];
+const WEB = Platform.OS === "web";
 const keyOf = (x) => `${x.place === undefined ? "p" : "s"}${x.n}`;
 
 // A soft, slow-out curve for every switch on this screen.
@@ -62,9 +64,19 @@ export default function QuranScreen({ navigation }) {
     setSearching(true);
     requestAnimationFrame(() => field.current?.measureInWindow?.((x, y) => {
       const by = y - insets.top - 12;
-      if (Math.abs(by) > 4) pageList.current?.scrollToOffset({ offset: Math.max(0, scrolled.current + by), animated: true });
+      if (Math.abs(by) > 4) pageList.current?.scrollToOffset({ offset: Math.max(0, scrolled.current + by), animated: !WEB });
     }));
   };
+  // In a browser it is already there when the keyboard comes (lift.js).
+  const typing = useRef(null);
+  const holdTyping = useCallback((node) => {
+    typing.current?.();
+    typing.current = WEB && node ? liftBeforeKeys(node, () => {
+      const box = pageList.current?.getScrollableNode?.();
+      const at = field.current?.getBoundingClientRect?.();
+      if (box && at) box.scrollTop += at.top - insets.top - 12;
+    }) : null;
+  }, [insets.top]);
   const q = query.trim().toLowerCase();
   // The paras and surahs are one long list that draws only the rows near the
   // screen: an older phone never has to draw all 144 at once, neither when the
@@ -247,6 +259,7 @@ export default function QuranScreen({ navigation }) {
               {list === "surah" ? (
                 <View ref={field} collapsable={false}>
                   <TextInput
+                    ref={holdTyping}
                     value={query}
                     onChangeText={(v) => setQuery(v.slice(0, 30))}
                     onFocus={toField}
