@@ -1,4 +1,4 @@
-import React, { memo, startTransition, useEffect, useMemo, useState } from "react";
+import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Easing } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -123,11 +123,13 @@ export default function AppNavigator() {
     () => ({ ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, primary: colors.ink } }),
     [base, colors],
   );
-  // A tap on a home screen widget.
-  const [up, setUp] = useState(false);
-  useEffect(() => (up ? watchWidgetTaps() : undefined), [up]);
+  // A tap on a home screen widget: listened for once the screens are up, without
+  // drawing them again.
+  const stop = useRef(null);
+  const listen = useCallback(() => { stop.current = stop.current || watchWidgetTaps(); }, []);
+  useEffect(() => () => { stop.current?.(); stop.current = null; }, []);
   return (
-    <NavigationContainer ref={navRef} theme={theme} onReady={() => setUp(true)}>
+    <NavigationContainer ref={navRef} theme={theme} onReady={listen}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
