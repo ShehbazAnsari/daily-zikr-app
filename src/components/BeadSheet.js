@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)" },
   tileOn: { borderWidth: 2.5, borderColor: "#F3D58A" },
   check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: "#F3D58A", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#1A2150" },
-  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "100%", paddingHorizontal: 2, textAlign: "center" },
+  name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "95%", textAlign: "center" },
   nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },
-  sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1, maxWidth: "100%", paddingHorizontal: 2, textAlign: "center" },
+  sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1, maxWidth: "95%", textAlign: "center" },
 });
