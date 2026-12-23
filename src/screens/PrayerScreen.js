@@ -8,6 +8,7 @@ import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, visiblePray
 import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
 import { findMe } from "../findMe";
 import { fmtAt, fmtLeft, prayerStatus } from "../prayer";
+import { DISMISS } from "../keys";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
@@ -256,7 +257,7 @@ export default function PrayerScreen({ navigation }) {
           />
         </View>
         {/* A fixed height: the sheet must not jump while the list gets shorter as you type. */}
-        <SheetScroll style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        <SheetScroll style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode={DISMISS}>
           {shown.length === 0 ? <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text> : null}
           {shown.map((c) => (
             <PressableScale

@@ -7,6 +7,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
 import { DAILY_IDS, MOTHER_IDS, SURAHS } from "../data/surahs";
+import { DISMISS } from "../keys";
 import { fonts } from "../theme/fonts";
 import { gold, surahColors } from "../theme/colors";
 import { HeaderBand, Ornament } from "../components/Pattern";
@@ -146,7 +147,7 @@ export default function QuranScreen({ navigation }) {
         ref={pageList}
         onScroll={(e) => { scrolled.current = e.nativeEvent.contentOffset.y; }}
         scrollEventThrottle={16}
-        keyboardDismissMode="on-drag"
+        keyboardDismissMode={DISMISS}
         data={rows}
         keyExtractor={keyOf}
         renderItem={renderRow}

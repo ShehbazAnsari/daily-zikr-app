@@ -11,6 +11,7 @@ import { Platform } from "react-native";
 export const WEB_TOUCH_CSS = `
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable=true]{-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus{outline:none!important}
 html{touch-action:manipulation}`;
 
 if (Platform.OS === "web" && typeof document !== "undefined" && !document.getElementById("zahra-touch")) {
@@ -42,7 +43,13 @@ export function mendTaps(doc, win) {
     const mine = tap;
     const el = e.target;
     tap = null;
-    if (!mine || mine.off || e.defaultPrevented || now() - mine.at > 600 || !el || !el.closest || el.closest("input,textarea,[contenteditable=true]")) return;
+    if (!mine || mine.off || e.defaultPrevented || now() - mine.at > 600 || !el || !el.closest) return;
+    const field = el.closest("input,textarea");
+    if (field) {
+      // The keyboard opens on the first tap: an iPhone allows it only right here, in the touch.
+      if (doc.activeElement !== field && !field.disabled && !field.readOnly) field.focus();
+      return;
+    }
     let came = false;
     const heard = () => { came = true; };
     win.addEventListener("click", heard, true);

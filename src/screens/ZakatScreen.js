@@ -11,6 +11,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { setZakat } from "../state/logic";
 import { CURRENCIES, KARATS, NISAB_G, RECIPIENTS, ZAKAT_DEFAULT, fmtMoney, parseAmount, zakatCalc } from "../zakat";
+import { DISMISS } from "../keys";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
@@ -119,7 +120,7 @@ export default function ZakatScreen({ navigation }) {
         contentContainerStyle={{ paddingBottom: insets.bottom + 110, alignItems: "center" }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+        keyboardDismissMode={DISMISS}
         automaticallyAdjustKeyboardInsets
       >
         <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="zakat" photo={duasHeader(night)} />
