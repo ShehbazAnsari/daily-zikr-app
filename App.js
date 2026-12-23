@@ -1,3 +1,4 @@
+import "./src/webTouch";
 import React, { useCallback, useEffect, useState } from "react";
 import { View, useColorScheme } from "react-native";
 import { StatusBar } from "expo-status-bar";
