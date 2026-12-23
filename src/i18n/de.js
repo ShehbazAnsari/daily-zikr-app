@@ -1795,4 +1795,10 @@ export default [
   /* 1791 */ "Öffne Zahra einmal, um die Zeiten zu aktualisieren.",
   /* 1792 */ "Wetter",
   /* 1793 */ "Regen, Schnee",
+  /* 1794 */ "Wetter wechselt",
+  /* 1795 */ "Wasserfall",
+  /* 1796 */ "Klarer Himmel",
+  /* 1797 */ "Regenfall",
+  /* 1798 */ "Schneefall",
+  /* 1799 */ "Schneetal",
 ];

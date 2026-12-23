@@ -1795,4 +1795,10 @@ export default [
   /* 1791 */ "Ouvrez Zahra une fois pour mettre les horaires à jour.",
   /* 1792 */ "Météo",
   /* 1793 */ "Pluie et neige",
+  /* 1794 */ "Météo changeante",
+  /* 1795 */ "Cascade",
+  /* 1796 */ "Ciel clair",
+  /* 1797 */ "Averse",
+  /* 1798 */ "Chute de neige",
+  /* 1799 */ "Vallée enneigée",
 ];

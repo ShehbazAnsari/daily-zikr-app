@@ -37,7 +37,7 @@ import { PerchBird, WeatherFront, useClock, useWeather } from "../components/Wea
 import { darkSky, openSky } from "../weather";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
-import { beadById, sceneById } from "../data/beads";
+import { SCENES, beadById, sceneById } from "../data/beads";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -81,9 +81,10 @@ export default function TasbeehScreen() {
   const night = !day;
   const bead = useMemo(() => beadById(tb.bead, night), [tb.bead, night]);
   const scene = useMemo(() => sceneById(tb.scene, undefined, { bead: bead.id, night }), [tb.scene, bead.id, night]);
-  const wx = useWeather(!!scene.weather, still);
+  const wx = useWeather(scene.weather, still);
   const rainClock = useClock(!!wx && !still);
   const bird = useRef(null);
+  const front = useRef(null);
   const focused = useIsFocused();
   const feel = state.feel;
   const lang = state.lang;
@@ -153,6 +154,7 @@ export default function TasbeehScreen() {
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
     mala.current?.pull();
     bird.current?.scare();
+    front.current?.shake();
     update((s) => tapLogic(s).state);
   };
 
@@ -208,7 +210,7 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "weather" ? t("Weather") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t(scene.name);
+  const sceneName = tb.scene === "weather" ? t("Weather") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
@@ -371,7 +373,7 @@ export default function TasbeehScreen() {
         <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} sky={wx ? wx.sky : undefined} />
       </View>
       {/* The weather in front of the beads, and by day a bird that comes to sit on the tassel. */}
-      {wx && !still ? <WeatherFront width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
+      {wx && !still ? <WeatherFront ref={front} width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
       {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}

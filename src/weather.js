@@ -10,6 +10,13 @@ export const STAGES = [
   ["cloud", "home", 6],
 ].map(([sky, place, secs]) => ({ sky, place, secs }));
 
+// Scenes of the picker that stay as they are, instead of changing by themselves.
+export const FIXED = {
+  beads: { sky: "clear", place: "home" },
+  falls: { sky: "clear", place: "fall" },
+  rainfall: { sky: "rain", place: "fall" },
+  snowfall: { sky: "snow", place: "snow" },
+};
 export const nextStage = (i) => (i + 1) % STAGES.length;
 
 // How much there is of each thing: fair cloud, dark cloud, rain, snow. Only one kind of cloud

@@ -51,8 +51,8 @@ describe("the weather behind the tasbeeh", () => {
     expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "beads" } }, "2026-12-24").tasbeeh.scene).toBe("beads");
     expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "garden", wx: undefined } }, "2026-12-24").tasbeeh.scene).toBe("garden");
     expect(SCENES[0].id).toBe("weather");
-    expect(sceneById("weather", undefined, { bead: "jade", night: false })).toMatchObject({ id: "green_day", weather: true });
-    expect(sceneById("beads", undefined, { bead: "jade", night: false }).weather).toBe(false);
+    expect(sceneById("weather", undefined, { bead: "jade", night: false })).toMatchObject({ id: "green_day", weather: "auto" });
+    expect(sceneById("beads", undefined, { bead: "jade", night: false }).weather).toBe("beads");
   });
   it("the shooting star and the flock are still there", () => {
     const sky = fs.readFileSync(`${__dirname}/../src/components/TasbeehSky.js`, "utf8");

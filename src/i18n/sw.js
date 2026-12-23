@@ -1795,4 +1795,10 @@ export default [
   /* 1791 */ "Fungua Zahra mara moja ili kusasisha nyakati.",
   /* 1792 */ "Hali ya hewa",
   /* 1793 */ "Mvua na theluji",
+  /* 1794 */ "Hali hubadilika",
+  /* 1795 */ "Maporomoko",
+  /* 1796 */ "Anga safi",
+  /* 1797 */ "Mvua inanyesha",
+  /* 1798 */ "Theluji inaanguka",
+  /* 1799 */ "Bonde la theluji",
 ];

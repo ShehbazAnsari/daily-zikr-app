@@ -28,10 +28,10 @@ export function nextStar(r = Math.random) {
   };
 }
 
-export const FLOCK = 7;
+export const FLOCK = 5; // never more; 3 to 5 in the morning, 2 to 4 later
 export function nextFlock(hour, r = Math.random) {
   const morning = isMorning(hour);
-  const n = morning ? 4 + Math.floor(r() * (FLOCK - 3)) : 2 + Math.floor(r() * 4);
+  const n = morning ? 3 + Math.floor(r() * 3) : 2 + Math.floor(r() * 3);
   const dir = r() < 0.5 ? 1 : -1;
   const size = between(r, 0.7, 1.15); // nearer or farther
   const birds = [];

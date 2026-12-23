@@ -222,7 +222,7 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather }
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
       {weather ? (
         <>
-          <Places width={width} height={height} scene={scene} place={weather.place} dry={openSky(weather.sky)} clock={clock} />
+          <Places width={width} height={height} scene={scene} place={weather.place} sky={weather.sky} clock={clock} />
           <WeatherSky width={width} height={height} sky={weather.sky} night={!!scene.night} clock={clock} />
         </>
       ) : scene.photo ? (
@@ -241,7 +241,7 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather }
 // The place the weather belongs to: the stone's own scene, the waterfall or the snow valley.
 // The next one comes up softly over the last, which is then taken away.
 const FADE = 2400;
-function Places({ width, height, scene, place, dry, clock }) {
+function Places({ width, height, scene, place, sky, clock }) {
   const id = place === "home" ? scene.id : `${place}_${scene.night ? "night" : "day"}`;
   const [shown, setShown] = useState([{ id, place, scene }]);
   if (shown[shown.length - 1].id !== id) setShown([shown[shown.length - 1], { id, place, scene }]);
@@ -254,7 +254,7 @@ function Places({ width, height, scene, place, dry, clock }) {
     const night = !!p.scene.night;
     const photo = p.place === "home" ? p.scene.photo : PLACES[p.place][night ? "night" : "day"];
     return (
-      <PhotoScene key={p.id} scene={{ photo, night }} width={width} height={height} clock={clock} fade={FADE} dry={dry}>
+      <PhotoScene key={p.id} scene={{ photo, night }} width={width} height={height} clock={clock} fade={FADE} dry={openSky(sky)}>
         {p.place === "fall" ? <WaterFilms width={width} height={height} night={night} /> : null}
       </PhotoScene>
     );
@@ -286,7 +286,7 @@ function Mote({ m, width, height, clock, night }) {
 }
 function PhotoScene({ scene, width, height, clock, fade = 700, dry = true, children }) {
   const style = useAnimatedStyle(() => {
-    const u = swingOf(clock.value, 30, 0, false);
+    const u = swingOf(Math.floor(clock.value * 12) / 12, 30, 0, false); // so slow that twelve times a second is plenty
     return { transform: [{ scale: 1.04 + 0.05 * u }, { translateX: -8 + 16 * u }, { translateY: 6 - 12 * u }] };
   });
   const night = !!scene.night;

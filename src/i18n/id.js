@@ -1795,4 +1795,10 @@ export default [
   /* 1791 */ "Buka Zahra sekali untuk memperbarui waktu.",
   /* 1792 */ "Cuaca",
   /* 1793 */ "Hujan & salju",
+  /* 1794 */ "Cuaca berganti",
+  /* 1795 */ "Air terjun",
+  /* 1796 */ "Langit cerah",
+  /* 1797 */ "Hujan turun",
+  /* 1798 */ "Salju turun",
+  /* 1799 */ "Lembah salju",
 ];
