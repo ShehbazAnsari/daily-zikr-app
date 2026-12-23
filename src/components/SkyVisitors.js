@@ -62,6 +62,7 @@ export const ShootingStar = memo(function ShootingStar({ width, height }) {
         <LinearGradient colors={["rgba(255,255,255,0)", "rgba(214,228,255,0.45)", "#FFFFFF"]} locations={[0, 0.65, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       </Animated.View>
       <View style={styles.halo} />
+      <View style={styles.glow} />
       <View style={styles.head} />
     </Animated.View>
   );
@@ -143,7 +144,8 @@ export const Birds = memo(function Birds({ width, height, clock, color = "#4B383
 const styles = StyleSheet.create({
   star: { position: "absolute", left: 0, top: -7, height: 14, opacity: 0 },
   trail: { position: "absolute", left: 0, right: 2, top: 5.8, height: 2.4, borderRadius: 2, overflow: "hidden" },
-  halo: { position: "absolute", right: -5, top: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(200,220,255,0.22)" },
+  halo: { position: "absolute", right: -5, top: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(200,220,255,0.09)" },
+  glow: { position: "absolute", right: -2, top: 2.8, width: 8.4, height: 8.4, borderRadius: 5, backgroundColor: "rgba(214,228,255,0.24)" },
   head: { position: "absolute", right: 0, top: 4.8, width: 4.4, height: 4.4, borderRadius: 3, backgroundColor: "#FFFFFF" },
   bird: { position: "absolute", left: -13, top: -10, width: 26, height: 16, opacity: 0 },
   // folds about the shoulders, where the wings meet the body
