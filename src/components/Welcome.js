@@ -33,9 +33,9 @@ function Word({ dark, color, w }) {
 // from the first frame; only opacity, turn and size move, on the UI thread.
 const BOX = 392; // the flower's own drawing size
 const RINGS = [
-  { n: 16, r0: 60, r1: 190, w: 17, off: 11.25, line: 0.8, op: 0.5, delay: 260, ms: 760 },
-  { n: 8, r0: 54, r1: 160, w: 40, off: 22.5, line: 1.2, op: 0.8, delay: 120, ms: 760 },
-  { n: 8, r0: 50, r1: 120, w: 38, off: 0, line: 1.2, op: 1, delay: 0, ms: 700 },
+  { n: 16, r0: 60, r1: 190, w: 17, off: 11.25, line: 0.8, op: 0.5, delay: 180, ms: 600 },
+  { n: 8, r0: 54, r1: 160, w: 40, off: 22.5, line: 1.2, op: 0.8, delay: 90, ms: 620 },
+  { n: 8, r0: 50, r1: 120, w: 38, off: 0, line: 1.2, op: 1, delay: 0, ms: 600 },
 ];
 export function petal(r0, r1, w) {
   const at = (f) => -(r0 + (r1 - r0) * f);

@@ -40,9 +40,9 @@ describe("welcome screen", () => {
     expect(src).toMatch(/<FitText style=\{\[styles\.line[^>]*numberOfLines=\{1\}/);
   });
 
-  test("every loader waits one second, not one and a half", () => {
+  test("a surah and the full Quran open after a glimpse of their card, not a wait", () => {
     const { LOADER_MIN_MS } = require("../src/welcome");
-    expect(LOADER_MIN_MS).toBe(1000);
+    expect(LOADER_MIN_MS).toBe(400);
     const reader = fs.readFileSync(path.join(__dirname, "../src/screens/ReaderScreen.js"), "utf8");
     expect(reader).toMatch(/setTimeout\(\(\) => setMinShown\(true\), LOADER_MIN_MS\)/);
     expect(reader).not.toMatch(/1500/);
@@ -67,7 +67,7 @@ describe("welcome screen", () => {
   test("fades are short enough to feel smooth, not slow", () => {
     expect(WELCOME.nativeFadeMs).toBeLessThanOrEqual(500);
     expect(WELCOME.outMs).toBeLessThanOrEqual(600);
-    expect(WELCOME.minMs).toBe(1000);
+    expect(WELCOME.minMs).toBe(800);
   });
 
   test("App hides the native splash once the welcome's medallion is shown", () => {
