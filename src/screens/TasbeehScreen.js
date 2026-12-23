@@ -24,6 +24,7 @@ import { BEADS as LOOP, FATIMA_PHASES, GOALS, MASHAALLAH, MAX_GOAL, ZIKRS as ZIK
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import PressableScale from "../components/PressableScale";
+import { makeFingers } from "../fingers";
 import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
 import Sheet, { SheetScroll } from "../components/Sheet";
 import { t } from "../i18n";
@@ -44,6 +45,8 @@ const ACircle = Animated.createAnimatedComponent(Circle);
 // last drawing (useMemo / memo below), so fast counting stays smooth on any phone:
 // a closed panel is not drawn at all, the beads and the glow move by themselves.
 const whileOpen = (C) => memo(C, (a, b) => !a.visible && !b.visible);
+
+const EDGE = 16; // px at each side where a touch may be the phone's back gesture
 
 export default function TasbeehScreen() {
   const { state, update, tasbeehColors: tc } = useApp();
@@ -142,6 +145,25 @@ export default function TasbeehScreen() {
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
     mala.current?.pull();
     update((s) => tapLogic(s).state);
+  };
+
+  // Every finger counts once, the moment it lands (see fingers.js). The very edge
+  // of the screen is left out: there the phone's own back gesture begins.
+  const fingers = useRef(null);
+  if (!fingers.current) fingers.current = makeFingers();
+  const onFingers = (e) => {
+    fingers.current.down(e.nativeEvent).forEach((f) => {
+      if (f.pageX < EDGE || f.pageX > sw - EDGE) return;
+      addRipple(f.pageX, f.pageY - zoneTop);
+      onTap();
+    });
+  };
+  const offFingers = (e) => fingers.current.up(e.nativeEvent);
+  const touch = { onTouchStart: onFingers, onTouchEnd: offFingers, onTouchCancel: offFingers };
+  const onPress = () => {
+    if (!fingers.current.press()) return;
+    addRipple(X(195), B(575) - zoneTop);
+    onTap();
   };
 
   // React to what the tap changed: a finished phase flashes its full count,
@@ -302,8 +324,8 @@ export default function TasbeehScreen() {
       <Pressable
         accessible={false}
         importantForAccessibility="no"
-        onPressIn={(e) => addRipple(e.nativeEvent.locationX, e.nativeEvent.locationY)}
-        onPress={onTap}
+        {...touch}
+        onPress={onPress}
         style={[styles.zone, { top: zoneTop, height: zoneH, width: sw }]}
       >
         {still ? null : <Ripples ref={ripple} size={340 * S} color={bead.glow} edge={bead.top} />}
@@ -339,10 +361,8 @@ export default function TasbeehScreen() {
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}
       <PressableScale
-        onPress={() => {
-          addRipple(X(195) - 0, B(575) - zoneTop);
-          onTap();
-        }}
+        {...touch}
+        onPress={onPress}
         haptic={false}
         scaleTo={0.94}
         accessibilityLabel={`${t("Count")}. ${count} ${ofText}`}
