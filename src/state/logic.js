@@ -1,4 +1,5 @@
 // Pure state logic: no React, no storage. Easy to test.
+import { addRead, cleanRead, dropRead } from "../quranRead";
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
@@ -34,7 +35,7 @@ export const initialState = (today = localDate()) => ({
   lastReadAt: null, // when any Quran page (a surah or the full Quran) was last read, for the "come back" reminder
   pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])), // page within each selected surah
   finished: {}, // surah id -> the day its last page was reached
-  quran: { page: 0, far: 0, mark: null, bookmarks: [], khatams: 0, history: [] }, // full Quran (Quran Majeed tab)
+  quran: { page: 0, far: 0, mark: null, bookmarks: [], khatams: 0, history: [], read: [] }, // full Quran (Quran Majeed tab)
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   readGoal: 10, // minutes of Quran a day
@@ -127,6 +128,8 @@ export function sanitize(raw, today = localDate()) {
     khatams: int(q.khatams, 0, 10_000, 0),
     far: int(q.far, 0, QURAN_MAX_PAGE, 0),
     history: cleanHistory(q.history),
+    // Before pages were counted one by one, only an unbroken reading from the start was known.
+    read: Array.isArray(q.read) ? cleanRead(q.read) : cleanRead([[0, int(q.far, 0, QURAN_MAX_PAGE, 0)]]),
   };
 
   const pages = {};
@@ -402,7 +405,7 @@ export function toggleBookmark(state, surah, ayah, page = 0) {
 }
 
 export function countKhatam(state) {
-  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0, far: 0 }, lastRead: { kind: "quran", surah: null, page: 0 } };
+  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0, far: 0, read: [] }, lastRead: { kind: "quran", surah: null, page: 0 } };
 }
 
 // The last five places the Quran was read: one entry per sitting (from the
@@ -419,6 +422,29 @@ export function cleanHistory(raw) {
       at: Math.max(0, Math.min(4102444800000, Math.floor(h.at))),
     }))
     .slice(0, MAX_QURAN_HISTORY);
+}
+// Pages read, or taken back: a page, a para, a surah or all of it.
+const setRead = (state, read) => (read === state.quran.read ? state : { ...state, quran: { ...state.quran, read } });
+export const markPagesRead = (state, from, to = from) => setRead(state, addRead(state.quran.read, from, to));
+export const unreadPages = (state, from, to) => setRead(state, dropRead(state.quran.read, from, to));
+// The whole Quran back to 0: the pages, the place and the recent list. Times completed stay.
+export function resetQuran(state) {
+  const lastRead = state.lastRead.kind === "quran" ? { kind: "quran", surah: null, page: 0 } : state.lastRead;
+  return { ...state, lastRead, quran: { ...state.quran, read: [], page: 0, far: 0, history: [] } };
+}
+
+// The sitting that is open now, kept up to date as the pages turn: `at` is when
+// it began and is its name, so it is one line however long it lasts. A line that
+// this sitting has carried on from, or covered, gives way to it.
+export function keepSitting(state, at, from, to) {
+  const entry = cleanHistory([{ from, to, at }])[0];
+  if (!entry) return state;
+  const list = state.quran.history || [];
+  const [a, b] = [Math.min(entry.from, entry.to), Math.max(entry.from, entry.to)];
+  const same = list.find((h) => h.at === entry.at);
+  if (same && same.from === entry.from && same.to === entry.to && list[0] === same) return state;
+  const old = list.filter((h) => h.at !== entry.at && !(h.to >= a && h.to <= b));
+  return { ...state, quran: { ...state.quran, history: [entry, ...old].slice(0, MAX_QURAN_HISTORY) } };
 }
 export function addQuranSitting(state, from, to, at = Date.now()) {
   if (!Number.isInteger(from) || !Number.isInteger(to)) return state;

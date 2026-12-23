@@ -9,7 +9,7 @@ import CardPhoto from "./CardPhoto";
 import { tilePhoto } from "../data/photos";
 import { FIRST_READ_PAGE, MUSHAF_TOTAL, juzAt, pageNo, surahsOn } from "../data/mushaf";
 import { JUZ, SURAH_LIST } from "../data/quran";
-import { quranProgress } from "../quranWords";
+import { ProgressCard } from "./QuranProgress";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
@@ -18,13 +18,11 @@ export { whenRead, pageTitle } from "../quranWords";
 import { whenRead, pageTitle } from "../quranWords";
 
 // The full Quran's own "continue reading", apart from the single surahs:
-// where you stopped, how far the khatam has come, and the last five sittings.
-export default function QuranContinue({ state, onOpen, night }) {
+// where you stopped, how much has been read, and the last five sittings.
+export default function QuranContinue({ state, onOpen, night, onManage, onAgain }) {
   const q = state.quran;
   const started = q.page > 0 || (q.history || []).length > 0;
   const p = started ? Math.min(q.page, MUSHAF_TOTAL - 1) : FIRST_READ_PAGE;
-  // How far through the Quran your place is, and each para's share of it.
-  const prog = quranProgress(started ? p : 0);
   const arabic = surahsOn(p).map((n) => SURAH_LIST[n - 1].arabic).join(" · ");
   const history = (q.history || []).filter((h) => h.to < MUSHAF_TOTAL);
 
@@ -41,21 +39,9 @@ export default function QuranContinue({ state, onOpen, night }) {
           </View>
           <FitText style={styles.ar} numberOfLines={1}>{arabic}</FitText>
           <FitText style={styles.title} numberOfLines={1}>{pageTitle(p)}</FitText>
-          <Text style={styles.meta}>{`${t("Para {n}", { n: juzAt(p) })} · ${t("Page {n}", { n: pageNo(p) })}`}</Text>
-          {/* Thirty segments, one per para, filling right to left like the mushaf. */}
-          <View style={styles.progHead}>
-            <Text style={styles.progLabel}>{t("Quran progress")}</Text>
-            <Text style={styles.progPct}>{`${prog.percent}%`}</Text>
-          </View>
-          <View style={styles.paras} accessible accessibilityLabel={`${t("Quran progress")} ${prog.percent}%. ${t("Para {n} of 30", { n: prog.juz })}`}>
-            {prog.paras.map((f, i) => (
-              <View key={i} style={[styles.para, i === prog.juz - 1 && styles.paraNow]}>
-                <View style={[styles.paraFill, { width: `${Math.round(f * 100)}%` }]} />
-              </View>
-            ))}
-          </View>
+          <Text style={styles.meta}>{started ? `${t("Para {n}", { n: juzAt(p) })} · ${JUZ[juzAt(p) - 1].name}` : `${t("Para {n}", { n: juzAt(p) })} · ${t("Page {n}", { n: pageNo(p) })}`}</Text>
           <View style={styles.bottomRow}>
-            <Text style={styles.small}>{`${t("Para {n} of 30", { n: prog.juz })} · ${t("Page {n} of {m}", { n: pageNo(p), m: pageNo(MUSHAF_TOTAL - 1) })}`}</Text>
+            <Text style={styles.small}>{started ? t("Page {n} of {m}", { n: pageNo(p), m: pageNo(MUSHAF_TOTAL - 1) }) : ""}</Text>
             <View style={styles.cta}>
               <Text style={styles.ctaText}>{started ? t("Continue") : t("Start reading")} ›</Text>
             </View>
@@ -63,11 +49,13 @@ export default function QuranContinue({ state, onOpen, night }) {
         </LinearGradient>
       </PressableScale>
 
+      <ProgressCard read={q.read} here={started ? juzAt(p) : 0} night={night} onManage={onManage} onAgain={onAgain} />
+
       {history.length > 0 ? (
         <View style={[styles.recent, { backgroundColor: night ? "#221012" : "#FFFBF0", borderColor: night ? "#4D3320" : "#E2C98E" }]}>
           <Text style={[styles.recentHead, { color: night ? "#E2C26F" : "#8A6A2B" }]}>{t("Recently read")}</Text>
           {history.map((h, i) => (
-            <PressableScale key={`${h.at}-${i}`} onPress={() => onOpen(h.to)}
+            <PressableScale key={h.at} onPress={() => onOpen(h.to)}
               accessibilityLabel={`${pageTitle(h.to)}, ${t("Para {n}", { n: juzAt(h.to) })}, ${t("Page {n}", { n: pageNo(h.to) })}. ${whenRead(h.at)}`}
               style={[styles.hRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: night ? "#4D3320" : "#E8D6AE" }]}>
               <View style={[styles.dot, { borderColor: gold.base, backgroundColor: i === 0 ? gold.base : "transparent" }]} />
@@ -98,13 +86,6 @@ const styles = StyleSheet.create({
   ar: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, color: "#F2E3B8", textAlign: "right" },
   title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: "#FBF4E4" },
   meta: { fontFamily: fonts.body, fontSize: 13, color: "#E8D6B0" },
-  progHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 12 },
-  progLabel: { fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#E8D6B0" },
-  progPct: { fontFamily: fonts.display, fontSize: 22, lineHeight: 24, color: "#F3D58A" },
-  paras: { flexDirection: "row-reverse", gap: 2.5, marginTop: 6 },
-  para: { flex: 1, height: 9, borderRadius: 3, backgroundColor: "rgba(233,200,119,0.16)", overflow: "hidden", flexDirection: "row-reverse" },
-  paraNow: { borderWidth: 1, borderColor: "#F3D58A", height: 11, marginTop: -1 },
-  paraFill: { height: "100%", backgroundColor: "#E9C877" },
   bottomRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, gap: 8 },
   small: { fontFamily: fonts.body, fontSize: 12, color: "#E8D6B0", flex: 1 },
   cta: { backgroundColor: "#E9C877", borderRadius: 18, paddingHorizontal: 16, height: 36, alignItems: "center", justifyContent: "center" },

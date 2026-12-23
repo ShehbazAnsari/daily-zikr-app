@@ -16,12 +16,14 @@ import PressableScale from "../components/PressableScale";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
-import { READ_GOALS, readingWeek, setReadGoal } from "../state/logic";
+import { READ_GOALS, countKhatam, readingWeek, setReadGoal } from "../state/logic";
 import { getLang, t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
+import { countRead, paraPages, surahPages } from "../quranRead";
+import { ProgressSheet } from "../components/QuranProgress";
 import QuranContinue from "../components/QuranContinue";
-import { JUZ_START, MUSHAF_TOTAL, SURAH_START, juzAt, juzRange, surahAt } from "../data/mushaf";
+import { JUZ_START, MUSHAF_TOTAL, SURAH_START, juzAt, surahAt } from "../data/mushaf";
 import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
 import { afterSettle } from "../afterSettle";
 
@@ -72,6 +74,7 @@ export default function QuranScreen({ navigation }) {
   const metDays = week.filter((d) => d.met).length;
   const goalPct = Math.min(1, mins / goal);
   const [goalSheet, setGoalSheet] = useState(false);
+  const [progress, setProgress] = useState(false);
 
   const row = (id, i) => {
     const s = SURAHS[id];
@@ -106,19 +109,20 @@ export default function QuranScreen({ navigation }) {
     );
   };
 
+  const read = state.quran.read;
   const rows = part === "full" ? (list === "juz" ? JUZ : surahs) : NONE;
   const renderRow = ({ item }) => (
     <View style={[styles.item, { width: w }]}>{item.place === undefined ? paraRow(item) : (
-      <SurahRow x={item} tone={tone} here={item.n === hereSurah}
+      <SurahRow x={item} tone={tone} here={item.n === hereSurah} done={countRead(read, ...surahPages(item.n))} of={surahPages(item.n)[1] - surahPages(item.n)[0] + 1}
         page={item.n === hereSurah ? qPage : SURAH_START[item.n - 1]} onOpen={openPage} />
     )}</View>
   );
   const paraRow = (j) => {
-    const [a, b] = juzRange(j.n);
+    const [a, b] = paraPages(j.n);
     const here = j.n === hereJuz;
     return (
       <ParaRow j={j} arabic={j.arabic} tone={tone} here={here} pages={b - a + 1}
-        inPara={here ? (qPage - a + 1) / (b - a + 1) : 0}
+        done={countRead(read, a, b)}
         from={t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
         page={here ? qPage : JUZ_START[j.n - 1]} onOpen={openPage} />
     );
@@ -131,7 +135,7 @@ export default function QuranScreen({ navigation }) {
         data={rows}
         keyExtractor={keyOf}
         renderItem={renderRow}
-        extraData={`${qPage}|${night}|${getLang()}|${w}`}
+        extraData={`${JSON.stringify(read)}|${qPage}|${night}|${getLang()}|${w}`}
         initialNumToRender={2}
         maxToRenderPerBatch={3}
         updateCellsBatchingPeriod={40}
@@ -218,7 +222,7 @@ export default function QuranScreen({ navigation }) {
           </Shown>
           <Shown on={part === "full"}>
             <View style={styles.listGap}>
-              <QuranContinue state={state} night={night} colors={colors} onOpen={openPage} />
+              <QuranContinue state={state} night={night} onOpen={openPage} onManage={() => setProgress(true)} onAgain={() => update(countKhatam)} />
               <Segment value={list} onChange={setList} options={[["juz", t("Para")], ["surah", t("Surah")]]} colors={colors} night={night} small />
               {list === "surah" ? (
                 <TextInput
@@ -237,6 +241,7 @@ export default function QuranScreen({ navigation }) {
       </View>
         )}
       />
+      <ProgressSheet visible={progress} onClose={() => setProgress(false)} read={read} update={update} onOpen={openPage} start={hereJuz} />
       <Sheet tone="mushaf" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How many minutes of Quran a day?")}>
         <View style={styles.goalGrid}>
           {READ_GOALS.map((m) => (

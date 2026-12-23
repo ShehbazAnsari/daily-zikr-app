@@ -1,6 +1,6 @@
 import React, { memo, startTransition, useEffect, useMemo, useState } from "react";
 import { Easing } from "react-native";
-import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused } from "@react-navigation/native";
+import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
@@ -47,13 +47,14 @@ const asTab = (Screen, first = false) => {
   const Inside = memo(Screen);
   return function Tab(props) {
     const focused = useIsFocused();
+    const chosen = useNavigationState((s) => s.routes[s.index].key === props.route.key);
     const [ready, setReady] = useState(first);
     useEffect(() => {
       if (!first) startTransition(() => setReady(true));
     }, []);
     if (!ready) return <TabShell name={props.route.name} />;
     return (
-      <HoldWhileAway active={focused}>
+      <HoldWhileAway active={focused} near={chosen}>
         <Inside {...props} />
       </HoldWhileAway>
     );

@@ -152,7 +152,9 @@ export function AppStateProvider({ children }) {
 // the tabs behind. Colours and language still change at once. When it is shown
 // again it is on screen first, as it was, and catches up right after, in small
 // pieces that give way to a finger.
-export function HoldWhileAway({ active, children }) {
+// `near`: its tab is chosen but a page lies over it (the Quran reader over the
+// Quran tab). Then it catches up quietly behind, so coming back shows nothing jump.
+export function HoldWhileAway({ active, near = false, children }) {
   const live = useContext(Ctx);
   const held = useRef(live);
   const [caught, setCaught] = useState(active);
@@ -160,8 +162,15 @@ export function HoldWhileAway({ active, children }) {
     if (active) startTransition(() => setCaught(true));
     else setCaught(false);
   }, [active]);
+  const [, setSeen] = useState(null);
+  const due = useRef(null); // what it may catch up to while covered
+  useEffect(() => {
+    if (active || !near || held.current === live) return undefined;
+    const id = setTimeout(() => startTransition(() => { due.current = live; setSeen(live); }), 500);
+    return () => clearTimeout(id);
+  }, [active, near, live]);
   const h = held.current;
-  if ((active && caught) || h.night !== live.night || h.lang !== live.lang || h.loaded !== live.loaded) held.current = live;
+  if ((active && caught) || h.night !== live.night || h.lang !== live.lang || h.loaded !== live.loaded || due.current === live) held.current = live;
   return <Ctx.Provider value={held.current}>{children}</Ctx.Provider>;
 }
 
