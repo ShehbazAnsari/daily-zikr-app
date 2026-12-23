@@ -5,6 +5,7 @@ import { SvgXml } from "react-native-svg";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { SCENE_ART } from "../data/sceneArt";
+import { Birds, ShootingStar } from "./SkyVisitors";
 
 // The Tasbeeh background: one of ten scenes we drew ourselves (dawn, noon,
 // afternoon, sunset, night, garden, rain, desert, Ramzan lanterns and
@@ -222,6 +223,10 @@ export default memo(function TasbeehSky({ width, height, scene, still }) {
       ) : (
         <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
       )}
+      {/* Passing now and then: a shooting star by night, birds by day. The drawn scenes
+          have their own, except the fireflies' night. Not when the phone asks for less motion. */}
+      {still ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />
+        : scene.photo ? <Birds width={width} height={height} clock={clock} /> : null}
     </View>
   );
 });
