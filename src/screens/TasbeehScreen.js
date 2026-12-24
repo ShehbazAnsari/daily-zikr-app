@@ -210,7 +210,7 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "weather" ? t("Weather") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
+  const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
