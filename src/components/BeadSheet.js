@@ -7,6 +7,8 @@ import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
 import Tabs from "./Tabs";
+import { PLACES } from "./Weather";
+import { FIXED } from "../weather";
 import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
 import { colsFor } from "../sheetGrid";
 import { fonts } from "../theme/fonts";
@@ -49,6 +51,19 @@ function SceneTile({ colors, w, h }) {
         <Path d={`M0 ${h * 0.78}Q${w * 0.3} ${h * 0.6} ${w * 0.55} ${h * 0.74}T${w} ${h * 0.7}V${h}H0Z`} fill="#000" fillOpacity={0.16} />
       </Svg>
     </View>
+  );
+}
+
+// A little rain or snow over a tile's picture.
+function Falling({ snow, w, h }) {
+  const at = [[0.1, 0.2], [0.28, 0.62], [0.42, 0.14], [0.55, 0.5], [0.7, 0.24], [0.84, 0.66], [0.93, 0.3], [0.18, 0.82], [0.62, 0.84]];
+  return (
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+      <Rect x={0} y={0} width={w} height={h} fill={snow ? "#DDE8F6" : "#1C2638"} fillOpacity={snow ? 0.1 : 0.42} />
+      {at.map(([x, y], i) => (snow
+        ? <Circle key={i} cx={x * w} cy={y * h} r={1.2 + (i % 3) * 0.5} fill="#FFFFFF" />
+        : <Path key={i} d={`M${x * w} ${y * h}l-1.6 ${h * 0.17}`} stroke="#E3EEFB" strokeOpacity={0.85} strokeWidth={1.1} strokeLinecap="round" />))}
+    </Svg>
   );
 }
 
@@ -113,10 +128,21 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
-              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
                 onPress={() => onScene(s.id)} style={[styles.cell, { width: sceneCell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
-                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "beads" ? (
+                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "weather" ? (
+                    <View style={[styles.row2, { width: tileW, height: tileH }]}>
+                      {[PHOTO_SCENES.white_day.photo, PLACES.fall.day, PLACES.snow.day].map((pic, n) => (
+                        <Image key={n} source={pic} style={{ width: tileW / 3, height: tileH }} contentFit="cover" />
+                      ))}
+                    </View>
+                  ) : FIXED[s.id] && s.id !== "beads" ? (
+                    <View style={{ width: tileW, height: tileH }}>
+                      <Image source={PLACES[FIXED[s.id].place].day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: "52%", left: "50%" }} />
+                      {s.id === "falls" ? null : <Falling snow={s.id === "snowfall"} w={tileW} h={tileH} />}
+                    </View>
+                  ) : s.id === "beads" ? (
                     <View style={[styles.row2, { width: tileW, height: tileH }]}>
                       <Image source={PHOTO_SCENES.warm_day.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
                       <Image source={PHOTO_SCENES.warm_night.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />

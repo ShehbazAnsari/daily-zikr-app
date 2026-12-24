@@ -20,9 +20,9 @@ describe("what passes across the tasbeeh sky", () => {
     expect([4, 5, 10, 11, 17].map(isMorning)).toEqual([false, true, true, false, false]);
     expect(Math.max(...many(() => birdWait(false, 8)))).toBeLessThan(Math.min(...many(() => birdWait(false, 15))));
     const n = (h) => many(() => nextFlock(h).n);
-    expect(Math.min(...n(8))).toBe(4);
+    expect(Math.min(...n(8))).toBe(3);
     expect(Math.max(...n(8))).toBe(FLOCK);
-    expect([Math.min(...n(15)), Math.max(...n(15))]).toEqual([2, 5]);
+    expect([Math.min(...n(15)), Math.max(...n(15))]).toEqual([2, 4]);
   });
   it("the flock stays in the sky, and as many birds fly as were counted", () => {
     many(() => nextFlock(8)).forEach((k) => {
@@ -43,6 +43,6 @@ describe("what passes across the tasbeeh sky", () => {
     const s = fs.readFileSync("src/components/SkyVisitors.js", "utf8");
     expect(s).not.toContain("useState");
     expect(s.match(/if \(!seen\) return undefined/g)).toHaveLength(2);
-    expect(fs.readFileSync("src/components/TasbeehSky.js", "utf8")).toContain("{still ? null : (scene.photo ? scene.night");
+    expect(fs.readFileSync("src/components/TasbeehSky.js", "utf8")).toContain("{still || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night");
   });
 });

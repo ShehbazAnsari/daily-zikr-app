@@ -1793,4 +1793,12 @@ export default [
   /* 1789 */ "Corán completo. ¡MashaAllah!",
   /* 1790 */ "Empezar de nuevo",
   /* 1791 */ "Abre Zahra una vez para actualizar los horarios.",
+  /* 1792 */ "El tiempo",
+  /* 1793 */ "Lluvia y nieve",
+  /* 1794 */ "Variable",
+  /* 1795 */ "Cascada",
+  /* 1796 */ "Cielo despejado",
+  /* 1797 */ "Lluvia",
+  /* 1798 */ "Nevada",
+  /* 1799 */ "Valle nevado",
 ];

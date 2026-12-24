@@ -1793,4 +1793,12 @@ export default [
   /* 1789 */ "Kur'an tamamlandı. Maşallah!",
   /* 1790 */ "Yeniden başla",
   /* 1791 */ "Vakitleri güncellemek için Zahra'yı bir kez açın.",
+  /* 1792 */ "Hava",
+  /* 1793 */ "Yağmur ve kar",
+  /* 1794 */ "Hava değişir",
+  /* 1795 */ "Şelale",
+  /* 1796 */ "Açık gökyüzü",
+  /* 1797 */ "Yağmur yağışı",
+  /* 1798 */ "Kar yağışı",
+  /* 1799 */ "Karlı vadi",
 ];
