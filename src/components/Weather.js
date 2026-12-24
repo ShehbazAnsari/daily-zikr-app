@@ -275,7 +275,7 @@ export function useClock(on) {
   return clock;
 }
 
-const PX = 0.52; // a sheet pixel, in design units
+const PX = 0.29; // a sheet pixel, in design units: the bird sits about 28 high, a little more than a bead
 const NOWHERE = { mode: 0, flip: 1 };
 // A bird that comes to sit on the tassel and flies off at the next tap (ref.scare()).
 // open: it may come now; x, y: the tassel's top; onLand: the tassel gives a little.

@@ -41,7 +41,7 @@ describe("the weather behind the tasbeeh", () => {
       }
       const land = birdAt(1, COME + DOWN, b);
       expect([land.x, Math.abs(land.y)]).toEqual([0, 0]);
-      expect(birdAt(3, 2.6, b).x * 0.52).toBeGreaterThan(270); // well past half of 390, and its own width
+      expect(birdAt(3, 2.6, b).x * 0.29).toBeGreaterThan(260); // well past half of 390, and its own width
     }
   });
   it("it is the scene the app opens with; an older choice of another scene is kept", () => {

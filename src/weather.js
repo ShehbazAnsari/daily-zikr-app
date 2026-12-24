@@ -36,6 +36,7 @@ export const openSky = (sky) => sky === "clear" || sky === "cloud";
 export const perchWait = (first, r = Math.random) => (first ? 4 + 3 * r() : 12 + 14 * r());
 export const COME = 1.75; // seconds of flying in
 export const DOWN = 0.62; // then of settling
+const AWAY = 1.8; // a small bird covers more ground for its size than the one filmed
 export const STAY = 16; // it leaves by itself after this
 
 // Which cell of the sheet to show, and where its perch point goes (sheet pixels from the perch;
@@ -47,8 +48,8 @@ export function birdAt(mode, t, b) {
     const e = 1 - Math.pow(1 - u, 1.7);
     return {
       m: b.n - 14 + (Math.floor(t * 22) % 7),
-      x: -490 * (1 - e),
-      y: -31 - (1 - e) * 185 + Math.sin(u * 3.14) * 23,
+      x: -880 * (1 - e),
+      y: -31 - (1 - e) * 300 + Math.sin(u * 3.14) * 36,
       ax: 128, ay: b.h * 0.56,
       rot: 0.24 * Math.sin(u * 3.14) - 0.3 * Math.max(0, (u - 0.72) / 0.28),
     };
@@ -73,8 +74,8 @@ export function birdAt(mode, t, b) {
   const p = b.at[m];
   return {
     m,
-    x: b.at[0][0] - p[0] + turns * (b.at[last - 7][0] - b.at[last][0]),
-    y: b.at[0][1] - p[1] + turns * (b.at[last - 7][1] - b.at[last][1]),
+    x: AWAY * (b.at[0][0] - p[0] + turns * (b.at[last - 7][0] - b.at[last][0])),
+    y: AWAY * (b.at[0][1] - p[1] + turns * (b.at[last - 7][1] - b.at[last][1])),
     ax: p[0], ay: p[1], rot: 0,
   };
 }
