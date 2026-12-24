@@ -189,36 +189,22 @@ describe("round 8: no tap turns, tasbeeh week of light", () => {
   });
 });
 
-import { quranProgress } from "../src/quranWords";
+import { readProgress } from "../src/quranRead";
 
 describe("round 9: Quran progress and recently read", () => {
-  it("progress follows your place, para by para", () => {
-    expect(quranProgress(0).percent).toBe(0);
-    const mid = quranProgress(114); // first page of Para 5
-    expect(mid.juz).toBe(5);
-    expect(mid.paras.slice(0, 4)).toEqual([1, 1, 1, 1]);
-    expect(mid.paras[4]).toBeGreaterThan(0);
-    expect(mid.paras[4]).toBeLessThan(0.1);
-    expect(mid.paras.slice(5).every((f) => f === 0)).toBe(true);
-    expect(mid.percent).toBeGreaterThan(12);
-    expect(mid.percent).toBeLessThan(15);
-    expect(quranProgress(848).percent).toBe(100);
-    expect(quranProgress(848).paras.every((f) => f === 1)).toBe(true);
-  });
-
   it("recently read puts the para on top and the surah under it, and the word khatam is gone", () => {
     const s = read("src/components/QuranContinue.js");
     expect(s).toMatch(/hTitle[^\n]*t\("Para \{n\}"[^\n]*JUZ\[/);
     expect(s).not.toContain("Khatam progress");
     expect(s).not.toContain('t("{n} khatam"');
-    expect(s).toContain('t("Quran progress")');
+    expect(s).toContain("<ProgressCard read={q.read}");
   });
 });
 
 describe("round 9b", () => {
   it("the first pages already move the percent", () => {
-    expect(quranProgress(6).percent).toBeGreaterThan(0);
-    expect(quranProgress(6).percent).toBeLessThan(1);
+    expect(readProgress([[2, 6]]).percent).toBeGreaterThan(0);
+    expect(readProgress([[2, 6]]).percent).toBeLessThan(1);
   });
 });
 

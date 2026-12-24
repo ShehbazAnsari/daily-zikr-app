@@ -1,15 +1,20 @@
-import React from "react";
+import React, { startTransition, useEffect, useState } from "react";
 import { Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
+import TabShell from "./TabShell";
 
 // Swipe from left to right anywhere on a screen to go back, like turning back
 // a page. iPhones already do this natively (set in the navigator), so this
 // covers Android phones and the web. Vertical scrolling is left alone.
-export default function withSwipeBack(Screen) {
+// The page answers a tap at once: it sets off with its own colours, and its
+// content is drawn in small pieces on the way.
+export default function withSwipeBack(Screen, tone = "Duas") {
   function SwipeBackScreen(props) {
     const { width } = useWindowDimensions();
     const x = useSharedValue(0);
+    const [ready, setReady] = useState(false);
+    useEffect(() => startTransition(() => setReady(true)), []);
     // A screen can keep the user inside it (Sunnah & duas goes back from a
     // topic to its grid); then the page slides back into place.
     const settle = () => {
@@ -41,7 +46,7 @@ export default function withSwipeBack(Screen) {
     return (
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.fill, style]}>
-          <Screen {...props} />
+          {ready ? <Screen {...props} /> : <TabShell name={tone} />}
         </Animated.View>
       </GestureDetector>
     );

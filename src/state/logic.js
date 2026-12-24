@@ -1,4 +1,5 @@
 // Pure state logic: no React, no storage. Easy to test.
+import { addRead, cleanRead, dropRead } from "../quranRead";
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
@@ -34,7 +35,7 @@ export const initialState = (today = localDate()) => ({
   lastReadAt: null, // when any Quran page (a surah or the full Quran) was last read, for the "come back" reminder
   pages: Object.fromEntries(ALL_IDS.map((id) => [id, 0])), // page within each selected surah
   finished: {}, // surah id -> the day its last page was reached
-  quran: { page: 0, far: 0, mark: null, bookmarks: [], khatams: 0, history: [] }, // full Quran (Quran Majeed tab)
+  quran: { page: 0, far: 0, mark: null, bookmarks: [], khatams: 0, history: [], read: [] }, // full Quran (Quran Majeed tab)
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   readGoal: 10, // minutes of Quran a day
@@ -53,7 +54,7 @@ export const initialState = (today = localDate()) => ({
   zakat: { ...ZAKAT_DEFAULT }, // the zakat calculator's last inputs (see src/zakat.js)
   mothers: { due: null, practices: { date: today, done: {} }, bag: null, names: [], letters: [], surahs: {} },
   feel: { haptic: "light", sound: "off" }, // Tasbeeh taps: vibration "off" | "light" | "strong"; sound: one of SOUNDS
-  tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE }, // plain*: the simple counter for any dua; bead and scene: the look
+  tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE, wx: 1 }, // plain*: the simple counter for any dua; bead and scene: the look
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
   reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true, weekly: true },
@@ -127,6 +128,8 @@ export function sanitize(raw, today = localDate()) {
     khatams: int(q.khatams, 0, 10_000, 0),
     far: int(q.far, 0, QURAN_MAX_PAGE, 0),
     history: cleanHistory(q.history),
+    // Before pages were counted one by one, only an unbroken reading from the start was known.
+    read: Array.isArray(q.read) ? cleanRead(q.read) : cleanRead([[0, int(q.far, 0, QURAN_MAX_PAGE, 0)]]),
   };
 
   const pages = {};
@@ -231,7 +234,9 @@ export function sanitize(raw, today = localDate()) {
     plainTotal: int(t.plainTotal, 0, 1_000_000_000, 0),
     bead: BEAD_IDS.includes(t.bead) ? t.bead : DEFAULT_BEAD,
     // "auto" (by prayer time) was the old default; the stone's own day/night scene replaces it.
-    scene: SCENE_IDS.includes(t.scene) && t.scene !== "auto" ? t.scene : DEFAULT_SCENE,
+    // "beads" was the default before the weather came (wx): that opens on the weather once.
+    scene: SCENE_IDS.includes(t.scene) && t.scene !== "auto" && (t.wx || t.scene !== "beads") ? t.scene : DEFAULT_SCENE,
+    wx: 1,
   };
   // One all-time number for the whole Tasbeeh tab. Saved data from before it
   // existed starts from the dhikr totals and the simple counter.
@@ -402,7 +407,7 @@ export function toggleBookmark(state, surah, ayah, page = 0) {
 }
 
 export function countKhatam(state) {
-  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0, far: 0 }, lastRead: { kind: "quran", surah: null, page: 0 } };
+  return { ...state, quran: { ...state.quran, khatams: state.quran.khatams + 1, page: 0, far: 0, read: [] }, lastRead: { kind: "quran", surah: null, page: 0 } };
 }
 
 // The last five places the Quran was read: one entry per sitting (from the
@@ -419,6 +424,29 @@ export function cleanHistory(raw) {
       at: Math.max(0, Math.min(4102444800000, Math.floor(h.at))),
     }))
     .slice(0, MAX_QURAN_HISTORY);
+}
+// Pages read, or taken back: a page, a para, a surah or all of it.
+const setRead = (state, read) => (read === state.quran.read ? state : { ...state, quran: { ...state.quran, read } });
+export const markPagesRead = (state, from, to = from) => setRead(state, addRead(state.quran.read, from, to));
+export const unreadPages = (state, from, to) => setRead(state, dropRead(state.quran.read, from, to));
+// The whole Quran back to 0: the pages, the place and the recent list. Times completed stay.
+export function resetQuran(state) {
+  const lastRead = state.lastRead.kind === "quran" ? { kind: "quran", surah: null, page: 0 } : state.lastRead;
+  return { ...state, lastRead, quran: { ...state.quran, read: [], page: 0, far: 0, history: [] } };
+}
+
+// The sitting that is open now, kept up to date as the pages turn: `at` is when
+// it began and is its name, so it is one line however long it lasts. A line that
+// this sitting has carried on from, or covered, gives way to it.
+export function keepSitting(state, at, from, to) {
+  const entry = cleanHistory([{ from, to, at }])[0];
+  if (!entry) return state;
+  const list = state.quran.history || [];
+  const [a, b] = [Math.min(entry.from, entry.to), Math.max(entry.from, entry.to)];
+  const same = list.find((h) => h.at === entry.at);
+  if (same && same.from === entry.from && same.to === entry.to && list[0] === same) return state;
+  const old = list.filter((h) => h.at !== entry.at && !(h.to >= a && h.to <= b));
+  return { ...state, quran: { ...state.quran, history: [entry, ...old].slice(0, MAX_QURAN_HISTORY) } };
 }
 export function addQuranSitting(state, from, to, at = Date.now()) {
   if (!Number.isInteger(from) || !Number.isInteger(to)) return state;

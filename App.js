@@ -1,6 +1,6 @@
 import "./src/webTouch";
 import React, { useCallback, useEffect, useState } from "react";
-import { View, useColorScheme } from "react-native";
+import { View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -79,7 +79,7 @@ function Root() {
     Manrope_600SemiBold,
     Manrope_700Bold,
   });
-  const startBg = welcomeColors(useColorScheme()).bg;
+  const startBg = welcomeColors(night).bg;
   const ready = !!(loaded && (fontsLoaded || fontError));
   // The welcome stays at least WELCOME.minMs so it can be seen, and until
   // everything has loaded, whichever is later; then it fades into the app.
@@ -109,7 +109,8 @@ function Root() {
   }, [leaving, night]);
 
   // Hide the native splash only once our identical medallion is on screen
-  // (with a safety net), so there is never a blank frame between them.
+  // (with a safety net), so there is never a blank frame between them, and once
+  // the saved look is known, so it never starts in the wrong colours.
   const hide = useCallback(() => SplashScreen.hideAsync().catch(() => {}), []);
   useEffect(() => {
     const id = setTimeout(hide, 800);
@@ -127,7 +128,7 @@ function Root() {
           <PreviewBar />
         </>
       ) : null}
-      {gone ? null : <Welcome leaving={leaving} onMarkShown={hide} onGone={() => setGone(true)} />}
+      {gone ? null : <Welcome night={night} leaving={leaving} onMarkShown={loaded ? hide : undefined} onGone={() => setGone(true)} />}
     </View>
   );
 }

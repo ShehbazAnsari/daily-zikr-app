@@ -178,3 +178,10 @@ export const GlobeIcon = ({ size = 22, color }) => (
 export const TextIcon = ({ size = 22, color }) => (
   <Svg {...base(size, color)}><Path d="M3 18.5L8 6l5 12.5M4.8 14.4h6.4" /><Circle cx={17.4} cy={15.6} r={2.9} /><Path d="M20.3 12.4v6.1" /></Svg>
 );
+// On, or crossed out when off.
+export const SpeakerIcon = ({ size = 22, color, off = false }) => (
+  <Svg {...base(size, color)}><Path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" />{off ? <Path d="M16 9.500l5 5M21 9.500l-5 5" /> : <Path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.500 7.500 0 0 1 0 11" />}</Svg>
+);
+export const VibrateIcon = ({ size = 22, color, off = false }) => (
+  <Svg {...base(size, color)}><Rect x={8} y={4} width={8} height={16} rx={2} />{off ? <Path d="M3.500 4l17 16" /> : <Path d="M4.500 9v6M19.500 9v6M1.800 10.500v3M22.200 10.500v3" />}</Svg>
+);

@@ -4,12 +4,15 @@ import { createWidget } from "expo-widgets";
 
 // Home screen widget: the next prayer, today's five times, the streak.
 // Small: the next prayer. Medium: next prayer beside today's five times.
-// Lock screen: one line. Emerald with gold, like the app.
+// Lock screen: one line. Cream by day, maroon with gold by night, like the app.
 // Widget code runs on its own: no hooks, no outside variables.
 const TodayWidget = (p, env) => {
   "widget";
   const fam = (env && env.widgetFamily) || "systemSmall";
-  const bg = { type: "linearGradient", colors: ["#17533F", "#0D3A30", "#072019"], startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
+  const c = p.night
+    ? { bg: ["#5C1B28", "#45141E", "#2A0B12"], ink: "#FFF6E6", sub: "#EBD9C4", gold: "#E4C982", row: "#5C2430", on: "#E4C982", onInk: "#45141E" }
+    : { bg: ["#FFFDF6", "#FFFAF0", "#F6E8CB"], ink: "#45141E", sub: "#6E4B45", gold: "#7A5A1C", row: "#F1E0BC", on: "#45141E", onInk: "#F4DFA6" };
+  const bg = { type: "linearGradient", colors: c.bg, startPoint: { x: 0, y: 0 }, endPoint: { x: 1, y: 1 } };
   if (fam === "accessoryInline") {
     return <Text>{p.has ? `${p.title} ${p.time} ${p.ampm}` : p.foot}</Text>;
   }
@@ -24,19 +27,19 @@ const TodayWidget = (p, env) => {
   }
   const left = (
     <VStack alignment="leading" spacing={2}>
-      <Text modifiers={[font({ size: 10, weight: "semibold" }), foregroundStyle("#E9C877")]}>{p.over}</Text>
-      <Text modifiers={[font({ size: p.has ? 28 : 20, weight: "bold", design: "serif" }), foregroundStyle("#F7F3E8"), lineLimit(1), minimumScaleFactor(0.6)]}>{p.title}</Text>
+      <Text modifiers={[font({ size: 10, weight: "semibold" }), foregroundStyle(c.gold)]}>{p.over}</Text>
+      <Text modifiers={[font({ size: p.has ? 28 : 20, weight: "bold", design: "serif" }), foregroundStyle(c.ink), lineLimit(1), minimumScaleFactor(0.6)]}>{p.title}</Text>
       {p.has ? (
         <HStack spacing={3} alignment="firstTextBaseline">
-          <Text modifiers={[font({ size: 22, weight: "semibold" }), foregroundStyle("#E9C877")]}>{p.time}</Text>
-          <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle("#E9C877")]}>{p.ampm}</Text>
+          <Text modifiers={[font({ size: 22, weight: "semibold" }), foregroundStyle(c.gold)]}>{p.time}</Text>
+          <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle(c.gold)]}>{p.ampm}</Text>
         </HStack>
       ) : (
-        <Text modifiers={[font({ size: 12 }), foregroundStyle("#CFE0D8"), lineLimit(3)]}>{p.sub}</Text>
+        <Text modifiers={[font({ size: 12 }), foregroundStyle(c.sub), lineLimit(3)]}>{p.sub}</Text>
       )}
       <Spacer />
-      <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle("#E9C877"), lineLimit(1)]}>{`✦ ${p.foot}`}</Text>
-      <Text modifiers={[font({ size: 10 }), foregroundStyle("#A9C7BC"), lineLimit(1), minimumScaleFactor(0.8)]}>{p.has && p.place ? p.place : p.date}</Text>
+      <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle(c.gold), lineLimit(1)]}>{`✦ ${p.foot}`}</Text>
+      <Text modifiers={[font({ size: 10 }), foregroundStyle(c.sub), lineLimit(1), minimumScaleFactor(0.8)]}>{p.has && p.place ? p.place : p.date}</Text>
     </VStack>
   );
   if (fam !== "systemMedium" || !p.has) {
@@ -47,10 +50,10 @@ const TodayWidget = (p, env) => {
     );
   }
   const row = (i, name, time) => (
-    <HStack key={name} modifiers={[padding({ horizontal: 9, vertical: 2.5 }), background(p.on === i ? "#E9C877" : "#1E5446", shapes.capsule())]}>
-      <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(p.on === i ? "#0B2230" : "#CFE0D8")]}>{name}</Text>
+    <HStack key={name} modifiers={[padding({ horizontal: 9, vertical: 2.5 }), background(p.on === i ? c.on : c.row, shapes.capsule())]}>
+      <Text modifiers={[font({ size: 12, weight: "semibold" }), foregroundStyle(p.on === i ? c.onInk : c.sub)]}>{name}</Text>
       <Spacer />
-      <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle(p.on === i ? "#0B2230" : "#F7F3E8")]}>{time}</Text>
+      <Text modifiers={[font({ size: 12, weight: "bold" }), foregroundStyle(p.on === i ? c.onInk : c.ink)]}>{time}</Text>
     </HStack>
   );
   return (

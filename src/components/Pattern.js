@@ -1,10 +1,11 @@
 import React, { memo, useId } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
+import { rowStrength, rowsFor } from "../ornamentRows";
 import Svg, { Circle, Defs, LinearGradient, Path, Pattern as SvgPattern, RadialGradient, Stop, Rect } from "react-native-svg";
 
 // The app's quiet background: a lattice of four-petalled flowers in fine
-// very light lines, like carved jali work, so words and pictures stay in front. Four petals run from the middle of each square
+// lines, like carved jali work, so words and pictures stay in front. Four petals run from the middle of each square
 // to its corners, so they meet the next square's and make the next flower.
 export const flowerPath = (s) => {
   const c = s / 2;
@@ -20,27 +21,32 @@ export const flowerPath = (s) => {
 const useName = () => `p${useId().replace(/\W/g, "")}`;
 const S = 60;
 const FLOWER = flowerPath(S);
+export const HEADER_FLOWERS = 0.17; // how lightly they lie on a header
 
-export const Ornament = memo(function Ornament({ color = "#C9A24D", opacity = 0.24, size = S }) {
+export const Ornament = memo(function Ornament({ color = "#C9A24D", opacity = 0.24, size = S, even = false }) {
   const id = useName();
+  const { height } = useWindowDimensions();
+  const rows = even ? 1 : rowsFor(height, size);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none"><Svg width="100%" height="100%">
       <Defs>
         <SvgPattern id={id} width={size} height={size} patternUnits="userSpaceOnUse">
-          <Path d={size === S ? FLOWER : flowerPath(size)} fill="none" stroke={color} strokeWidth={0.8} strokeOpacity={opacity * 0.42} />
-          <Circle cx={size / 2} cy={0} r={1.1} fill={color} fillOpacity={opacity * 0.55} />
-          <Circle cx={0} cy={size / 2} r={1.1} fill={color} fillOpacity={opacity * 0.55} />
+          <Path d={size === S ? FLOWER : flowerPath(size)} fill="none" stroke={color} strokeWidth={0.9} strokeOpacity={opacity * 0.8} />
+          <Circle cx={size / 2} cy={0} r={1.1} fill={color} fillOpacity={opacity} />
+          <Circle cx={0} cy={size / 2} r={1.1} fill={color} fillOpacity={opacity} />
         </SvgPattern>
       </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      {even ? <Rect width="100%" height="100%" fill={`url(#${id})`} /> : Array.from({ length: rows }, (_, i) => (
+        <Rect key={i} y={i * size} width="100%" height={size} fill={`url(#${id})`} opacity={+rowStrength(i, rows).toFixed(3)} />
+      ))}
     </Svg></View>
   );
 });
 
 // Curved header band with a gold edge, on every screen. The picture is a plain
 // photo view (the phone keeps it decoded, so it is there at once), the band's
-// colour melts over it from the left where the name is, and nothing is drawn
-// across it. `bg`: the page's colour, for the two corners under the curve.
+// colour melts over it from the left where the name is, and the same flowers as
+// on the page lie over it, very lightly in gold, under the words. `bg`: the page's colour, for the two corners under the curve.
 export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, photo, bg = "#F7F3E8" }) {
   const id = useName();
   const curve = Math.round(height * 0.27);
@@ -52,6 +58,9 @@ export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, p
       {photo ? <Image source={photo} style={{ position: "absolute", top: 0, right: 0, width, height }} contentFit="cover" contentPosition="right" transition={0} cachePolicy="memory-disk" priority="high" /> : null}
       <Svg width={width} height={height + 4} style={StyleSheet.absoluteFill}>
         <Defs>
+          <SvgPattern id={`jali-${id}`} width={S} height={S} patternUnits="userSpaceOnUse">
+            <Path d={FLOWER} fill="none" stroke="#E9C877" strokeWidth={0.9} strokeOpacity={HEADER_FLOWERS} />
+          </SvgPattern>
           <LinearGradient id={`fade-${id}`} x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0" stopColor={color} stopOpacity={0.98} />
             <Stop offset="0.28" stopColor={color} stopOpacity={0.84} />
@@ -82,6 +91,7 @@ export function HeaderBand({ width, height, color, glow = false, glowY = 0.55, p
         </Defs>
         {photo ? <Path d={all} fill={`url(#fade-${id})`} /> : null}
         {photo ? <Path d={all} fill={`url(#top-${id})`} /> : null}
+        <Path d={all} fill={`url(#jali-${id})`} />
         {photo && !glow ? <Path d={all} fill={`url(#name-${id})`} /> : null}
         {glow ? <Path d={all} fill={`url(#mid-${id})`} /> : null}
         {glow ? <Path d={all} fill={`url(#glow-${id})`} /> : null}

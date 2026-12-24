@@ -10,8 +10,10 @@ import CurlPage from "../components/CurlPage";
 import { pageWindow, usePageTurn } from "../components/usePageTurn";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
-import { addQuranSitting, addReading, markParaRead, openQuranPage } from "../state/logic";
-import { FIRST_READ_PAGE, JUZ_START, MUSHAF_TOTAL, isGuidePage, juzAt, juzRange, pageNo, surahsOn } from "../data/mushaf";
+import { addReading, keepSitting, markPagesRead, markParaRead, openQuranPage } from "../state/logic";
+import { FIRST_READ_PAGE, JUZ_START, MUSHAF_TOTAL, isGuidePage, juzAt, pageNo, surahsOn } from "../data/mushaf";
+import { STAY_MS, paraPages, paraPart, turnedOn } from "../quranRead";
+import { PageCells } from "../components/QuranProgress";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { ramadanPhase } from "../ramadan";
 import { fonts } from "../theme/fonts";
@@ -71,7 +73,7 @@ export default function MushafScreen({ route, navigation }) {
   }, [waitFor]);
   const [chrome, setChrome] = useState(true);
   const [index, setIndex] = useState(null); // "surah" | "juz" | null
-  const from = useRef(startPage);
+  const sitting = useRef([Date.now(), startPage]); // when it began, and on which page
   const curRef = useRef(startPage);
 
   // The biggest page that fits between the bars.
@@ -94,19 +96,37 @@ export default function MushafScreen({ route, navigation }) {
     curRef.current = cur;
     const id = setTimeout(() => {
       update((s) => {
-        let next = openQuranPage(s, cur);
-        const r = ramadanPhase(new Date(), s.hijriOffset || 0);
-        if (r.phase === "ramadan") {
-          const j = juzAt(cur);
-          if (cur === juzRange(j)[1]) next = markParaRead(next, r.year, j, r.day);
-        }
-        return next;
+        // The place and its line in "Recently read" are kept as you go, so the
+        // Quran tab behind is already right when you come back to it.
+        const [at, a] = sitting.current;
+        return keepSitting(openQuranPage(s, cur), at, a, cur);
       });
     }, 350);
     return () => clearTimeout(id);
   }, [cur, update]);
 
-  // Reading time while this screen is open, and one line in "Recently read" when it closes.
+  // A page counts as read when you swipe on from it, or have stayed on it a while. In Ramadan a para whose pages are all read is ticked by itself.
+  const countPage = useCallback((p) => {
+    update((s) => {
+      const next = markPagesRead(s, p);
+      if (next === s) return s;
+      const j = juzAt(p);
+      const r = ramadanPhase(new Date(), s.hijriOffset || 0);
+      return r.phase === "ramadan" && paraPart(next.quran.read, j).share === 1 ? markParaRead(next, r.year, j, r.day) : next;
+    });
+  }, [update]);
+  const seen = useRef([startPage, false]); // the page in front, and whether it came into view
+  const drawn = mounted && minShown && waitFor === null;
+  useEffect(() => {
+    const [was, shown] = seen.current;
+    if (shown && turnedOn(was, cur)) countPage(was);
+    seen.current = [cur, drawn];
+    if (!drawn) return undefined;
+    const id = setTimeout(() => RNAppState.currentState !== "background" && countPage(cur), STAY_MS);
+    return () => clearTimeout(id);
+  }, [cur, drawn, countPage]);
+
+  // Reading time while this screen is open.
   useEffect(() => {
     let active = RNAppState.currentState === "active";
     let pending = 0;
@@ -126,8 +146,8 @@ export default function MushafScreen({ route, navigation }) {
       clearInterval(tickId);
       sub.remove();
       const end = curRef.current;
-      const start = from.current;
-      update((s) => addQuranSitting(pending > 0 ? addReading(s, pending) : s, start, end));
+      const [at, start] = sitting.current;
+      update((s) => keepSitting(openQuranPage(pending > 0 ? addReading(s, pending) : s, end), at, start, end));
     };
   }, [update]);
 
@@ -140,21 +160,17 @@ export default function MushafScreen({ route, navigation }) {
     (p) => {
       const target = clampPage(p);
       const was = curRef.current;
-      if (Math.abs(target - was) > 1 && was !== from.current) {
-        const a = from.current;
-        update((s) => addQuranSitting(s, a, was));
-      }
-      if (Math.abs(target - was) > 1) from.current = target;
+      if (Math.abs(target - was) > 1) sitting.current = [Date.now(), target];
+      seen.current = [was, false]; // a jump is not a page read
       if (!loaded.current.has(target)) setWaitFor(target);
       turn.goTo(target);
     },
-    [update, turn.goTo]
+    [turn.goTo]
   );
 
   const surahs = surahsOn(cur);
   const juz = juzAt(cur);
-  const [jFrom, jTo] = juzRange(juz);
-  const inJuz = Math.min(1, (cur - jFrom + 1) / (jTo - jFrom + 1));
+  const inPara = paraPart(state.quran.read, juz);
   const ink = night ? "#F4E9D3" : "#3E0D16";
   const sub = night ? "#CDB892" : "#6E5A3E";
   const surahLine = isGuidePage(cur) ? t("Tajweed colour guide") : surahs.map((n) => SURAH_LIST[n - 1].name).join(" · ");
@@ -215,11 +231,9 @@ export default function MushafScreen({ route, navigation }) {
                   <Text style={[styles.btnText, { color: ink }]}>{t("Para")}</Text>
                 </PressableScale>
               </View>
-              {/* The para you are in: a gold bar that fills right to left. */}
-              <View style={[styles.track, { backgroundColor: night ? "#3A2420" : "#EEE1C4" }]} accessibilityLabel={t("{p}% of Juz {n}", { p: Math.round(inJuz * 100), n: juz })}>
-                <View style={[styles.fill, { width: `${Math.round(inJuz * 100)}%` }]} />
-              </View>
-              <Text style={[styles.hint, { color: sub }]}>{t("Swipe right for the next page.")}</Text>
+              {/* Every page of this para, right to left: gold once read, a ring where you are. */}
+              <PageCells read={state.quran.read} range={paraPages(juz)} here={cur} night={night} />
+              <FitText style={[styles.hint, { color: sub }]} numberOfLines={1} minimumFontScale={0.7}>{`${t("Para {n}", { n: juz })}: ${t("{n} of {m} pages read", { n: inPara.done, m: inPara.of })}`}</FitText>
             </View>
           </View>
         </Animated.View>
@@ -293,7 +307,5 @@ const styles = StyleSheet.create({
   mid: { flex: 1, alignItems: "center" },
   pageNo: { fontFamily: fonts.display, fontSize: 24, lineHeight: 26 },
   pageOf: { fontFamily: fonts.body, fontSize: 11.5, textAlign: "center" },
-  track: { height: 6, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
-  fill: { height: 6, borderRadius: 3, backgroundColor: gold.base },
   hint: { fontFamily: fonts.body, fontSize: 11, textAlign: "center" },
 });

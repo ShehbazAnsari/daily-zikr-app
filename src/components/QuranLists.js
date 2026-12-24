@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Defs, LinearGradient as SvgGrad, Stop } from "react-native-svg";
 import PressableScale from "./PressableScale";
+import { CheckIcon } from "./Icons";
 import FitText from "./FitText";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
@@ -57,24 +58,31 @@ function Card({ tone, here, children, onPress, label }) {
 // Rows are memoised and take the page to open plus one shared onOpen, so a list
 // re-renders only the rows that really changed (the one being read), never all 114.
 
+// How much of it is read, once something is; and where you are now.
+function ReadLine({ done, of, here, tone }) {
+  if (!done && !here) return null;
+  return (
+    <View style={styles.hereRow}>
+      <View style={[styles.track, { backgroundColor: tone.track }]}>
+        {done ? <View style={[styles.fill, { width: `${Math.max(4, Math.round((done / of) * 100))}%`, backgroundColor: tone.gold }]} /> : null}
+      </View>
+      {done === of ? <CheckIcon size={14} color={tone.here} /> : done ? <Text style={[styles.hereText, { color: tone.sub }]}>{`${done}/${of}`}</Text> : null}
+      {here ? <Text style={[styles.hereText, { color: tone.here }]}>{t("Reading now")}</Text> : null}
+    </View>
+  );
+}
+
 // One para: number in a star, its name in English and Arabic, where it starts,
-// how many pages, and for the para you are reading, how far you are in it.
-export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, here, inPara, tone, page, onOpen }) {
+// how many pages, and how much of it you have read.
+export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, here, done, tone, page, onOpen }) {
   return (
     <Card tone={tone} here={here} onPress={() => onOpen(page)}
-      label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
+      label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${done ? t("{n} of {m} pages read", { n: done, m: pages }) : t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={j.n} tone={tone} list="p" />
       <View style={styles.mid}>
         <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={2} minimumFontScale={0.7}>{j.name}</FitText>
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{`${from} · ${t("{n} pages", { n: pages })}`}</FitText>
-        {here ? (
-          <View style={styles.hereRow}>
-            <View style={[styles.track, { backgroundColor: tone.track }]}>
-              <View style={[styles.fill, { width: `${Math.max(4, Math.round(inPara * 100))}%`, backgroundColor: tone.gold }]} />
-            </View>
-            <Text style={[styles.hereText, { color: tone.here }]}>{t("Reading now")}</Text>
-          </View>
-        ) : null}
+        <ReadLine done={done} of={pages} here={here} tone={tone} />
       </View>
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{arabic}</FitText>
     </Card>
@@ -82,15 +90,15 @@ export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, her
 });
 
 // One surah: number, name, meaning, ayahs, where revealed, and its Arabic name.
-export const SurahRow = React.memo(function SurahRow({ x, here, tone, page, onOpen }) {
+export const SurahRow = React.memo(function SurahRow({ x, here, done, of, tone, page, onOpen }) {
   const meta = `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`;
   return (
-    <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${here ? `. ${t("Reading now")}` : ""}`}>
+    <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${done ? `. ${t("{n} of {m} pages read", { n: done, m: of })}` : ""}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={x.n} tone={tone} list="s" />
       <View style={styles.mid}>
         <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.6}>{x.name}</FitText>
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1} minimumFontScale={0.6}>{meta}</FitText>
-        {here ? <Text style={[styles.hereText, { color: tone.here, marginTop: 3 }]}>{t("Reading now")}</Text> : null}
+        <ReadLine done={done} of={of} here={here} tone={tone} />
       </View>
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>
     </Card>

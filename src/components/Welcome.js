@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { StyleSheet, View, useColorScheme, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Spinner } from "./Loader";
@@ -7,6 +7,7 @@ import FitText from "./FitText";
 import { WELCOME, welcomeColors } from "../welcome";
 import { WORDMARK } from "../data/wordmark";
 import { t } from "../i18n";
+import { StatusBar } from "expo-status-bar";
 
 // The Zahra wordmark, drawn: a font or a picture would still be loading while
 // the loader already turns, and the name came up to 0.7 s after it.
@@ -32,9 +33,9 @@ function Word({ dark, color, w }) {
 // from the first frame; only opacity, turn and size move, on the UI thread.
 const BOX = 392; // the flower's own drawing size
 const RINGS = [
-  { n: 16, r0: 60, r1: 190, w: 17, off: 11.25, line: 0.8, op: 0.5, delay: 260, ms: 760 },
-  { n: 8, r0: 54, r1: 160, w: 40, off: 22.5, line: 1.2, op: 0.8, delay: 120, ms: 760 },
-  { n: 8, r0: 50, r1: 120, w: 38, off: 0, line: 1.2, op: 1, delay: 0, ms: 700 },
+  { n: 16, r0: 60, r1: 190, w: 17, off: 11.25, line: 0.8, op: 0.5, delay: 180, ms: 600 },
+  { n: 8, r0: 54, r1: 160, w: 40, off: 22.5, line: 1.2, op: 0.8, delay: 90, ms: 620 },
+  { n: 8, r0: 50, r1: 120, w: 38, off: 0, line: 1.2, op: 1, delay: 0, ms: 600 },
 ];
 export function petal(r0, r1, w) {
   const at = (f) => -(r0 + (r1 - r0) * f);
@@ -87,12 +88,10 @@ function Flower({ size, c }) {
 }
 
 // The app's own loader at start: the turning gold star and tasbeeh ring,
-// Zahra and a line beneath, on the native splash's own colour (cream by day,
-// emerald at night), so the splash fades straight onto it. When the app is ready it fades into Home.
-export default function Welcome({ leaving, onMarkShown, onGone }) {
+// Zahra and a line beneath, cream by day and emerald at night, as the app will be. When the app is ready it fades into Home.
+export default function Welcome({ night, leaving, onMarkShown, onGone }) {
   const fade = useSharedValue(1);
-  const scheme = useColorScheme();
-  const c = welcomeColors(scheme);
+  const c = welcomeColors(night);
   const { width, height } = useWindowDimensions();
   // The flower fills a phone's width, shrinks on short screens so the words
   // keep their room, and grows a little on tablets.
@@ -115,6 +114,7 @@ export default function Welcome({ leaving, onMarkShown, onGone }) {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, styles.root, { backgroundColor: c.bg }, screen]} pointerEvents={leaving ? "none" : "auto"}>
+      <StatusBar style={night ? "light" : "dark"} />
       <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
         <Defs>
           <RadialGradient id="bloom" cx={width / 2} cy={height * 0.4} r={size * 0.8} gradientUnits="userSpaceOnUse">
@@ -125,7 +125,7 @@ export default function Welcome({ leaving, onMarkShown, onGone }) {
         <Circle cx={width / 2} cy={height * 0.4} r={size * 0.8} fill="url(#bloom)" />
       </Svg>
       <Flower size={size} c={c} />
-      <View style={{ marginTop: 26 * k }}><Word dark={scheme === "dark"} color={c.name} w={Math.round(164 * k)} /></View>
+      <View style={{ marginTop: 26 * k }}><Word dark={night} color={c.name} w={Math.round(164 * k)} /></View>
       <FitText style={[styles.line, { color: c.line, fontSize: 15 * k, lineHeight: 24 * k, marginTop: 26 * k, width: Math.min(width - 36, 520) }]} numberOfLines={1} minimumFontScale={0.6}>{t("Your daily companion for Quran, Dhikr and Prayer")}</FitText>
       <View style={[styles.rule, { marginTop: 18 * k }]}>
         <View style={[styles.ruleLine, { backgroundColor: c.spinner }]} />

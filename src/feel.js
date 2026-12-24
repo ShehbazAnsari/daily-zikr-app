@@ -31,7 +31,7 @@ const FILES = {
 };
 const POOL = 3; // a few players per sound, so quick taps never cut each other off
 let audio; // the expo-audio module, loaded on first use
-const players = {};
+const players = {}; // kind -> [{ p, ready }]
 const next = {};
 const webNext = {};
 
@@ -50,18 +50,61 @@ const takes = (kind) => (Array.isArray(FILES[kind]) ? FILES[kind] : [FILES[kind]
 const volumeOf = (kind) => (kind === "chime" ? 0.7 : 0.9);
 const web = Platform.OS === "web";
 
-function makePlayers(kind) {
+// Android builds a player's sound line the first time it plays, and on an older
+// phone that takes longer than a bead's sound lasts: the first play of each
+// player was silent, so the first two or three taps after a change were too.
+// So every player is played once, unheard, before a finger needs it, one after
+// the other.
+const LOAD_WAIT = 4000;
+const WARM_MS = 260;
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const LATE_MS = 700; // a tap that found no player ready is still heard, if this soon
+const lines = { pick: Promise.resolve(), sample: Promise.resolve() };
+
+async function warm(entry, kind) {
+  const { p } = entry;
+  try {
+    for (let w = 0; !p.isLoaded && w < LOAD_WAIT && !entry.gone; w += 40) await pause(40);
+    if (entry.gone) return;
+    p.volume = 0;
+    p.play();
+    await pause(WARM_MS);
+    if (entry.gone) return;
+    p.pause();
+    await p.seekTo(0);
+  } catch {
+  } finally {
+    try {
+      if (!entry.gone) p.volume = volumeOf(kind);
+    } catch {}
+    entry.ready = true;
+    if (!entry.gone && Date.now() - entry.wanted < LATE_MS) start(entry);
+  }
+}
+
+function start(entry) {
+  try {
+    entry.p.seekTo(0).catch?.(() => {});
+    entry.p.play();
+  } catch {
+    // a sound is a nicety: never let it break counting
+  }
+}
+
+function makePlayers(kind, size = kind === "chime" ? 1 : POOL, row = "pick") {
   const a = load();
-  if (!a || players[kind]) return a;
+  if (!a) return a;
+  const list = (players[kind] = players[kind] || []);
   // Few status messages, and the phone's sound session stays open: opening it
   // again for every bead is what makes quick taps stutter.
   const options = { updateInterval: 5000, keepAudioSessionActive: true };
-  players[kind] = Array.from({ length: kind === "chime" ? 1 : POOL }, (_, i) => {
-    const p = a.createAudioPlayer(takes(kind)[i % takes(kind).length], options);
+  while (list.length < size) {
+    const p = a.createAudioPlayer(takes(kind)[list.length % takes(kind).length], options);
     p.volume = volumeOf(kind);
-    return p;
-  });
-  next[kind] = 0;
+    const entry = { p, ready: false, gone: false, wanted: 0 };
+    list.push(entry);
+    lines[row] = lines[row].then(() => warm(entry, kind));
+  }
   return a;
 }
 
@@ -77,6 +120,30 @@ export function readySound(kind) {
   } catch {}
 }
 
+// The sound panel is open: one player of every sound is made ready, so each is
+// heard the moment it is picked.
+export function readySamples(kinds) {
+  try {
+    if (web) kinds.forEach((k) => takes(k).forEach((f) => loadWebSound(uriOf(f))));
+    else kinds.forEach((k) => makePlayers(k, 1, "sample"));
+  } catch {}
+}
+
+// The panel closed: keep the chosen sound, give the others back to the phone.
+export function keepOnly(kind) {
+  Object.keys(players).forEach((k) => {
+    if (k === kind || k === "chime") return;
+    players[k].forEach((e) => {
+      e.gone = true;
+      try {
+        e.p.remove();
+      } catch {}
+    });
+    delete players[k];
+    delete next[k];
+  });
+}
+
 export function playSound(kind) {
   if (!FILES[kind]) return;
   if (web) {
@@ -85,14 +152,14 @@ export function playSound(kind) {
     if (playWebSound(uriOf(all[i]), volumeOf(kind))) return;
   }
   if (!makePlayers(kind)) return;
-  try {
-    const p = players[kind][next[kind]];
-    next[kind] = (next[kind] + 1) % players[kind].length;
-    p.seekTo(0).catch?.(() => {});
-    p.play();
-  } catch {
-    // a sound is a nicety: never let it break counting
+  // Only players that are ready take a turn, so no tap lands on a silent one.
+  const ready = players[kind].filter((e) => e.ready);
+  if (!ready.length) {
+    players[kind][0].wanted = Date.now();
+    return;
   }
+  next[kind] = (next[kind] || 0) + 1;
+  start(ready[next[kind] % ready.length]);
 }
 
 // One tap on the counter.

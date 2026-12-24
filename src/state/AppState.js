@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppState as RNAppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
@@ -147,17 +147,31 @@ export function AppStateProvider({ children }) {
   );
 }
 
-// Around a tab: while another screen is in front, the saved data it sees stands
-// still, so counting on the tasbeeh does not also redraw Home behind it. It
-// catches up the moment it is shown again. Colours and language still change.
-export function HoldWhileAway({ active, children }) {
+// Around a tab: while another screen is in front, everything it sees stands
+// still, so counting on the tasbeeh or the clock moving on does not also redraw
+// the tabs behind. Colours and language still change at once. When it is shown
+// again it is on screen first, as it was, and catches up right after, in small
+// pieces that give way to a finger.
+// `near`: its tab is chosen but a page lies over it (the Quran reader over the
+// Quran tab). Then it catches up quietly behind, so coming back shows nothing jump.
+export function HoldWhileAway({ active, near = false, children }) {
   const live = useContext(Ctx);
-  const look = useContext(LookCtx);
-  const held = useRef(live.state);
-  if (active) held.current = live.state;
-  const seen = held.current;
-  const value = useMemo(() => ({ ...look, state: seen }), [look, seen]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  const held = useRef(live);
+  const [caught, setCaught] = useState(active);
+  useEffect(() => {
+    if (active) startTransition(() => setCaught(true));
+    else setCaught(false);
+  }, [active]);
+  const [, setSeen] = useState(null);
+  const due = useRef(null); // what it may catch up to while covered
+  useEffect(() => {
+    if (active || !near || held.current === live) return undefined;
+    const id = setTimeout(() => startTransition(() => { due.current = live; setSeen(live); }), 500);
+    return () => clearTimeout(id);
+  }, [active, near, live]);
+  const h = held.current;
+  if ((active && caught) || h.night !== live.night || h.lang !== live.lang || h.loaded !== live.loaded || due.current === live) held.current = live;
+  return <Ctx.Provider value={held.current}>{children}</Ctx.Provider>;
 }
 
 export function useLook() {

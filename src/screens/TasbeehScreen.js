@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, {
@@ -25,16 +26,18 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import PressableScale from "../components/PressableScale";
 import { makeFingers } from "../fingers";
-import { ChevronIcon, ResetIcon, StarMark } from "../components/Icons";
+import { ChevronIcon, ResetIcon, SpeakerIcon, StarMark, VibrateIcon } from "../components/Icons";
 import Sheet, { SheetScroll } from "../components/Sheet";
 import { t } from "../i18n";
 import FeelSheet from "../components/FeelSheet";
 import FitText from "../components/FitText";
 import TapHint from "../components/TapHint";
-import BeadMala, { LAYER_TOP } from "../components/BeadMala";
+import BeadMala, { LAYER_TOP, STRING_Y } from "../components/BeadMala";
+import { PerchBird, WeatherFront, useClock, useWeather } from "../components/Weather";
+import { darkSky, openSky } from "../weather";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
-import { beadById, sceneById } from "../data/beads";
+import { SCENES, beadById, sceneById } from "../data/beads";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -78,6 +81,11 @@ export default function TasbeehScreen() {
   const night = !day;
   const bead = useMemo(() => beadById(tb.bead, night), [tb.bead, night]);
   const scene = useMemo(() => sceneById(tb.scene, undefined, { bead: bead.id, night }), [tb.scene, bead.id, night]);
+  const wx = useWeather(scene.weather, still);
+  const rainClock = useClock(!!wx && !still);
+  const bird = useRef(null);
+  const front = useRef(null);
+  const focused = useIsFocused();
   const feel = state.feel;
   const lang = state.lang;
   useEffect(() => readySound(feel.sound), [feel.sound]);
@@ -99,20 +107,21 @@ export default function TasbeehScreen() {
   // buttons stay at the bottom; extra height goes in between. The bead string
   // always runs across the whole screen.
   const tabSpace = 68 + Math.max(insets.bottom, 12) + 12;
-  const S = Math.max(0.72, Math.min(1.6, sw / 390, (sh - insets.top - tabSpace) / 714));
+  const S = Math.max(0.55, Math.min(1.6, sw / 390, (sh - insets.top - tabSpace) / 714));
   const fl = (sw - 390 * S) / 2; // where the design's left edge sits
   const topY = insets.top - 38 * S;
   const botY = Math.max(topY, sh - tabSpace - 752 * S);
   const X = (x) => fl + x * S;
   const T = (y) => topY + y * S;
   const B = (y) => botY + y * S;
+  const perchY = B(STRING_Y) - (bead.imam[1] * 0.5 - 13) * S; // the top of the tassel
   const ring = 214 * S;
   const R = 103 * S; // the gold goal ring around the tap button
   const C = 2 * Math.PI * R;
   const disc = 200 * S;
 
   // Light words on a dark sky, dark words on a light one.
-  const topLight = !!scene.topDark;
+  const topLight = !!scene.topDark || (!!wx && darkSky(wx.sky));
   const lowLight = !!scene.lowDark;
   const inkT = topLight ? "#FFF8E7" : "#1C2556";
   const inkL = lowLight ? "#FFF8E7" : "#1C2556";
@@ -144,6 +153,8 @@ export default function TasbeehScreen() {
     if (!fatima && nextCount % LOOP === 0 && (target === 0 || nextCount < target)) doneFeel(feel, false);
     bump.value = withSequence(withTiming(1.08, { duration: 70 }), withTiming(1, { duration: 160 }));
     mala.current?.pull();
+    bird.current?.scare();
+    front.current?.shake();
     update((s) => tapLogic(s).state);
   };
 
@@ -199,7 +210,7 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t(scene.name);
+  const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
@@ -292,7 +303,7 @@ export default function TasbeehScreen() {
   ), [arcProps, S, fl, topY, botY, bead, topLight, lowLight, lang]);
   const controls = useMemo(() => (
     <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
-        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
+        <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 66 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
           <ResetIcon size={20 * S} color={inkL} />
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
@@ -305,11 +316,15 @@ export default function TasbeehScreen() {
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>
-        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 76 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Sound and vibration")}>
-          <FeelIcon feel={feel} size={20 * S} color={inkL} />
-          <Text style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} adjustsFontSizeToFit>
-            {feel.haptic !== "off" ? t("Vibration") : feel.sound !== "off" ? t("Sound") : t("Silent")}
-          </Text>
+        {/* Sound and vibration, each with its picture and On or Off under it. */}
+        <PressableScale onPress={() => setFeelSheet(true)} style={[styles.zCtrl, glassL, { width: 100 * S, borderRadius: 20 * S, flexDirection: "row", gap: 0, paddingHorizontal: 5 * S }]}
+          accessibilityLabel={`${t("Sound and vibration")}. ${t("Sound")}: ${feel.sound !== "off" ? t("On") : t("Off")}. ${t("Vibration")}: ${feel.haptic !== "off" ? t("On") : t("Off")}`}>
+          {[[SpeakerIcon, feel.sound !== "off"], [VibrateIcon, feel.haptic !== "off"]].map(([Icon, on], i) => (
+            <View key={i} style={[styles.zFeel, i ? { borderLeftWidth: 1, borderLeftColor: inkL + "33" } : null, !on && { opacity: 0.62 }]}>
+              <Icon size={20 * S} color={inkL} off={!on} />
+              <FitText style={[styles.zCtrlText, { fontSize: 11 * S, lineHeight: 15 * S, color: inkL, textAlign: "center" }]} numberOfLines={1} minimumFontScale={0.5}>{on ? t("On") : t("Off")}</FitText>
+            </View>
+          ))}
         </PressableScale>
       </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -318,7 +333,7 @@ export default function TasbeehScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>
       <StatusBar style={topLight ? "light" : "dark"} />
-      <TasbeehSky width={sw} height={sh} scene={scene} still={still} />
+      <TasbeehSky width={sw} height={sh} scene={scene} still={still} weather={wx} />
 
       {/* Tap anywhere in the middle of the screen to count; a soft glow spreads from the finger. */}
       <Pressable
@@ -355,8 +370,11 @@ export default function TasbeehScreen() {
       </View>
 
       <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
-        <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} />
+        <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} sky={wx ? wx.sky : undefined} />
       </View>
+      {/* The weather in front of the beads, and by day a bird that comes to sit on the tassel. */}
+      {wx && !still ? <WeatherFront ref={front} width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
+      {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}
@@ -650,31 +668,6 @@ function GoalSheet({ visible, onClose, target, update, plain }) {
 
 // A speaker when the beads make a sound, a buzzing phone when they only
 // vibrate, and a quiet phone when both are off.
-function FeelIcon({ feel, color, size = 22 }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-      {feel.sound !== "off" ? (
-        <>
-          <Path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
-          <Path d="M15.5 9a4 4 0 0 1 0 6" />
-          <Path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
-        </>
-      ) : (
-        <>
-          <Rect x={8} y={4} width={8} height={16} rx={2} />
-          {feel.haptic !== "off" ? (
-            <>
-              <Path d="M4.5 9v6" />
-              <Path d="M19.5 9v6" />
-            </>
-          ) : (
-            <Path d="M4 4l16 16" />
-          )}
-        </>
-      )}
-    </Svg>
-  );
-}
 
 const NONE = {};
 const DAY = { ink: "#1C2556", sub: "#59618E" };
@@ -715,13 +708,14 @@ const styles = StyleSheet.create({
   zChip: { flexDirection: "row", alignItems: "center", overflow: "hidden", borderWidth: 1, borderColor: "#C9A24D", flexShrink: 0 },
   zChipText: { fontFamily: fonts.bodyBold, color: "#1C2556" },
   zCount: { position: "absolute" },
-  zCountNum: { fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
-  zOf: { fontFamily: fonts.bodyBold, opacity: 0.9, marginTop: -2 },
+  zCountNum: { textAlign: "left", fontFamily: fonts.display, fontVariant: ["tabular-nums"] },
+  zOf: { fontFamily: fonts.bodyBold, opacity: 0.9, marginTop: -2, textAlign: "left" },
   zInfo: { position: "absolute", alignItems: "flex-end" },
   zInfoSmall: { fontFamily: fonts.bodySemi, opacity: 0.85, textAlign: "right" },
   zInfoBig: { fontFamily: fonts.bodyBold, textAlign: "right" },
   zTap: { fontFamily: fonts.bodyBold, textShadowColor: "rgba(0,0,0,0.3)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   zCtrl: { height: "100%", alignItems: "center", justifyContent: "center", gap: 3 },
+  zFeel: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2 },
   zCtrlText: { fontFamily: fonts.bodyBold },
   zBeads: { flex: 1, height: "100%", flexDirection: "row", alignItems: "center" },
   zBeadsTitle: { fontFamily: fonts.bodyBold },

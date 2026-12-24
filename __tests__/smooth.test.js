@@ -36,7 +36,7 @@ describe("a tasbeeh tap draws only what changed", () => {
     ["OpenBeadSheet", "OpenZikrSheet", "OpenGoalSheet", "OpenFeelSheet"].forEach((k) => expect(s).toContain(`<${k}`));
   });
   it("hidden tabs, the navigation and the app's root stand still", () => {
-    expect(read("navigation/AppNavigator.js")).toContain("<HoldWhileAway active={useIsFocused()}>");
+    expect(read("navigation/AppNavigator.js")).toContain("<HoldWhileAway active={focused} near={chosen}>");
     ["navigation/AppNavigator.js", "src/components/TabBar.js"].forEach((f) => expect(read(f)).not.toContain("useApp()"));
     expect(read("App.js")).toContain("useLook()");
   });

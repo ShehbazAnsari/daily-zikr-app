@@ -1,53 +1,75 @@
-import { Box, Column, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
-import { background, border, cornerRadius, fillMaxSize, fillMaxWidth, padding, paddingAll, weight } from "@expo/ui/jetpack-compose/modifiers";
+import { Box, Button, Column, Image, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
+import { background, cornerRadius, fillMaxSize, height, padding, paddingAll, size, width } from "@expo/ui/jetpack-compose/modifiers";
 import { createWidget } from "expo-widgets";
 
-// Home screen widget: today's five prayer times, the place and the streak,
-// in emerald with a double gold frame. Android widgets refresh when the app
-// is used, so this shows the whole day rather than a "next prayer" that
-// could be out of date.
-// Widget code runs on its own: no hooks, no outside variables.
-const TodayWidget = (p) => {
+// Home screen widget 1: today's five prayer times. It holds the times of the next
+// weeks and picks today's by itself, so it stays right when the app is not opened.
+// By day cream with the mosque in the morning, by night maroon with it at dusk.
+// Widget code runs on its own: no hooks, no outside variables, and only what Android
+// widgets can draw (no weights, no borders): columns are counted from the width.
+const TodayWidget = (p, env) => {
   "widget";
-  const cell = (name, time, i) => (
-    <Column key={`c${i}`} horizontalAlignment="center" modifiers={[weight(1), cornerRadius(12), background("#1A4A3E"), padding(2, 6, 2, 6)]}>
-      <Text color="#CFE0D8" style={{ fontSize: 11, fontWeight: "600" }} maxLines={1}>{name}</Text>
-      <Text color="#F7F3E8" style={{ fontSize: 14, fontWeight: "700" }} maxLines={1}>{time}</Text>
-    </Column>
-  );
+  const now = Date.now();
+  const hour = new Date(now).getHours();
+  const night = p.theme === "night" || (p.theme !== "day" && (hour >= 19 || hour < 6));
+  const c = night
+    ? { card: "#45141E", line: "#B8924A", ink: "#FFF6E6", sub: "#EBD9C4", gold: "#E4C982", cell: "#5C2430", name: "#EBD9C4", time: "#F4DFA6" }
+    : { card: "#FFFAF0", line: "#D9BE82", ink: "#45141E", sub: "#6E4B45", gold: "#7A5A1C", cell: "#F6E8CB", name: "#6E4B45", time: "#45141E" };
+  const w = Math.max(180, (env && env.width) || 340);
+  const h = Math.max(80, (env && env.height) || 170);
+  const days = p.days || [];
+  let day = null;
+  for (const d of days) if (d.f <= now) day = d;
+  if (!day || now - day.f > 26 * 3600 * 1000) day = null;
+  const inner = w - 2 - 24;
+  const gap = 5;
+  const cw = Math.floor((inner - gap * 4) / 5);
+  const cellH = Math.min(58, Math.max(44, Math.round(h * 0.33)));
+  const small = h < 140;
+  const headH = Math.max(20, h - 2 - 24 - cellH - 8);
+  const photoW = Math.min(210, Math.round(w * 0.52));
+  const names = day && day.j ? p.friday : p.names;
+  const cells = [];
+  if (day) {
+    for (let i = 0; i < 5; i++) {
+      const longest = Math.max(...names.map((n) => n.length));
+      if (i) cells.push(<Spacer key={`g${i}`} modifiers={[width(gap)]} />);
+      cells.push(
+        <Box key={`c${i}`} contentAlignment="center" modifiers={[size(cw, cellH), cornerRadius(15), background(c.cell)]}>
+          <Column horizontalAlignment="center">
+            <Text color={c.name} style={{ fontSize: Math.min(12, Math.max(9, Math.floor((cw * 1.55) / longest))) }} maxLines={1}>{names[i]}</Text>
+            <Text color={c.time} style={{ fontSize: Math.min(17, Math.floor(cw / 3.7)), fontWeight: "700" }} maxLines={1}>{day.t[i]}</Text>
+          </Column>
+        </Box>,
+      );
+    }
+  }
   return (
-    <Box modifiers={[fillMaxSize(), cornerRadius(24), background("#0D3A30"), border(1, "#C9A24D")]}>
-      <Column modifiers={[fillMaxSize(), paddingAll(4)]}>
-        <Column modifiers={[fillMaxSize(), cornerRadius(20), border(1, "#6E5E33"), paddingAll(12)]}>
-          <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
-            <Text color="#E9C877" style={{ fontSize: 11, fontWeight: "700", letterSpacing: 1 }}>ZAHRA</Text>
-            <Spacer modifiers={[weight(1)]} />
-            <Text color="#A9C7BC" style={{ fontSize: 11 }} maxLines={1}>{p.place || p.date}</Text>
-          </Row>
-          {p.has ? (
-            <Row horizontalArrangement={{ spacedBy: 5 }} modifiers={[fillMaxWidth(), padding(0, 10, 0, 6)]}>
-              {cell(p.n0, p.t0, 0)}
-              {cell(p.n1, p.t1, 1)}
-              {cell(p.n2, p.t2, 2)}
-              {cell(p.n3, p.t3, 3)}
-              {cell(p.n4, p.t4, 4)}
-            </Row>
-          ) : (
-            <Column modifiers={[padding(0, 8, 0, 6)]}>
-              <Text color="#F7F3E8" style={{ fontSize: 20, fontWeight: "700", fontFamily: "serif" }}>{p.title}</Text>
-              <Text color="#CFE0D8" style={{ fontSize: 12 }} maxLines={2}>{p.sub}</Text>
-            </Column>
-          )}
-          <Spacer modifiers={[weight(1)]} />
-          <Text color="#E9C877" style={{ fontSize: 12, fontWeight: "600" }} maxLines={1}>{`✦ ${p.foot}`}</Text>
+    <Button target="open:prayer" colors={{ containerColor: c.line }} contentPadding={{ start: 1, top: 1, end: 1, bottom: 1 }} modifiers={[fillMaxSize(), cornerRadius(26)]}>
+      <Box modifiers={[fillMaxSize(), cornerRadius(25), background(c.card)]}>
+        <Box contentAlignment="topEnd" modifiers={[fillMaxSize()]}>
+          <Image source={{ uri: night ? "zahra_w_namaz_night" : "zahra_w_namaz_day" }} contentScale="crop" modifiers={[size(photoW, Math.min(h - 2, Math.round(photoW * 0.62)))]} />
+        </Box>
+        <Column modifiers={[fillMaxSize(), paddingAll(12)]}>
+          <Column modifiers={[height(day ? headH : h - 26), padding(5, 0, 0, 0)]}>
+            {p.place && !small && !(p.tall && h < 190) ? <Text color={c.gold} style={{ fontSize: 13 }} maxLines={1}>{p.place}</Text> : null}
+            <Text color={c.ink} style={{ fontSize: small ? 17 : p.tall ? 19 : 22, fontWeight: "700", fontFamily: "serif" }} maxLines={1}>{day ? p.title : p.hello}</Text>
+            {day ? <Text color={c.sub} style={{ fontSize: 13 }} maxLines={1}>{day.d}</Text> : null}
+            {day ? null : (
+              <Column modifiers={[width(Math.round(w * 0.6))]}>
+                <Text color={c.sub} style={{ fontSize: 13 }} maxLines={3}>{days.length ? p.old : p.sub}</Text>
+              </Column>
+            )}
+          </Column>
+          {day ? <Spacer modifiers={[height(8)]} /> : null}
+          {day ? <Row>{cells}</Row> : null}
         </Column>
-      </Column>
-    </Box>
+      </Box>
+    </Button>
   );
 };
 
 export default createWidget("TodayWidget", TodayWidget, {
-  has: 0, on: -1, over: "ZAHRA", title: "Assalamu alaikum", time: "", ampm: "", ar: "", sub: "Open Zahra to begin",
-  foot: "Start a streak today", full: "", place: "", date: "",
-  n0: "", n1: "", n2: "", n3: "", n4: "", t0: "", t1: "", t2: "", t3: "", t4: "",
+  theme: "auto", title: "Prayer times", hello: "Assalamu alaikum", sub: "Open Zahra to begin", old: "Open Zahra to begin",
+  place: "", names: ["", "", "", "", ""], friday: ["", "", "", "", ""], days: [],
 });

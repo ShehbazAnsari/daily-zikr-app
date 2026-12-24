@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -17,10 +17,15 @@ import PrayerPose from "../components/PrayerPose";
 import Lux, { shade } from "../components/Lux";
 import { ChevronIcon } from "../components/Icons";
 import FitText from "../components/FitText";
+import Tabs from "../components/Tabs";
 import { t } from "../i18n";
 
 // How to pray, step by step: the position (with a small drawing), what to
 // do, the Arabic, how to say it, what it means and where it comes from.
+// The guide in two parts: the prayer itself, and what to say after it.
+const AFTER = NAMAZ_STEPS.findIndex((s) => s.section);
+const PARTS = { how: NAMAZ_STEPS.slice(0, AFTER), after: NAMAZ_STEPS.slice(AFTER) };
+
 export default function NamazGuideScreen({ navigation }) {
   const { state, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
@@ -28,6 +33,7 @@ export default function NamazGuideScreen({ navigation }) {
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const ts = state.textScale || 1;
+  const [tab, setTab] = useState("how");
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -36,6 +42,8 @@ export default function NamazGuideScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="guide" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
+          <Tabs dark={night} value={tab} onChange={setTab} tabs={[{ key: "how", label: t("How to pray") }, { key: "after", label: t("After namaz") }]} />
+          {tab === "how" ? (
           <Animated.View entering={rise()} style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={22} />
             <Text style={styles.heroOver}>{t("Fard rak'ahs")}</Text>
@@ -49,8 +57,9 @@ export default function NamazGuideScreen({ navigation }) {
             </View>
             <Text style={styles.heroNote}>{t("One rak'ah is: standing with Al-Fatihah, one ruku and two sajdahs. Below is a 2 rak'ah prayer, like the fard of Fajr.")}</Text>
           </Animated.View>
+          ) : null}
 
-          {NAMAZ_STEPS.slice(0, shown).map((s, i) => (
+          {PARTS[tab].slice(0, shown).map((s, i) => (
             <React.Fragment key={s.id}>
             {s.section ? (
               <View style={styles.section} accessibilityRole="header">

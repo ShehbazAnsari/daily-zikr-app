@@ -11,7 +11,8 @@ describe("tablet layout and quick taps", () => {
 
   it("screens out of view do not redraw on every tap", () => {
     const s = read("navigation/AppNavigator.js");
-    expect((s.match(/freezeOnBlur: true/g) || []).length).toBe(2);
+    expect(s).not.toMatch(/freezeOnBlur: true/); // it takes a page apart and builds it again on return
+    expect(s).toContain("<HoldWhileAway active={focused} near={chosen}>");
     expect(s).toMatch(/useMemo\(/);
   });
 

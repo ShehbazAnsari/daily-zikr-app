@@ -25,6 +25,7 @@ import { BISMILLAH } from "../data/zikr";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
 import { gold } from "../theme/colors";
+import { READ_PAGES, countRead } from "../quranRead";
 import { HeaderBand, Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
@@ -66,7 +67,7 @@ export default function HomeScreen({ navigation }) {
   const lastSurah = inQuran ? null : SURAHS[last.surah];
   const qPage = Math.min(state.quran.page, MUSHAF_TOTAL - 1);
   const startAgain = !inQuran && last.page === lastSurah.pages.length - 1 && resumePage(state, last.surah) === 0;
-  const pct = inQuran ? (qPage + 1) / MUSHAF_TOTAL : startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
+  const pct = inQuran ? countRead(state.quran.read) / READ_PAGES : startAgain ? 1 : (last.page + 1) / lastSurah.pages.length;
   const streak = visibleStreak(state);
   // The streak opens the weekly report; before anything is recorded it opens the reading.
   const hasReport = streak > 0 || hasWeek(state, 0) || hasWeek(state, 1);

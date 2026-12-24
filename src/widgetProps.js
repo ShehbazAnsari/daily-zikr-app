@@ -1,7 +1,7 @@
 // What the home screen widget shows. Pure, so it can be tested.
 // Props are flat strings and numbers: the widget runs outside the app.
 import { fmtTime, placeTime, prayerDay, prayerStatus } from "./prayer";
-import { fullDaysStreak, localDate, visibleStreak } from "./state/logic";
+import { DAY_FROM, NIGHT_FROM, fullDaysStreak, isNight, localDate, visibleStreak } from "./state/logic";
 import { formatHijri, toHijri } from "./hijri";
 import { t } from "./i18n";
 
@@ -14,6 +14,7 @@ export function widgetProps(state, now = new Date()) {
   const full = fullDaysStreak(state, today);
   const ps = prayerStatus(state.prayer, now);
   const base = {
+    night: isNight(state.theme, now) ? 1 : 0,
     date: formatHijri(toHijri(now, state.hijriOffset)),
     foot: streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today"),
     full: full > 0 ? t("Namaz · {n} days of all five", { n: full }) : "",
@@ -56,6 +57,11 @@ export function widgetTimeline(state, now = new Date()) {
     const date = new Date(local.getFullYear(), local.getMonth(), local.getDate() + d, 12);
     const day = prayerDay(state.prayer, date);
     if (day) day.filter((p) => !p.notPrayer && p.time > now).forEach((p) => moments.push(new Date(p.time.getTime() + 1000)));
+    // The day and night looks change at their own hours.
+    for (const hr of [DAY_FROM, NIGHT_FROM]) {
+      const turn = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, hr, 0, 5);
+      if (turn > now) moments.push(turn);
+    }
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d + 1, 0, 0, 5);
     moments.push(midnight);
   }

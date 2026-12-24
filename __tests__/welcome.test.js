@@ -13,11 +13,13 @@ describe("welcome screen", () => {
     expect(splash.dark.backgroundColor).toBe(WELCOME.night.bg);
   });
 
-  test("start loader picks its colours from the phone's light or dark setting", () => {
+  test("start loader is day or night as the app is, by the clock or the choice in Settings", () => {
     const { welcomeColors } = require("../src/welcome");
-    expect(welcomeColors("light")).toBe(WELCOME.day);
-    expect(welcomeColors(null)).toBe(WELCOME.day);
-    expect(welcomeColors("dark")).toBe(WELCOME.night);
+    expect(welcomeColors(false)).toBe(WELCOME.day);
+    expect(welcomeColors(true)).toBe(WELCOME.night);
+    const { isNight } = require("../src/state/logic");
+    expect([5, 6, 12, 18, 19, 23].map((h) => isNight("auto", new Date(2026, 11, 23, h)))).toEqual([true, false, false, false, true, true]);
+    ["App.js", "src/components/Welcome.js"].forEach((f) => expect(fs.readFileSync(path.join(__dirname, "..", f), "utf8")).not.toContain("useColorScheme"));
   });
 
   test("start loader keeps the turning star and the Zahra line, on the splash colour", () => {
@@ -38,9 +40,9 @@ describe("welcome screen", () => {
     expect(src).toMatch(/<FitText style=\{\[styles\.line[^>]*numberOfLines=\{1\}/);
   });
 
-  test("every loader waits one second, not one and a half", () => {
+  test("a surah and the full Quran open after a glimpse of their card, not a wait", () => {
     const { LOADER_MIN_MS } = require("../src/welcome");
-    expect(LOADER_MIN_MS).toBe(1000);
+    expect(LOADER_MIN_MS).toBe(400);
     const reader = fs.readFileSync(path.join(__dirname, "../src/screens/ReaderScreen.js"), "utf8");
     expect(reader).toMatch(/setTimeout\(\(\) => setMinShown\(true\), LOADER_MIN_MS\)/);
     expect(reader).not.toMatch(/1500/);
@@ -65,12 +67,12 @@ describe("welcome screen", () => {
   test("fades are short enough to feel smooth, not slow", () => {
     expect(WELCOME.nativeFadeMs).toBeLessThanOrEqual(500);
     expect(WELCOME.outMs).toBeLessThanOrEqual(600);
-    expect(WELCOME.minMs).toBe(1000);
+    expect(WELCOME.minMs).toBe(800);
   });
 
   test("App hides the native splash once the welcome's medallion is shown", () => {
     const src = fs.readFileSync(path.join(__dirname, "../App.js"), "utf8");
-    expect(src).toMatch(/onMarkShown=\{hide\}/);
+    expect(src).toMatch(/onMarkShown=\{loaded \? hide : undefined\}/);
     expect(src).toMatch(/setOptions\(\{ duration: WELCOME.nativeFadeMs, fade: true \}\)/);
   });
 });

@@ -119,8 +119,9 @@ describe("widget timeline (iOS)", () => {
     const tl = widgetTimeline(m, from);
     expect(tl[0].date).toEqual(from);
     for (let i = 1; i < tl.length; i++) expect(tl[i].date > tl[i - 1].date).toBe(true);
-    // Dhuhr, Asr, Maghrib, Isha today, five tomorrow, two midnights, plus now
-    expect(tl.length).toBe(12);
+    // Dhuhr, Asr, Maghrib, Isha today, five tomorrow, two midnights, plus now, and the turns to night, day and night
+    expect(tl.length).toBe(15);
+    expect(tl.filter((e) => e.date.getHours() === 19 && e.date.getMinutes() === 0).map((e) => e.props.night)).toEqual([1, 1]);
     const afterDhuhr = tl[1];
     expect(afterDhuhr.props.title).toBe("Asr");
     const midnight = tl.find((e) => e.date.getHours() === 0);
@@ -128,7 +129,7 @@ describe("widget timeline (iOS)", () => {
   });
   it("without a city it still turns over at midnight", () => {
     const tl = widgetTimeline(s, new Date(2026, 11, 6, 9));
-    expect(tl.length).toBe(3);
+    expect(tl.length).toBe(6);
     expect(tl[1].props.has).toBe(0);
   });
 });
