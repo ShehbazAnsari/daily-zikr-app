@@ -1801,4 +1801,6 @@ export default [
   /* 1797 */ "Mvua inanyesha",
   /* 1798 */ "Theluji inaanguka",
   /* 1799 */ "Bonde la theluji",
+  /* 1800 */ "Moyo na wingu",
+  /* 1801 */ "Waridi na mvua",
 ];

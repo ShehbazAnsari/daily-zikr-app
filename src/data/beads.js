@@ -7,6 +7,7 @@
 // imam bead is IMAM_PX across.
 export const IMAM_PX = 95;
 import { FIXED } from "../weather";
+import { NEXT_ON } from "../next";
 export { BEAD_IDS, SCENE_IDS, DEFAULT_BEAD, DEFAULT_SCENE } from "./beadIds";
 
 const B = (id, name, bead, tassel, w, h, ix, iy, tone) => ({ id, name, bead, tassel, size: [w, h], imam: [ix, iy], ...tone });
@@ -92,6 +93,15 @@ export const SCENES = [
   { id: "desert", name: "Desert", sub: "Caravan", tile: ["#F1B774", "#FBE6C0"], topDark: false, lowDark: false },
   { id: "lanterns", name: "Lanterns", sub: "Ramadan", tile: ["#170D36", "#55306E"], topDark: true, lowDark: true },
   { id: "fireflies", name: "Fireflies", sub: "Night", tile: ["#04121F", "#12434A"], topDark: true, lowDark: true },
+  ...(NEXT_ON ? [
+    { id: "heart", next: "heart", name: "Heart and cloud", sub: "Day & night", tile: ["#BCD3E8", "#E2C79E"] },
+    { id: "rose", next: "rose", name: "Rose and rain", sub: "Day & night", tile: ["#DCE6EC", "#2E5B2B"] },
+  ] : []),
+];
+// The next release's scenes, as the picker shows them: "Coming soon" until they are let in.
+export const NEXT_TILES = [
+  { id: "heart", name: "Heart and cloud", pic: require("../../assets/tiles/next_heart.jpg") },
+  { id: "rose", name: "Rose and rain", pic: require("../../assets/tiles/next_rose.jpg") },
 ];
 
 // Auto: the scene of the prayer time we are in, by the clock.
@@ -112,6 +122,11 @@ export const sceneById = (id, date, look) => {
     const night = !!(look && look.night);
     const pid = photoSceneId(look && look.bead, night);
     return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, weather: FIXED[id] ? id : "auto" };
+  }
+  const next = SCENES.find((s) => s.id === id && s.next);
+  if (next) {
+    const night = !!(look && look.night);
+    return { ...next, night, topDark: night, lowDark: night || id === "rose", tile: night ? ["#15143A", "#2B1320"] : next.tile };
   }
   const real = id === "auto" ? autoScene(date) : id;
   return SCENES.find((s) => s.id === real) || SCENES.find((s) => s.id === "isha");

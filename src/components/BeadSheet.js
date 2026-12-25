@@ -9,7 +9,8 @@ import FitText from "./FitText";
 import Tabs from "./Tabs";
 import { PLACES } from "./Weather";
 import { FIXED } from "../weather";
-import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
+import { AUTO_BEADS, BEAD_STYLES, NEXT_TILES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
+import { NEXT_ON } from "../next";
 import { colsFor } from "../sheetGrid";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
@@ -64,6 +65,28 @@ function Falling({ snow, w, h }) {
         ? <Circle key={i} cx={x * w} cy={y * h} r={1.2 + (i % 3) * 0.5} fill="#FFFFFF" />
         : <Path key={i} d={`M${x * w} ${y * h}l-1.6 ${h * 0.17}`} stroke="#E3EEFB" strokeOpacity={0.85} strokeWidth={1.1} strokeLinecap="round" />))}
     </Svg>
+  );
+}
+
+// What the next release brings: seen, but not to be chosen yet.
+function ComingSoon({ w }) {
+  const tw = Math.min(260, Math.floor((w - 30) / 2));
+  return (
+    <View style={[styles.soon, { width: w }]}>
+      <FitText style={styles.soonHead} numberOfLines={1}>{t("Coming soon")}</FitText>
+      <View style={styles.soonRow}>
+        {NEXT_TILES.map((n) => (
+          <View key={n.id} style={{ width: tw }} accessible accessibilityLabel={`${t(n.name)}. ${t("Coming soon")}`}>
+            <View style={[styles.tile, { width: tw, height: Math.round(tw * 0.62) }]}>
+              <Image source={n.pic} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <LinearGradient colors={["rgba(16,14,40,0)", "rgba(16,14,40,0.72)"]} start={{ x: 0, y: 0.45 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+              <View style={styles.badge}><FitText style={styles.badgeText} numberOfLines={1} minimumFontScale={0.6}>{t("Coming soon")}</FitText></View>
+              <FitText style={styles.soonName} numberOfLines={1} minimumFontScale={0.6}>{t(n.name)}</FitText>
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -142,6 +165,8 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
                       <Image source={PLACES[FIXED[s.id].place].day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: "52%", left: "50%" }} />
                       {s.id === "falls" ? null : <Falling snow={s.id === "snowfall"} w={tileW} h={tileH} />}
                     </View>
+                  ) : s.next ? (
+                    <Image source={NEXT_TILES.find((n) => n.id === s.id).pic} style={{ width: tileW, height: tileH }} contentFit="cover" />
                   ) : s.id === "beads" ? (
                     <View style={[styles.row2, { width: tileW, height: tileH }]}>
                       <Image source={PHOTO_SCENES.warm_day.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
@@ -155,6 +180,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
               </PressableScale>
             );
           })}
+          {NEXT_ON ? null : <ComingSoon w={inner} />}
         </View>
         )}
         </View>
@@ -173,6 +199,12 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)" },
   tileOn: { borderWidth: 2.5, borderColor: "#F3D58A" },
   check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: "#F3D58A", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#1A2150" },
+  soon: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: "rgba(233,200,119,0.25)", alignItems: "center" },
+  soonHead: { fontFamily: fonts.bodySemi, fontSize: 14, color: "#F3D58A", marginBottom: 9 },
+  soonRow: { flexDirection: "row", gap: 14 },
+  badge: { position: "absolute", top: 7, left: 7, maxWidth: "85%", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: "#F3D58A" },
+  badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, color: INK },
+  soonName: { position: "absolute", left: 8, right: 8, bottom: 6, textAlign: "center", fontFamily: fonts.bodySemi, fontSize: 13, color: "#FFFFFF" },
   name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "95%", textAlign: "center" },
   nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },
   sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1, maxWidth: "95%", textAlign: "center" },

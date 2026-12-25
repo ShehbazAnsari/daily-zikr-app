@@ -1802,4 +1802,6 @@ export default [
   /* 1797 */ "Rainfall",
   /* 1798 */ "Snowfall",
   /* 1799 */ "Snow valley",
+  /* 1800 */ "Heart and cloud",
+  /* 1801 */ "Rose and rain",
 ];

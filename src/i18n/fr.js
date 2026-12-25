@@ -1801,4 +1801,6 @@ export default [
   /* 1797 */ "Averse",
   /* 1798 */ "Chute de neige",
   /* 1799 */ "Vallée enneigée",
+  /* 1800 */ "Cœur et nuage",
+  /* 1801 */ "Rose et pluie",
 ];

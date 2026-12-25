@@ -1801,4 +1801,6 @@ export default [
   /* 1797 */ "Yağmur yağışı",
   /* 1798 */ "Kar yağışı",
   /* 1799 */ "Karlı vadi",
+  /* 1800 */ "Kalp ve bulut",
+  /* 1801 */ "Gül ve yağmur",
 ];

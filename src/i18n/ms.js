@@ -1801,4 +1801,6 @@ export default [
   /* 1797 */ "Hujan turun",
   /* 1798 */ "Salji turun",
   /* 1799 */ "Lembah salji",
+  /* 1800 */ "Hati dan awan",
+  /* 1801 */ "Mawar dan hujan",
 ];
