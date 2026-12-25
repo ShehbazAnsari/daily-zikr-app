@@ -1,3 +1,4 @@
+jest.mock("../src/next", () => ({ ...jest.requireActual("../src/next"), NEXT_ON: true }));
 import fs from "fs";
 import { AMOUNT, COME, DOWN, STAGES, birdAt, darkSky, nextStage, openSky, perchWait } from "../src/weather";
 import { BIRDS, SITS } from "../src/data/birdFrames";

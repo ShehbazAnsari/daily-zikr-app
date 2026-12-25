@@ -27,6 +27,8 @@ export const SOUND_CARDS = [
   ["water", "Shabnam", "soft drop"],
   ["bead", "Moti", "bead clack"],
   ["soft", "Lamha", "counter click"],
+  ["heart", "Dhadkan", "soft heartbeat"],
+  ["crystal", "Billor", "clear crystal"],
 ];
 const WAVES = [
   ["light", "Gentle", "soft tick", 6] /* not "Light": some languages read that as brightness */,
@@ -132,7 +134,7 @@ export default function FeelSheet({ visible, onClose, feel, update }) {
       <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}>
         <Tabs dark value={tab} onChange={setTab} tabs={[{ key: "sound", label: t("Sound") }, { key: "vibration", label: t("Vibration") }]} />
         {/* Both parts are as tall as each other, so the panel stays still when you switch. */}
-        <View style={{ minHeight: 2 * (picH + 48) + 122 }}>
+        <View style={{ minHeight: Math.ceil(SOUND_CARDS.length / 3) * (picH + 48) + 122 }}>
           {tab === "sound" ? (
             <>
               <OnOff Icon={SpeakerIcon} label={t("Sound")} on={loud} onChange={(v) => pick({ sound: v ? last.current.sound : "off" })} />

@@ -3,7 +3,7 @@ import { PixelRatio, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useIsFocused } from "@react-navigation/native";
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
-import { AMOUNT, COME, DOWN, FIXED, STAGES, STAY, birdAt, nextStage, openSky, perchWait } from "../weather";
+import { AMOUNT, COME, DOWN, FIXED, STAGES, STAY, birdAt, goalBird, nextStage, openSky, perchWait } from "../weather";
 import { BIRDS, BIRD_CELL } from "../data/birdFrames";
 import { BEAD_GAP, STRING_Y, stringTable } from "./BeadMala";
 
@@ -279,7 +279,9 @@ const PX = 0.29; // a sheet pixel, in design units: the bird sits about 28 high,
 const NOWHERE = { mode: 0, flip: 1 };
 // A bird that comes to sit on the tassel and flies off at the next tap (ref.scare()).
 // open: it may come now; x, y: the tassel's top; onLand: the tassel gives a little.
-export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLand }) {
+// goal: it comes at once and stays as long as it is open (the heart and the rose, near the goal);
+// by night it is the white one, in a little moonlight.
+export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLand, goal, night }) {
   const [kind, setKind] = useState(null); // only the bird on show keeps its sheet in memory
   const [ready, setReady] = useState(false);
   const turn = useRef(Math.floor(Math.random() * BIRDS.length));
@@ -312,16 +314,16 @@ export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLan
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       if (!canCome.current) return;
-      turn.current = (turn.current + 1) % BIRDS.length;
-      run.current.flip = Math.random() < 0.6 ? 1 : -1;
+      turn.current = goal ? goalBird(night, turn.current) : (turn.current + 1) % BIRDS.length;
+      run.current.flip = goal || Math.random() < 0.6 ? 1 : -1;
       setKind(turn.current);
-    }, perchWait(first) * 1000);
+    }, goal ? 200 : perchWait(first) * 1000);
   };
   useEffect(() => {
     if (kind === null || !ready) return;
     play(1, COME + DOWN, () => {
       onLand?.(run.current.flip);
-      play(2, STAY, leave);
+      play(2, goal ? 3600 : STAY, leave);
       if (!canCome.current) leave();
     });
   }, [kind, ready]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -358,6 +360,7 @@ export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLan
     <Animated.View testID="perch-bird" pointerEvents="none" style={[styles.cell, { width: cw, height: ch }, place]}>
       <Animated.View style={[{ width: cw * 7, height: ch * b.rows }, cell]}>
         <Image source={b.src} onLoad={() => setReady(true)} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} style={StyleSheet.absoluteFill} />
+        {night ? <Image source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={[StyleSheet.absoluteFill, { opacity: 0.26 }]} /> : null}
       </Animated.View>
     </Animated.View>
   );

@@ -27,6 +27,8 @@ const FILES = {
   misbaha: [require("../assets/sounds/misbaha1.wav"), require("../assets/sounds/misbaha2.wav"), require("../assets/sounds/misbaha3.wav")],
   wood: [require("../assets/sounds/wood1.wav"), require("../assets/sounds/wood2.wav"), require("../assets/sounds/wood3.wav")],
   stone: [require("../assets/sounds/stone1.wav"), require("../assets/sounds/stone2.wav"), require("../assets/sounds/stone3.wav")],
+  heart: [require("../assets/sounds/heart1.wav"), require("../assets/sounds/heart2.wav"), require("../assets/sounds/heart3.wav")],
+  crystal: [require("../assets/sounds/crystal1.wav"), require("../assets/sounds/crystal2.wav"), require("../assets/sounds/crystal3.wav")],
   water: [require("../assets/sounds/water1.wav"), require("../assets/sounds/water2.wav"), require("../assets/sounds/water3.wav")],
 };
 const POOL = 3; // a few players per sound, so quick taps never cut each other off

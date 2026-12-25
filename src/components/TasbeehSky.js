@@ -206,7 +206,7 @@ const Scene = memo(function Scene({ id, width, height, clock }) {
   );
 });
 
-export default memo(function TasbeehSky({ width, height, scene, still, weather }) {
+export default memo(function TasbeehSky({ width, height, scene, still, weather, children }) {
   const clock = useSharedValue(STILL_AT);
   useEffect(() => {
     cancelAnimation(clock);
@@ -218,6 +218,8 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather }
     clock.value = withRepeat(withTiming(LOOP, { duration: LOOP * 1000, easing: Easing.linear }), -1, false);
     return () => cancelAnimation(clock);
   }, [still, clock]);
+  // the heart and the rose bring their own background
+  if (children) return <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">{children}</View>;
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
       {weather ? (

@@ -59,11 +59,11 @@ describe("tasbeeh controls", () => {
   it("vibration sits at the bottom beside Reset, with names under both", () => {
     const src = read("src/screens/TasbeehScreen.js");
     expect(src).not.toContain("feelCorner");
-    // Zahra: Reset, Beads & scene and Vibration share one row under the tap button.
+    // Zahra: Reset, Beads & scenes and Vibration share one row under the tap button.
     const bottom = src.slice(src.indexOf("const controls = useMemo"));
-    expect(src).toMatch(/\{\/\* Reset, Beads & scene and Vibration[^\n]*\n\s+\{controls\}/);
-    expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Beads & scene")'));
-    expect(bottom.indexOf('t("Beads & scene")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
+    expect(src).toMatch(/\{\/\* Reset, Beads & scenes and Vibration[^\n]*\n\s+\{controls\}/);
+    expect(bottom.indexOf('t("Reset counter")')).toBeLessThan(bottom.indexOf('t("Beads & scenes")'));
+    expect(bottom.indexOf('t("Beads & scenes")')).toBeLessThan(bottom.indexOf('t("Sound and vibration")'));
     expect(bottom).toContain('t("Vibration")');
     expect(src).toContain('t("Counted today")');
   });

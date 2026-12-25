@@ -97,6 +97,8 @@ export const SOUND_PHOTO = {
   water: require("../../assets/tiles/snd_water.jpg"),
   bead: require("../../assets/tiles/snd_bead.jpg"),
   soft: require("../../assets/tiles/snd_soft.jpg"),
+  heart: require("../../assets/tiles/snd_heart.jpg"),
+  crystal: require("../../assets/tiles/snd_crystal.jpg"),
 };
 // The picture for a tile at this time of day; one that has only a day or a
 // night picture uses it all the time.

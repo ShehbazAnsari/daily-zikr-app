@@ -34,6 +34,8 @@ export const openSky = (sky) => sky === "clear" || sky === "cloud";
 
 // Seconds until a bird comes to the tassel: soon after the page opens, then now and then.
 export const perchWait = (first, r = Math.random) => (first ? 4 + 3 * r() : 12 + 14 * r());
+// The bird of the heart and the rose: by night the white one (0), by day the two bright ones in turn.
+export const goalBird = (night, last) => (night ? 0 : last === 1 ? 2 : 1);
 export const COME = 1.75; // seconds of flying in
 export const DOWN = 0.62; // then of settling
 const AWAY = 1.8; // a small bird covers more ground for its size than the one filmed

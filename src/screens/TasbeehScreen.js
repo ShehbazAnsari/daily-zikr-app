@@ -35,9 +35,13 @@ import TapHint from "../components/TapHint";
 import BeadMala, { LAYER_TOP, STRING_Y } from "../components/BeadMala";
 import { PerchBird, WeatherFront, useClock, useWeather } from "../components/Weather";
 import { darkSky, openSky } from "../weather";
+import { fatimaPart, nearGoal } from "../heartPath";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
 import { SCENES, beadById, sceneById } from "../data/beads";
+import { NEXT_ON } from "../next";
+import { NEXT_ART } from "../data/nextPieces";
+import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "../components/NextScenes";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -49,6 +53,7 @@ const ACircle = Animated.createAnimatedComponent(Circle);
 // a closed panel is not drawn at all, the beads and the glow move by themselves.
 const whileOpen = (C) => memo(C, (a, b) => !a.visible && !b.visible);
 
+const FATIMA_LIMITS = FATIMA_PHASES.map((p) => p.limit);
 const EDGE = 16; // px at each side where a touch may be the phone's back gesture
 
 export default function TasbeehScreen() {
@@ -85,6 +90,7 @@ export default function TasbeehScreen() {
   const rainClock = useClock(!!wx && !still);
   const bird = useRef(null);
   const front = useRef(null);
+  const scenePart = useRef(null); // the heart or the rose, when that is the scene
   const focused = useIsFocused();
   const feel = state.feel;
   const lang = state.lang;
@@ -99,7 +105,16 @@ export default function TasbeehScreen() {
   // loop starts; the gold ring shows progress towards the goal.
   const count = flash ?? (fatima ? tb.count : fp.count);
   const limit = fatima ? flash ?? phase.limit : target;
-  const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
+  // The heart and the rose go once through the whole Tasbeeh-e-Fatima, and stay full after it
+  // until the next tap (the counter itself is back at 0 by then).
+  const whole = useRef({ rounds: state.today.rounds, full: false });
+  const rounds = state.today.rounds;
+  if (rounds > whole.current.rounds && fatima && tb.phase === 0 && tb.count === 0) whole.current.full = true;
+  if (!fatima || tb.count > 0 || tb.phase > 0) whole.current.full = false;
+  whole.current.rounds = rounds;
+  const own = fatima && !!scene.next;
+  const frac = own ? (whole.current.full ? 1 : fatimaPart(tb.phase, tb.count, FATIMA_LIMITS)) : fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
+  const nearly = !!scene.next && nearGoal(frac, fatima ? 100 : target || LOOP);
 
   // The screen is laid out on a 390-wide design and scaled to fit, so it
   // looks the same on small phones, big phones and tablets. The title, tabs
@@ -115,8 +130,16 @@ export default function TasbeehScreen() {
   const T = (y) => topY + y * S;
   const B = (y) => botY + y * S;
   const perchY = B(STRING_Y) - (bead.imam[1] * 0.5 - 13) * S; // the top of the tassel
-  const ring = 214 * S;
-  const R = 103 * S; // the gold goal ring around the tap button
+  // The heart and the rose stand where the beads and the button are in the other scenes,
+  // with the goal ring around them; all the rest of the screen is the same.
+  const free = B(682) - T(286);
+  const midY = scene.next ? T(286) + free / 2 : B(575);
+  const garden = scene.next === "rose" ? gardenBox(sw, sh, X(195), midY + 14 * S) : null;
+  const R = garden ? garden.r + 14 * S : scene.next ? Math.min(free / 2 - 6 * S, 178 * S, sw / 2 - 14) : 103 * S; // the gold goal ring
+  const ringY = garden ? midY + 14 * S : midY;
+  const ring = 2 * R + 8 * S;
+  const OnIt = garden ? WithRose : WithHeart; // the bird moves with what it sits on
+  const goalPerch = garden ? garden.perch : scene.next ? heartBox(X(195), ringY, R).perch : null;
   const C = 2 * Math.PI * R;
   const disc = 200 * S;
 
@@ -141,6 +164,15 @@ export default function TasbeehScreen() {
   const arcProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
 
 
+  const move = useSceneMove(still || !scene.next);
+  const ownSky = useMemo(() => (scene.next === "heart" ? <HeartSky width={sw} height={sh} night={night} p={progress} cx={X(195)} cy={ringY} r={R} />
+    : scene.next === "rose" ? <RoseScene ref={scenePart} width={sw} height={sh} cx={X(195)} cy={ringY} night={night} p={progress} still={still} move={move} /> : null),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [scene.next, sw, sh, night, ringY, R, still, move]);
+  const ownHeart = useMemo(() => (scene.next === "heart" ? <HeartScene ref={scenePart} cx={X(195)} cy={ringY} r={R} cloudTop={T(214)} cloudW={158 * S} night={night} p={progress} still={still} move={move} /> : null),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [scene.next, sw, sh, night, ringY, R, still, move]);
+
   const bump = useSharedValue(1);
   const countStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
   // Every tap sends a soft glow out from where the finger touched.
@@ -155,6 +187,7 @@ export default function TasbeehScreen() {
     mala.current?.pull();
     bird.current?.scare();
     front.current?.shake();
+    scenePart.current?.tap();
     update((s) => tapLogic(s).state);
   };
 
@@ -173,7 +206,7 @@ export default function TasbeehScreen() {
   const touch = { onTouchStart: onFingers, onTouchEnd: offFingers, onTouchCancel: offFingers };
   const onPress = () => {
     if (!fingers.current.press()) return;
-    addRipple(X(195), B(575) - zoneTop);
+    addRipple(X(195), ringY - zoneTop);
     onTap();
   };
 
@@ -210,8 +243,10 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
+  const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t(NEXT_ON ? "Your beads" : "Auto") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
+  // the heart and the rose have no beads, so the button names only the scene
+  const lookName = scene.next ? sceneName : `${beadName} · ${sceneName}`;
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
   const zoneTop = T(214);
@@ -286,21 +321,21 @@ export default function TasbeehScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [tb.mode, tb.phase, zikr, goalLabel, S, fl, topY, botY, bead, topLight, lowLight, lang]);
   const goalRing = useMemo(() => (
-    <View pointerEvents="none" style={[styles.abs, { left: X(88), top: B(468), width: ring, height: ring }]}>
+    <View pointerEvents="none" style={[styles.abs, { left: X(195) - ring / 2, top: ringY - ring / 2, width: ring, height: ring }]}>
         <Svg width={ring} height={ring}>
           <Defs>
-            <LinearGradient id={`ringG-${bead.id}`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={bead.glow} />
-              <Stop offset="1" stopColor={bead.top} />
+            <LinearGradient id={`ringG-${bead.id}${scene.next || ""}`} x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={scene.next ? gold.bright : bead.glow} />
+              <Stop offset="1" stopColor={scene.next ? gold.deep : bead.top} />
             </LinearGradient>
           </Defs>
           <Circle cx={ring / 2} cy={ring / 2} r={R} stroke={lowLight ? "rgba(255,255,255,0.18)" : "rgba(28,37,86,0.12)"} strokeWidth={3.5 * S} fill="none" />
-          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke={`url(#ringG-${bead.id})`} strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
+          <ACircle cx={ring / 2} cy={ring / 2} r={R} stroke={`url(#ringG-${bead.id}${scene.next || ""})`} strokeWidth={3.5 * S} strokeLinecap="round" fill="none"
             strokeDasharray={`${C} ${C}`} animatedProps={arcProps} transform={`rotate(-90 ${ring / 2} ${ring / 2})`} />
         </Svg>
       </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [arcProps, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+  ), [arcProps, scene.next, ring, ringY, S, fl, topY, botY, bead, topLight, lowLight, lang]);
   const controls = useMemo(() => (
     <View style={[styles.row, styles.abs, { left: X(18), width: 354 * S, top: B(690), height: 58 * S, gap: 8 * S }]}>
         <PressableScale onPress={() => setConfirmReset(true)} style={[styles.zCtrl, glassL, { width: 66 * S, borderRadius: 20 * S }]} accessibilityLabel={t("Reset counter")}>
@@ -308,11 +343,11 @@ export default function TasbeehScreen() {
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scene")}: ${beadName}, ${sceneName}. ${t("Choose your beads and scene")}`}>
-          <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
+          accessibilityLabel={`${t("Beads & scenes")}: ${lookName}. ${t("Choose your beads and scenes")}`}>
+          <Image source={scene.next ? NEXT_ART.icons[scene.next] : bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
-            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scene")}</FitText>
-            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{`${beadName} · ${sceneName}`}</FitText>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scenes")}</FitText>
+            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{lookName}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>
@@ -328,12 +363,14 @@ export default function TasbeehScreen() {
         </PressableScale>
       </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [feel, beadName, sceneName, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+  ), [feel, lookName, scene.next, S, fl, topY, botY, bead, topLight, lowLight, lang]);
 
   return (
     <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>
       <StatusBar style={topLight ? "light" : "dark"} />
-      <TasbeehSky width={sw} height={sh} scene={scene} still={still} weather={wx} />
+      <TasbeehSky width={sw} height={sh} scene={scene} still={still} weather={wx}>
+        {ownSky}
+      </TasbeehSky>
 
       {/* Tap anywhere in the middle of the screen to count; a soft glow spreads from the finger. */}
       <Pressable
@@ -369,12 +406,16 @@ export default function TasbeehScreen() {
         <Text style={[styles.zInfoSmall, shadowT, { fontSize: 11.5 * S, color: inkT, marginTop: 6 * S }]} numberOfLines={1} adjustsFontSizeToFit>{infoLine}</Text>
       </View>
 
-      <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
+      {ownHeart}
+      {scene.next ? null : <View pointerEvents="none" style={[styles.abs, { left: 0, top: B(LAYER_TOP) }]}>
         <BeadMala ref={mala} scale={S} width={sw} bead={bead} still={still} day={scene.photo ? !night : !lowLight} sky={wx ? wx.sky : undefined} />
-      </View>
+      </View>}
       {/* The weather in front of the beads, and by day a bird that comes to sit on the tassel. */}
       {wx && !still ? <WeatherFront ref={front} width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
       {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
+
+      {/* Near the goal a bird comes to sit on the heart or the rose, and flies off when it starts again. */}
+      {scene.next && !still ? <OnIt cx={X(195)} cy={ringY} r={garden ? garden.r : R} move={move}><PerchBird key={`${scene.next}${night}`} goal night={night} x={goalPerch[0]} y={goalPerch[1]} scale={1.5 * S} open={nearly && focused} /></OnIt> : null}
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}
@@ -384,22 +425,23 @@ export default function TasbeehScreen() {
         haptic={false}
         scaleTo={0.94}
         accessibilityLabel={`${t("Count")}. ${count} ${ofText}`}
-        style={[styles.abs, { left: X(95), top: B(475), width: disc, height: disc, borderRadius: disc / 2 }]}
+        style={scene.next ? [styles.abs, { left: X(195) - R, top: ringY - R, width: 2 * R, height: 2 * R, borderRadius: R }] : [styles.abs, { left: X(95), top: B(475), width: disc, height: disc, borderRadius: disc / 2 }]}
       >
-        <GemButton size={disc} bead={bead} S={S} lang={lang} />
+        {scene.next ? null : <GemButton size={disc} bead={bead} S={S} lang={lang} />}
       </PressableScale>
       {/* First visit: a hand shows where to tap, until the first tap. */}
       {(state.tasbeehTotal || 0) === 0 && count === 0 ? (
-        <View pointerEvents="none" style={[styles.abs, { left: X(135), top: B(515), width: 120 * S, height: 120 * S }]}>
+        <View pointerEvents="none" style={[styles.abs, { left: X(135), top: ringY - 60 * S, width: 120 * S, height: 120 * S }]}>
           <TapHint size={120 * S} />
         </View>
       ) : null}
 
-      {/* Reset, Beads & scene and Vibration, in one row at the bottom. */}
+      {/* Reset, Beads & scenes and Vibration, in one row at the bottom. */}
       {controls}
 
       <OpenBeadSheet
         visible={beadSheet}
+        night={night}
         onClose={() => setBeadSheet(false)}
         bead={tb.bead}
         scene={tb.scene}
@@ -445,6 +487,7 @@ export default function TasbeehScreen() {
               </PressableScale>
               <PressableScale
                 onPress={() => {
+                  whole.current.full = false;
                   update(resetCounter);
                   setConfirmReset(false);
                 }}

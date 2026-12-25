@@ -6,10 +6,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
+import SceneDemo from "./SceneDemo";
 import Tabs from "./Tabs";
 import { PLACES } from "./Weather";
 import { FIXED } from "../weather";
-import { AUTO_BEADS, BEAD_STYLES, SCENES, beadById, PHOTO_SCENES } from "../data/beads";
+import { AUTO_BEADS, BEAD_FAMILY, BEAD_STYLES, NEXT_PICS, SCENES, SOON, beadById, PHOTO_SCENES } from "../data/beads";
+import { NEXT_ON } from "../next";
 import { colsFor } from "../sheetGrid";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
@@ -67,10 +69,67 @@ function Falling({ snow, w, h }) {
   );
 }
 
+// The picture on a scene's tile.
+function ScenePic({ s, w, h }) {
+  if (s.id === "auto") return <AutoTile w={w} h={h} />;
+  if (s.id === "weather") return <Strip pics={[PHOTO_SCENES.white_day.photo, PLACES.fall.day, PLACES.snow.day]} w={w} h={h} />;
+  if (s.next) return <Image source={NEXT_PICS[s.id]} style={{ width: w, height: h }} contentFit="cover" />;
+  if (s.family || s.id === "beads") {
+    // the automatic one: the scenes of the automatic stones, Pearl by day and Amber by night
+    const [d, n] = s.family ? [s.family, s.family] : [BEAD_FAMILY[AUTO_BEADS.day], BEAD_FAMILY[AUTO_BEADS.night]];
+    return <Strip pics={[PHOTO_SCENES[`${d}_day`].photo, PHOTO_SCENES[`${n}_night`].photo]} w={w} h={h} />;
+  }
+  if (FIXED[s.id]) {
+    return (
+      <View style={{ width: w, height: h }}>
+        <Image source={PLACES[FIXED[s.id].place].day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: "52%", left: "50%" }} />
+        {s.id === "falls" ? null : <Falling snow={s.id === "snowfall"} w={w} h={h} />}
+      </View>
+    );
+  }
+  return <SceneTile colors={s.tile} w={w} h={h} />;
+}
+function Strip({ pics, w, h }) {
+  return (
+    <View style={[styles.row2, { width: w, height: h }]}>
+      {pics.map((pic, n) => <Image key={n} source={pic} style={{ width: w / pics.length, height: h }} contentFit="cover" />)}
+    </View>
+  );
+}
+
+// What the next release brings, at the top so that everyone sees it: two large, the rest small.
+// They cannot be chosen yet; a tap plays the scene over the whole screen.
+const soonSize = (w) => {
+  const row = Math.min(w, 460);
+  return { big: Math.floor((row - 12) / 2), small: Math.floor((row - 20) / 3) };
+};
+const soonHeight = (w) => { const z = soonSize(w); return Math.round(z.big * 0.56) + Math.round(z.small * 0.62) + 36; };
+function ComingSoon({ w, onPlay }) {
+  const z = soonSize(w);
+  const card = (s, tw, th) => (
+    <PressableScale key={s.id} onPress={() => onPlay(s)} style={[styles.tile, { width: tw, height: th }]} accessibilityLabel={`${t(s.name)}. ${t("Coming soon")}. ${t("Watch it")}`}>
+      <ScenePic s={s} w={tw} h={th} />
+      <LinearGradient colors={["rgba(16,14,40,0.06)", "rgba(16,14,40,0.8)"]} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={[styles.badge, { width: Math.min(tw - 12, tw > 130 ? 112 : 94) }]}><FitText style={[styles.badgeText, tw > 130 && { fontSize: 12.5, lineHeight: 18 }]} numberOfLines={1} minimumFontScale={0.6}>{t("Coming soon")}</FitText></View>
+      <FitText style={styles.soonName} numberOfLines={1} minimumFontScale={0.5}>{t(s.name)}</FitText>
+      <View pointerEvents="none" style={[styles.play, tw > 130 && styles.playBig]}>
+        <Svg width={tw > 130 ? 13 : 10} height={tw > 130 ? 13 : 10} viewBox="0 0 24 24"><Path d="M7 4l14 8-14 8z" fill={INK} /></Svg>
+      </View>
+    </PressableScale>
+  );
+  return (
+    <View style={[styles.soon, { width: w }]}>
+      <View style={[styles.soonRow, { gap: 12 }]}>{SOON.slice(0, 2).map((s) => card(s, z.big, Math.round(z.big * 0.56)))}</View>
+      <View style={styles.soonRow}>{SOON.slice(2).map((s) => card(s, z.small, Math.round(z.small * 0.62)))}</View>
+    </View>
+  );
+}
+
 // Choose your beads or your scene, one tab each. Picking changes the counter at once.
-export default function BeadSheet({ visible, onClose, bead, scene, onBead, onScene }) {
+export default function BeadSheet({ visible, onClose, bead, scene, onBead, onScene, night }) {
   const { width } = useWindowDimensions();
   const [tab, setTab] = useState("beads");
+  const [demo, setDemo] = useState(null);
   // Measure the real space inside the sheet, so a row always fits exactly and
   // the grid stays centred on phones and tablets alike.
   const [inner, setInner] = useState(Math.min(width, 620) - 40);
@@ -82,9 +141,9 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
   const tileW = sceneCell - 10;
   const tileH = Math.round(tileW * 0.6);
   const scenes = SCENES.filter((s) => !s.hidden).length;
-  const tall = Math.max(Math.ceil((BEAD_STYLES.length + 1) / cols) * (ball + 10 + 40), Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
+  const tall = Math.max(Math.ceil((BEAD_STYLES.length + 1) / cols) * (ball + 10 + 40), (NEXT_ON ? 0 : soonHeight(inner)) + Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
   return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scene")} subtitle={t("Choose your beads and scene")}>
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scenes")} subtitle={t("Choose your beads and scenes")}>
       <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <Tabs dark value={tab} onChange={setTab} tabs={[{ key: "beads", label: t("Beads") }, { key: "scenes", label: t("Scenes") }]} />
@@ -125,29 +184,14 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
         </View>
         ) : (
         <View style={styles.grid}>
+          {NEXT_ON ? null : <ComingSoon w={inner} onPlay={setDemo} />}
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
-              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t("Your beads")}. ${t("Day & night")}` : t(s.name)}
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t(s.name)}. ${t("Day & night")}` : t(s.name)}
                 onPress={() => onScene(s.id)} style={[styles.cell, { width: sceneCell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
-                  {s.id === "auto" ? <AutoTile w={tileW} h={tileH} /> : s.id === "weather" ? (
-                    <View style={[styles.row2, { width: tileW, height: tileH }]}>
-                      {[PHOTO_SCENES.white_day.photo, PLACES.fall.day, PLACES.snow.day].map((pic, n) => (
-                        <Image key={n} source={pic} style={{ width: tileW / 3, height: tileH }} contentFit="cover" />
-                      ))}
-                    </View>
-                  ) : FIXED[s.id] && s.id !== "beads" ? (
-                    <View style={{ width: tileW, height: tileH }}>
-                      <Image source={PLACES[FIXED[s.id].place].day} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: "52%", left: "50%" }} />
-                      {s.id === "falls" ? null : <Falling snow={s.id === "snowfall"} w={tileW} h={tileH} />}
-                    </View>
-                  ) : s.id === "beads" ? (
-                    <View style={[styles.row2, { width: tileW, height: tileH }]}>
-                      <Image source={PHOTO_SCENES.warm_day.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
-                      <Image source={PHOTO_SCENES.warm_night.photo} style={{ width: tileW / 2, height: tileH }} contentFit="cover" />
-                    </View>
-                  ) : <SceneTile colors={s.tile} w={tileW} h={tileH} />}
+                  <ScenePic s={s} w={tileW} h={tileH} />
                   {on ? <Check /> : null}
                 </View>
                 <FitText style={[styles.name, on && styles.nameOn]} numberOfLines={1} minimumFontScale={0.45}>{t(s.name)}</FitText>
@@ -159,6 +203,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
         )}
         </View>
       </SheetScroll>
+      {demo ? <SceneDemo scene={demo} bead={beadById(bead, night)} night={!!night} onClose={() => setDemo(null)} /> : null}
     </Sheet>
   );
 }
@@ -173,6 +218,14 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)" },
   tileOn: { borderWidth: 2.5, borderColor: "#F3D58A" },
   check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: "#F3D58A", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#1A2150" },
+  soon: { alignItems: "center", gap: 10, paddingTop: 4, paddingBottom: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: "rgba(233,200,119,0.25)" },
+  soonRow: { flexDirection: "row", gap: 10 },
+  badge: { position: "absolute", top: 6, alignSelf: "center", borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: "#F3D58A" },
+  badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 16, color: INK, textAlign: "center", width: "100%" },
+  // a gold play button in the corner, clear of the name
+  play: { position: "absolute", right: 5, bottom: 5, width: 20, height: 20, borderRadius: 10, paddingLeft: 1.5, alignItems: "center", justifyContent: "center", backgroundColor: "#F3D58A" },
+  playBig: { right: 7, bottom: 7, width: 27, height: 27, borderRadius: 13.5, paddingLeft: 2 },
+  soonName: { position: "absolute", left: 7, right: 30, bottom: 6, textAlign: "left", fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#FFFFFF" },
   name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "95%", textAlign: "center" },
   nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },
   sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1, maxWidth: "95%", textAlign: "center" },
