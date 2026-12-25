@@ -96,3 +96,11 @@ describe("the heart and the rose wait for the next release", () => {
     RAIN.streaks.flat().forEach(([x, y, , late]) => { expect(x >= 0 && x <= 1 && y < 1 && late < 1).toBe(true); });
   });
 });
+
+test("a tap's heartbeat and sway always come back to rest, within a second", () => {
+  const { PUMP, SWAY } = require("../src/heartPath");
+  for (const move of [PUMP, SWAY]) {
+    expect(move[move.length - 1][0]).toBe(0);
+    expect(move.reduce((n, [, ms]) => n + ms, 0)).toBeLessThan(1000);
+  }
+});

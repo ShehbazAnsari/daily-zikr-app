@@ -41,7 +41,7 @@ import TasbeehSky from "../components/TasbeehSky";
 import { SCENES, beadById, sceneById } from "../data/beads";
 import { NEXT_ON } from "../next";
 import { NEXT_ART } from "../data/nextPieces";
-import { HeartScene, HeartSky, RoseScene, gardenBox, heartBox } from "../components/NextScenes";
+import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "../components/NextScenes";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -138,6 +138,7 @@ export default function TasbeehScreen() {
   const R = garden ? garden.r + 14 * S : scene.next ? Math.min(free / 2 - 6 * S, 178 * S, sw / 2 - 14) : 103 * S; // the gold goal ring
   const ringY = garden ? midY + 14 * S : midY;
   const ring = 2 * R + 8 * S;
+  const OnIt = garden ? WithRose : WithHeart; // the bird moves with what it sits on
   const goalPerch = garden ? garden.perch : scene.next ? heartBox(X(195), ringY, R).perch : null;
   const C = 2 * Math.PI * R;
   const disc = 200 * S;
@@ -163,13 +164,14 @@ export default function TasbeehScreen() {
   const arcProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
 
 
+  const move = useSceneMove(still || !scene.next);
   const ownSky = useMemo(() => (scene.next === "heart" ? <HeartSky width={sw} height={sh} night={night} p={progress} cx={X(195)} cy={ringY} r={R} />
-    : scene.next === "rose" ? <RoseScene ref={scenePart} width={sw} height={sh} cx={X(195)} cy={ringY} night={night} p={progress} still={still} /> : null),
+    : scene.next === "rose" ? <RoseScene ref={scenePart} width={sw} height={sh} cx={X(195)} cy={ringY} night={night} p={progress} still={still} move={move} /> : null),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [scene.next, sw, sh, night, ringY, R, still]);
-  const ownHeart = useMemo(() => (scene.next === "heart" ? <HeartScene ref={scenePart} cx={X(195)} cy={ringY} r={R} cloudTop={T(214)} cloudW={158 * S} night={night} p={progress} still={still} /> : null),
+  [scene.next, sw, sh, night, ringY, R, still, move]);
+  const ownHeart = useMemo(() => (scene.next === "heart" ? <HeartScene ref={scenePart} cx={X(195)} cy={ringY} r={R} cloudTop={T(214)} cloudW={158 * S} night={night} p={progress} still={still} move={move} /> : null),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [scene.next, sw, sh, night, ringY, R, still]);
+  [scene.next, sw, sh, night, ringY, R, still, move]);
 
   const bump = useSharedValue(1);
   const countStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
@@ -341,10 +343,10 @@ export default function TasbeehScreen() {
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scene")}: ${lookName}. ${t("Choose your beads and scene")}`}>
+          accessibilityLabel={`${t("Beads & scenes")}: ${lookName}. ${t("Choose your beads and scenes")}`}>
           <Image source={scene.next ? NEXT_ART.icons[scene.next] : bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
-            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scene")}</FitText>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scenes")}</FitText>
             <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{lookName}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
@@ -413,7 +415,7 @@ export default function TasbeehScreen() {
       {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
 
       {/* Near the goal a bird comes to sit on the heart or the rose, and flies off when it starts again. */}
-      {scene.next && !still ? <PerchBird key={`${scene.next}${night}`} goal night={night} x={goalPerch[0]} y={goalPerch[1]} scale={1.5 * S} open={nearly && focused} /> : null}
+      {scene.next && !still ? <OnIt cx={X(195)} cy={ringY} r={garden ? garden.r : R} move={move}><PerchBird key={`${scene.next}${night}`} goal night={night} x={goalPerch[0]} y={goalPerch[1]} scale={1.5 * S} open={nearly && focused} /></OnIt> : null}
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}
@@ -434,7 +436,7 @@ export default function TasbeehScreen() {
         </View>
       ) : null}
 
-      {/* Reset, Beads & scene and Vibration, in one row at the bottom. */}
+      {/* Reset, Beads & scenes and Vibration, in one row at the bottom. */}
       {controls}
 
       <OpenBeadSheet

@@ -50,3 +50,7 @@ export const fatimaPart = (phase, count, limits) => {
 export const nearGoal = (part, limit) => limit > 0 && Math.round(part * limit) >= Math.ceil(limit * 0.9 - 1e-9);
 // Where it sits: on the rim of the heart's left vessel (in the heart picture's pixels).
 export const HEART_PERCH = [106, 98];
+
+// A tap in the heart: lub, dub, rest. And the flowers: over, back, a little over, still. [to, ms]
+export const PUMP = [[1, 90], [0.12, 110], [0.55, 90], [0, 250]];
+export const SWAY = [[1, 120], [-0.75, 190], [0.4, 200], [-0.15, 180], [0, 200]];

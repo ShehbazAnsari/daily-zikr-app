@@ -3,6 +3,7 @@
 # Run: python3 design/heart/build.py   (writes assets/next and src/data/nextPieces.js)
 import cv2, json, os, numpy as np
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..');S=os.path.join(ROOT,'design/heart/src/');O=os.path.join(ROOT,'assets/next/')
+for f in os.listdir(O):os.remove(O+f)
 rng=np.random.default_rng(4)
 def noise(w,h,sx,sy):
     q=cv2.resize(rng.random((h//sy+2,w//sx+2)).astype('f'),(w,h),interpolation=cv2.INTER_CUBIC);return (q-q.min())/(q.max()-q.min())
@@ -88,7 +89,6 @@ W,H=720,1440;q=W/896;Y,X=np.mgrid[0:H,0:W].astype('f');Yo,Xo=Y/q,X/q
 im=lambda f:cv2.resize(cv2.imread(S+f),(W,H),interpolation=cv2.INTER_AREA).astype('f')
 for tag in('day','night'):
     wet,dry=im(f'rose_{tag}.jpg'),im(f'rose_{tag}_dry.jpg')
-    cv2.imwrite(O+f'garden_{tag}.jpg',dry.astype('u1'),[1,82])
     if tag=='day':
         r=np.hypot((Xo-438)/186,(Yo-1008)/178)
         pk=((wet[...,2]-wet[...,1]>9)&(wet[...,2]>150)&(r<1.05)).astype('u1');pk=cv2.morphologyEx(cv2.morphologyEx(pk,2,np.ones((5,5))),3,np.ones((21,21)))
@@ -96,8 +96,20 @@ for tag in('day','night'):
         land=.05+.42*np.clip((1792-Yo)/800,0,1)+.2*noise(W,H,60,60);far=.44+.16*np.clip((900-Yo)/420,0,1)+.12*noise(W,H,90,70);sky=.50+.18*noise(W,H,220,160)
         f=np.clip((Yo-860)/120,0,1);g=np.clip((Yo-520)/140,0,1);t=land*f+(1-f)*(far*g+sky*(1-g));t=np.clip(t*1.12,0,.72)
         t=np.where(rose,.66+.3*r+.06*noise(W,H,40,40),t).clip(0,1);T=t.astype('f')
-    P[f'garden_{tag}']=pieces(f'garden_{tag}',wet,np.ones((H,W),'f'),T,14,72)
-P['rose']=[438*q,1008*q,186*q];P['gardenSize']=[W,H]
+        around=np.where(rose,cv2.inpaint((np.where(rose,0,t)*255).astype('u1'),rose.astype('u1'),5,cv2.INPAINT_TELEA)/255.,t).astype('f')
+        RA=np.clip((cv2.GaussianBlur(rose.astype('f'),(0,0),1.6)-.5)*2.4+.5,0,1);ys,xs=np.where(RA>.01);RB=(xs.min()-2,ys.min()-2,xs.max()+3,ys.max()+3)
+    fillm=cv2.dilate(rose.astype('u1'),np.ones((7,7)))
+    def behind(a):  # what the rose hides, soft as the far valley is
+        z=cv2.resize(cv2.inpaint(cv2.resize(a.astype('u1'),(W//4,H//4),interpolation=cv2.INTER_AREA),cv2.resize(fillm,(W//4,H//4),interpolation=0),4,cv2.INPAINT_TELEA),(W,H),interpolation=cv2.INTER_CUBIC).astype('f')
+        m=cv2.GaussianBlur(fillm.astype('f'),(0,0),1.2)[...,None];return a*(1-m)+z*m
+    cut2=lambda a:a[RB[1]:RB[3],RB[0]:RB[2]]
+    cv2.imwrite(O+f'garden_{tag}.jpg',behind(dry).astype('u1'),[1,82])
+    P[f'garden_{tag}']=pieces(f'garden_{tag}',behind(wet),np.ones((H,W),'f'),np.clip(around/.72,0,1).astype('f'),12,72)
+    for p_ in P[f'garden_{tag}']:p_[5]=round(p_[5]*.74,3);p_[6]=round(p_[6]*.74,3)
+    webp(f'rose_{tag}.webp',np.dstack([cut2(dry),cut2(RA)*255]),84)
+    P[f'rose_{tag}']=pieces(f'rose_{tag}',cut2(wet),cut2(RA),np.clip((cut2(T)-.66)/.36,0,1).astype('f'),7,80)
+    for p_ in P[f'rose_{tag}']:p_[5]=round(.64+p_[5]*.36,3);p_[6]=round(p_[6]*.36,3)
+P['roseBox']=[int(v) for v in (RB[0],RB[1],RB[2]-RB[0],RB[3]-RB[1])];P['rose']=[438*q,1008*q,186*q];P['gardenSize']=[W,H]
 # ---- the little picture on the "Beads & scene" button ----
 def icon(n,rgba):
     h_,w_=rgba.shape[:2];m=max(h_,w_);o=np.zeros((m,m,4),'f');o[...,:3]=rgba[...,:3].mean((0,1));y0,x0=(m-h_)//2,(m-w_)//2;o[y0:y0+h_,x0:x0+w_]=rgba;webp(n,cv2.resize(o,(136,136),interpolation=cv2.INTER_AREA),90)
@@ -130,9 +142,9 @@ export const NEXT_ART = {{
   drop: {R('drop.webp')},
   icons: {{ heart: {R('icon_heart.webp')}, rose: {R('icon_rose.webp')} }},
   garden: {{
-    size: {P['gardenSize']}, rose: {[round(v,1) for v in P['rose']]},
-    day: {{ dry: {R('garden_day.jpg')}, pieces: {ls(P['garden_day'])} }},
-    night: {{ dry: {R('garden_night.jpg')}, pieces: {ls(P['garden_night'])} }},
+    size: {P['gardenSize']}, rose: {[round(v,1) for v in P['rose']]}, box: {P['roseBox']},
+    day: {{ dry: {R('garden_day.jpg')}, pieces: {ls(P['garden_day'])}, rose: {R('rose_day.webp')}, petals: {ls(P['rose_day'])} }},
+    night: {{ dry: {R('garden_night.jpg')}, pieces: {ls(P['garden_night'])}, rose: {R('rose_night.webp')}, petals: {ls(P['rose_night'])} }},
   }},
 }};
 '''
@@ -147,7 +159,10 @@ def comp(base,items,d,p):
     return o
 rows=[]
 for tag in('day','night'):
-    g=[comp(im(f'rose_{tag}_dry.jpg'),P[f'garden_{tag}'],0,p) for p in(0,.25,.5,.75,.9,1)]
+    def full(p):
+        o=comp(cv2.imread(O+f'garden_{tag}.jpg').astype('f'),P[f'garden_{tag}'],0,p);z=cv2.imread(O+f'rose_{tag}.webp',-1).astype('f');x,y_,w_,h_=P['roseBox']
+        o[y_:y_+h_,x:x+w_]=over(o[y_:y_+h_,x:x+w_],z[...,:3],z[...,3]/255);o[y_:y_+h_,x:x+w_]=comp(o[y_:y_+h_,x:x+w_],P[f'rose_{tag}'],0,p);return o
+    g=[full(p) for p in(0,.25,.5,.75,.9,1)]
     print(tag,'max err at the end',np.abs(g[-1]-im(f'rose_{tag}.jpg')).mean())
     b=np.zeros((640,480,3),'f')+(np.array([225,232,238],'f') if tag=='day' else np.array([60,28,40],'f'))
     bb=b.copy();bb[35:605,22:458]=over(bb[35:605,22:458],black,a0);hh=[]

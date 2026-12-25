@@ -143,7 +143,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
   const scenes = SCENES.filter((s) => !s.hidden).length;
   const tall = Math.max(Math.ceil((BEAD_STYLES.length + 1) / cols) * (ball + 10 + 40), (NEXT_ON ? 0 : soonHeight(inner)) + Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
   return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scene")} subtitle={t("Choose your beads and scene")}>
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scenes")} subtitle={t("Choose your beads and scenes")}>
       <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <Tabs dark value={tab} onChange={setTab} tabs={[{ key: "beads", label: t("Beads") }, { key: "scenes", label: t("Scenes") }]} />

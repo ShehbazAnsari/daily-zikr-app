@@ -1816,4 +1816,8 @@ export default [
   /* 1812 */ "Pemandangan ini akan hadir di Zahra Plus. Zikir, Quran, dan salat selalu gratis.",
   /* 1813 */ "Tonton lagi",
   /* 1814 */ "Tonton",
+  /* 1815 */ "Dhadkan",
+  /* 1816 */ "detak jantung lembut",
+  /* 1817 */ "Billor",
+  /* 1818 */ "kristal jernih",
 ];

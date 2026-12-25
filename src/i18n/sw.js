@@ -1816,4 +1816,8 @@ export default [
   /* 1812 */ "Mandhari hii inakuja katika Zahra Plus. Dhikri, Qurani na sala ni bure daima.",
   /* 1813 */ "Tazama tena",
   /* 1814 */ "Tazama",
+  /* 1815 */ "Dhadkan",
+  /* 1816 */ "mapigo laini ya moyo",
+  /* 1817 */ "Billor",
+  /* 1818 */ "kioo safi",
 ];

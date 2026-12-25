@@ -3,9 +3,9 @@ import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { NEXT_ART as ART } from "../data/nextPieces";
-import { DROPS, HEART_PERCH, RAIN, dropAt } from "../heartPath";
+import { DROPS, HEART_PERCH, PUMP, RAIN, SWAY, dropAt } from "../heartPath";
 
 // The two scenes of the next release (see src/next.js). "Heart": under a real cloud hangs a dark
 // heart; every tap lets a drop fall on it and washes a little more of it clean, and flowers open.
@@ -14,6 +14,28 @@ import { DROPS, HEART_PERCH, RAIN, dropAt } from "../heartPath";
 //
 // The clean picture lies over the old one in small pieces, each with its own see-through-ness,
 // all moved by p on the UI thread. A tap draws nothing again.
+
+// What a tap moves: the heart pumps (beat), the flowers sway, and in between it breathes (air).
+// One of these is shared by the scene and by the bird that sits on it.
+export function useSceneMove(still) {
+  const air = useSharedValue(0);
+  const beat = useSharedValue(0);
+  const sway = useSharedValue(0);
+  useEffect(() => {
+    if (still) return undefined;
+    air.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
+    return () => cancelAnimation(air);
+  }, [still, air]);
+  return useMemo(() => ({
+    air, beat, sway,
+    tap() {
+      if (still) return;
+      const ease = { easing: Easing.inOut(Easing.quad) };
+      beat.value = withSequence(...PUMP.map(([to, duration]) => withTiming(to, { duration, ...ease })));
+      sway.value = withSequence(...SWAY.map(([to, duration]) => withTiming(to, { duration, ...ease })));
+    },
+  }), [still, air, beat, sway]);
+}
 
 const Piece = memo(function Piece({ d, k, p }) {
   const [pic, x, y, w, h, from, over] = d;
@@ -25,12 +47,13 @@ const Piece = memo(function Piece({ d, k, p }) {
   );
 });
 
-// A flower opens from the point where it sits on the heart.
-const Flower = memo(function Flower({ d, k, p }) {
+// A flower opens from the point where it sits on the heart, and sways from there.
+const Flower = memo(function Flower({ d, k, p, i, move }) {
   const [pic, x, y, w, h, from, over, rx, ry] = d;
+  const turn = (i % 2 ? -1 : 1) * (8 + (i % 3) * 2.5); // degrees, each its own way
   const style = useAnimatedStyle(() => {
     const u = Math.min(1, Math.max(0, (p.value - from) / over));
-    return { opacity: Math.min(1, u * 2), transform: [{ scale: 0.25 + 0.75 * u * (2 - u) }] };
+    return { opacity: Math.min(1, u * 2), transform: [{ rotate: `${turn * move.sway.value + (i % 2 ? 1.5 : -1.5) * (move.air.value - 0.5)}deg` }, { scale: (0.25 + 0.75 * u * (2 - u)) * (1 + 0.05 * move.beat.value) }] };
   });
   return (
     <Animated.View style={[styles.abs, { left: x * k, top: y * k, width: w * k, height: h * k, transformOrigin: [rx * k, ry * k, 0] }, style]}>
@@ -95,25 +118,34 @@ export function heartBox(cx, cy, r) {
   return { w, h, k, left, top, perch: [left + HEART_PERCH[0] * k, top + HEART_PERCH[1] * k] };
 }
 
+// Whatever is inside moves with the heart: the heart itself, and the bird on it.
+export function WithHeart({ cx, cy, r, move, children }) {
+  const { air, beat } = move;
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: (air.value - 0.5) * r * 0.045 }, { scale: 1 + 0.012 * air.value + 0.075 * beat.value }] }));
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: [cx, cy, 0] }, style]}>{children}</Animated.View>;
+}
+
+// The same for the rose: it sways on its stem and opens a little at every tap.
+export function WithRose({ cx, cy, r, move, children }) {
+  const { air, beat, sway } = move;
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${2.6 * sway.value + 0.9 * (air.value - 0.5)}deg` }, { scale: 1.004 + 0.045 * beat.value }] }));
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transformOrigin: [cx, cy + r, 0] }, style]}>{children}</Animated.View>;
+}
+
 // The cloud, the heart and the drops. cx, cy: the middle of the gold ring; r: how big it is.
-export function HeartScene({ ref, cx, cy, r, cloudTop, cloudW, night, p, still }) {
+export function HeartScene({ ref, cx, cy, r, cloudTop, cloudW, night, p, still, move }) {
   const { black, pieces, flowers } = ART.heart;
   const { w, h, k, left, top } = heartBox(cx, cy, r);
   const cloudH = (cloudW * ART.cloud.size[1]) / ART.cloud.size[0];
-  const air = useSharedValue(0);
-  const beat = useSharedValue(0);
+  const { air } = move;
   const v = [useSharedValue(1), useSharedValue(1), useSharedValue(1)];
   const side = [useSharedValue(0), useSharedValue(0), useSharedValue(0)];
   const turn = useRef(0);
   const last = useRef(0);
-  useEffect(() => {
-    if (still) return;
-    air.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [still, air]);
   useImperativeHandle(ref, () => ({
     tap() {
       if (still) return;
-      beat.value = withSequence(withTiming(1, { duration: 110 }), withTiming(0, { duration: 260 }));
+      move.tap();
       const now = Date.now();
       if (now - last.current < DROPS.gap) return; // quick taps: the heart beats, the drops keep their distance
       last.current = now;
@@ -123,19 +155,18 @@ export function HeartScene({ ref, cx, cy, r, cloudTop, cloudW, night, p, still }
       v[i].value = withTiming(1, { duration: DROPS.ms, easing: Easing.linear });
     },
   }));
-  const breath = useAnimatedStyle(() => ({ transform: [{ translateY: (air.value - 0.5) * r * 0.045 }, { scale: 1 + 0.012 * air.value + 0.03 * beat.value }] }));
   const drift = useAnimatedStyle(() => ({ transform: [{ translateX: (air.value - 0.5) * cloudW * 0.05 }] }));
   const shade = useAnimatedStyle(() => ({ opacity: (night ? 0.5 : 0.16) * (1 - 0.6 * p.value) }));
   const parts = useMemo(() => (
     <>
       <Image source={black} style={styles.fill} contentFit="fill" transition={0} />
       {pieces.map((d, i) => <Piece key={i} d={d} k={k} p={p} />)}
-      {flowers.map((d, i) => <Flower key={`f${i}`} d={d} k={k} p={p} />)}
+      {flowers.map((d, i) => <Flower key={`f${i}`} d={d} k={k} p={p} i={i} move={move} />)}
     </>
-  ), [black, pieces, flowers, k, p]);
+  ), [black, pieces, flowers, k, p, move]);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Animated.View style={[styles.abs, { left, top, width: w, height: h }, breath]}>{parts}</Animated.View>
+      <WithHeart cx={cx} cy={cy} r={r} move={move}><View style={[styles.abs, { left, top, width: w, height: h }]}>{parts}</View></WithHeart>
       {still ? null : v.map((x, i) => (
         <Drop key={i} v={x} side={side[i]} from={cloudTop + cloudH * 0.86} top={top} left={left} k={k} end={cy + r} r={r * 0.034} />
       ))}
@@ -166,15 +197,16 @@ function Streak({ v, d, width, height }) {
   return <Animated.View style={[styles.abs, styles.streak, { left: x * width, top: 0, height: len }, style]} />;
 }
 
-export function RoseScene({ ref, width, height, cx, cy, night, p, still }) {
-  const { size, day, night: dark } = ART.garden;
+export function RoseScene({ ref, width, height, cx, cy, night, p, still, move }) {
+  const { size, day, night: dark, box } = ART.garden;
   const art = night ? dark : day;
-  const { k, left, top } = gardenBox(width, height, cx, cy);
+  const { k, left, top, r } = gardenBox(width, height, cx, cy);
   const v = [useSharedValue(1), useSharedValue(1), useSharedValue(1)];
   const turn = useRef(0);
   const last = useRef(0);
   useImperativeHandle(ref, () => ({
     tap() {
+      move.tap();
       const now = Date.now();
       if (still || now - last.current < RAIN.gap) return;
       last.current = now;
@@ -189,9 +221,16 @@ export function RoseScene({ ref, width, height, cx, cy, night, p, still }) {
       {art.pieces.map((d, i) => <Piece key={i} d={d} k={k} p={p} />)}
     </>
   ), [art, k, p]);
+  const rose = useMemo(() => (
+    <View style={[styles.abs, { left: left + box[0] * k, top: top + box[1] * k, width: box[2] * k, height: box[3] * k }]}>
+      <Image source={art.rose} style={styles.fill} contentFit="fill" transition={0} />
+      {art.petals.map((d, i) => <Piece key={i} d={d} k={k} p={p} />)}
+    </View>
+  ), [art, box, k, left, top, p]);
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       <View style={[styles.abs, { left, top, width: size[0] * k, height: size[1] * k }]}>{parts}</View>
+      <WithRose cx={cx} cy={cy} r={r} move={move}>{rose}</WithRose>
       <LinearGradient colors={night ? ["rgba(6,8,24,0.5)", "rgba(6,8,24,0)"] : ["rgba(255,250,240,0.5)", "rgba(255,250,240,0)"]} style={[styles.abs, { left: 0, right: 0, top: 0, height: height * 0.38 }]} />
       <LinearGradient colors={["rgba(0,0,0,0)", "rgba(6,12,10,0.55)"]} style={[styles.abs, { left: 0, right: 0, bottom: 0, height: height * 0.3 }]} />
       {still ? null : v.map((x, g) => RAIN.streaks[g].map((d, i) => <Streak key={`${g}${i}`} v={x} d={d} width={width} height={height} />))}

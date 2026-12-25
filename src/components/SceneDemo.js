@@ -12,7 +12,7 @@ import { fonts } from "../theme/fonts";
 import { isRTL, t } from "../i18n";
 import BeadMala, { LAYER_TOP, STRING_Y } from "./BeadMala";
 import FitText from "./FitText";
-import { HeartScene, HeartSky, RoseScene, gardenBox, heartBox } from "./NextScenes";
+import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "./NextScenes";
 import PressableScale from "./PressableScale";
 import TasbeehSky from "./TasbeehSky";
 import { PerchBird, WeatherFront, useClock } from "./Weather";
@@ -116,6 +116,7 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
   const rose = id === "rose";
   const p = useSharedValue(still ? 1 : 0);
   const [near, setNear] = useState(false);
+  const move = useSceneMove(still || !(heart || rose));
   const part = useRef(null);
   const mala = useRef(null);
   const front = useRef(null);
@@ -151,13 +152,14 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
   const perch = heart ? heartBox(cx, cy, R).perch : garden ? garden.perch : null;
   const strTop = y0 + (y1 - y0) * 0.74 - STRING_Y * S; // the design's top line, so that the beads hang in the middle
   const tasselTop = strTop + (STRING_Y - bead.imam[1] * 0.5 + 13) * S;
+  const OnIt = garden ? WithRose : WithHeart; // the bird moves with what it sits on
   const ink = light ? "#FFF8E7" : "#1C2556";
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {heart ? <HeartSky width={w} height={h} night={night} p={p} cx={cx} cy={cy} r={R} /> : rose
-        ? <RoseScene ref={part} width={w} height={h} cx={cx} cy={cy} night={night} p={p} still={still} />
+        ? <RoseScene ref={part} width={w} height={h} cx={cx} cy={cy} night={night} p={p} still={still} move={move} />
         : <TasbeehSky width={w} height={h} scene={home} still={still} weather={weather} />}
-      {heart ? <HeartScene ref={part} cx={cx} cy={cy} r={R} cloudTop={cloudTop} cloudW={cloudW} night={night} p={p} still={still} /> : null}
+      {heart ? <HeartScene ref={part} cx={cx} cy={cy} r={R} cloudTop={cloudTop} cloudW={cloudW} night={night} p={p} still={still} move={move} /> : null}
       {weather ? (
         <>
           <View style={[styles.abs, { left: 0, top: strTop + LAYER_TOP * S }]}>
@@ -166,9 +168,9 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
           {still ? null : <WeatherFront ref={front} width={w} height={h} sky={weather.sky} clock={clock} scale={S} stringTop={strTop} perch={tasselTop - 6 * S} />}
         </>
       ) : null}
-      {still || id === "rainfall" || id === "snowfall" ? null : (
-        <PerchBird goal night={night} x={perch ? perch[0] : cx} y={perch ? perch[1] : tasselTop} scale={(perch ? 1.5 : 1.1) * S} open={near} onLand={(dir) => mala.current?.nudge(dir)} />
-      )}
+      {still || id === "rainfall" || id === "snowfall" ? null : perch ? (
+        <OnIt cx={cx} cy={cy} r={garden ? garden.r : R} move={move}><PerchBird goal night={night} x={perch[0]} y={perch[1]} scale={1.5 * S} open={near} /></OnIt>
+      ) : <PerchBird goal night={night} x={cx} y={tasselTop} scale={1.1 * S} open={near} onLand={(dir) => mala.current?.nudge(dir)} />}
       <Count set={num} still={still} S={S} top={y0} ink={ink} />
     </View>
   );
