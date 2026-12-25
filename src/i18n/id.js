@@ -1808,4 +1808,12 @@ export default [
   /* 1804 */ "Halaman hijau",
   /* 1805 */ "Halaman merah",
   /* 1806 */ "Bukit pasir",
+  /* 1807 */ "Setiap zikir membasuh hati yang gelap sedikit demi sedikit, hingga bunga mekar di atasnya.",
+  /* 1808 */ "Setiap ketukan membawa hujan, dan lembah kering menjadi taman.",
+  /* 1809 */ "Berzikir di tepi air terjun nyata, dengan burung di tasbih Anda.",
+  /* 1810 */ "Tetesan nyata mengalir di manik dan memercik di setiap ketukan.",
+  /* 1811 */ "Salju menempel di manik dan jatuh di setiap ketukan.",
+  /* 1812 */ "Pemandangan ini akan hadir di Zahra Plus. Zikir, Quran, dan salat selalu gratis.",
+  /* 1813 */ "Tonton lagi",
+  /* 1814 */ "Tonton",
 ];

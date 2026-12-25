@@ -1808,4 +1808,12 @@ export default [
   /* 1804 */ "Ua wa kijani",
   /* 1805 */ "Ua mwekundu",
   /* 1806 */ "Matuta ya mchanga",
+  /* 1807 */ "Kila dhikri huusafisha moyo mweusi kidogo kidogo, hadi maua yachanue juu yake.",
+  /* 1808 */ "Kila mguso huleta mvua, na bonde kavu huwa bustani.",
+  /* 1809 */ "Hesabu kando ya maporomoko halisi, ndege akiwa kwenye tasbihi yako.",
+  /* 1810 */ "Matone halisi hutiririka kwenye shanga na kurukaruka kwa kila mguso.",
+  /* 1811 */ "Theluji hukaa kwenye shanga na kuanguka kwa kila mguso.",
+  /* 1812 */ "Mandhari hii inakuja katika Zahra Plus. Dhikri, Qurani na sala ni bure daima.",
+  /* 1813 */ "Tazama tena",
+  /* 1814 */ "Tazama",
 ];

@@ -40,3 +40,13 @@ const streak = (i) => {
   return [a - Math.floor(a), 0.55 + 0.4 * (b - Math.floor(b)), 18 + ((i * 7) % 16), ((i * 5) % 9) / 18];
 };
 export const RAIN = { ms: 950, gap: 260, streaks: [0, 1, 2].map((g) => Array.from({ length: 9 }, (_, i) => streak(g * 9 + i + 1))) };
+
+// Tasbeeh-e-Fatima is one heart, not three: how far of its whole 100 it is.
+export const fatimaPart = (phase, count, limits) => {
+  const all = limits.reduce((a, n) => a + n, 0);
+  return (limits.slice(0, phase).reduce((a, n) => a + n, 0) + count) / all;
+};
+// A bird comes when nine tenths of the goal are done: 30 of 33, 90 of 100, 270 of 300.
+export const nearGoal = (part, limit) => limit > 0 && Math.round(part * limit) >= Math.ceil(limit * 0.9 - 1e-9);
+// Where it sits: on the rim of the heart's left vessel (in the heart picture's pixels).
+export const HEART_PERCH = [106, 98];

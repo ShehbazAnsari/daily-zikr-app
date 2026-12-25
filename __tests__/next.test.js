@@ -1,5 +1,6 @@
 import fs from "fs";
-import { DROPS, RAIN, dropAt } from "../src/heartPath";
+import { DROPS, RAIN, dropAt, fatimaPart, nearGoal } from "../src/heartPath";
+import { goalBird } from "../src/weather";
 
 const load = (on) => {
   jest.resetModules();
@@ -46,8 +47,40 @@ describe("the heart and the rose wait for the next release", () => {
       expect(beads.SOON).toHaveLength(on ? 0 : 5);
     });
   });
-  test("a build without the switch packs none of the pictures", () => {
-    expect(fs.readFileSync("src/data/nextPieces.js", "utf8")).toMatch(/process\.env\.EXPO_PUBLIC_NEXT === "1" \? \{[\s\S]*\} : null;/);
+  test("each of them has a demo of 7 to 12 seconds, over the whole screen, with a cross and the back key", () => {
+    const { beads } = load(false);
+    const src = fs.readFileSync("src/components/SceneDemo.js", "utf8");
+    beads.SOON.forEach((s) => expect(src).toMatch(new RegExp(`${s.id}: \\{ step: \\d+, text: "`)));
+    const start = Number(src.match(/START = (\d+)/)[1]);
+    [...src.matchAll(/(\w+): \{ step: (\d+), text/g)].forEach(([, id, step]) => {
+      const secs = (start + step * 33 + (id === "heart" || id === "rose" ? 2000 : 0)) / 1000;
+      expect(secs).toBeGreaterThan(7);
+      expect(secs).toBeLessThan(12);
+    });
+    expect(src).toContain("onRequestClose={onClose}");
+    expect(src).toContain('accessibilityLabel={t("Close")}');
+  });
+  test("a bird comes at nine tenths of any goal", () => {
+    [[33, 30], [100, 90], [300, 270], [10, 9], [1000, 900], [1, 1]].forEach(([goal, first]) => {
+      for (let n = 0; n <= Math.min(goal, 1000); n++) expect([goal, n, nearGoal(n / goal, goal)]).toEqual([goal, n, n >= first]);
+    });
+    expect(nearGoal(1, 0)).toBe(false);
+  });
+  test("Tasbeeh-e-Fatima is one heart: it only grows, and the bird comes at 90", () => {
+    const limits = [33, 33, 34];
+    let all = 0;
+    limits.forEach((limit, phase) => {
+      for (let c = 0; c < limit; c++, all++) {
+        const part = fatimaPart(phase, c, limits);
+        expect(part).toBeCloseTo(all / 100, 9);
+        expect(nearGoal(part, 100)).toBe(all >= 90);
+      }
+    });
+    expect(all).toBe(100);
+  });
+  test("by night the bird is the white one, by day it is not", () => {
+    expect(goalBird(true, 1)).toBe(0);
+    expect([goalBird(false, 0), goalBird(false, 1), goalBird(false, 2)]).toEqual([1, 2, 1]);
   });
   test("a drop goes down from the cloud over the heart, without a jump, and is gone", () => {
     let last = dropAt(0.001, 0.6, 100, 200, 50, 0.5, 560);

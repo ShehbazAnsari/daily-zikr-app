@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { NEXT_ART as ART } from "../data/nextPieces";
-import { DROPS, RAIN, dropAt } from "../heartPath";
+import { DROPS, HEART_PERCH, RAIN, dropAt } from "../heartPath";
 
 // The two scenes of the next release (see src/next.js). "Heart": under a real cloud hangs a dark
 // heart; every tap lets a drop fall on it and washes a little more of it clean, and flowers open.
@@ -84,14 +84,21 @@ function Drop({ v, side, from, top, left, k, end, r }) {
   );
 }
 
-// The cloud, the heart and the drops. cx, cy: the middle of the gold ring; r: how big it is.
-export function HeartScene({ ref, cx, cy, r, cloudTop, cloudW, night, p, still }) {
-  const { size, black, pieces, flowers } = ART.heart;
+// Where the heart lies in a ring at cx, cy with radius r, and where the bird sits.
+export function heartBox(cx, cy, r) {
+  const [W, H] = ART.heart.size;
   const h = r * 1.74;
-  const k = h / size[1];
-  const w = size[0] * k;
+  const k = h / H;
+  const w = W * k;
   const left = cx - w * 0.505;
   const top = cy - h * 0.51;
+  return { w, h, k, left, top, perch: [left + HEART_PERCH[0] * k, top + HEART_PERCH[1] * k] };
+}
+
+// The cloud, the heart and the drops. cx, cy: the middle of the gold ring; r: how big it is.
+export function HeartScene({ ref, cx, cy, r, cloudTop, cloudW, night, p, still }) {
+  const { black, pieces, flowers } = ART.heart;
+  const { w, h, k, left, top } = heartBox(cx, cy, r);
   const cloudH = (cloudW * ART.cloud.size[1]) / ART.cloud.size[0];
   const air = useSharedValue(0);
   const beat = useSharedValue(0);
@@ -147,7 +154,7 @@ export function gardenBox(width, height, cx, cy) {
   const [W, H] = ART.garden.size;
   const [rx, ry, rr] = ART.garden.rose;
   const k = Math.max(cx / rx, (width - cx) / (W - rx), cy / ry, (height - cy) / (H - ry)) * 1.005;
-  return { k, left: cx - rx * k, top: cy - ry * k, r: rr * k };
+  return { k, left: cx - rx * k, top: cy - ry * k, r: rr * k, perch: [cx - rr * k * 0.12, cy - rr * k * 0.93] };
 }
 
 function Streak({ v, d, width, height }) {

@@ -39,10 +39,13 @@ hsv=lambda a:cv2.cvtColor(a.clip(0,255).astype('u1'),cv2.COLOR_BGR2HSV)[...,1].a
 m1=(((np.abs(A[1]-G[1]).max(2)>38)|(np.abs(hsv(A[1])-hsv(G[1]))>48))&(box>0)).astype('u1');m1=cv2.morphologyEx(m1,2,np.ones((3,3)))|m0
 n,l,s,c=comps(m1);m1=np.isin(l,[i for i in range(1,n) if s[i,4]>150]).astype('u1')
 def matte(m):return np.clip(cv2.GaussianBlur(m.astype('f'),(0,0),.9)*1.25-.15,0,1)
+def smooth(m):return np.clip((cv2.GaussianBlur(m.astype('f'),(0,0),2.2)-.5)*2.1+.5,0,1)  # a round line, without the steps of the pixels
 X0,Y0,X1,Y1=156,280,592,850;cut=lambda a:a[Y0:Y1,X0:X1]
 def clean(a,g,al):  # take the old background's colour out of the soft edge
     z=np.maximum(al,.25)[...,None];return np.where(al[...,None]<.98,((a-g*(1-z))/z).clip(0,255),a)
-b0,b1=cut(m0),cut(m1);a0=cut(matte(m0));a1=cut(matte(m1));h,w=b0.shape;Y,X=np.mgrid[0:h,0:w].astype('f')
+b0,b1=cut(m0),cut(m1);a0=cut(smooth(m0))
+whole=cv2.morphologyEx(m1,3,np.ones((3,3)));only=cv2.dilate(((whole>0)&(cv2.dilate(m0,np.ones((9,9)))==0)).astype('u1'),np.ones((7,7)))
+a1=cut(np.where(only>0,matte(m1),smooth(cv2.max(m0,whole*(cv2.dilate(m0,np.ones((9,9)))))))).astype('f');h,w=b0.shape;Y,X=np.mgrid[0:h,0:w].astype('f')
 black=clean(cut(A[0]),cut(G[0]),a0);red=clean(cut(A[1]),cut(G[1]),a1)
 webp('heart_black.webp',np.dstack([black,a0*255]),88)
 near=cv2.dilate(b0,np.ones((5,5)))
@@ -116,9 +119,8 @@ ls=lambda a:'[\n'+''.join(f'      {row(p)},\n' for p in a)+'    ]'
 js=f'''// Made by design/heart/build.py. Do not edit by hand.
 // The heart and the rose garden, cut into pieces: [picture, x, y, w, h, from, over]: a piece
 // comes up between "from" and "from + over" of the goal. A flower also has the point it grows from.
-// They are packed only into a build made with EXPO_PUBLIC_NEXT=1 (see src/next.js), so until
-// the next release they add nothing to the app's size.
-export const NEXT_ART = process.env.EXPO_PUBLIC_NEXT === "1" ? {{
+// Every build has them: until the scenes can be chosen, their demo shows them (SceneDemo.js).
+export const NEXT_ART = {{
   heart: {{
     size: {P['heartSize']}, black: {R('heart_black.webp')},
     pieces: {ls(P['heart'])},
@@ -132,7 +134,7 @@ export const NEXT_ART = process.env.EXPO_PUBLIC_NEXT === "1" ? {{
     day: {{ dry: {R('garden_day.jpg')}, pieces: {ls(P['garden_day'])} }},
     night: {{ dry: {R('garden_night.jpg')}, pieces: {ls(P['garden_night'])} }},
   }},
-}} : null;
+}};
 '''
 open(os.path.join(ROOT,'src/data/nextPieces.js'),'w').write(js)
 # a sheet to look at

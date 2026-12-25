@@ -35,12 +35,13 @@ import TapHint from "../components/TapHint";
 import BeadMala, { LAYER_TOP, STRING_Y } from "../components/BeadMala";
 import { PerchBird, WeatherFront, useClock, useWeather } from "../components/Weather";
 import { darkSky, openSky } from "../weather";
+import { fatimaPart, nearGoal } from "../heartPath";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
 import { SCENES, beadById, sceneById } from "../data/beads";
 import { NEXT_ON } from "../next";
 import { NEXT_ART } from "../data/nextPieces";
-import { HeartScene, HeartSky, RoseScene, gardenBox } from "../components/NextScenes";
+import { HeartScene, HeartSky, RoseScene, gardenBox, heartBox } from "../components/NextScenes";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -52,6 +53,7 @@ const ACircle = Animated.createAnimatedComponent(Circle);
 // a closed panel is not drawn at all, the beads and the glow move by themselves.
 const whileOpen = (C) => memo(C, (a, b) => !a.visible && !b.visible);
 
+const FATIMA_LIMITS = FATIMA_PHASES.map((p) => p.limit);
 const EDGE = 16; // px at each side where a touch may be the phone's back gesture
 
 export default function TasbeehScreen() {
@@ -103,7 +105,16 @@ export default function TasbeehScreen() {
   // loop starts; the gold ring shows progress towards the goal.
   const count = flash ?? (fatima ? tb.count : fp.count);
   const limit = fatima ? flash ?? phase.limit : target;
-  const frac = fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
+  // The heart and the rose go once through the whole Tasbeeh-e-Fatima, and stay full after it
+  // until the next tap (the counter itself is back at 0 by then).
+  const whole = useRef({ rounds: state.today.rounds, full: false });
+  const rounds = state.today.rounds;
+  if (rounds > whole.current.rounds && fatima && tb.phase === 0 && tb.count === 0) whole.current.full = true;
+  if (!fatima || tb.count > 0 || tb.phase > 0) whole.current.full = false;
+  whole.current.rounds = rounds;
+  const own = fatima && !!scene.next;
+  const frac = own ? (whole.current.full ? 1 : fatimaPart(tb.phase, tb.count, FATIMA_LIMITS)) : fatima ? Math.min(1, count / limit) : Math.min(1, fp.progress);
+  const nearly = !!scene.next && nearGoal(frac, fatima ? 100 : target || LOOP);
 
   // The screen is laid out on a 390-wide design and scaled to fit, so it
   // looks the same on small phones, big phones and tablets. The title, tabs
@@ -127,6 +138,7 @@ export default function TasbeehScreen() {
   const R = garden ? garden.r + 14 * S : scene.next ? Math.min(free / 2 - 6 * S, 178 * S, sw / 2 - 14) : 103 * S; // the gold goal ring
   const ringY = garden ? midY + 14 * S : midY;
   const ring = 2 * R + 8 * S;
+  const goalPerch = garden ? garden.perch : scene.next ? heartBox(X(195), ringY, R).perch : null;
   const C = 2 * Math.PI * R;
   const disc = 200 * S;
 
@@ -400,6 +412,9 @@ export default function TasbeehScreen() {
       {wx && !still ? <WeatherFront ref={front} width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
       {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
 
+      {/* Near the goal a bird comes to sit on the heart or the rose, and flies off when it starts again. */}
+      {scene.next && !still ? <PerchBird key={`${scene.next}${night}`} goal night={night} x={goalPerch[0]} y={goalPerch[1]} scale={1.5 * S} open={nearly && focused} /> : null}
+
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}
       <PressableScale
@@ -424,6 +439,7 @@ export default function TasbeehScreen() {
 
       <OpenBeadSheet
         visible={beadSheet}
+        night={night}
         onClose={() => setBeadSheet(false)}
         bead={tb.bead}
         scene={tb.scene}
@@ -469,6 +485,7 @@ export default function TasbeehScreen() {
               </PressableScale>
               <PressableScale
                 onPress={() => {
+                  whole.current.full = false;
                   update(resetCounter);
                   setConfirmReset(false);
                 }}

@@ -1,28 +1,27 @@
 // Made by design/heart/build.py. Do not edit by hand.
 // The heart and the rose garden, cut into pieces: [picture, x, y, w, h, from, over]: a piece
 // comes up between "from" and "from + over" of the goal. A flower also has the point it grows from.
-// They are packed only into a build made with EXPO_PUBLIC_NEXT=1 (see src/next.js), so until
-// the next release they add nothing to the app's size.
-export const NEXT_ART = process.env.EXPO_PUBLIC_NEXT === "1" ? {
+// Every build has them: until the scenes can be chosen, their demo shows them (SceneDemo.js).
+export const NEXT_ART = {
   heart: {
     size: [436, 570], black: require("../../assets/next/heart_black.webp"),
     pieces: [
       [require("../../assets/next/heart_0.webp"), 85, 89, 250, 170, 0.0, 0.056],
-      [require("../../assets/next/heart_1.webp"), 81, 93, 257, 185, 0.056, 0.056],
-      [require("../../assets/next/heart_2.webp"), 81, 105, 257, 220, 0.111, 0.056],
+      [require("../../assets/next/heart_1.webp"), 82, 92, 256, 186, 0.056, 0.056],
+      [require("../../assets/next/heart_2.webp"), 82, 105, 256, 220, 0.111, 0.056],
       [require("../../assets/next/heart_3.webp"), 79, 124, 259, 216, 0.167, 0.056],
       [require("../../assets/next/heart_4.webp"), 73, 162, 265, 188, 0.222, 0.056],
-      [require("../../assets/next/heart_5.webp"), 63, 168, 269, 236, 0.278, 0.056],
+      [require("../../assets/next/heart_5.webp"), 62, 168, 270, 236, 0.278, 0.056],
       [require("../../assets/next/heart_6.webp"), 49, 192, 285, 217, 0.333, 0.056],
       [require("../../assets/next/heart_7.webp"), 49, 198, 287, 220, 0.389, 0.056],
       [require("../../assets/next/heart_8.webp"), 49, 201, 289, 226, 0.444, 0.056],
       [require("../../assets/next/heart_9.webp"), 49, 237, 290, 226, 0.5, 0.056],
       [require("../../assets/next/heart_10.webp"), 50, 247, 291, 227, 0.556, 0.056],
       [require("../../assets/next/heart_11.webp"), 52, 315, 291, 167, 0.611, 0.056],
-      [require("../../assets/next/heart_12.webp"), 54, 325, 291, 191, 0.667, 0.056],
-      [require("../../assets/next/heart_13.webp"), 57, 358, 290, 168, 0.722, 0.056],
-      [require("../../assets/next/heart_14.webp"), 92, 368, 255, 169, 0.778, 0.056],
-      [require("../../assets/next/heart_15.webp"), 116, 394, 227, 152, 0.833, 0.056],
+      [require("../../assets/next/heart_12.webp"), 54, 325, 292, 191, 0.667, 0.056],
+      [require("../../assets/next/heart_13.webp"), 56, 358, 291, 168, 0.722, 0.056],
+      [require("../../assets/next/heart_14.webp"), 91, 368, 256, 169, 0.778, 0.056],
+      [require("../../assets/next/heart_15.webp"), 116, 394, 228, 152, 0.833, 0.056],
       [require("../../assets/next/heart_16.webp"), 120, 433, 195, 116, 0.889, 0.056],
       [require("../../assets/next/heart_17.webp"), 156, 456, 143, 93, 0.944, 0.056],
     ],
@@ -80,4 +79,4 @@ export const NEXT_ART = process.env.EXPO_PUBLIC_NEXT === "1" ? {
       [require("../../assets/next/garden_night_13.webp"), 204, 669, 296, 284, 0.929, 0.071],
     ] },
   },
-} : null;
+};

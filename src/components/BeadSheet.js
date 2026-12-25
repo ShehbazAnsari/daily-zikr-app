@@ -6,6 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
 import FitText from "./FitText";
+import SceneDemo from "./SceneDemo";
 import Tabs from "./Tabs";
 import { PLACES } from "./Weather";
 import { FIXED } from "../weather";
@@ -97,21 +98,24 @@ function Strip({ pics, w, h }) {
 }
 
 // What the next release brings, at the top so that everyone sees it: two large, the rest small.
-// They can be seen but not chosen yet.
+// They cannot be chosen yet; a tap plays the scene over the whole screen.
 const soonSize = (w) => {
   const row = Math.min(w, 460);
   return { big: Math.floor((row - 12) / 2), small: Math.floor((row - 20) / 3) };
 };
 const soonHeight = (w) => { const z = soonSize(w); return Math.round(z.big * 0.56) + Math.round(z.small * 0.62) + 36; };
-function ComingSoon({ w }) {
+function ComingSoon({ w, onPlay }) {
   const z = soonSize(w);
   const card = (s, tw, th) => (
-    <View key={s.id} style={[styles.tile, { width: tw, height: th }]} accessible accessibilityLabel={`${t(s.name)}. ${t("Coming soon")}`}>
+    <PressableScale key={s.id} onPress={() => onPlay(s)} style={[styles.tile, { width: tw, height: th }]} accessibilityLabel={`${t(s.name)}. ${t("Coming soon")}. ${t("Watch it")}`}>
       <ScenePic s={s} w={tw} h={th} />
       <LinearGradient colors={["rgba(16,14,40,0.06)", "rgba(16,14,40,0.8)"]} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={[styles.badge, { width: Math.min(tw - 12, tw > 130 ? 112 : 94) }]}><FitText style={[styles.badgeText, tw > 130 && { fontSize: 12.5, lineHeight: 18 }]} numberOfLines={1} minimumFontScale={0.6}>{t("Coming soon")}</FitText></View>
       <FitText style={styles.soonName} numberOfLines={1} minimumFontScale={0.5}>{t(s.name)}</FitText>
-    </View>
+      <View pointerEvents="none" style={[styles.play, tw > 130 && styles.playBig]}>
+        <Svg width={tw > 130 ? 13 : 10} height={tw > 130 ? 13 : 10} viewBox="0 0 24 24"><Path d="M7 4l14 8-14 8z" fill={INK} /></Svg>
+      </View>
+    </PressableScale>
   );
   return (
     <View style={[styles.soon, { width: w }]}>
@@ -122,9 +126,10 @@ function ComingSoon({ w }) {
 }
 
 // Choose your beads or your scene, one tab each. Picking changes the counter at once.
-export default function BeadSheet({ visible, onClose, bead, scene, onBead, onScene }) {
+export default function BeadSheet({ visible, onClose, bead, scene, onBead, onScene, night }) {
   const { width } = useWindowDimensions();
   const [tab, setTab] = useState("beads");
+  const [demo, setDemo] = useState(null);
   // Measure the real space inside the sheet, so a row always fits exactly and
   // the grid stays centred on phones and tablets alike.
   const [inner, setInner] = useState(Math.min(width, 620) - 40);
@@ -179,7 +184,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
         </View>
         ) : (
         <View style={styles.grid}>
-          {NEXT_ON ? null : <ComingSoon w={inner} />}
+          {NEXT_ON ? null : <ComingSoon w={inner} onPlay={setDemo} />}
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
@@ -198,6 +203,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
         )}
         </View>
       </SheetScroll>
+      {demo ? <SceneDemo scene={demo} bead={beadById(bead, night)} night={!!night} onClose={() => setDemo(null)} /> : null}
     </Sheet>
   );
 }
@@ -216,7 +222,10 @@ const styles = StyleSheet.create({
   soonRow: { flexDirection: "row", gap: 10 },
   badge: { position: "absolute", top: 6, alignSelf: "center", borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: "#F3D58A" },
   badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 16, color: INK, textAlign: "center", width: "100%" },
-  soonName: { position: "absolute", left: 6, right: 6, bottom: 5, textAlign: "center", fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#FFFFFF" },
+  // a gold play button in the corner, clear of the name
+  play: { position: "absolute", right: 5, bottom: 5, width: 20, height: 20, borderRadius: 10, paddingLeft: 1.5, alignItems: "center", justifyContent: "center", backgroundColor: "#F3D58A" },
+  playBig: { right: 7, bottom: 7, width: 27, height: 27, borderRadius: 13.5, paddingLeft: 2 },
+  soonName: { position: "absolute", left: 7, right: 30, bottom: 6, textAlign: "left", fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#FFFFFF" },
   name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "95%", textAlign: "center" },
   nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },
   sub: { fontFamily: fonts.body, fontSize: 11, color: SOFT, marginTop: 1, maxWidth: "95%", textAlign: "center" },
