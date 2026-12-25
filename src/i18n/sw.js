@@ -1803,4 +1803,9 @@ export default [
   /* 1799 */ "Bonde la theluji",
   /* 1800 */ "Moyo na wingu",
   /* 1801 */ "Waridi na mvua",
+  /* 1802 */ "Msikiti mweupe",
+  /* 1803 */ "Msikiti wa ziwa",
+  /* 1804 */ "Ua wa kijani",
+  /* 1805 */ "Ua mwekundu",
+  /* 1806 */ "Matuta ya mchanga",
 ];

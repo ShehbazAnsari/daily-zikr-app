@@ -35,7 +35,7 @@ describe("photo headers and tiles (round 18)", () => {
   });
   it("Tasbeeh: the stone's own scene comes first, the old prayer-time Auto turns into it", () => {
     const s = initialState("2026-12-21");
-    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "auto" } }, "2026-12-21").tasbeeh.scene).toBe("weather");
+    expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "auto" } }, "2026-12-21").tasbeeh.scene).toBe("beads");
     expect(sanitize({ ...s, tasbeeh: { ...s.tasbeeh, scene: "rain" } }, "2026-12-21").tasbeeh.scene).toBe("rain");
     expect(sceneById("auto", undefined, { bead: "ruby", night: true }).id).toBe("red_night");
   });

@@ -15,9 +15,12 @@ describe("the heart and the rose wait for the next release", () => {
     expect(beads.SCENES.some((s) => s.next)).toBe(false);
     const saved = logic.initialState();
     saved.tasbeeh.scene = "heart";
-    expect(logic.sanitize(saved).tasbeeh.scene).toBe("weather");
+    expect(logic.sanitize(saved).tasbeeh.scene).toBe("beads");
     expect(beads.sceneById("heart", undefined, { bead: "pearl", night: false })).toBeTruthy();
-    expect(beads.NEXT_TILES.map((n) => n.id)).toEqual(["heart", "rose"]);
+    expect(beads.SOON.map((n) => n.id)).toEqual(["heart", "rose", "falls", "rainfall", "snowfall"]);
+    beads.SOON.forEach((n) => { expect(ids.SCENE_IDS).not.toContain(n.id); });
+    // nor does the weather come by itself
+    [undefined, "beads", "p_red"].forEach((id) => expect(beads.sceneById(id, undefined, { bead: "pearl", night: false }).weather).toBe("beads"));
   });
   test("with the switch on they are ordinary scenes, by day and by night", () => {
     const { beads, ids } = load(true);
@@ -28,6 +31,20 @@ describe("the heart and the rose wait for the next release", () => {
       expect(s.topDark).toBe(night);
       expect(s.weather).toBeUndefined();
     }));
+  });
+  test("every real scene can be chosen by itself, whatever the stone, by day and by night", () => {
+    [false, true].forEach((on) => {
+      const { beads, ids } = load(on);
+      const own = beads.SCENES.filter((s) => s.family);
+      expect(own.map((s) => s.family).sort()).toEqual([...new Set(Object.values(beads.BEAD_FAMILY))].sort());
+      own.forEach((s) => {
+        expect(ids.SCENE_IDS).toContain(s.id);
+        expect(beads.sceneById(s.id, undefined, { bead: "jade", night: false }).id).toBe(`${s.family}_day`);
+        expect(beads.sceneById(s.id, undefined, { bead: "jade", night: true }).id).toBe(`${s.family}_night`);
+      });
+      expect(beads.SCENES.map((s) => s.id).sort()).toEqual([...ids.SCENE_IDS].sort());
+      expect(beads.SOON).toHaveLength(on ? 0 : 5);
+    });
   });
   test("a build without the switch packs none of the pictures", () => {
     expect(fs.readFileSync("src/data/nextPieces.js", "utf8")).toMatch(/process\.env\.EXPO_PUBLIC_NEXT === "1" \? \{[\s\S]*\} : null;/);

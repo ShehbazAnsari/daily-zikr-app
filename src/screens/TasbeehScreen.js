@@ -38,6 +38,7 @@ import { darkSky, openSky } from "../weather";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
 import { SCENES, beadById, sceneById } from "../data/beads";
+import { NEXT_ON } from "../next";
 import { NEXT_ART } from "../data/nextPieces";
 import { HeartScene, HeartSky, RoseScene, gardenBox } from "../components/NextScenes";
 
@@ -228,7 +229,7 @@ export default function TasbeehScreen() {
     : target === 0 && fp.count < LOOP
       ? t("No goal set")
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
-  const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
+  const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t(NEXT_ON ? "Your beads" : "Auto") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
   // the heart and the rose have no beads, so the button names only the scene
   const lookName = scene.next ? sceneName : `${beadName} · ${sceneName}`;

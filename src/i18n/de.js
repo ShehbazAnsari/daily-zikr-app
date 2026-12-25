@@ -1803,4 +1803,9 @@ export default [
   /* 1799 */ "Schneetal",
   /* 1800 */ "Herz und Wolke",
   /* 1801 */ "Rose und Regen",
+  /* 1802 */ "Weiße Moschee",
+  /* 1803 */ "Moschee am See",
+  /* 1804 */ "Grüner Innenhof",
+  /* 1805 */ "Roter Innenhof",
+  /* 1806 */ "Sanddünen",
 ];

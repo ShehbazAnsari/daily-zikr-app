@@ -1803,4 +1803,9 @@ export default [
   /* 1799 */ "Vallée enneigée",
   /* 1800 */ "Cœur et nuage",
   /* 1801 */ "Rose et pluie",
+  /* 1802 */ "Mosquée blanche",
+  /* 1803 */ "Mosquée du lac",
+  /* 1804 */ "Cour verte",
+  /* 1805 */ "Cour rouge",
+  /* 1806 */ "Dunes de sable",
 ];

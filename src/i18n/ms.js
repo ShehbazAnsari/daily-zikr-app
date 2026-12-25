@@ -1803,4 +1803,9 @@ export default [
   /* 1799 */ "Lembah salji",
   /* 1800 */ "Hati dan awan",
   /* 1801 */ "Mawar dan hujan",
+  /* 1802 */ "Masjid putih",
+  /* 1803 */ "Masjid tasik",
+  /* 1804 */ "Laman hijau",
+  /* 1805 */ "Laman merah",
+  /* 1806 */ "Bukit pasir",
 ];

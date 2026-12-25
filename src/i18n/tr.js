@@ -1803,4 +1803,9 @@ export default [
   /* 1799 */ "Karlı vadi",
   /* 1800 */ "Kalp ve bulut",
   /* 1801 */ "Gül ve yağmur",
+  /* 1802 */ "Beyaz cami",
+  /* 1803 */ "Göl camisi",
+  /* 1804 */ "Yeşil avlu",
+  /* 1805 */ "Kırmızı avlu",
+  /* 1806 */ "Kum tepeleri",
 ];

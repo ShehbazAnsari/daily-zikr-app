@@ -1804,4 +1804,9 @@ export default [
   /* 1799 */ "Snow valley",
   /* 1800 */ "Heart and cloud",
   /* 1801 */ "Rose and rain",
+  /* 1802 */ "White masjid",
+  /* 1803 */ "Lake masjid",
+  /* 1804 */ "Green courtyard",
+  /* 1805 */ "Red courtyard",
+  /* 1806 */ "Sand dunes",
 ];

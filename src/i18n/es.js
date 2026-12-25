@@ -1803,4 +1803,9 @@ export default [
   /* 1799 */ "Valle nevado",
   /* 1800 */ "Corazón y nube",
   /* 1801 */ "Rosa y lluvia",
+  /* 1802 */ "Mezquita blanca",
+  /* 1803 */ "Mezquita del lago",
+  /* 1804 */ "Patio verde",
+  /* 1805 */ "Patio rojo",
+  /* 1806 */ "Dunas de arena",
 ];

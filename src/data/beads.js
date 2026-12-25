@@ -7,7 +7,7 @@
 // imam bead is IMAM_PX across.
 export const IMAM_PX = 95;
 import { FIXED } from "../weather";
-import { NEXT_ON } from "../next";
+import { NEXT_ON, NEXT_SCENES } from "../next";
 export { BEAD_IDS, SCENE_IDS, DEFAULT_BEAD, DEFAULT_SCENE } from "./beadIds";
 
 const B = (id, name, bead, tassel, w, h, ix, iy, tone) => ({ id, name, bead, tassel, size: [w, h], imam: [ix, iy], ...tone });
@@ -75,13 +75,21 @@ export function photoSceneId(beadId, night) {
 // day. Every scene is our own drawing (see sceneArt.js). topDark / lowDark:
 // the sky behind the top bars / the bottom buttons is dark, so text there is
 // light. tile: the colours of its button in the picker.
-export const SCENES = [
+const ALL_SCENES = [
   // the stone's own scene under a clear sky; rain, snow and birds pass by themselves (weather.js)
   { id: "weather", name: "Auto", sub: "Weather changes", tile: ["#9FB9D6", "#33465F"] },
-  { id: "beads", name: "Your beads", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
+  { id: "beads", name: NEXT_ON ? "Your beads" : "Auto", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
   { id: "falls", name: "Waterfall", sub: "Clear sky", tile: ["#BFD3E6", "#2E5747"] },
   { id: "rainfall", name: "Rainfall", sub: "Waterfall", tile: ["#6F7F92", "#24333A"] },
   { id: "snowfall", name: "Snowfall", sub: "Snow valley", tile: ["#C9D6E6", "#8CA0BC"] },
+  { id: "heart", next: "heart", name: "Heart and cloud", sub: "Day & night", tile: ["#BCD3E8", "#E2C79E"] },
+  { id: "rose", next: "rose", name: "Rose and rain", sub: "Day & night", tile: ["#DCE6EC", "#2E5B2B"] },
+  // the real scenes of the stones, for any stone; each has its day and its night
+  { id: "p_white", family: "white", name: "White masjid", sub: "Day & night", tile: ["#CFE0F0", "#0C1636"] },
+  { id: "p_violet", family: "violet", name: "Lake masjid", sub: "Day & night", tile: ["#B9AEE6", "#1A1650"] },
+  { id: "p_green", family: "green", name: "Green courtyard", sub: "Day & night", tile: ["#D7EBE2", "#0B2A2E"] },
+  { id: "p_red", family: "red", name: "Red courtyard", sub: "Day & night", tile: ["#F0C9C0", "#1E0F22"] },
+  { id: "p_warm", family: "warm", name: "Sand dunes", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
   { id: "auto", hidden: true, name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
   { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
   { id: "dhuhr", name: "Dhuhr", sub: "Noon", tile: ["#76B4E0", "#FFF8EA"], topDark: false, lowDark: false },
@@ -93,16 +101,11 @@ export const SCENES = [
   { id: "desert", name: "Desert", sub: "Caravan", tile: ["#F1B774", "#FBE6C0"], topDark: false, lowDark: false },
   { id: "lanterns", name: "Lanterns", sub: "Ramadan", tile: ["#170D36", "#55306E"], topDark: true, lowDark: true },
   { id: "fireflies", name: "Fireflies", sub: "Night", tile: ["#04121F", "#12434A"], topDark: true, lowDark: true },
-  ...(NEXT_ON ? [
-    { id: "heart", next: "heart", name: "Heart and cloud", sub: "Day & night", tile: ["#BCD3E8", "#E2C79E"] },
-    { id: "rose", next: "rose", name: "Rose and rain", sub: "Day & night", tile: ["#DCE6EC", "#2E5B2B"] },
-  ] : []),
 ];
-// The next release's scenes, as the picker shows them: "Coming soon" until they are let in.
-export const NEXT_TILES = [
-  { id: "heart", name: "Heart and cloud", pic: require("../../assets/tiles/next_heart.jpg") },
-  { id: "rose", name: "Rose and rain", pic: require("../../assets/tiles/next_rose.jpg") },
-];
+// What can be chosen now, and what the picker shows as "Coming soon" until the next release.
+export const SCENES = ALL_SCENES.filter((s) => NEXT_ON || !NEXT_SCENES.includes(s.id));
+export const SOON = NEXT_ON ? [] : ["heart", "rose", "falls", "rainfall", "snowfall"].map((id) => ALL_SCENES.find((s) => s.id === id));
+export const NEXT_PICS = { heart: require("../../assets/tiles/next_heart.jpg"), rose: require("../../assets/tiles/next_rose.jpg") };
 
 // Auto: the scene of the prayer time we are in, by the clock.
 export function autoScene(date = new Date()) {
@@ -118,10 +121,11 @@ export function autoScene(date = new Date()) {
 // the time of day pick a real photo; the bottom always sits on a soft dark
 // shade, so the buttons there wear light words.
 export const sceneById = (id, date, look) => {
-  if (id === "weather" || id === "auto" || !id || FIXED[id]) {
+  const own = SCENES.find((s) => s.id === id && s.family); // a real scene chosen by itself
+  if (own || id === "weather" || id === "auto" || !id || FIXED[id]) {
     const night = !!(look && look.night);
-    const pid = photoSceneId(look && look.bead, night);
-    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, weather: FIXED[id] ? id : "auto" };
+    const pid = own ? `${own.family}_${night ? "night" : "day"}` : photoSceneId(look && look.bead, night);
+    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, weather: own ? "beads" : FIXED[id] ? id : NEXT_ON ? "auto" : "beads" };
   }
   const next = SCENES.find((s) => s.id === id && s.next);
   if (next) {
