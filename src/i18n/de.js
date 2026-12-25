@@ -1810,7 +1810,7 @@ export default [
   /* 1806 */ "Sanddünen",
   /* 1807 */ "Jedes Dhikr wäscht das dunkle Herz ein wenig rein, bis Blüten darauf aufgehen.",
   /* 1808 */ "Jedes Tippen bringt Regen, und ein trockenes Tal wird zum Garten.",
-  /* 1809 */ "Zähle an einem echten Wasserfall, mit einem Vogel auf deinem Tasbih.",
+  /* 1809 */ "Zähle an einem echten Wasserfall.",
   /* 1810 */ "Echte Tropfen laufen über deine Perlen und spritzen bei jedem Tippen.",
   /* 1811 */ "Schnee legt sich auf deine Perlen und fällt bei jedem Tippen.",
   /* 1812 */ "Diese Szene kommt in Zahra Plus. Dhikr, Koran und Gebet bleiben immer kostenlos.",

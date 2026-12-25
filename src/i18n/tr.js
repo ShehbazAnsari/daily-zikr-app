@@ -1810,7 +1810,7 @@ export default [
   /* 1806 */ "Kum tepeleri",
   /* 1807 */ "Her zikir kararmış kalbi biraz daha arındırır, sonunda üzerinde çiçekler açar.",
   /* 1808 */ "Her dokunuş yağmur getirir, kuru vadi bir bahçeye dönüşür.",
-  /* 1809 */ "Gerçek bir şelalenin yanında, tesbihine konan bir kuşla zikret.",
+  /* 1809 */ "Gerçek bir şelalenin yanında zikret.",
   /* 1810 */ "Gerçek damlalar tanelerden süzülür, her dokunuşta sıçrar.",
   /* 1811 */ "Kar tanelerin üzerinde birikir, her dokunuşta dökülür.",
   /* 1812 */ "Bu manzara Zahra Plus ile geliyor. Zikir, Kur'an ve namaz her zaman ücretsiz.",

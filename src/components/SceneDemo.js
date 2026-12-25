@@ -1,38 +1,39 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from "react";
+import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Path } from "react-native-svg";
-import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import Svg, { Circle, Path } from "react-native-svg";
+import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { sceneById } from "../data/beads";
 import { FIXED } from "../weather";
-import { nearGoal } from "../heartPath";
 import { fonts } from "../theme/fonts";
 import { isRTL, t } from "../i18n";
 import BeadMala, { LAYER_TOP, STRING_Y } from "./BeadMala";
 import FitText from "./FitText";
-import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "./NextScenes";
+import GemButton from "./GemButton";
+import { HeartScene, HeartSky, RoseScene, gardenBox, useSceneMove } from "./NextScenes";
 import PressableScale from "./PressableScale";
+import { Hand } from "./TapHint";
 import TasbeehSky from "./TasbeehSky";
-import { PerchBird, WeatherFront, useClock } from "./Weather";
+import { WeatherFront, useClock } from "./Weather";
 
 // A tap on a "Coming soon" scene plays it over the whole screen for about ten seconds: the scene
-// itself, not a film, so it is sharp on every phone. It counts to 33 by itself; the cross, or the
-// phone's back, closes it.
-const GOAL = 33;
+// itself, not a film, so it is sharp on every phone. A hand taps it eleven times, slowly enough to
+// be seen as taps; the cross, or the phone's back, closes it. No bird comes here: its flight made
+// the demo stutter on phones.
+const GOAL = 11;
 const START = 700; // the pictures come first
-const DEMO = {
-  heart: { step: 205, text: "Every dhikr washes the dark heart a little, until flowers open on it." },
-  rose: { step: 205, text: "Every tap brings rain, and a dry valley turns into a garden." },
-  falls: { step: 205, text: "Count beside a real waterfall, with a bird on your tasbeeh." },
-  rainfall: { step: 270, text: "Real drops run down your beads and splash at every tap." },
-  snowfall: { step: 270, text: "Snow settles on your beads and falls at every tap." },
+const STEP = 720; // from one tap to the next: a whole heartbeat fits in
+const REST = 1100; // the finished scene, for a moment
+const TEXT = {
+  heart: "Every dhikr washes the dark heart a little, until flowers open on it.",
+  rose: "Every tap brings rain, and a dry valley turns into a garden.",
+  falls: "Count beside a real waterfall.",
+  rainfall: "Real drops run down your beads and splash at every tap.",
+  snowfall: "Snow settles on your beads and falls at every tap.",
 };
-// Time at the end for the bird: at the waterfall it comes only when the count is over and the
-// tassel hangs still, so that it never sits on a swinging one.
-const AFTER = { heart: 2000, rose: 2000, falls: 3000 };
-export const demoSeconds = (id) => (START + DEMO[id].step * GOAL + (AFTER[id] || 0)) / 1000;
+const SECS = (START + STEP * GOAL + REST) / 1000;
 const INK = "#1B1740";
 
 export default function SceneDemo({ scene, bead, night, onClose }) {
@@ -51,7 +52,7 @@ function Stage({ scene, bead, night, onClose }) {
   const [run, setRun] = useState(0); // "Watch again" starts a new one
   const [over, setOver] = useState(false);
   const still = useReducedMotion();
-  const secs = demoSeconds(scene.id);
+  const secs = SECS;
   useEffect(() => {
     if (still) { setOver(true); return undefined; }
     setOver(false);
@@ -81,7 +82,7 @@ function Stage({ scene, bead, night, onClose }) {
           <FitText style={[styles.name, { fontSize: 27 * S, lineHeight: 35 * S }]} numberOfLines={1} minimumFontScale={0.6}>{t(scene.name)}</FitText>
           <View style={styles.soon}><Text style={styles.soonText}>{t("Coming soon")}</Text></View>
         </View>
-        <Text style={[styles.text, isRTL() && styles.right, { fontSize: 15.5 * S, lineHeight: 22 * S }]}>{t(DEMO[scene.id].text)}</Text>
+        <Text style={[styles.text, isRTL() && styles.right, { fontSize: 15.5 * S, lineHeight: 22 * S }]}>{t(TEXT[scene.id])}</Text>
         <Text style={[styles.note, isRTL() && styles.right, { fontSize: 12.5 * S, lineHeight: 18 * S }]}>{t("This scene is coming in Zahra Plus. Dhikr, Quran and prayer always stay free.")}</Text>
         {over && !still ? (
           <Animated.View entering={FadeIn.duration(300)} style={styles.againBox}>
@@ -115,12 +116,12 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
   const heart = id === "heart";
   const rose = id === "rose";
   const p = useSharedValue(still ? 1 : 0);
-  const [near, setNear] = useState(false);
   const move = useSceneMove(still || !(heart || rose));
   const part = useRef(null);
   const mala = useRef(null);
   const front = useRef(null);
   const num = useRef(null);
+  const spot = useRef(null);
   const weather = FIXED[id] || null;
   const clock = useClock(!!weather && !still);
   const home = useMemo(() => sceneById("beads", undefined, { bead: bead.id, night }), [bead.id, night]);
@@ -128,14 +129,17 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
     if (still) return undefined;
     let n = 0;
     let timer = setTimeout(function next() {
-      n += 1;
-      num.current?.(n);
-      p.value = withTiming(n / GOAL, { duration: 260 });
-      part.current?.tap();
-      mala.current?.pull();
-      front.current?.shake();
-      if (weather ? n === GOAL : nearGoal(n / GOAL, GOAL)) setNear(true);
-      if (n < GOAL) timer = setTimeout(next, DEMO[id].step);
+      // first the finger comes down, then the scene answers
+      spot.current?.tap();
+      timer = setTimeout(() => {
+        n += 1;
+        num.current?.(n);
+        p.value = withTiming(n / GOAL, { duration: 480, easing: Easing.out(Easing.quad) });
+        part.current?.tap();
+        mala.current?.pull();
+        front.current?.shake();
+        if (n < GOAL) timer = setTimeout(next, STEP - DOWN);
+      }, DOWN);
     }, START);
     return () => clearTimeout(timer);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -149,16 +153,18 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
   const R = heart ? Math.min((y1 - from) / 2, 178 * S, cx - 14) : 0;
   const cy = heart ? (from + y1) / 2 : y0 + (y1 - y0) * 0.56;
   const garden = rose ? gardenBox(w, h, cx, cy) : null;
-  const perch = heart ? heartBox(cx, cy, R).perch : garden ? garden.perch : null;
-  const strTop = y0 + (y1 - y0) * 0.74 - STRING_Y * S; // the design's top line, so that the beads hang in the middle
+  // where the finger taps: on the heart or the rose, as in the scene itself, or on the tap button under the beads
+  const disc = 150 * S;
+  const ringR = heart ? R : garden ? garden.r + 14 * S : disc * 0.515;
+  const ringY = heart ? cy : garden ? cy + 14 * S : y1 - ringR - 16 * S;
+  const strTop = ringY - 136 * S - STRING_Y * S; // the design's top line
   const tasselTop = strTop + (STRING_Y - bead.imam[1] * 0.5 + 13) * S;
-  const OnIt = garden ? WithRose : WithHeart; // the bird moves with what it sits on
   const ink = light ? "#FFF8E7" : "#1C2556";
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {heart ? <HeartSky width={w} height={h} night={night} p={p} cx={cx} cy={cy} r={R} /> : rose
         ? <RoseScene ref={part} width={w} height={h} cx={cx} cy={cy} night={night} p={p} still={still} move={move} />
-        : <TasbeehSky width={w} height={h} scene={home} still={still} weather={weather} />}
+        : <TasbeehSky width={w} height={h} scene={home} still={still} weather={weather} birds={false} />}
       {heart ? <HeartScene ref={part} cx={cx} cy={cy} r={R} cloudTop={cloudTop} cloudW={cloudW} night={night} p={p} still={still} move={move} /> : null}
       {weather ? (
         <>
@@ -168,21 +174,70 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
           {still ? null : <WeatherFront ref={front} width={w} height={h} sky={weather.sky} clock={clock} scale={S} stringTop={strTop} perch={tasselTop - 6 * S} />}
         </>
       ) : null}
-      {still || id === "rainfall" || id === "snowfall" ? null : perch ? (
-        <OnIt cx={cx} cy={cy} r={garden ? garden.r : R} move={move}><PerchBird goal night={night} x={perch[0]} y={perch[1]} scale={1.5 * S} open={near} /></OnIt>
-      ) : <PerchBird goal night={night} x={cx} y={tasselTop} scale={1.1 * S} open={near} onLand={(dir) => mala.current?.nudge(dir)} />}
+      <TapSpot ref={spot} cx={cx} cy={ringY} r={ringR} p={p} S={S} light={light} still={still} bead={weather ? bead : null} disc={disc} />
       <Count set={num} still={still} S={S} top={y0} ink={ink} />
     </View>
+  );
+});
+
+// The tap circle, as on the Tasbeeh page: the gold ring fills up to the goal, and a hand presses.
+// Around the fingertip a circle closes and a ring spreads, so that it reads as a tap.
+const DOWN = 100;
+const ACircle = Animated.createAnimatedComponent(Circle);
+const TapSpot = memo(function TapSpot({ ref, cx, cy, r, p, S, light, still, bead, disc }) {
+  const press = useSharedValue(0);
+  const wave = useSharedValue(1);
+  useImperativeHandle(ref, () => ({
+    tap() {
+      press.value = withSequence(withTiming(1, { duration: DOWN, easing: Easing.out(Easing.quad) }), withTiming(1, { duration: 110 }), withTiming(0, { duration: 260, easing: Easing.inOut(Easing.quad) }));
+      wave.value = withSequence(withTiming(0, { duration: 0 }), withTiming(0, { duration: DOWN }), withTiming(1, { duration: 480, easing: Easing.out(Easing.quad) }));
+    },
+  }), [press, wave]);
+  const line = 4 * S;
+  const box = 2 * r + 2 * line;
+  const C = 2 * Math.PI * r;
+  const arc = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - p.value) }));
+  // the fingertip: on the button's middle, or low on the heart or the rose
+  const x = cx + (bead ? 12 : 26) * S;
+  const y = cy + (bead ? 33 * S : r * 0.3);
+  const hand = 62 * S;
+  const spot = 78 * S;
+  const button = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.08 * press.value }] }));
+  const finger = useAnimatedStyle(() => ({ transform: [{ translateX: 12 * S * (1 - press.value) }, { translateY: 16 * S * (1 - press.value) }, { scale: 1.08 - 0.14 * press.value }] }));
+  const under = useAnimatedStyle(() => ({ opacity: press.value, transform: [{ scale: 1.25 - 0.35 * press.value }] }));
+  const ring = useAnimatedStyle(() => ({ opacity: wave.value === 0 ? 0 : 0.95 * (1 - wave.value), transform: [{ scale: 0.8 + 1.3 * wave.value }] }));
+  const at = { left: x - spot / 2, top: y - spot / 2, width: spot, height: spot, borderRadius: spot / 2 };
+  return (
+    <>
+      <View style={[styles.abs, { left: cx - box / 2, top: cy - box / 2 }]}>
+        <Svg width={box} height={box}>
+          <Circle cx={box / 2} cy={box / 2} r={r} stroke={light ? "rgba(255,255,255,0.28)" : "rgba(28,37,86,0.18)"} strokeWidth={line} fill="none" />
+          <ACircle cx={box / 2} cy={box / 2} r={r} stroke={light ? "#F3D58A" : "#C08F35"} strokeWidth={line} strokeLinecap="round" fill="none"
+            strokeDasharray={`${C} ${C}`} animatedProps={arc} transform={`rotate(-90 ${box / 2} ${box / 2})`} />
+        </Svg>
+      </View>
+      {bead ? <Animated.View style={[styles.abs, { left: cx - disc / 2, top: cy - disc / 2, width: disc, height: disc }, button]}><GemButton size={disc} bead={bead} S={S * 0.82} /></Animated.View> : null}
+      {still ? null : (
+        <>
+          <Animated.View style={[styles.touch, at, { borderWidth: 2.5 * S }, under]} />
+          <Animated.View style={[styles.touch, at, { borderWidth: 3 * S, backgroundColor: "transparent" }, ring]} />
+          <Animated.View style={[styles.abs, { left: x - hand * 0.475, top: y - hand * 0.06, width: hand, height: hand * 1.2, transformOrigin: "47% 6%" }, finger]}><Hand size={hand} /></Animated.View>
+        </>
+      )}
+    </>
   );
 });
 
 function Count({ set, still, S, top, ink }) {
   const [n, setN] = useState(still ? GOAL : 0);
   useEffect(() => { set.current = setN; return () => { set.current = null; }; }, [set]);
+  const v = useSharedValue(0); // the number jumps a little at every tap
+  useEffect(() => { if (!still && n) v.value = withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 260 })); }, [n, still, v]);
+  const pop = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.16 * v.value }] }));
   return (
-    <View style={[styles.abs, { left: 22 * S, top }]}>
-      <Text style={[styles.num, { fontSize: 50 * S, lineHeight: 56 * S, color: ink }]}>{n}</Text>
-      <Text style={[styles.of, { fontSize: 14 * S, color: ink }]}>{t("of {n}", { n: GOAL })}</Text>
+    <View style={[styles.abs, { left: 20 * S, top }]}>
+      <Animated.Text style={[styles.num, { fontSize: 82 * S, lineHeight: 90 * S, color: ink }, pop]}>{n}</Animated.Text>
+      <Text style={[styles.of, { fontSize: 18 * S, color: ink }]}>{t("of {n}", { n: GOAL })}</Text>
     </View>
   );
 }
@@ -209,6 +264,7 @@ const styles = StyleSheet.create({
   lineBox: { height: 44, marginTop: 10, justifyContent: "center" },
   line: { height: 4, borderRadius: 2, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.25)" },
   lineOn: { height: 4, borderRadius: 2, backgroundColor: "#F3D58A", transformOrigin: "left" },
-  num: { fontFamily: fonts.display },
+  num: { fontFamily: fonts.bodyBold, letterSpacing: -2, transformOrigin: "left center" },
+  touch: { position: "absolute", borderColor: "#FFF0C4", backgroundColor: "rgba(255,244,214,0.34)" },
   of: { fontFamily: fonts.bodySemi, marginTop: -2 },
 });

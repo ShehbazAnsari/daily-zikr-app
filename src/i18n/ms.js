@@ -1810,7 +1810,7 @@ export default [
   /* 1806 */ "Bukit pasir",
   /* 1807 */ "Setiap zikir membasuh hati yang gelap sedikit demi sedikit, hingga bunga mekar di atasnya.",
   /* 1808 */ "Setiap ketikan membawa hujan, dan lembah kering menjadi taman.",
-  /* 1809 */ "Berzikir di tepi air terjun sebenar, dengan burung di tasbih anda.",
+  /* 1809 */ "Berzikir di tepi air terjun sebenar.",
   /* 1810 */ "Titisan sebenar mengalir di manik dan memercik pada setiap ketikan.",
   /* 1811 */ "Salji hinggap di manik dan gugur pada setiap ketikan.",
   /* 1812 */ "Pemandangan ini akan hadir dalam Zahra Plus. Zikir, Quran dan solat sentiasa percuma.",

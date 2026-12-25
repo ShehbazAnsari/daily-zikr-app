@@ -1810,7 +1810,7 @@ export default [
   /* 1806 */ "Dunas de arena",
   /* 1807 */ "Cada dhikr limpia un poco el corazón oscuro, hasta que se abren flores en él.",
   /* 1808 */ "Cada toque trae lluvia, y un valle seco se convierte en jardín.",
-  /* 1809 */ "Cuenta junto a una cascada real, con un ave en tu tasbih.",
+  /* 1809 */ "Cuenta junto a una cascada real.",
   /* 1810 */ "Gotas reales recorren tus cuentas y salpican con cada toque.",
   /* 1811 */ "La nieve se posa en tus cuentas y cae con cada toque.",
   /* 1812 */ "Esta escena llegará en Zahra Plus. El dhikr, el Corán y la oración siempre serán gratis.",

@@ -50,14 +50,15 @@ describe("the heart and the rose wait for the next release", () => {
   test("each of them has a demo of 7 to 12 seconds, over the whole screen, with a cross and the back key", () => {
     const { beads } = load(false);
     const src = fs.readFileSync("src/components/SceneDemo.js", "utf8");
-    beads.SOON.forEach((s) => expect(src).toMatch(new RegExp(`${s.id}: \\{ step: \\d+, text: "`)));
-    const start = Number(src.match(/START = (\d+)/)[1]);
-    [...src.matchAll(/(\w+): \{ step: (\d+), text/g)].forEach(([, id, step]) => {
-      const secs = (start + step * 33 + ({ heart: 2000, rose: 2000, falls: 3000 }[id] || 0)) / 1000;
-      expect(secs).toBeGreaterThan(7);
-      expect(secs).toBeLessThan(12);
-    });
-    expect(src).toContain("weather ? n === GOAL"); // the bird waits until the string is still
+    beads.SOON.forEach((s) => expect(src).toMatch(new RegExp(`\\n  ${s.id}: "`)));
+    const [goal, start, step, rest] = ["GOAL", "START", "STEP", "REST"].map((k) => Number(src.match(new RegExp(`${k} = (\\d+)`))[1]));
+    const secs = (start + step * goal + rest) / 1000;
+    expect(secs).toBeGreaterThan(7);
+    expect(secs).toBeLessThan(11);
+    // every tap can be seen as one: a whole heartbeat fits between two
+    expect(step).toBeGreaterThan(require("../src/heartPath").PUMP.reduce((n, [, ms]) => n + ms, 0));
+    expect(src).not.toMatch(/PerchBird|setNear/); // no bird in the demo
+    expect(src).toContain("birds={false}");
     expect(src).toContain("onRequestClose={onClose}");
     expect(src).toContain('accessibilityLabel={t("Close")}');
   });

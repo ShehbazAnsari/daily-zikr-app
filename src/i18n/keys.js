@@ -1811,7 +1811,7 @@ export default [
   /* 1806 */ "Sand dunes",
   /* 1807 */ "Every dhikr washes the dark heart a little, until flowers open on it.",
   /* 1808 */ "Every tap brings rain, and a dry valley turns into a garden.",
-  /* 1809 */ "Count beside a real waterfall, with a bird on your tasbeeh.",
+  /* 1809 */ "Count beside a real waterfall.",
   /* 1810 */ "Real drops run down your beads and splash at every tap.",
   /* 1811 */ "Snow settles on your beads and falls at every tap.",
   /* 1812 */ "This scene is coming in Zahra Plus. Dhikr, Quran and prayer always stay free.",

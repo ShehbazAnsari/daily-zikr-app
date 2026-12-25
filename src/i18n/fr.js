@@ -1810,7 +1810,7 @@ export default [
   /* 1806 */ "Dunes",
   /* 1807 */ "Chaque dhikr lave un peu le cœur sombre, jusqu'à ce que des fleurs y éclosent.",
   /* 1808 */ "Chaque appui apporte la pluie, et une vallée sèche devient un jardin.",
-  /* 1809 */ "Comptez près d'une vraie cascade, un oiseau posé sur votre tasbih.",
+  /* 1809 */ "Comptez près d'une vraie cascade.",
   /* 1810 */ "De vraies gouttes glissent sur vos perles et jaillissent à chaque appui.",
   /* 1811 */ "La neige se pose sur vos perles et tombe à chaque appui.",
   /* 1812 */ "Ce décor arrive dans Zahra Plus. Le dhikr, le Coran et la prière restent toujours gratuits.",

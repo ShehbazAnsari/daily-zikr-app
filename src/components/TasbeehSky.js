@@ -206,7 +206,7 @@ const Scene = memo(function Scene({ id, width, height, clock }) {
   );
 });
 
-export default memo(function TasbeehSky({ width, height, scene, still, weather, children }) {
+export default memo(function TasbeehSky({ width, height, scene, still, weather, children, birds = true }) {
   const clock = useSharedValue(STILL_AT);
   useEffect(() => {
     cancelAnimation(clock);
@@ -235,7 +235,7 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather, 
       {/* Passing now and then: a shooting star by night, birds by day. The drawn scenes
           have their own, except the fireflies' night. Not when the phone asks for less motion. */}
       {still || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />
-        : scene.photo ? <Birds width={width} height={height} clock={clock} /> : null}
+        : scene.photo && birds ? <Birds width={width} height={height} clock={clock} /> : null}
     </View>
   );
 });
