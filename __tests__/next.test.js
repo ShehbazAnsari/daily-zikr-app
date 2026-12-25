@@ -53,10 +53,11 @@ describe("the heart and the rose wait for the next release", () => {
     beads.SOON.forEach((s) => expect(src).toMatch(new RegExp(`${s.id}: \\{ step: \\d+, text: "`)));
     const start = Number(src.match(/START = (\d+)/)[1]);
     [...src.matchAll(/(\w+): \{ step: (\d+), text/g)].forEach(([, id, step]) => {
-      const secs = (start + step * 33 + (id === "heart" || id === "rose" ? 2000 : 0)) / 1000;
+      const secs = (start + step * 33 + ({ heart: 2000, rose: 2000, falls: 3000 }[id] || 0)) / 1000;
       expect(secs).toBeGreaterThan(7);
       expect(secs).toBeLessThan(12);
     });
+    expect(src).toContain("weather ? n === GOAL"); // the bird waits until the string is still
     expect(src).toContain("onRequestClose={onClose}");
     expect(src).toContain('accessibilityLabel={t("Close")}');
   });

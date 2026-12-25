@@ -25,11 +25,14 @@ const START = 700; // the pictures come first
 const DEMO = {
   heart: { step: 205, text: "Every dhikr washes the dark heart a little, until flowers open on it." },
   rose: { step: 205, text: "Every tap brings rain, and a dry valley turns into a garden." },
-  falls: { step: 270, text: "Count beside a real waterfall, with a bird on your tasbeeh." },
+  falls: { step: 205, text: "Count beside a real waterfall, with a bird on your tasbeeh." },
   rainfall: { step: 270, text: "Real drops run down your beads and splash at every tap." },
   snowfall: { step: 270, text: "Snow settles on your beads and falls at every tap." },
 };
-export const demoSeconds = (id) => (START + DEMO[id].step * GOAL + (id === "heart" || id === "rose" ? 2000 : 0)) / 1000;
+// Time at the end for the bird: at the waterfall it comes only when the count is over and the
+// tassel hangs still, so that it never sits on a swinging one.
+const AFTER = { heart: 2000, rose: 2000, falls: 3000 };
+export const demoSeconds = (id) => (START + DEMO[id].step * GOAL + (AFTER[id] || 0)) / 1000;
 const INK = "#1B1740";
 
 export default function SceneDemo({ scene, bead, night, onClose }) {
@@ -130,7 +133,7 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
       part.current?.tap();
       mala.current?.pull();
       front.current?.shake();
-      if (weather ? n === 8 : nearGoal(n / GOAL, GOAL)) setNear(true);
+      if (weather ? n === GOAL : nearGoal(n / GOAL, GOAL)) setNear(true);
       if (n < GOAL) timer = setTimeout(next, DEMO[id].step);
     }, START);
     return () => clearTimeout(timer);
