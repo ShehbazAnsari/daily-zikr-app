@@ -102,19 +102,19 @@ const soonSize = (w) => {
   const row = Math.min(w, 460);
   return { big: Math.floor((row - 12) / 2), small: Math.floor((row - 20) / 3) };
 };
-const soonHeight = (w) => { const z = soonSize(w); return Math.round(z.big * 0.56) + Math.round(z.small * 0.62) + 66; };
+const soonHeight = (w) => { const z = soonSize(w); return Math.round(z.big * 0.56) + Math.round(z.small * 0.62) + 36; };
 function ComingSoon({ w }) {
   const z = soonSize(w);
   const card = (s, tw, th) => (
     <View key={s.id} style={[styles.tile, { width: tw, height: th }]} accessible accessibilityLabel={`${t(s.name)}. ${t("Coming soon")}`}>
       <ScenePic s={s} w={tw} h={th} />
       <LinearGradient colors={["rgba(16,14,40,0.06)", "rgba(16,14,40,0.8)"]} start={{ x: 0, y: 0.35 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={[styles.badge, { width: Math.min(tw - 12, tw > 130 ? 112 : 94) }]}><FitText style={[styles.badgeText, tw > 130 && { fontSize: 12.5, lineHeight: 18 }]} numberOfLines={1} minimumFontScale={0.6}>{t("Coming soon")}</FitText></View>
       <FitText style={styles.soonName} numberOfLines={1} minimumFontScale={0.5}>{t(s.name)}</FitText>
     </View>
   );
   return (
     <View style={[styles.soon, { width: w }]}>
-      <View style={styles.badge}><FitText style={styles.badgeText} numberOfLines={1} minimumFontScale={0.6}>{t("Coming soon")}</FitText></View>
       <View style={[styles.soonRow, { gap: 12 }]}>{SOON.slice(0, 2).map((s) => card(s, z.big, Math.round(z.big * 0.56)))}</View>
       <View style={styles.soonRow}>{SOON.slice(2).map((s) => card(s, z.small, Math.round(z.small * 0.62)))}</View>
     </View>
@@ -212,10 +212,10 @@ const styles = StyleSheet.create({
   tile: { borderRadius: 12, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(233,200,119,0.38)" },
   tileOn: { borderWidth: 2.5, borderColor: "#F3D58A" },
   check: { position: "absolute", top: -2, right: -2, width: 20, height: 20, borderRadius: 10, backgroundColor: "#F3D58A", alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "#1A2150" },
-  soon: { alignItems: "center", gap: 10, paddingBottom: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: "rgba(233,200,119,0.25)" },
+  soon: { alignItems: "center", gap: 10, paddingTop: 4, paddingBottom: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: "rgba(233,200,119,0.25)" },
   soonRow: { flexDirection: "row", gap: 10 },
-  badge: { borderRadius: 13, paddingHorizontal: 16, paddingVertical: 3, backgroundColor: "#F3D58A" },
-  badgeText: { fontFamily: fonts.bodySemi, fontSize: 13, color: INK },
+  badge: { position: "absolute", top: 6, alignSelf: "center", borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: "#F3D58A" },
+  badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 16, color: INK, textAlign: "center", width: "100%" },
   soonName: { position: "absolute", left: 6, right: 6, bottom: 5, textAlign: "center", fontFamily: fonts.bodySemi, fontSize: 12.5, color: "#FFFFFF" },
   name: { fontFamily: fonts.body, fontSize: 12.5, color: "#EDE7F7", marginTop: 5, maxWidth: "95%", textAlign: "center" },
   nameOn: { fontFamily: fonts.bodySemi, color: "#F3D58A" },

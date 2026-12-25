@@ -1807,5 +1807,5 @@ export default [
   /* 1803 */ "Mosquée du lac",
   /* 1804 */ "Cour verte",
   /* 1805 */ "Cour rouge",
-  /* 1806 */ "Dunes de sable",
+  /* 1806 */ "Dunes",
 ];
