@@ -156,7 +156,7 @@ const Play = memo(function Play({ id, bead, night, still, w, h, S, top, bottom, 
   // where the finger taps: on the heart or the rose, as in the scene itself, or on the tap button under the beads
   const disc = 150 * S;
   const ringR = heart ? R : garden ? garden.r + 14 * S : disc * 0.515;
-  const ringY = heart ? cy : garden ? cy + 14 * S : y1 - ringR - 16 * S;
+  const ringY = heart ? cy : garden ? cy + 14 * S : y1 - ringR - 34 * S;
   const strTop = ringY - 136 * S - STRING_Y * S; // the design's top line
   const tasselTop = strTop + (STRING_Y - bead.imam[1] * 0.5 + 13) * S;
   const ink = light ? "#FFF8E7" : "#1C2556";
