@@ -95,6 +95,11 @@ for tag in('day','night'):
         t=np.where(rose,.66+.3*r+.06*noise(W,H,40,40),t).clip(0,1);T=t.astype('f')
     P[f'garden_{tag}']=pieces(f'garden_{tag}',wet,np.ones((H,W),'f'),T,14,72)
 P['rose']=[438*q,1008*q,186*q];P['gardenSize']=[W,H]
+# ---- the little picture on the "Beads & scene" button ----
+def icon(n,rgba):
+    h_,w_=rgba.shape[:2];m=max(h_,w_);o=np.zeros((m,m,4),'f');o[...,:3]=rgba[...,:3].mean((0,1));y0,x0=(m-h_)//2,(m-w_)//2;o[y0:y0+h_,x0:x0+w_]=rgba;webp(n,cv2.resize(o,(136,136),interpolation=cv2.INTER_AREA),90)
+ys,xs=np.where(a1>.02);icon('icon_heart.webp',np.dstack([red,a1*255])[ys.min():ys.max()+1,xs.min():xs.max()+1])
+wet=im('rose_day.jpg');ra=cv2.GaussianBlur(rose.astype('f'),(0,0),1);ys,xs=np.where(rose);icon('icon_rose.webp',np.dstack([wet,ra*255])[ys.min():ys.max()+1,xs.min():xs.max()+1])
 # ---- small pictures for the picker (these are in every build) ----
 def over(b,f,a):return b*(1-a[...,None])+f*a[...,None]
 sky=np.linspace(0,1,300)[:,None,None]*np.array([-60,-20,8],'f')+np.array([232,222,208],'f');sky=np.repeat(sky,480,1).astype('f')
@@ -121,6 +126,7 @@ export const NEXT_ART = process.env.EXPO_PUBLIC_NEXT === "1" ? {{
   }},
   cloud: {{ size: {P['cloudSize']}, pic: {R('cloud.webp')} }},
   drop: {R('drop.webp')},
+  icons: {{ heart: {R('icon_heart.webp')}, rose: {R('icon_rose.webp')} }},
   garden: {{
     size: {P['gardenSize']}, rose: {[round(v,1) for v in P['rose']]},
     day: {{ dry: {R('garden_day.jpg')}, pieces: {ls(P['garden_day'])} }},

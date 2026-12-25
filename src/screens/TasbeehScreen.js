@@ -38,6 +38,7 @@ import { darkSky, openSky } from "../weather";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
 import { SCENES, beadById, sceneById } from "../data/beads";
+import { NEXT_ART } from "../data/nextPieces";
 import { HeartScene, HeartSky, RoseScene, gardenBox } from "../components/NextScenes";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
@@ -229,6 +230,8 @@ export default function TasbeehScreen() {
       : fp.loops ? t("loop {n} of {m}", { n: fp.loop, m: fp.loops }) : t("loop {n}", { n: fp.loop });
   const sceneName = tb.scene === "weather" ? t("Auto") : tb.scene === "beads" || tb.scene === "auto" ? t("Your beads") : t((SCENES.find((x) => x.id === tb.scene) || scene).name);
   const beadName = tb.bead === "auto" ? `${t("Auto")} (${t(bead.name)})` : t(bead.name);
+  // the heart and the rose have no beads, so the button names only the scene
+  const lookName = scene.next ? sceneName : `${beadName} · ${sceneName}`;
   const goalLabel = `${t("Goal")} ${target > 0 ? target.toLocaleString() : "∞"}`;
   const goalA11y = `${t("Goal")}: ${target > 0 ? target : t("no limit")}. ${t("Tap to change")}`;
   const zoneTop = T(214);
@@ -325,11 +328,11 @@ export default function TasbeehScreen() {
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scene")}: ${beadName}, ${sceneName}. ${t("Choose your beads and scene")}`}>
-          <Image source={bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
+          accessibilityLabel={`${t("Beads & scene")}: ${lookName}. ${t("Choose your beads and scene")}`}>
+          <Image source={scene.next ? NEXT_ART.icons[scene.next] : bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
             <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scene")}</FitText>
-            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{`${beadName} · ${sceneName}`}</FitText>
+            <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{lookName}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
         </PressableScale>
@@ -345,7 +348,7 @@ export default function TasbeehScreen() {
         </PressableScale>
       </View>
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [feel, beadName, sceneName, S, fl, topY, botY, bead, topLight, lowLight, lang]);
+  ), [feel, lookName, scene.next, S, fl, topY, botY, bead, topLight, lowLight, lang]);
 
   return (
     <View style={[styles.flex, { backgroundColor: scene.tile[scene.tile.length - 1] }]}>

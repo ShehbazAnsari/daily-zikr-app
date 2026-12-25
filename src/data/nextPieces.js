@@ -44,6 +44,7 @@ export const NEXT_ART = process.env.EXPO_PUBLIC_NEXT === "1" ? {
   },
   cloud: { size: [522, 219], pic: require("../../assets/next/cloud.webp") },
   drop: require("../../assets/next/drop.webp"),
+  icons: { heart: require("../../assets/next/icon_heart.webp"), rose: require("../../assets/next/icon_rose.webp") },
   garden: {
     size: [720, 1440], rose: [352.0, 810.0, 149.5],
     day: { dry: require("../../assets/next/garden_day.jpg"), pieces: [
