@@ -2,8 +2,8 @@
 // open-source `adhan` library, from the saved location and settings.
 import { invite } from "./invites";
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes } from "adhan";
-import { t } from "./i18n";
-import { toHijri } from "./hijri";
+import { getLang, t } from "./i18n";
+import { moonVersion, toHijri } from "./hijri";
 
 export const PRAYERS = [
   { key: "fajr", label: "Fajr", arabic: "ٱلْفَجْر" },
@@ -50,8 +50,19 @@ function params(method, asr, coords, date) {
 // How far a picked city's clock is from the phone's, in milliseconds (summer
 // time included). 0 for the phone's own location, or if the phone cannot tell.
 const clocks = new Map();
+const gaps = new Map();
 function clockGap(tz, date) {
   if (!tz) return 0;
+  // The clocks change only on a quarter of an hour, so one answer serves the whole
+  // quarter: asking the phone each time was the slowest part of drawing the times.
+  const key = `${tz}|${Math.floor(date.getTime() / 900000)}|${date.getTimezoneOffset()}`;
+  if (gaps.has(key)) return gaps.get(key);
+  if (gaps.size > 400) gaps.clear();
+  const gap = askGap(tz, date);
+  gaps.set(key, gap);
+  return gap;
+}
+function askGap(tz, date) {
   try {
     if (!clocks.has(tz)) {
       clocks.set(tz, new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }));
@@ -71,8 +82,19 @@ export const placeTime = (prayer, date = new Date()) => {
   return gap ? new Date(date.getTime() + gap) : date;
 };
 
+// The last days worked out are kept: every page that shows a prayer asks for the same day
+// again and again, each time it is drawn.
+const daysKept = new Map();
 export function prayerDay(prayer, date = new Date()) {
   if (prayer.lat === null || prayer.lon === null) return null;
+  const key = [prayer.lat, prayer.lon, prayer.method, prayer.asr, date.getFullYear(), date.getMonth(), date.getDate(), date.getTimezoneOffset(), getLang(), moonVersion()].join();
+  if (!daysKept.has(key)) {
+    if (daysKept.size > 60) daysKept.clear();
+    daysKept.set(key, workOutDay(prayer, date));
+  }
+  return daysKept.get(key);
+}
+function workOutDay(prayer, date) {
   const coords = new Coordinates(prayer.lat, prayer.lon);
   const day = new PrayerTimes(coords, date, params(prayer.method, prayer.asr, coords, date));
   if (PRAYERS.some((p) => !(day[p.key] instanceof Date) || Number.isNaN(day[p.key].getTime()))) return null;
@@ -136,7 +158,7 @@ export function prayerAlerts(state, from = new Date()) {
         const i = prayers.findIndex((x) => x.key === t.key);
         if (p.notify[i] && t.time > from) {
           // A warm invitation, a different one for each prayer of the day.
-          out.push({ at: t.time, key: t.key, ...invite("prayer", t.time, { name: t.label, arabic: t.arabic }, i) });
+          out.push({ at: t.time, key: t.key, ...invite("prayer", t.time, { key: t.key, name: t.label, arabic: t.arabic }, i) });
         }
       });
   }

@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
-import { useApp } from "../state/AppState";
+import { HoldWhileAway, useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, setRest as setRestLook, visiblePrayStreak } from "../state/logic";
 import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
 import { findMe } from "../findMe";
@@ -29,7 +29,7 @@ import { hasPlace, qiblaBearing, qiblaKm, windOf } from "../qibla";
 const guideTone = (hero) => ({ bg: [shade(hero, 0.1), shade(hero, -0.4)], border: "rgba(201,162,77,0.6)", frame: "rgba(233,200,119,0.3)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.85)" });
 import Sheet, { SheetScroll } from "../components/Sheet";
 import { Spinner } from "../components/Loader";
-import { CheckIcon, FlameIcon, PinIcon } from "../components/Icons";
+import { CheckIcon, ChevronIcon, FlameIcon, PinIcon } from "../components/Icons";
 import { t } from "../i18n";
 import { PrayerMonth, RamadanTracker } from "../components/PrayerTracker";
 import { ramadanPhase } from "../ramadan";
@@ -50,12 +50,31 @@ export default function PrayerScreen({ navigation }) {
   const [msg, setMsg] = useState("");
   const [cities, setCities] = useState(false);
   const [query, setQuery] = useState("");
-  const shown = searchCities(query);
   const [methods, setMethods] = useState(false);
   const [tab, setTab] = useState("today");
   const [rest, setRest] = useState(false);
   const resting = !!state.rest.since;
+  const second = useShown(0, 0) > 0; // the top of the page is up first, today's list right behind it
   const below = useShown(0) > 0; // the month, below the fold, is added once the page has arrived
+  // The other two tabs are made ready in the quiet after that, and a tab that has been
+  // made stays, so changing tabs only shows what is already there.
+  const rested = useShown(0, 700) > 0;
+  const scroller = useRef(null);
+  const listY = useRef(0);
+  const bodyY = useRef(0);
+  const [glow, setGlow] = useState(0); // the next prayer's row, lit after its tile is tapped
+  useEffect(() => {
+    if (!glow) return undefined;
+    const id = setTimeout(() => setGlow(0), 1800);
+    return () => clearTimeout(id);
+  }, [glow]);
+  const toQibla = useCallback(() => navigation.navigate("Qibla"), [navigation]);
+  const toGuide = useCallback(() => navigation.navigate("NamazGuide"), [navigation]);
+  const toList = useCallback(() => {
+    setTab("today");
+    setGlow((g) => g + 1);
+    scroller.current?.scrollTo({ y: Math.max(0, listY.current - insets.top - 10), animated: true });
+  }, [insets.top]);
   // The line for sisters is there on the first visit only.
   useEffect(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))), [update]);
 
@@ -81,6 +100,13 @@ export default function PrayerScreen({ navigation }) {
     }
   };
 
+  const pickCity = useCallback((c) => {
+    update((s) => setPrayerPlace(s, c.lat, c.lon, c.name, regionDefaults(c.country, c.area), { country: c.country, tz: c.tz }));
+    setCities(false);
+    setQuery("");
+    setMsg("");
+  }, [update]);
+
   const prayedCount = state.prayed.date === state.today.date ? state.prayed.done.filter(Boolean).length : 0;
   const qibla = hasPlace(p) ? qiblaBearing(p.lat, p.lon) : null;
   const qiblaLine = qibla === null ? t("Set your city") : `${Math.round(qibla) % 360}° ${t(windOf(qibla))}`;
@@ -88,20 +114,25 @@ export default function PrayerScreen({ navigation }) {
   const season = ramadanPhase(now, state.hijriOffset);
   const placeLabel = p.place || (p.lat !== null ? `${Math.abs(p.lat).toFixed(2)}°${p.lat >= 0 ? "N" : "S"}, ${Math.abs(p.lon).toFixed(2)}°${p.lon >= 0 ? "E" : "W"}` : "");
 
+  const header = useMemo(() => (
+    <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="prayer" photo={prayerHeader(night)} />
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [placeLabel, colors, night, state.lang, navigation]);
+  const toggle = useCallback((i, on) => update((s) => setPrayed(s, i, on)), [update]);
+
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="prayer" photo={prayerHeader(night)} />
-        <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <QiblaTile width={w - 36} bearing={qibla} line={qiblaLine} km={hasPlace(p) ? qiblaKm(p.lat, p.lon) : null} night={night} onPress={() => navigation.navigate("Qibla")} />
+      <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
+        {header}
+        <View onLayout={(e) => { bodyY.current = e.nativeEvent.layout.y; }} style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
+          <QiblaTile width={w - 36} bearing={qibla} line={qiblaLine} km={hasPlace(p) ? qiblaKm(p.lat, p.lon) : null} night={night} lang={state.lang} onPress={toQibla} />
           <View style={styles.pair}>
-            {status ? <View style={styles.flex}><NextTile status={status} place={p} night={night} hero={colors.hero} done={prayedCount} resting={!!state.rest.since} streak={prayStreak} /></View> : null}
-            <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={158} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
-            photo={tilePhoto("guide", night)} titleLines={2} title={t("How to pray")} sub={t("Every position, what to say and what it means")} /></View>
+            {status ? <View style={styles.flex}><NextTile onPress={toList} status={status} place={p} night={night} hero={colors.hero} done={prayedCount} resting={!!state.rest.since} streak={prayStreak} /></View> : null}
+            <View style={styles.flex}><GuideTile hero={colors.hero} night={night} lang={state.lang} onPress={toGuide} /></View>
           </View>
-          {status === null ? (
+          {!second ? null : status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <Text style={[styles.h, { color: colors.ink }]}>{t("Where are you?")}</Text>
               <Text style={[styles.body, { color: colors.sub }]}>
@@ -119,14 +150,13 @@ export default function PrayerScreen({ navigation }) {
             </View>
           ) : (
             <>
-              <Tabs tabs={[
+              <View onLayout={(e) => { listY.current = bodyY.current + e.nativeEvent.layout.y; }}><Tabs tabs={[
                 { key: "today", label: t("Namaz") },
                 { key: "qaza", label: t("Qaza") },
                 { key: "settings", label: t("Settings") },
-              ]} value={tab} onChange={setTab} dark={night} />
+              ]} value={tab} onChange={setTab} dark={night} /></View>
 
-              {tab === "today" ? (
-                <>
+              <View style={tab === "today" ? styles.part : styles.gone}>
               <View style={[styles.card, styles.today, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 {resting ? <RestCard night={night} onEnd={() => setRest(true)} /> : (
                   <View style={styles.todayHead}>
@@ -142,44 +172,19 @@ export default function PrayerScreen({ navigation }) {
                   const prayed = pi !== undefined && state.prayed.done[pi];
                   const isNext = pt.key === status.next.key && pt.time.getDate() === status.next.time.getDate();
                   const isNow = status.current && pt.key === status.current.key;
-                  return (
-                    <View key={pt.key} style={[styles.row, { borderTopWidth: 1, borderTopColor: colors.rule }, isNow && !resting && { backgroundColor: night ? "rgba(233,200,119,0.12)" : "#FBF3DF" }, resting && styles.faint]}>
-                      {pi !== undefined && resting && !prayed ? <View style={styles.dropCell}><Drop size={23} soft /></View> : pi !== undefined ? (
-                        <PressableScale
-                          onPress={() => update((s) => setPrayed(s, pi, !prayed))}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: prayed }}
-                          accessibilityLabel={t("{name} prayed", { name: pt.label })}
-                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          style={[styles.tick, { borderColor: prayed ? gold.base : night ? "#7A6896" : "#C9B9DA", backgroundColor: prayed ? gold.base : "transparent" }]}
-                        >
-                          {prayed ? <CheckIcon color="#0B2230" size={14} /> : null}
-                        </PressableScale>
-                      ) : (
-                        <View style={styles.tickSpace} />
-                      )}
-                      <View style={styles.flex}>
-                        <Text style={[styles.rowName, { color: pt.notPrayer ? colors.sub : colors.ink }]}>
-                          {pt.label}
-                          {isNow ? <Text style={[styles.nowTag, { color: colors.goldText }]}>  · {t("now")}</Text> : null}
-                        </Text>
-                      </View>
-                      <Text style={[styles.rowAr, { color: colors.goldText }]}>{pt.arabic}</Text>
-                      <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : colors.accent }]}>{fmtAt(pt.time, p)}</Text>
-                    </View>
-                  );
+                  return <TodayRow key={pt.key} pi={pi} label={pt.label} arabic={pt.arabic} time={fmtAt(pt.time, p)} notPrayer={!!pt.notPrayer} prayed={prayed} isNext={isNext} isNow={!!isNow}
+                    lit={isNext && glow > 0} resting={resting} night={night} colors={colors} lang={state.lang} onToggle={toggle} />;
                 })}
               </View>
 
               {below && (season.phase === "ramadan" || season.phase === "eid") ? <RamadanTracker year={season.year} width={w} /> : null}
               {below ? <PrayerMonth colors={colors} night={night} width={w} /> : null}
-                </>
-              ) : null}
+              </View>
 
-              {tab === "qaza" ? <QazaCard /> : null}
+              {rested || tab === "qaza" ? <View style={tab === "qaza" ? null : styles.gone}><HoldWhileAway active={tab === "qaza"}><QazaCard /></HoldWhileAway></View> : null}
 
-              {tab === "settings" ? (
-              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              {rested || tab === "settings" ? (
+              <View style={[styles.card, tab !== "settings" && styles.gone, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
                 <SettingRow label={t("Location")} value={placeLabel} colors={colors} onPress={() => setCities(true)} />
                 <PressableScale onPress={useMyLocation} disabled={busy} style={[styles.secondary, { borderColor: gold.base, marginTop: 6 }]}>
@@ -256,21 +261,7 @@ export default function PrayerScreen({ navigation }) {
         </View>
         {/* A fixed height: the sheet must not jump while the list gets shorter as you type. */}
         <SheetScroll style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode={DISMISS}>
-          {shown.length === 0 ? <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text> : null}
-          {shown.map((c) => (
-            <PressableScale
-              key={c.name}
-              onPress={() => {
-                update((s) => setPrayerPlace(s, c.lat, c.lon, c.name, regionDefaults(c.country, c.area), { country: c.country, tz: c.tz }));
-                setCities(false);
-                setQuery("");
-                setMsg("");
-              }}
-              style={[styles.city, p.place === c.name && styles.cityOn]}
-            >
-              <Text style={[styles.cityText, p.place === c.name && { color: "#0B2230" }]}>{c.name}</Text>
-            </PressableScale>
-          ))}
+          <CityList query={query} place={p.place} onPick={pickCity} />
         </SheetScroll>
       </Sheet>
 
@@ -294,8 +285,59 @@ export default function PrayerScreen({ navigation }) {
   );
 }
 
+// One prayer of today: only the one that is ticked is drawn again.
+const TodayRow = memo(function TodayRow({ pi, label, arabic, time, notPrayer, prayed, isNext, isNow, lit, resting, night, colors, onToggle }) {
+  return (
+    <View style={[styles.row, { borderTopWidth: 1, borderTopColor: colors.rule }, isNow && !resting && { backgroundColor: night ? "rgba(233,200,119,0.12)" : "#FBF3DF" }, lit && { backgroundColor: night ? "rgba(233,200,119,0.34)" : "#F3DDA0" }, resting && styles.faint]}>
+      {pi !== undefined && resting && !prayed ? <View style={styles.dropCell}><Drop size={23} soft /></View> : pi !== undefined ? (
+        <PressableScale
+          onPress={() => onToggle(pi, !prayed)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: prayed }}
+          accessibilityLabel={t("{name} prayed", { name: label })}
+          hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+          style={[styles.tick, { borderColor: prayed ? gold.base : night ? "#7A6896" : "#C9B9DA", backgroundColor: prayed ? gold.base : "transparent" }]}
+        >
+          {prayed ? <CheckIcon color="#0B2230" size={14} /> : null}
+        </PressableScale>
+      ) : (
+        <View style={styles.tickSpace} />
+      )}
+      <View style={styles.flex}>
+        <Text style={[styles.rowName, { color: notPrayer ? colors.sub : colors.ink }]}>
+          {label}
+          {isNow ? <Text style={[styles.nowTag, { color: colors.goldText }]}>  · {t("now")}</Text> : null}
+        </Text>
+      </View>
+      <Text style={[styles.rowAr, { color: colors.goldText }]}>{arabic}</Text>
+      <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : colors.accent }]}>{time}</Text>
+    </View>
+  );
+});
+
+// The cities, the first screenful at once and the rest a moment later: with all of them
+// at once the sheet opened late.
+const CityList = memo(function CityList({ query, place, onPick }) {
+  const room = useShown(24, 320);
+  const found = useMemo(() => searchCities(query), [query]);
+  if (!found.length) return <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text>;
+  return found.slice(0, room).map((c) => (
+    <Pressable key={c.name} accessibilityRole="button" onPress={() => onPick(c)} style={({ pressed }) => [styles.city, place === c.name && styles.cityOn, pressed && { opacity: 0.6 }]}>
+      <Text style={[styles.cityText, place === c.name && { color: "#0B2230" }]}>{c.name}</Text>
+    </Pressable>
+  ));
+});
+
+// The three tiles are drawn again only when what they show changes, not each time a
+// prayer is ticked. `lang` is there so a new language redraws them.
+const GuideTile = memo(function GuideTile({ hero, night, onPress }) {
+  const tone = useMemo(() => guideTone(hero), [hero]);
+  const sub = t("Every position, what to say and what it means");
+  return <ArtTile tone={tone} height={158} onPress={onPress} label={`${t("How to pray")}. ${sub}`} photo={tilePhoto("guide", night)} titleLines={2} title={t("How to pray")} sub={sub} />;
+});
+
 // The Qibla, across the page: its direction, the way to Makkah and the dial.
-function QiblaTile({ bearing, line, km, night, width, onPress }) {
+const QiblaTile = memo(function QiblaTile({ bearing, line, km, night, width, onPress }) {
   const d = Math.round(Math.min(196, width * 0.555)); // the words keep the left half on a narrow phone too
   const glow = useHeld(GLOW);
   const flowers = useHeld(FLOWERS);
@@ -304,7 +346,7 @@ function QiblaTile({ bearing, line, km, night, width, onPress }) {
       <LinearGradient colors={night ? ["#160D22", "#271642", "#3A2360"] : ["#2A1740", "#43265F", "#5B3A7C"]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
       <Image source={flowers} style={styles.qiblaFlowers} contentFit="cover" transition={0} />
       <Image source={glow} tintColor={gold.bright} style={styles.qiblaGlow} contentFit="fill" transition={0} />
-      <View style={{ position: "absolute", right: -d * 0.1, top: (126 - d) / 2 }} pointerEvents="none"><QiblaStill id="qtile" size={d} bearing={bearing ?? 0} /></View>
+      <View style={{ position: "absolute", right: -d * 0.1, top: (126 - d) / 2 }} pointerEvents="none"><QiblaStill size={d} bearing={bearing ?? 0} /></View>
       <View pointerEvents="none" style={styles.goldFrame} />
       <View style={styles.qiblaWords}>
         <View style={styles.qiblaTop}>
@@ -318,20 +360,24 @@ function QiblaTile({ bearing, line, km, night, width, onPress }) {
       </View>
     </PressableScale>
   );
-}
+});
 
-// The next prayer, the same size as "How to pray" beside it.
-function NextTile({ status, place, night, hero, done, resting, streak }) {
+// The next prayer, the same size as "How to pray" beside it. A tap goes down to today's
+// times and lights its row.
+function NextTile({ onPress, status, place, night, hero, done, resting, streak }) {
   const pic = useHeld(prayerHeader(night));
   const c = shade(hero, -0.3);
   const time = fmtAt(status.next.time, place);
   const left = t("in {time}", { time: fmtLeft(status.minutesLeft) });
   return (
-    <View style={[styles.next, { backgroundColor: c }]} accessible accessibilityLabel={`${t("Next prayer")}: ${status.next.label}, ${time}, ${left}. ${t("{n}/5 prayed today", { n: done })}`}>
+    <PressableScale onPress={onPress} style={[styles.next, { backgroundColor: c }]} accessibilityLabel={`${t("Next prayer")}: ${status.next.label}, ${time}, ${left}. ${t("{n}/5 prayed today", { n: done })}`}>
       <Image source={pic} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" transition={0} />
       <LinearGradient colors={[c + "B0", c + "20", c + "EE"]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.goldFrame} />
-      <FitText style={styles.over} numberOfLines={1} minimumFontScale={0.7}>{t("Next prayer")}</FitText>
+      <View style={styles.overRow}>
+        <FitText style={[styles.over, styles.flex]} numberOfLines={1} minimumFontScale={0.7}>{t("Next prayer")}</FitText>
+        <View style={styles.down}><ChevronIcon color={gold.bright} size={16} /></View>
+      </View>
       <View>
         <View style={styles.nextRow}>
           <FitText style={[styles.nextName, styles.flex]} numberOfLines={1} minimumFontScale={0.6}>{status.next.label}</FitText>
@@ -346,7 +392,7 @@ function NextTile({ status, place, night, hero, done, resting, streak }) {
           </View>
         )}
       </View>
-    </View>
+    </PressableScale>
   );
 }
 
@@ -366,6 +412,10 @@ const styles = StyleSheet.create({
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   tickSpace: { width: 26 },
   flex: { flex: 1 },
+  part: { gap: 12 },
+  gone: { display: "none" },
+  overRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  down: { transform: [{ rotate: "90deg" }] },
   pair: { flexDirection: "row", gap: 12, alignItems: "stretch" },
   card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10 },
   h: { fontFamily: fonts.display, fontSize: 22 },

@@ -51,10 +51,10 @@ export function headingOf(h, declinationHere = 0) {
   return null;
 }
 
-// Facing it: close, and not lost again by a trembling hand. (It was 4 and 7: at
+// Facing it: close, and not lost again by a trembling hand. (It was once 4 and 7: at
 // 7 the page said "facing" while the Kaaba stood plainly to one side.)
 export const FACING_IN = 2;
-export const FACING_OUT = 4;
+export const FACING_OUT = 3;
 export const isFacing = (turn, was) => Math.abs(turn) <= (was ? FACING_OUT : FACING_IN);
 
 // How sure the phone is of its compass. 3 is the best it says; on an iPhone that

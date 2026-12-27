@@ -8,15 +8,14 @@ import { useApp } from "../state/AppState";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
 import { SUNNAH_TOPICS } from "../data/sunnah";
 import { nameOfTheDay } from "../data/names";
-import { fmtLeft, fmtAt, prayerStatus } from "../prayer";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import CardPhoto from "../components/CardPhoto";
-import { duasHeader, prayerHeader, tilePhoto } from "../data/photos";
+import { duasHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
-import { ChevronIcon, ClockIcon, ShareIcon, StarMark } from "../components/Icons";
+import { ChevronIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
 import { duasOrder, duasPeriod } from "../homeTiles";
 import { dailyItem } from "../data/daily";
@@ -41,7 +40,6 @@ export default function DuasScreen({ navigation }) {
   const shown = useShown(6);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
-  const status = prayerStatus(state.prayer, now);
   const name = nameOfTheDay(now);
 
   const daily = dailyItem(now);
@@ -96,43 +94,8 @@ export default function DuasScreen({ navigation }) {
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Duas")} sub={t("Prayer times, adhkar and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} bg={colors.bg} id="duas" photo={duasHeader(night)} />
+        <ScreenHeader title={t("Duas")} sub={t("Adhkar, duas and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} bg={colors.bg} id="duas" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
-          <Animated.View entering={rise()}>
-            <PressableScale onPress={() => navigation.navigate("Prayer")} accessibilityLabel={status ? `${t("Next prayer")}: ${status.next.label}, ${fmtAt(status.next.time, state.prayer)}` : t("Set up prayer times")} style={[styles.prayer, { backgroundColor: colors.hero }]}>
-              <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
-              <CardPhoto photo={prayerHeader(night)} color={shade(colors.hero, -0.2)} radius={24} strength={0.8} />
-              <View style={styles.prayerTop}>
-                <ClockIcon color={gold.bright} size={22} />
-                <Text style={styles.prayerOver}>{status ? t("Next prayer") : t("Prayer times")}</Text>
-                <View style={styles.flex} />
-                <ChevronIcon color={gold.soft} size={18} />
-              </View>
-              {status ? (
-                <>
-                  <View style={styles.nextRow}>
-                    <Text style={styles.nextName}>{status.next.label}</Text>
-                    <Text style={styles.nextAr}>{status.next.arabic}</Text>
-                  </View>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtAt(status.next.time, state.prayer)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
-                  <View style={styles.mini}>
-                    {status.today.filter((p) => !p.notPrayer).map((p) => (
-                      <View key={p.key} style={[styles.miniCell, p.key === status.next.key && styles.miniOn]}>
-                        <Text style={[styles.miniLabel, p.key === status.next.key && { color: "#0B2230" }]}>{p.label}</Text>
-                        <Text style={[styles.miniTime, p.key === status.next.key && { color: "#0B2230" }]}>{fmtAt(p.time, state.prayer).replace(/ (AM|PM)/, "")}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </>
-              ) : (
-                <>
-                  <Text style={styles.nextName}>{t("Set up in one tap")}</Text>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{t("Correct times for any city in the world, worked out on your phone. No internet needed.")}</Text>
-                </>
-              )}
-            </PressableScale>
-          </Animated.View>
-
           {friday ? (
             <Animated.View entering={rise(1)}>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
@@ -272,18 +235,6 @@ const styles = StyleSheet.create({
   ringMid: { alignItems: "center", justifyContent: "center" },
   ringN: { fontFamily: fonts.display, fontSize: 21, color: "#FFFFFF", fontVariant: ["lining-nums"] },
   flex: { flex: 1 },
-  prayer: { borderRadius: 24, padding: 16, overflow: "hidden", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 4, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
-  prayerTop: { flexDirection: "row", alignItems: "center", gap: 8 },
-  prayerOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
-  nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4 },
-  nextName: { fontFamily: fonts.display, fontSize: 28, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.85)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
-  nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
-  mini: { flexDirection: "row", gap: 6, marginTop: 10 },
-  miniCell: { flex: 1, borderRadius: 12, paddingVertical: 6, alignItems: "center", backgroundColor: "rgba(255,255,255,0.07)" },
-  miniOn: { backgroundColor: gold.bright },
-  miniLabel: { fontFamily: fonts.bodySemi, fontSize: 10.5, color: "#DCCDE8" },
-  miniTime: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#F7F3E8" },
   friday: { overflow: "hidden", borderRadius: 22, borderWidth: 1.2, padding: 16, flexDirection: "row", alignItems: "center", gap: 10 },
   fridayTitle: { fontFamily: fonts.display, fontSize: 24 },
   fridayAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65 },

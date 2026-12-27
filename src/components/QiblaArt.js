@@ -1,7 +1,10 @@
 import React from "react";
+import { Text, View } from "react-native";
+import { Image } from "expo-image";
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { letters, turnTo } from "../qibla";
 import { fonts } from "../theme/fonts";
+import { useHeld } from "../held";
 
 // The drawn parts of the Qibla dial, all in one drawing space with 0,0 in the
 // middle. The Qibla page turns some of them; the tile shows them still.
@@ -136,16 +139,23 @@ export function MiniCompass({ id, r, bearing = null }) {
   );
 }
 
-// The whole dial, still, with north at the top: the picture on a tile.
-export function QiblaStill({ id, size, bearing = 0 }) {
-  const place = (deg, r, child, key) => { const p = at(deg, r); return <G key={key} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>{child}</G>; };
+// The whole dial, still, with north at the top: the picture on a tile. It is made of
+// pictures of the parts above, not drawn: drawing it took longer than the rest of the page.
+export const DIAL_PICS = [require("../../assets/ui/dial.webp"), require("../../assets/ui/beam.webp"), require("../../assets/ui/kaaba.webp")];
+export function QiblaStill({ size, bearing = 0 }) {
+  const [dial, beam, kaaba] = [useHeld(DIAL_PICS[0]), useHeld(DIAL_PICS[1]), useHeld(DIAL_PICS[2])];
+  const k = size / (HALF * 2);
+  const box = (deg, r, half) => { const p = at(deg, r); return { position: "absolute", width: half * 2 * k, height: half * 2 * k, left: (HALF + p.x - half) * k, top: (HALF + p.y - half) * k }; };
   return (
-    <Dial size={size}>
-      <Plate id={id} />
-      <Rose id={id} bearing={bearing} />
-      {letters(bearing).map(([a, l]) => place(a, LETTER_R, <Letter a={l} />, l))}
-      <Rug />
-      {place(bearing, RIM, <Kaaba />, "k")}
-    </Dial>
+    <View style={{ width: size, height: size }}>
+      <Image source={dial} style={{ position: "absolute", width: size, height: size }} transition={0} />
+      <Image source={beam} style={{ position: "absolute", width: size, height: size, transform: [{ rotate: `${bearing}deg` }] }} transition={0} />
+      {letters(bearing).map(([a, l]) => (
+        <View key={l} style={[box(a, LETTER_R, 17), { alignItems: "center", justifyContent: "center" }]}>
+          <Text allowFontScaling={false} style={{ fontFamily: fonts.bodyBold, fontSize: (l === "N" ? 18 : 15) * k, lineHeight: 26 * k, color: l === "N" ? "#FF9E7A" : "#E8D6B0" }}>{l}</Text>
+        </View>
+      ))}
+      <Image source={kaaba} style={box(bearing, RIM, 36)} transition={0} />
+    </View>
   );
 }
