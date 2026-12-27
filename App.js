@@ -37,9 +37,11 @@ try {
   SplashScreen.setOptions({ duration: WELCOME.nativeFadeMs, fade: true });
 } catch {}
 
+const ASK_AFTER_MS = 900; // the card has gone down by then
+
 // Keeps phone reminders in step with the settings and with today's reading.
 function ReminderSync() {
-  const { state, loaded, moon } = useApp();
+  const { state, getState, loaded, moon } = useApp();
   const { reminders, today, streak, prayer } = state;
   useEffect(() => {
     if (!loaded) return;
@@ -54,11 +56,14 @@ function ReminderSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count, moon]);
 
-  // First launch: ask once whether reminders may be shown.
+  // First launch: ask once whether reminders may be shown, after the card about the city
+  // has been answered, so that two questions never come together.
+  const settled = loaded && (state.placeAsked || prayer.lat !== null);
   useEffect(() => {
-    if (loaded) askPermission().then((ok) => ok && syncReminders(state)).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded]);
+    if (!settled) return undefined;
+    const id = setTimeout(() => askPermission().then((ok) => ok && syncReminders(getState())).catch(() => {}), ASK_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [settled, getState]);
   return null;
 }
 

@@ -68,6 +68,7 @@ describe("which language", () => {
       expect(voiceOf({ country: "AE" }, l)).toBe(l);
     });
     expect(voiceOf({ country: "IN" }, "bn")).toBe("bn"); // West Bengal, by choice
+    expect(voiceOf({ country: "IN" }, "ta")).toBe("ta"); // Tamil Nadu, by choice
     setLang("ur");
     expect(text(planReminders(mumbai, now)).join()).toMatch(/Aaiye/);
     expect(planReminders(dubai, now).find((x) => x.key === "mulk").content.body).toMatch(/[\u0600-\u06FF]/);

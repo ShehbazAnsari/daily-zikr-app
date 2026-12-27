@@ -117,7 +117,9 @@ export function prayerStatus(prayer, now = new Date()) {
     if (!t) return null;
     next = t[0];
   }
-  const current = [...today].reverse().find((p) => !p.notPrayer && p.time <= now) || null;
+  // From sunrise until Dhuhr there is none: the time of Fajr has ended.
+  const last = [...today].reverse().find((p) => p.time <= now);
+  const current = last && !last.notPrayer ? last : null;
   const mins = Math.max(0, Math.round((next.time - now) / 60000));
   return { today, next, current, minutesLeft: mins };
 }

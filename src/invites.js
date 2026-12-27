@@ -16,11 +16,13 @@ const LOAD = {
 export const VOICES = Object.keys(LOAD);
 export const wordsIn = (v) => (LOAD[v] || LOAD.en)().default;
 
-// Bengali in Bangladesh and for anyone who chose it; Hinglish in India and Pakistan;
+// Bengali in Bangladesh, and Bengali or Tamil for anyone who chose it, in India too;
+// otherwise Hinglish in India and Pakistan;
 // anywhere else the language chosen in the app.
 export function voiceOf(prayer, lang = getLang()) {
   const c = countryOf(prayer);
   if (c === "BD" || lang === "bn") return "bn";
+  if (lang === "ta") return "ta";
   if (c === "IN" || c === "PK") return "hinglish";
   return LOAD[lang] ? lang : "en";
 }

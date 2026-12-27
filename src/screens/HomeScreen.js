@@ -14,6 +14,7 @@ import { fmtLeft, fmtAt, prayerStatus } from "../prayer";
 import { MUSHAF_TOTAL, pageNo } from "../data/mushaf";
 import { pageTitle } from "../components/QuranContinue";
 import { DaySheet } from "../components/PrayerTracker";
+import FirstPlace from "../components/PlaceCard";
 import ParaSheet from "../components/ParaSheet";
 import { openWeek } from "../weekOpen";
 import { hasWeek } from "../week";
@@ -309,6 +310,7 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
+      <FirstPlace />
       {R.phase === "ramadan" ? (
         <>
           <ParaSheet visible={paraOpen} onClose={() => setParaOpen(false)} year={R.year} day={R.day} />

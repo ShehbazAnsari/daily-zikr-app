@@ -16,11 +16,11 @@ import { SURAHS } from "./data/surahs";
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
 export const REMINDERS = [
-  { key: "yaseen", title: "Surah Yaseen in the morning", when: "Every day · 7:00 AM", hour: 7, minute: 0,
+  { key: "yaseen", title: "Surah Yaseen in the morning", when: "Every day · 8:30 AM", hour: 8, minute: 30,
     body: "Start your day with Surah Yaseen. Your page is saved where you left it." },
   { key: "mulk", title: "Surah Mulk before sleep", when: "Every night · 10:00 PM", hour: 22, minute: 0,
     body: "Surah Mulk before sleep — only 4 pages." },
-  { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:00 PM", hour: 21, minute: 0,
+  { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:30 PM", hour: 21, minute: 30,
     body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34." },
 ];
 export const WAQIAH = { key: "waqiah", title: "Surah Al-Waqiah after Maghrib", when: "Every evening · after Maghrib",
