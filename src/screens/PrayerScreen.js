@@ -300,7 +300,7 @@ function NextTile({ onPress, status, place, night, hero, done, resting, streak }
       <LinearGradient colors={[c + "B0", c + "20", c + "EE"]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.goldFrame} />
       <View style={styles.overRow}>
-        <FitText style={[styles.over, styles.flex]} numberOfLines={1} minimumFontScale={0.7}>{t("Next prayer")}</FitText>
+        <FitText style={[styles.over, styles.flex]} numberOfLines={1} minimumFontScale={0.55}>{t("Next prayer")}</FitText>
         <View style={styles.down}><ChevronIcon color={gold.bright} size={16} /></View>
       </View>
       <View>
