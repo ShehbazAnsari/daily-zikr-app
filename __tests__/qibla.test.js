@@ -1,5 +1,5 @@
 import fs from "fs";
-import { easeHeading, headingOf, isFacing, KAABA, letters, norm, qiblaBearing, qiblaKm, sunAt, sunUseful, turnTo, unwrap, windOf, WINDS } from "../src/qibla";
+import { easeHeading, headingOf, isFacing, KAABA, letters, norm, qiblaBearing, qiblaKm, sunAt, sunUseful, turnTo, unwrap, windOf, WINDS, isWeak, qiblaFrom } from "../src/qibla";
 import { declination } from "../src/data/declination";
 import { CITIES } from "../src/data/cities";
 
@@ -62,10 +62,17 @@ describe("compass sums", () => {
     expect(hi - lo).toBeLessThan(4);
   });
   test("facing does not flicker at the edge", () => {
-    expect(isFacing(5, false)).toBe(false);
-    expect(isFacing(3.9, false)).toBe(true);
-    expect(isFacing(-6, true)).toBe(true);
-    expect(isFacing(7.5, true)).toBe(false);
+    expect(isFacing(2.5, false)).toBe(false);
+    expect(isFacing(1.9, false)).toBe(true);
+    expect(isFacing(-3.5, true)).toBe(true);
+    expect(isFacing(4.5, true)).toBe(false);
+  });
+  test("an iPhone's middling compass is called weak, and the phone's own spot counts when far from the city", () => {
+    expect([isWeak(3, true), isWeak(2, true), isWeak(2, false), isWeak(1, false)]).toEqual([false, true, false, true]);
+    const mumbai = { lat: 19.076, lon: 72.8777, place: "Mumbai" };
+    expect(qiblaFrom(mumbai, { lat: 19.2, lon: 72.95 })).toMatchObject({ place: "Mumbai", own: false });
+    expect(qiblaFrom(mumbai, { lat: 28.61, lon: 77.21 })).toEqual({ lat: 28.61, lon: 77.21, own: true });
+    expect(qiblaFrom(mumbai, null)).toMatchObject({ lat: 19.076, own: false });
   });
   test("letters make room for the Kaaba and the sun, but north stays", () => {
     expect(letters(280).map((l) => l[1])).toEqual(["N", "E", "S"]);

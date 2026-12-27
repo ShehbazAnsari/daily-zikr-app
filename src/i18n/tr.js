@@ -1840,4 +1840,7 @@ export default [
   /* 1836 */ "{n} gün okundu",
   /* 1837 */ "Sureler ve takip",
   /* 1838 */ "Dualar ve araçlar",
+  /* 1839 */ "Pusula: hazır",
+  /* 1840 */ "Telefon: {n}°",
+  /* 1841 */ "Tam değil mi? Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu 8 çizerek hareket ettirin.",
 ];

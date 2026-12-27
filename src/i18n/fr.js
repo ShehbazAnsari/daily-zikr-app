@@ -1840,4 +1840,7 @@ export default [
   /* 1836 */ "Lu {n} jours",
   /* 1837 */ "Sourates et suivi",
   /* 1838 */ "Invocations et outils",
+  /* 1839 */ "Boussole : prête",
+  /* 1840 */ "Téléphone : {n}°",
+  /* 1841 */ "Pas exact ? Retirez une coque magnétique, éloignez-vous du métal et bougez le téléphone en forme de 8.",
 ];

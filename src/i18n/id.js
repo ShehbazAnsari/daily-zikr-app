@@ -1840,4 +1840,7 @@ export default [
   /* 1836 */ "Dibaca {n} hari",
   /* 1837 */ "Surah & Pelacak",
   /* 1838 */ "Doa & Alat",
+  /* 1839 */ "Kompas: siap",
+  /* 1840 */ "Ponsel: {n}°",
+  /* 1841 */ "Kurang tepat? Lepas casing bermagnet, jauhi logam, lalu gerakkan ponsel membentuk angka 8.",
 ];

@@ -1840,4 +1840,7 @@ export default [
   /* 1836 */ "An {n} Tagen gelesen",
   /* 1837 */ "Suren & Tracker",
   /* 1838 */ "Duas & Werkzeuge",
+  /* 1839 */ "Kompass: bereit",
+  /* 1840 */ "Handy: {n}°",
+  /* 1841 */ "Nicht genau? Nimm eine Magnethülle ab, geh von Metall weg und bewege das Handy in einer Acht.",
 ];
