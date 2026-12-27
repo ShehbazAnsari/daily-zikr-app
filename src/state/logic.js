@@ -74,6 +74,7 @@ export const initialState = (today = localDate()) => ({
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favQuran: [], // paras and surahs marked with a star, "p3" or "s36", newest first
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
+  placeAsked: false, // the card of the first launch about the city has been answered
   prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
 
@@ -284,6 +285,7 @@ export function sanitize(raw, today = localDate()) {
   out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
   out.feel = cleanFeel(raw.feel);
 
+  out.placeAsked = bool(raw.placeAsked, false);
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
   const lon = typeof pr.lon === "number" && pr.lon >= -180 && pr.lon <= 180 ? pr.lon : null;
@@ -856,6 +858,8 @@ export function countDua(state, set, id, max, today = localDate()) {
   s = { ...s, adhkar: { date: today, counts: { ...s.adhkar.counts, [key]: n + 1 } } };
   return n + 1 === max ? markActive(s, today) : s;
 }
+
+export const markPlaceAsked = (state) => (state.placeAsked ? state : { ...state, placeAsked: true });
 
 // Location is kept only to about 1 km, and only on the phone.
 // Save a place (rounded to about 1 km). While the method is on "auto", the

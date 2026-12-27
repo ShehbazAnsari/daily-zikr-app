@@ -2,13 +2,10 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import { Pressable, ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import * as Location from "expo-location";
 import { HoldWhileAway, useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, setRest as setRestLook, visiblePrayStreak } from "../state/logic";
-import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
-import { findMe } from "../findMe";
+import { CITIES, regionDefaults, whereIs } from "../data/cities";
 import { fmtAt, fmtLeft, prayerStatus } from "../prayer";
-import { DISMISS } from "../keys";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
@@ -33,6 +30,9 @@ import { CheckIcon, ChevronIcon, FlameIcon, PinIcon } from "../components/Icons"
 import { t } from "../i18n";
 import { PrayerMonth, RamadanTracker } from "../components/PrayerTracker";
 import { ramadanPhase } from "../ramadan";
+import { PlaceTile } from "../components/PlaceCard";
+import CitySheet from "../components/CitySheet";
+import usePlace from "../usePlace";
 import QazaCard from "../components/QazaCard";
 import Tabs from "../components/Tabs";
 import { shade } from "../components/Lux";
@@ -46,10 +46,7 @@ export default function PrayerScreen({ navigation }) {
   const p = state.prayer;
   const status = prayerStatus(p, now);
 
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
   const [cities, setCities] = useState(false);
-  const [query, setQuery] = useState("");
   const [methods, setMethods] = useState(false);
   const [tab, setTab] = useState("today");
   const [rest, setRest] = useState(false);
@@ -78,34 +75,11 @@ export default function PrayerScreen({ navigation }) {
   // The line for sisters is there on the first visit only.
   useEffect(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))), [update]);
 
-  const useMyLocation = async () => {
-    setMsg("");
-    setBusy(true);
-    try {
-      const me = await findMe(Location);
-      if (me.why) {
-        setMsg(me.why === "denied" ? t("Location is off for this app. Pick your city instead.") : me.why === "off" ? t("Location is switched off on this phone. Turn it on and try again.") : t("Couldn't get your location. Pick your city instead."));
-        return;
-      }
-      const { lat, lon } = me;
-      // Name the place and find its country from the nearest listed city.
-      // Done on the phone, so the location is never sent anywhere.
-      const { near, country, area } = whereIs(lat, lon);
-      const name = near ? t("Near {city}", { city: near.name }) : t("My location");
-      update((s) => setPrayerPlace(s, lat, lon, name, regionDefaults(country, area), { country }));
-    } catch {
-      setMsg(t("Couldn't get your location. Pick your city instead."));
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  const { busy, msg, locate, pick } = usePlace();
   const pickCity = useCallback((c) => {
-    update((s) => setPrayerPlace(s, c.lat, c.lon, c.name, regionDefaults(c.country, c.area), { country: c.country, tz: c.tz }));
+    pick(c);
     setCities(false);
-    setQuery("");
-    setMsg("");
-  }, [update]);
+  }, [pick]);
 
   const prayedCount = state.prayed.date === state.today.date ? state.prayed.done.filter(Boolean).length : 0;
   const qibla = hasPlace(p) ? qiblaBearing(p.lat, p.lon) : null;
@@ -127,28 +101,21 @@ export default function PrayerScreen({ navigation }) {
       <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         {header}
         <View onLayout={(e) => { bodyY.current = e.nativeEvent.layout.y; }} style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
+          {status ? null : <PlaceTile busy={busy} msg={msg} night={night} onLocate={locate} onCity={() => setCities(true)} />}
+          {status ? (
+            <PressableScale onPress={() => setCities(true)} disabled={busy} accessibilityLabel={`${t("Location")}: ${placeLabel}. ${t("Tap to change")}`} style={[styles.placeBar, { backgroundColor: colors.card, borderColor: night ? "rgba(233,200,119,0.45)" : "rgba(201,162,77,0.6)" }]}>
+              <View style={styles.placePin}>{busy ? <Spinner size={18} color="#0B2230" /> : <PinIcon color="#0B2230" />}</View>
+              <FitText style={[styles.placeName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.7}>{busy ? t("Finding your location…") : placeLabel}</FitText>
+              <View style={styles.placeBtn}><Text style={styles.placeBtnText}>{t("Change")}</Text></View>
+            </PressableScale>
+          ) : null}
+          {status && msg ? <Text style={styles.msg}>{msg}</Text> : null}
           <QiblaTile width={w - 36} bearing={qibla} line={qiblaLine} km={hasPlace(p) ? qiblaKm(p.lat, p.lon) : null} night={night} lang={state.lang} onPress={toQibla} />
           <View style={styles.pair}>
             {status ? <View style={styles.flex}><NextTile onPress={toList} status={status} place={p} night={night} hero={colors.hero} done={prayedCount} resting={!!state.rest.since} streak={prayStreak} /></View> : null}
             <View style={styles.flex}><GuideTile hero={colors.hero} night={night} lang={state.lang} onPress={toGuide} /></View>
           </View>
-          {!second ? null : status === null ? (
-            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-              <Text style={[styles.h, { color: colors.ink }]}>{t("Where are you?")}</Text>
-              <Text style={[styles.body, { color: colors.sub }]}>
-                {t("Prayer times are worked out on your phone for anywhere in the world. Your location is never sent anywhere.")}
-              </Text>
-              <PressableScale onPress={useMyLocation} disabled={busy} style={styles.primary} accessibilityLabel={t("Use my location")}>
-                {busy ? <Spinner size={22} color="#0B2230" /> : <PinIcon color="#0B2230" />}
-                <Text style={styles.primaryText}>{busy ? t("Finding your location…") : t("Use my location")}</Text>
-              </PressableScale>
-              <PressableScale onPress={() => setCities(true)} style={[styles.secondary, { borderColor: gold.base }]}>
-                <Text style={[styles.secondaryText, { color: colors.ink }]}>{t("Pick my city")}</Text>
-              </PressableScale>
-              {busy ? <Text style={[styles.wait, { color: colors.sub }]}>{t("The first time can take up to half a minute.")}</Text> : null}
-              {msg ? <Text style={styles.msg}>{msg}</Text> : null}
-            </View>
-          ) : (
+          {!second || status === null ? null : (
             <>
               <View onLayout={(e) => { listY.current = bodyY.current + e.nativeEvent.layout.y; }}><Tabs tabs={[
                 { key: "today", label: t("Namaz") },
@@ -187,7 +154,7 @@ export default function PrayerScreen({ navigation }) {
               <View style={[styles.card, tab !== "settings" && styles.gone, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                 <Text style={[styles.h, { color: colors.ink }]}>{t("Settings")}</Text>
                 <SettingRow label={t("Location")} value={placeLabel} colors={colors} onPress={() => setCities(true)} />
-                <PressableScale onPress={useMyLocation} disabled={busy} style={[styles.secondary, { borderColor: gold.base, marginTop: 6 }]}>
+                <PressableScale onPress={locate} disabled={busy} style={[styles.secondary, { borderColor: gold.base, marginTop: 6 }]}>
                   <Text style={[styles.secondaryText, { color: colors.ink }]}>{busy ? t("Finding your location…") : t("Update to my current location")}</Text>
                 </PressableScale>
                 {msg ? <Text style={styles.msg}>{msg}</Text> : null}
@@ -234,36 +201,7 @@ export default function PrayerScreen({ navigation }) {
 
       <RestSheet visible={rest} onClose={() => setRest(false)} night={night} />
 
-      <Sheet tone="duas" visible={cities} onClose={() => setCities(false)} title={t("Pick your city")} subtitle={t("Times are shown on the city's own clock")}>
-        <PressableScale
-          onPress={() => {
-            setCities(false);
-            useMyLocation();
-          }}
-          disabled={busy}
-          style={[styles.primary, { marginBottom: 12 }]}
-          accessibilityLabel={t("Use my location")}
-        >
-          <PinIcon color="#0B2230" />
-          <Text style={styles.primaryText}>{t("Use my location")}</Text>
-        </PressableScale>
-        <View style={styles.searchWrap}>
-          <TextInput
-          value={query}
-          onChangeText={(t) => setQuery(t.slice(0, 40))}
-          placeholder={t("Search your city")}
-          placeholderTextColor="#B9A9C9"
-          style={styles.search}
-          autoCorrect={false}
-          maxLength={40}
-          accessibilityLabel={t("Search your city")}
-          />
-        </View>
-        {/* A fixed height: the sheet must not jump while the list gets shorter as you type. */}
-        <SheetScroll style={{ height: Math.min(340, Math.round(height * 0.42)), flexGrow: 0 }} contentContainerStyle={styles.cityGrid} keyboardShouldPersistTaps="handled" keyboardDismissMode={DISMISS}>
-          <CityList query={query} place={p.place} onPick={pickCity} />
-        </SheetScroll>
-      </Sheet>
+      <CitySheet visible={cities} place={p.place} busy={busy} onClose={() => setCities(false)} onPick={pickCity} onLocate={() => { setCities(false); locate(); }} />
 
       <Sheet tone="duas" visible={methods} onClose={() => setMethods(false)} title={t("Calculation method")} subtitle={t("Chosen for your country automatically. Change it only if your masjid uses another.")}>
         <SheetScroll style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
@@ -313,19 +251,6 @@ const TodayRow = memo(function TodayRow({ pi, label, arabic, time, notPrayer, pr
       <Text style={[styles.rowTime, { color: colors.ink }, isNext && { color: night ? gold.bright : colors.accent }]}>{time}</Text>
     </View>
   );
-});
-
-// The cities, the first screenful at once and the rest a moment later: with all of them
-// at once the sheet opened late.
-const CityList = memo(function CityList({ query, place, onPick }) {
-  const room = useShown(24, 320);
-  const found = useMemo(() => searchCities(query), [query]);
-  if (!found.length) return <Text style={styles.empty}>{t("Not in the list? Close this and tap “Use my location”.")}</Text>;
-  return found.slice(0, room).map((c) => (
-    <Pressable key={c.name} accessibilityRole="button" onPress={() => onPick(c)} style={({ pressed }) => [styles.city, place === c.name && styles.cityOn, pressed && { opacity: 0.6 }]}>
-      <Text style={[styles.cityText, place === c.name && { color: "#0B2230" }]}>{c.name}</Text>
-    </Pressable>
-  ));
 });
 
 // The three tiles are drawn again only when what they show changes, not each time a
@@ -421,12 +346,14 @@ const styles = StyleSheet.create({
   h: { fontFamily: fonts.display, fontSize: 22 },
   body: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },
   small: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17 },
-  primary: { height: 50, borderRadius: 16, backgroundColor: gold.base, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  primaryText: { fontFamily: fonts.bodyBold, fontSize: 15, color: "#0B2230" },
   secondary: { paddingHorizontal: 14, height: 48, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   secondaryText: { textAlign: "center", fontFamily: fonts.bodySemi, fontSize: 14 },
-  wait: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center" },
   msg: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#C0392B", textAlign: "center" },
+  placeBar: { height: 52, borderRadius: 18, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 9 },
+  placePin: { width: 34, height: 34, borderRadius: 17, backgroundColor: gold.base, alignItems: "center", justifyContent: "center" },
+  placeName: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 16 },
+  placeBtn: { height: 32, borderRadius: 16, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", backgroundColor: gold.bright },
+  placeBtnText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#2A1740" },
   qibla: { height: 128, borderRadius: 22, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.75)", overflow: "hidden", justifyContent: "center" },
   qiblaFlowers: { position: "absolute", left: 0, right: 0, top: -120, height: 420, opacity: 0.16 },
   qiblaGlow: { position: "absolute", right: -30, top: -56, width: 240, height: 240, opacity: 0.35 },
@@ -465,11 +392,6 @@ const styles = StyleSheet.create({
   segment: { flexDirection: "row", padding: 4, borderRadius: 16, gap: 4 },
   segBtn: { flex: 1, minHeight: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   segText: { fontFamily: fonts.bodySemi, fontSize: 12.5, textAlign: "center" },
-  searchWrap: { flexShrink: 0, marginBottom: 10 },
-  search: { height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", paddingHorizontal: 14, color: "#F7F3E8", fontFamily: fonts.bodyMedium, fontSize: 16, backgroundColor: "rgba(255,255,255,0.06)" },
-  empty: { fontFamily: fonts.body, fontSize: 13, color: "#CDBEDC", paddingVertical: 8 },
-  cityGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingBottom: 6 },
-  city: { paddingHorizontal: 14, height: 42, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center" },
   cityOn: { backgroundColor: gold.bright, borderColor: gold.bright },
   cityText: { fontFamily: fonts.bodySemi, fontSize: 13.5, color: "#F7F3E8" },
   method: { height: 48, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: "rgba(201,162,77,0.4)", backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center" },
