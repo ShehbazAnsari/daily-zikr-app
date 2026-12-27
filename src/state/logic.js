@@ -1,4 +1,5 @@
 // Pure state logic: no React, no storage. Easy to test.
+import { deedsPercent } from "../data/deeds";
 import { addRead, cleanRead, dropRead } from "../quranRead";
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
@@ -47,7 +48,7 @@ export const initialState = (today = localDate()) => ({
   goalKind: "min", // the daily goal counts "min" (minutes) or "page"
   pageGoal: 4, // pages of Quran a day, when goalKind is "page"
   rest: { ...REST_DEFAULT }, // days without namaz, for women; kept only on the phone
-  deeds: { date: today, done: {}, own: [] }, // Good Deeds: today's ticks, and the ones the user added
+  deeds: { date: today, done: {}, own: [], log: {} }, // Good Deeds: today's ticks, and the ones the user added
   readLog: {}, // date -> seconds read that day (last LOG_DAYS days)
   pageLog: {}, // date -> different Quran pages read that day (last LOG_DAYS days), for the weekly report
   prayed: { date: today, done: [false, false, false, false, false] },
@@ -324,7 +325,7 @@ export function rollDay(state, today = localDate()) {
   if (today < state.today.date && dayBefore(state.today.date) === today) return state;
   return restFasts({
     ...state,
-    deeds: { ...state.deeds, date: today, done: {} },
+    deeds: { ...state.deeds, date: today, done: {}, log: cleanDeedLog({ ...state.deeds.log, [state.today.date]: deedsPercent(state) }) },
     today: { date: today, rounds: 0, read: false },
     adhkar: { date: today, counts: {} },
     habit: { date: today, seconds: 0, hasanat: 0, pages: [] },
@@ -619,8 +620,19 @@ export const setRest = (state, patch) => ({ ...state, rest: cleanRest({ ...state
 // ---- Good Deeds ----------------------------------------------------------------
 export const DEED_MAX = 60;
 export const MAX_DEEDS = 20;
-export const DEED_SLOTS = ["fajr", "noon", "isha"];
+export const DEED_SLOTS = ["fajr", "noon", "maghrib", "isha"];
 const isDeedId = (k) => typeof k === "string" && /^[a-z]{3,10}(_[a-z0-9]{1,12})?$/.test(k);
+// How much of each past day's list was done, in percent: the last DEED_DAYS days.
+export const DEED_DAYS = 60;
+export function cleanDeedLog(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const k of Object.keys(raw).filter(isDate).sort().slice(-DEED_DAYS)) {
+    const n = int(raw[k], 0, 100, 0);
+    if (n) out[k] = n;
+  }
+  return out;
+}
 export function cleanDeeds(raw, today = localDate()) {
   const r = raw && typeof raw === "object" ? raw : {};
   const own = (Array.isArray(r.own) ? r.own : [])
@@ -628,7 +640,7 @@ export function cleanDeeds(raw, today = localDate()) {
     .map((d) => ({ id: d.id, title: d.title.trim().slice(0, DEED_MAX), slot: d.slot })).slice(0, MAX_DEEDS);
   const done = {};
   if (r.date === today && r.done && typeof r.done === "object") for (const k of Object.keys(r.done).slice(0, 60)) if (isDeedId(k) && r.done[k] === true) done[k] = true;
-  return { date: today, done, own };
+  return { date: today, done, own, log: cleanDeedLog(r.log) };
 }
 export function toggleDeed(state, id, today = localDate()) {
   if (!isDeedId(id)) return state;
