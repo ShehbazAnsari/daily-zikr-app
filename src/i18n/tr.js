@@ -1816,8 +1816,8 @@ export default [
   /* 1812 */ "Bu manzara Zahra Plus ile geliyor. Zikir, Kur'an ve namaz her zaman ücretsiz.",
   /* 1813 */ "Tekrar izle",
   /* 1814 */ "İzle",
-  /* 1815 */ "Dhadkan",
-  /* 1816 */ "yumuşak kalp atışı",
+  /* 1815 */ "Çelik",
+  /* 1816 */ "iki çelik tane değiyor",
   /* 1817 */ "Billur",
   /* 1818 */ "berrak kristal",
 ];

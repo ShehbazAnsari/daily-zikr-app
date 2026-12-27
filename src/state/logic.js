@@ -1064,9 +1064,9 @@ export const qazaLeft = (state) => state.qazaSalah.left.reduce((a, b) => a + b, 
 
 // How a Tasbeeh tap feels: vibration and an optional bead sound.
 export const HAPTICS = ["off", "light", "strong"];
-export const SOUNDS = ["off", "bead", "soft", "misbaha", "wood", "stone", "water", "heart", "crystal"];
+export const SOUNDS = ["off", "bead", "soft", "misbaha", "wood", "stone", "water", "steel", "crystal"];
 export function cleanFeel(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
-  return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: SOUNDS.includes(r.sound) ? r.sound : "off" };
+  return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: r.sound === "heart" ? "steel" : SOUNDS.includes(r.sound) ? r.sound : "off" };
 }
 export const setFeel = (state, patch) => ({ ...state, feel: cleanFeel({ ...state.feel, ...patch }) });

@@ -1816,8 +1816,8 @@ export default [
   /* 1812 */ "Esta escena llegará en Zahra Plus. El dhikr, el Corán y la oración siempre serán gratis.",
   /* 1813 */ "Ver otra vez",
   /* 1814 */ "Ver",
-  /* 1815 */ "Dhadkan",
-  /* 1816 */ "latido suave",
+  /* 1815 */ "Acero",
+  /* 1816 */ "dos cuentas de acero se tocan",
   /* 1817 */ "Billor",
   /* 1818 */ "cristal claro",
 ];

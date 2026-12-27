@@ -1816,8 +1816,8 @@ export default [
   /* 1812 */ "Diese Szene kommt in Zahra Plus. Dhikr, Koran und Gebet bleiben immer kostenlos.",
   /* 1813 */ "Noch einmal ansehen",
   /* 1814 */ "Ansehen",
-  /* 1815 */ "Dhadkan",
-  /* 1816 */ "sanfter Herzschlag",
+  /* 1815 */ "Stahl",
+  /* 1816 */ "zwei Stahlperlen berühren sich",
   /* 1817 */ "Billor",
   /* 1818 */ "klarer Kristall",
 ];

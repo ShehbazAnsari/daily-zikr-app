@@ -1816,8 +1816,8 @@ export default [
   /* 1812 */ "Ce décor arrive dans Zahra Plus. Le dhikr, le Coran et la prière restent toujours gratuits.",
   /* 1813 */ "Revoir",
   /* 1814 */ "Voir",
-  /* 1815 */ "Dhadkan",
-  /* 1816 */ "doux battement de cœur",
+  /* 1815 */ "Acier",
+  /* 1816 */ "deux perles d'acier se touchent",
   /* 1817 */ "Billor",
   /* 1818 */ "cristal clair",
 ];

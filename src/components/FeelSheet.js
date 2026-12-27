@@ -27,7 +27,7 @@ export const SOUND_CARDS = [
   ["water", "Shabnam", "soft drop"],
   ["bead", "Moti", "bead clack"],
   ["soft", "Lamha", "counter click"],
-  ["heart", "Dhadkan", "soft heartbeat"],
+  ["steel", "Steel", "two steel beads touch"],
   ["crystal", "Billor", "clear crystal"],
 ];
 const WAVES = [

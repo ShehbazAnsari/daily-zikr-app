@@ -1817,8 +1817,8 @@ export default [
   /* 1812 */ "This scene is coming in Zahra Plus. Dhikr, Quran and prayer always stay free.",
   /* 1813 */ "Watch again",
   /* 1814 */ "Watch it",
-  /* 1815 */ "Dhadkan",
-  /* 1816 */ "soft heartbeat",
+  /* 1815 */ "Steel",
+  /* 1816 */ "two steel beads touch",
   /* 1817 */ "Billor",
   /* 1818 */ "clear crystal",
 ];
