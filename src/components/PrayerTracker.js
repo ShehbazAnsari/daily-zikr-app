@@ -14,7 +14,7 @@ import { gold } from "../theme/colors";
 import { getLang, t } from "../i18n";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
-import { CheckIcon, ChevronIcon, FlameIcon } from "./Icons";
+import { CheckIcon, ChevronIcon, FlameIcon, MasjidIcon } from "./Icons";
 import { MonthRings } from "./Rings";
 import { ShareSheet } from "./ShareCards";
 import { ShareIcon } from "./Icons";
@@ -44,7 +44,8 @@ function BigRing({ size, pct, track }) {
 }
 
 // Fill in one day: the five prayers, and in Ramadan the fast and taraweeh.
-export function DaySheet({ date, ramadan, onClose }) {
+// `onTimes`: opens the Namaz page (times, Qibla, qaza), which in Ramadan is reached from here.
+export function DaySheet({ date, ramadan, onClose, onTimes }) {
   const { state, update, now } = useApp();
   const today = localDate(now);
   if (!date) return <Sheet tone="duas" visible={false} onClose={onClose} title="" />;
@@ -64,6 +65,13 @@ export function DaySheet({ date, ramadan, onClose }) {
       title={ramadan ? `${t("Ramadan")} ${ramadan.day} · ${fmtDay(date)}` : fmtDay(date)}
       subtitle={t("{n}/5 prayed", { n })}
     >
+      {onTimes ? (
+        <PressableScale onPress={onTimes} accessibilityLabel={`${t("Prayer times")} · ${t("Qibla")} · ${t("Qaza")}`} style={sheet.times}>
+          <MasjidIcon size={20} color={gold.bright} />
+          <FitText style={sheet.timesText} numberOfLines={1} minimumFontScale={0.7}>{`${t("Prayer times")} · ${t("Qibla")} · ${t("Qaza")}`}</FitText>
+          <Text style={sheet.stepT}>›</Text>
+        </PressableScale>
+      ) : null}
       <Text style={sheet.section}>{t("Namaz")}</Text>
       <View style={sheet.five}>
         {FIVE.map((p, i) => (
@@ -83,7 +91,7 @@ export function DaySheet({ date, ramadan, onClose }) {
               <PressableScale key={k} accessibilityRole="radio" accessibilityState={{ checked: fast === k }} accessibilityLabel={`${t("Fast")}: ${label}`}
                 onPress={() => update((st) => setFast(st, ramadan.year, ramadan.day, fast === k ? "" : k))}
                 style={[sheet.fastOpt, fast === k && (k === "f" ? sheet.on : k === "m" ? sheet.missOn : sheet.excOn)]}>
-                <Text style={[sheet.fastText, fast === k && { color: k === "f" ? "#1D1031" : "#FFFFFF" }]}>{label}</Text>
+                <FitText style={[sheet.fastText, fast === k && { color: k === "f" ? "#1D1031" : "#FFFFFF" }]} numberOfLines={1} minimumFontScale={0.62}>{label}</FitText>
               </PressableScale>
             ))}
           </View>
@@ -100,7 +108,7 @@ export function DaySheet({ date, ramadan, onClose }) {
             </PressableScale>
             <View style={[sheet.half, paras > 0 && { borderColor: gold.bright }]}>
               <View style={{ flex: 1 }}>
-                <Text style={sheet.halfOver}>{t("Paras")}</Text>
+                <FitText style={sheet.halfOver} numberOfLines={1} minimumFontScale={0.6}>{t("Paras")}</FitText>
                 <Text style={sheet.halfN}>{paras}</Text>
               </View>
               <PressableScale onPress={() => update((st) => undoPara(st, ramadan.year, ramadan.day))} disabled={!paras} accessibilityLabel={t("One para less")} style={[sheet.step, !paras && { opacity: 0.35 }]}>
@@ -322,6 +330,8 @@ const s = StyleSheet.create({
 
 const sheet = StyleSheet.create({
   section: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: gold.soft, marginTop: 10, marginBottom: 8 },
+  times: { height: 46, borderRadius: 16, borderWidth: 1, borderColor: gold.soft, backgroundColor: "rgba(233,200,119,0.12)", flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, marginTop: 6 },
+  timesText: { fontFamily: fonts.bodySemi, fontSize: 14, color: "#F7F3E8", flexShrink: 1, flexGrow: 1 },
   five: { flexDirection: "row", gap: 6 },
   pray: { flex: 1, height: 88, borderRadius: 18, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "space-between", paddingVertical: 8, paddingHorizontal: 2 },
   on: { backgroundColor: gold.bright, borderColor: gold.bright },
@@ -330,8 +340,8 @@ const sheet = StyleSheet.create({
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: gold.soft, alignItems: "center", justifyContent: "center" },
   dotOn: { backgroundColor: "#FFF8E6", borderColor: "#FFF8E6" },
   fastRow: { flexDirection: "row", gap: 8 },
-  fastOpt: { flex: 1, height: 48, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
-  fastText: { fontFamily: fonts.bodySemi, fontSize: 14.5, color: "#F7F3E8" },
+  fastOpt: { flex: 1, height: 48, paddingHorizontal: 5, borderRadius: 16, borderWidth: 1, borderColor: "rgba(233,200,119,0.35)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
+  fastText: { fontFamily: fonts.bodySemi, fontSize: 14.5, textAlign: "center", color: "#F7F3E8" },
   missOn: { backgroundColor: "#B8566A", borderColor: "#B8566A" },
   excOn: { backgroundColor: "#6E5A8E", borderColor: "#8D7AB0" },
   note: { fontFamily: fonts.body, fontSize: 11.5, color: "#CDBEDC", marginTop: 6 },
