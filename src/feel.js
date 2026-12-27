@@ -1,5 +1,6 @@
 // Tasbeeh feedback: vibration and bead sounds, as chosen in the Tasbeeh tab.
-// Sounds follow the phone's silent switch and mix with other audio.
+// Sounds are off until chosen, so once chosen they are heard, with the iPhone's silent switch on
+// too. They mix with other audio.
 import { Platform, Vibration } from "react-native";
 import * as Haptics from "expo-haptics";
 import { loadWebSound, playWebSound } from "./webSound";
@@ -27,21 +28,26 @@ const FILES = {
   misbaha: [require("../assets/sounds/misbaha1.wav"), require("../assets/sounds/misbaha2.wav"), require("../assets/sounds/misbaha3.wav")],
   wood: [require("../assets/sounds/wood1.wav"), require("../assets/sounds/wood2.wav"), require("../assets/sounds/wood3.wav")],
   stone: [require("../assets/sounds/stone1.wav"), require("../assets/sounds/stone2.wav"), require("../assets/sounds/stone3.wav")],
-  heart: [require("../assets/sounds/heart1.wav"), require("../assets/sounds/heart2.wav"), require("../assets/sounds/heart3.wav")],
+  steel: [require("../assets/sounds/steel1.wav"), require("../assets/sounds/steel2.wav"), require("../assets/sounds/steel3.wav")],
   crystal: [require("../assets/sounds/crystal1.wav"), require("../assets/sounds/crystal2.wav"), require("../assets/sounds/crystal3.wav")],
   water: [require("../assets/sounds/water1.wav"), require("../assets/sounds/water2.wav"), require("../assets/sounds/water3.wav")],
 };
-const POOL = 3; // a few players per sound, so quick taps never cut each other off
+// How long each sound rings, in ms (the length of its files). A player is busy for that
+// long, so a sound that rings longer needs more players for quick taps.
+export const RINGS = { bead: 60, soft: 70, chime: 900, misbaha: 170, wood: 150, stone: 260, steel: 600, crystal: 550, water: 240 };
+const QUICK = 100; // taps can come this close together, two fingers or more
+const REST_MS = 120; // after its sound a player goes back to the start; this long after, it surely has
+export const poolOf = (kind) => (kind === "chime" ? 1 : Math.max(3, Math.ceil((RINGS[kind] + REST_MS) / QUICK) + 1));
+
 let audio; // the expo-audio module, loaded on first use
 const players = {}; // kind -> [{ p, ready }]
-const next = {};
 const webNext = {};
 
 function load() {
   if (audio !== undefined) return audio;
   try {
     audio = require("expo-audio");
-    audio.setAudioModeAsync({ playsInSilentMode: false, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => {});
+    audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => {});
   } catch {
     audio = null;
   }
@@ -73,7 +79,8 @@ async function warm(entry, kind) {
     await pause(WARM_MS);
     if (entry.gone) return;
     p.pause();
-    await p.seekTo(0);
+    await p.seekTo(0, 0, 0);
+    entry.free = true;
   } catch {
   } finally {
     try {
@@ -84,16 +91,38 @@ async function warm(entry, kind) {
   }
 }
 
-function start(entry) {
+// A player waits at the very start of its sound, so a tap only has to say "play" and is
+// heard at once. When the sound is over it is taken back there, out of the way of the
+// taps. (Going back and playing in one go lost taps: going back takes a moment, and a
+// player still at its end, or still ringing, plays nothing. Steel rings the longest.)
+async function start(entry) {
+  const turn = (entry.turn = (entry.turn || 0) + 1);
+  entry.at = Date.now();
   try {
-    entry.p.seekTo(0).catch?.(() => {});
+    if (!entry.free) {
+      // Every player is ringing: the one that began first starts over.
+      entry.p.pause();
+      await entry.p.seekTo(0, 0, 0);
+      if (entry.gone || entry.turn !== turn) return;
+    }
+    entry.free = false;
     entry.p.play();
+    clearTimeout(entry.back);
+    entry.back = setTimeout(() => goBack(entry, turn), RINGS[entry.kind] + REST_MS);
   } catch {
     // a sound is a nicety: never let it break counting
   }
 }
+async function goBack(entry, turn) {
+  try {
+    if (entry.gone || entry.turn !== turn) return;
+    entry.p.pause(); // first, or Android plays it again from the start
+    await entry.p.seekTo(0, 0, 0);
+    if (entry.turn === turn) entry.free = true;
+  } catch {}
+}
 
-function makePlayers(kind, size = kind === "chime" ? 1 : POOL, row = "pick") {
+function makePlayers(kind, size = poolOf(kind), row = "pick") {
   const a = load();
   if (!a) return a;
   const list = (players[kind] = players[kind] || []);
@@ -103,7 +132,7 @@ function makePlayers(kind, size = kind === "chime" ? 1 : POOL, row = "pick") {
   while (list.length < size) {
     const p = a.createAudioPlayer(takes(kind)[list.length % takes(kind).length], options);
     p.volume = volumeOf(kind);
-    const entry = { p, ready: false, gone: false, wanted: 0 };
+    const entry = { p, kind, ready: false, free: false, gone: false, wanted: 0, at: 0 };
     list.push(entry);
     lines[row] = lines[row].then(() => warm(entry, kind));
   }
@@ -137,12 +166,12 @@ export function keepOnly(kind) {
     if (k === kind || k === "chime") return;
     players[k].forEach((e) => {
       e.gone = true;
+      clearTimeout(e.back);
       try {
         e.p.remove();
       } catch {}
     });
     delete players[k];
-    delete next[k];
   });
 }
 
@@ -160,17 +189,18 @@ export function playSound(kind) {
     players[kind][0].wanted = Date.now();
     return;
   }
-  next[kind] = (next[kind] || 0) + 1;
-  start(ready[next[kind] % ready.length]);
+  // The one that has rested longest; if all are ringing, the one that began first.
+  const free = ready.filter((e) => e.free);
+  start((free.length ? free : ready).reduce((a, b) => (b.at < a.at ? b : a)));
 }
 
 // One tap on the counter.
 export function tapFeel(feel) {
+  if (feel.sound !== "off") playSound(feel.sound); // first: the ear notices a late sound most
   if (feel.haptic !== "off") {
     if (android) buzz(feel.haptic === "strong" ? PULSE.strong : PULSE.light);
     else Haptics.impactAsync(feel.haptic === "strong" ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }
-  if (feel.sound !== "off") playSound(feel.sound);
 }
 
 // A loop of 33, a phase or a whole round finished.

@@ -73,7 +73,7 @@ eas build --profile production --platform ios      # needs an Apple Developer ac
 - **Home**, **Surahs** (7 selected surahs with page-curl reader), **Tasbeeh** (Fatima tasbeeh and zikr counter), **Mothers**.
 - **Quran**: the selected surahs with their own page trackers, plus the index of all 114 surahs and 30 juz (the full Quran pages are being added). Reading time and approximate hasanat for today.
 - **Mothers**: due-date week tracker, daily practices, labour duas, letters to baby, baby names, hospital bag, after-birth Sunnah.
-- **Duas extras**: ayah of the day (shared as an image), Parents & family duas, Jumu'ah card and Friday Surah Al-Kahf reminder, Ramadan (fast tracker, qaza, 30-day khatam), text size for duas.
+- **Duas extras**: ayah of the day (shared as an image), Parents & Family duas, Jumu'ah card and Friday Surah Al-Kahf reminder, Ramadan (fast tracker, qaza, 30-day khatam), text size for duas.
 - **Widget** (real app builds only, not Expo Go): iPhone small (next prayer), medium (next prayer beside today's five times, the next one in gold) and lock screen; it moves to the next prayer by itself from a timeline (`widgetTimeline`). Android: today's five times, place and streak in a double gold frame; refreshed whenever the app is used.
 - **Backup**: Settings → Share a backup / Restore (all data stays on the phone otherwise).
 - **Prayer**: notifications at each prayer time (a week ahead), five-prayer tracker, Hijri date with ±2-day adjustment.

@@ -1,11 +1,26 @@
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { fonts } from "../theme/fonts";
 import FitText from "./FitText";
 import { t } from "../i18n";
+import { useClockLoop } from "../loops";
+
+// A pointing hand seen from the back: index finger up, three fingers folded, thumb out to the left.
+export function Hand({ size }) {
+  return (
+    <Svg width={size} height={size * 1.2} viewBox="0 0 40 48">
+      <Path
+        d="M15 6.5c0-2.5 1.8-4.2 4-4.2s4 1.7 4 4.2v14.2c.6-.5 1.4-.8 2.3-.8c1.7 0 3 1.1 3.4 2.6c.6-.5 1.4-.8 2.3-.8c1.8 0 3.2 1.3 3.4 3c.5-.3 1.1-.4 1.7-.4c2 0 3.5 1.6 3.5 3.6v6.6c0 7.6-5.6 12.8-12.6 12.8h-2.4c-4.2 0-7.4-1.8-9.6-5.2L6.3 29.6c-1-1.6-.5-3.5 1-4.4c1.5-.9 3.3-.5 4.3.9l3.4 4.6V6.5z"
+        fill="#FFF3D6" stroke="#B8893E" strokeWidth={1.6} strokeLinejoin="round"
+      />
+      <Path d="M23 20.7v6.3M28.7 22.5v5M35.4 24.3v4.4" stroke="#C9A25A" strokeWidth={1.3} strokeLinecap="round" opacity={0.75} />
+      <Path d="M16.6 6.4c.4-1.4 1.3-2.2 2.4-2.2" stroke="#FFFFFF" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
+    </Svg>
+  );
+}
 
 // Until someone taps the Tasbeeh circle for the first time, a hand shows how:
 // it glides in, presses the circle (which glows and sends out a ring) and
@@ -14,13 +29,9 @@ export default function TapHint({ size }) {
   const still = useReducedMotion();
   const p = useSharedValue(0); // 0..1 one full loop
   useEffect(() => {
-    if (still) {
-      p.value = 0.5;
-      return undefined;
-    }
-    p.value = withRepeat(withSequence(withTiming(1, { duration: 2500, easing: Easing.linear }), withTiming(0, { duration: 0 })), -1, false);
-    return () => cancelAnimation(p);
-  }, [still]);
+    if (still) p.value = 0.5;
+  }, [still, p]);
+  useClockLoop(p, !still, 1, 2500);
 
   const hand = size * 0.26;
   // where the fingertip lands: just below the count, inside the inner circle
@@ -56,15 +67,7 @@ export default function TapHint({ size }) {
       <Animated.View style={[styles.glow, { width: size * 1.02, height: size * 1.02, borderRadius: size * 0.51 }, glowStyle]} />
       <Animated.View style={[styles.ring, { width: size * 0.7, height: size * 0.7, borderRadius: size * 0.35 }, ringStyle]} />
       <Animated.View style={[styles.hand, { width: hand, height: hand * 1.2, marginLeft: tipX - hand * 0.475, marginTop: tipY - hand * 0.06 }, handStyle]}>
-        {/* A pointing hand seen from the back: index finger up, three fingers folded, thumb out to the left. */}
-        <Svg width={hand} height={hand * 1.2} viewBox="0 0 40 48">
-          <Path
-            d="M15 6.5c0-2.5 1.8-4.2 4-4.2s4 1.7 4 4.2v14.2c.6-.5 1.4-.8 2.3-.8c1.7 0 3 1.1 3.4 2.6c.6-.5 1.4-.8 2.3-.8c1.8 0 3.2 1.3 3.4 3c.5-.3 1.1-.4 1.7-.4c2 0 3.5 1.6 3.5 3.6v6.6c0 7.6-5.6 12.8-12.6 12.8h-2.4c-4.2 0-7.4-1.8-9.6-5.2L6.3 29.6c-1-1.6-.5-3.5 1-4.4c1.5-.9 3.3-.5 4.3.9l3.4 4.6V6.5z"
-            fill="#FFF3D6" stroke="#B8893E" strokeWidth={1.6} strokeLinejoin="round"
-          />
-          <Path d="M23 20.7v6.3M28.7 22.5v5M35.4 24.3v4.4" stroke="#C9A25A" strokeWidth={1.3} strokeLinecap="round" opacity={0.75} />
-          <Path d="M16.6 6.4c.4-1.4 1.3-2.2 2.4-2.2" stroke="#FFFFFF" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
-        </Svg>
+        <Hand size={hand} />
       </Animated.View>
       {/* A dark glass label with a gold edge, wide enough to show the whole line (two lines on small buttons). */}
       <View style={[styles.chip, { top: size * 0.02, width: CHIP_W, left: (size - CHIP_W) / 2, paddingHorizontal: 12 }]}>

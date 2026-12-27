@@ -7,9 +7,9 @@ import { FARD_RAKAHS, NAMAZ_STEPS } from "../src/data/namaz";
 const keys = read("src/i18n/keys.js");
 const hasKey = (s) => keys.includes(JSON.stringify(s) + ",");
 
-describe("Worry, anxiety & debt duas", () => {
+describe("Worry, Anxiety & Debt duas", () => {
   it("is a full set, every dua sourced", () => {
-    expect(ADHKAR_SETS.relief.title).toBe("Anxiety, debt & rizq");
+    expect(ADHKAR_SETS.relief.title).toBe("Anxiety, Debt & Rizq");
     expect(ADHKAR.relief.length).toBe(13);
     ADHKAR.relief.forEach((d) => {
       expect(d.arabic.length).toBeGreaterThan(5);
@@ -92,24 +92,27 @@ describe("Tasbeeh ring stays inside the arch", () => {
 describe("Prayer times: How to pray leads the page", () => {
   const src = read("src/screens/PrayerScreen.js");
   it("wears the screen's own colour, not a fixed green", () => {
-    expect(src).toContain("guideTone(colors.hero)");
+    expect(src).toContain("guideTone(hero)");
     expect(src).not.toContain("#1F6150");
   });
-  it("shares the top row with the Qibla, and the next-prayer card below is more compact", () => {
-    expect(src.match(/height=\{150\}/g)).toHaveLength(2);
-    expect(src.indexOf('"NamazGuide"')).toBeLessThan(src.indexOf('navigate("Qibla")'));
-    expect(src).toMatch(/nextName: \{ fontFamily: fonts\.display, fontSize: 26,/);
+  it("the Qibla leads the page, then the next prayer and How to pray side by side; today and the month are one tab", () => {
+    const at = (k) => { const i = src.indexOf(k); expect([k, i > 0]).toEqual([k, true]); return i; };
+    expect(at("<QiblaTile")).toBeLessThan(at("<NextTile"));
+    expect(at("<NextTile")).toBeLessThan(at("<GuideTile"));
+    expect(at("<GuideTile")).toBeLessThan(at("<Tabs tabs"));
+    expect(at("<RestChip")).toBeLessThan(at("<PrayerMonth"));
+    expect(src).not.toContain('key: "tracker"');
   });
 });
 
 describe("Friend feedback: relief groups, namaz additions, Sunnah back", () => {
   it("groups the relief duas by need, each group with at least one sourced dua", () => {
     const groups = [...new Set(ADHKAR.relief.map((d) => d.group))];
-    expect(groups).toEqual(["Anxiety & stress", "Sadness & depression", "Loan & debt", "Rizq (provision)", "Fear of enemies"]);
+    expect(groups).toEqual(["Anxiety & Stress", "Sadness & Depression", "Loan & Debt", "Rizq (provision)", "Fear of enemies"]);
     groups.forEach((g) => expect([g, hasKey(g)]).toEqual([g, true]));
     expect(read("src/screens/AdhkarScreen.js")).toMatch(/<GroupHeader/);
   });
-  it("Sunnah & duas is always third, Anxiety, debt & rizq second", () => {
+  it("Sunnah & Duas is always third, Anxiety, Debt & Rizq second", () => {
     ["morning", "evening", "night"].forEach((p) => expect(duasOrder(p, false).slice(1, 3)).toEqual(["relief", "sunnah"]));
   });
   it("adds the standing praise after ruku and the duas after every fard prayer", () => {

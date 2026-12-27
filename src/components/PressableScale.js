@@ -21,8 +21,8 @@ export default function PressableScale({ children, style, onPress, haptic = true
         scale.value = withSpring(1, { damping: 14, stiffness: 260 });
       }}
       onPress={(e) => {
+        onPress && onPress(e); // first of all: the phone's little knock can wait
         if (haptic) Haptics.selectionAsync().catch(() => {});
-        onPress && onPress(e);
       }}
       style={[style, anim]}
       {...rest}

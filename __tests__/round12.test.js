@@ -46,11 +46,23 @@ describe("Tasbeeh and tabs", () => {
   });
 
   it("tabs open like a flower over the old page, in under a quarter of a second", () => {
-    const s = read("navigation/AppNavigator.js");
-    expect(s).toContain("duration: 230");
-    expect(s).toContain("navigation.isFocused() ? ARRIVES : LEAVES");
-    expect(s).toContain("sceneStyleInterpolator: blooming");
-    expect(s).toContain("inputRange: [-1, -0.995, 0.995, 1], outputRange: [0, 1, 1, 0]"); // resting tabs are unseen
+    const s = read("src/components/TabPages.js");
+    expect(Number(s.match(/duration: (\d+)/)[1])).toBeLessThan(250);
+  });
+  it("a change of tab never takes a page off the screen or changes their order, whichever way one goes", () => {
+    const nav = read("navigation/AppNavigator.js");
+    expect(nav).toContain("createTabPages()");
+    expect(nav).not.toMatch(/from "@react-navigation\/bottom-tabs"/); // it reorders the pages with zIndex: slow going back on Android
+    const s = read("src/components/TabPages.js");
+    expect(s).toMatch(/Platform\.OS === "android" \? \{ elevation: 1 \} : \{ zIndex: 1 \}/);
+    expect(s).toMatch(/Platform\.OS === "android" \? \{ elevation: 0 \} : \{ zIndex: 0 \}/);
+    expect(s).not.toContain('from "react-native-screens"');
+  });
+  it("endless animations rest while another tab is in front", () => {
+    const walk = (d) => fs.readdirSync(`${__dirname}/../${d}`, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`]));
+    const loops = walk("src").filter((f) => f.endsWith(".js") && read(f).includes("withRepeat("));
+    expect(loops.sort()).toEqual(["src/components/Loader.js", "src/loops.js"]); // the loader is gone once a page is drawn
+    expect(read("src/loops.js")).toContain('addListener("blur", rest)');
   });
 });
 

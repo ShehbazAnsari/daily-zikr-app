@@ -10,7 +10,7 @@ import SceneDemo from "./SceneDemo";
 import Tabs from "./Tabs";
 import { PLACES } from "./Weather";
 import { FIXED } from "../weather";
-import { AUTO_BEADS, BEAD_FAMILY, BEAD_STYLES, NEXT_PICS, SCENES, SOON, beadById, PHOTO_SCENES } from "../data/beads";
+import { AUTO_BEADS, BEAD_FAMILY, BEAD_STYLES, NEXT_PICS, SCENES, SOON, SOON_BEADS, beadById, PHOTO_SCENES } from "../data/beads";
 import { NEXT_ON } from "../next";
 import { colsFor } from "../sheetGrid";
 import { fonts } from "../theme/fonts";
@@ -141,9 +141,9 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
   const tileW = sceneCell - 10;
   const tileH = Math.round(tileW * 0.6);
   const scenes = SCENES.filter((s) => !s.hidden).length;
-  const tall = Math.max(Math.ceil((BEAD_STYLES.length + 1) / cols) * (ball + 10 + 40), (NEXT_ON ? 0 : soonHeight(inner)) + Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
+  const tall = Math.max(Math.ceil((BEAD_STYLES.length + SOON_BEADS.length + 1) / cols) * (ball + 10 + 40), (NEXT_ON ? 0 : soonHeight(inner)) + Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
   return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scenes")} subtitle={t("Choose your beads and scenes")}>
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & Scenes")} subtitle={t("Choose your beads and scenes")}>
       <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <Tabs dark value={tab} onChange={setTab} tabs={[{ key: "beads", label: t("Beads") }, { key: "scenes", label: t("Scenes") }]} />
@@ -166,7 +166,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
             {bead === "auto" ? <Check /> : null}
             </View>
             <FitText style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} minimumFontScale={0.45}>{t("Auto")}</FitText>
-            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.45}>{t("Day & night")}</FitText>
+            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.45}>{t("Day & Night")}</FitText>
           </PressableScale>
           {BEAD_STYLES.map((b) => {
             const on = b.id === bead;
@@ -181,6 +181,16 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
               </PressableScale>
             );
           })}
+          {/* the next release's stones: to look at, not yet to choose */}
+          {SOON_BEADS.map((b) => (
+            <View key={b.id} accessible accessibilityLabel={`${t(b.name)}. ${t("Coming soon")}`} style={[styles.cell, { width: cell }]}>
+              <View style={[styles.ring, { width: ball + 10, height: ball + 10, borderRadius: (ball + 10) / 2 }]}>
+                <Image source={b.bead} style={{ width: ball, height: ball }} contentFit="contain" />
+              </View>
+              <View style={[styles.badge, styles.beadBadge, { width: Math.min(cell - 6, 92) }]}><FitText style={styles.badgeText} numberOfLines={1} minimumFontScale={0.5}>{t("Coming soon")}</FitText></View>
+              <FitText style={styles.name} numberOfLines={1} minimumFontScale={0.45}>{t(b.name)}</FitText>
+            </View>
+          ))}
         </View>
         ) : (
         <View style={styles.grid}>
@@ -188,7 +198,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
-              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t(s.name)}. ${t("Day & night")}` : t(s.name)}
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t(s.name)}. ${t("Day & Night")}` : t(s.name)}
                 onPress={() => onScene(s.id)} style={[styles.cell, { width: sceneCell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
                   <ScenePic s={s} w={tileW} h={tileH} />
@@ -221,6 +231,7 @@ const styles = StyleSheet.create({
   soon: { alignItems: "center", gap: 10, paddingTop: 4, paddingBottom: 12, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: "rgba(233,200,119,0.25)" },
   soonRow: { flexDirection: "row", gap: 10 },
   badge: { position: "absolute", top: 6, alignSelf: "center", borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: "#F3D58A" },
+  beadBadge: { position: "relative", top: 0, marginTop: -12, paddingHorizontal: 4 }, // over the foot of the bead
   badgeText: { fontFamily: fonts.bodySemi, fontSize: 11, lineHeight: 16, color: INK, textAlign: "center", width: "100%" },
   // a gold play button in the corner, clear of the name
   play: { position: "absolute", right: 5, bottom: 5, width: 20, height: 20, borderRadius: 10, paddingLeft: 1.5, alignItems: "center", justifyContent: "center", backgroundColor: "#F3D58A" },

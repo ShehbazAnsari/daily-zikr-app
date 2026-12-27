@@ -1,74 +1,81 @@
-// Reminder words written as an invitation, never a scolding: a kind line,
-// a reason from the Quran or authentic hadith where there is one, and an easy
-// first step. Each reminder has a few versions that take turns day by day,
-// so they never feel repeated. All hadith references are for the Alim's review.
-import { t } from "./i18n";
+// Reminder words written as an invitation, never a scolding: a kind line, a reason from the
+// Quran or authentic hadith where there is one, and an easy first step. There are many for
+// each reminder and they take turns, so they never feel repeated. The words themselves are
+// in data/dawat, the same ones in every language. All references are for the Alim's review.
+import { getLang } from "./i18n";
+import { countryOf } from "./data/cities";
+import { toHijri } from "./hijri";
 
-export const INVITES = {
-  prayer: [
-    { title: "{name} · {arabic}", body: "Allah is calling you to success. It's time for {name}." },
-    { title: "{name} · {arabic}", body: "Leave the world for a few minutes and stand before your Lord. {name} has begun." },
-    { title: "{name} · {arabic}", body: "The first deed we will be asked about is the prayer (Abu Dawud 864). {name} is here." },
-    { title: "{name} · {arabic}", body: "Allahu Akbar. Turn to your Lord, He is near. It's time for {name}." },
-  ],
-  yaseen: [
-    { title: "Good morning ☀️", body: "Begin your day with the words of Allah. Surah Yaseen is open where you left it." },
-    { title: "A fresh start", body: "A new day from Allah. A few pages of Surah Yaseen will fill it with barakah." },
-    { title: "Before the rush begins", body: "Give your heart a few quiet minutes with Surah Yaseen." },
-  ],
-  mulk: [
-    { title: "Before you sleep 🌙", body: "Surah Al-Mulk intercedes for the one who reads it until he is forgiven (Tirmidhi 2891). Only 4 pages." },
-    { title: "End the day with light", body: "The Prophet ﷺ would not sleep until he had read Surah Al-Mulk (Tirmidhi 2892). Follow his Sunnah tonight." },
-    { title: "Let Allah's words be your last today", body: "Surah Al-Mulk is ready, just 4 pages before sleep." },
-  ],
-  tasbeeh: [
-    { title: "Tasbeeh-e-Fatima", body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34. Better than a servant, said the Prophet ﷺ (Bukhari 3705)." },
-    { title: "Two light words, heavy on the scale", body: "SubhanAllahi wa bihamdihi, SubhanAllahil Azim (Bukhari 6406). A minute is all it takes." },
-    { title: "A minute for your heart", body: "Hearts find rest in the remembrance of Allah (Ar-Ra'd 13:28). Your tasbeeh is waiting." },
-  ],
-  waqiah: [
-    { title: "After Maghrib 🌅", body: "Sit with Surah Al-Waqiah for a few minutes. 6 pages, and your place is saved." },
-    { title: "A calm evening", body: "The day is done. Let Surah Al-Waqiah soften your heart before the night." },
-    { title: "Surah Al-Waqiah", body: "Read it with trust: Allah is the Provider. Your page is saved where you left it." },
-  ],
-  friday: [
-    { title: "Jumu'ah Mubarak ✨", body: "Whoever reads Surah Al-Kahf on Friday, a light shines for him until the next Friday (Al-Hakim 3392)." },
-    { title: "Jumu'ah Mubarak", body: "Send many blessings on the Prophet ﷺ today; they are shown to him (Abu Dawud 1047)." },
-    { title: "The best day of the week", body: "The best day the sun rises on is Friday (Muslim 854). Make it shine with Surah Al-Kahf." },
-  ],
-  quran: [
-    { title: "Your Quran is waiting 📖", body: "It has been {n} days. Even one page tonight brings you back: {where}." },
-    { title: "Come back to the Quran", body: "The Quran will come as an intercessor for its companions (Muslim 804). Open it for a few minutes today." },
-    { title: "Just one page", body: "Pick up where you left off: {where}. One page is enough to begin again." },
-  ],
-  week: [
-    { title: "Your week is ready", body: "See your Quran, namaz and tasbeeh of the past week, and begin the new one fresh." },
-    { title: "A look back, MashaAllah", body: "Seven days of Quran, prayers and tasbeeh in one picture. See how your week went." },
-    { title: "A new week begins", body: "Look back at the last one, thank Allah for every good deed, and set out again." },
-  ],
-  nudge: [
-    { title: "Your day isn't over yet", body: "Two minutes of Surah Al-Mulk will light it up." },
-    { title: "A small deed, loved by Allah", body: "The most beloved deeds are the most consistent, even if small (Bukhari 6464). Two minutes tonight?" },
-    { title: "Keep your {n}-day streak", body: "You've come so far. A few minutes of reading keeps it going, InshaAllah." },
-  ],
+// Read the first time it is needed: only one of these is ever used on a phone.
+const LOAD = {
+  hinglish: () => require("./data/dawat/hinglish"), en: () => require("./data/dawat/en"), bn: () => require("./data/dawat/bn"),
+  hi: () => require("./data/dawat/hi"), ur: () => require("./data/dawat/ur"), ar: () => require("./data/dawat/ar"), fa: () => require("./data/dawat/fa"),
+  id: () => require("./data/dawat/id"), ms: () => require("./data/dawat/ms"), tr: () => require("./data/dawat/tr"), fr: () => require("./data/dawat/fr"),
+  es: () => require("./data/dawat/es"), de: () => require("./data/dawat/de"), ru: () => require("./data/dawat/ru"), sw: () => require("./data/dawat/sw"), ta: () => require("./data/dawat/ta"),
 };
+export const VOICES = Object.keys(LOAD);
+export const wordsIn = (v) => (LOAD[v] || LOAD.en)().default;
+
+// Bengali in Bangladesh, and Bengali or Tamil for anyone who chose it, in India too;
+// otherwise Hinglish in India and Pakistan;
+// anywhere else the language chosen in the app.
+export function voiceOf(prayer, lang = getLang()) {
+  const c = countryOf(prayer);
+  if (c === "BD" || lang === "bn") return "bn";
+  if (lang === "ta") return "ta";
+  if (c === "IN" || c === "PK") return "hinglish";
+  return LOAD[lang] ? lang : "en";
+}
+// Set when the reminders are planned, from the saved city, or the phone's own clock before
+// a city is chosen. Until then, the app's language.
+let voice = null;
+export const speakFor = (prayer) => (voice = prayer ? voiceOf(prayer) : null);
+export const voiceNow = () => voice || getLang();
 
 // Days since 1 Jan 1970 in local time, so the turn changes at midnight.
 const dayNo = (d) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 
-// The version for this kind on this day. `salt` spreads the five prayers of
-// one day over different versions.
-export function pickInvite(kind, date = new Date(), salt = 0, pool = INVITES[kind]) {
-  return pool[(((dayNo(date) + salt) % pool.length) + pool.length) % pool.length];
+const prayerKind = (key, date) => (key === "dhuhr" && date.getDay() === 5 ? "jumuah" : key);
+const fill = (x, vars) => x.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k])));
+
+// The words for a reminder on a date, with the blanks filled in. A pool for one weekday
+// moves on week by week, the others day by day. `salt` starts elsewhere in the pool.
+export function invite(kind, date = new Date(), vars = {}, salt = 0) {
+  const all = wordsIn(voiceNow());
+  const k = kind === "prayer" ? prayerKind(vars.key, date) : kind === "yaseen" ? `day${date.getDay()}` : kind;
+  let pool = all[k] || all.fajr;
+  // The words about a streak only when there is one to keep.
+  if (k === "nudge" && !(vars.n > 0)) pool = pool.filter(([a]) => !a.includes("{n}"));
+  const n = /^(day|friday|jumuah|week)/.test(k) ? Math.floor((dayNo(date) + 3) / 7) : dayNo(date);
+  const [title, body] = pool[(((n + salt) % pool.length) + pool.length) % pool.length];
+  return { title: fill(title, vars), body: fill(body, vars) };
 }
 
-// The invite in the chosen language, with its blanks filled in.
-export function invite(kind, date = new Date(), vars = {}, salt = 0) {
-  let pool = INVITES[kind];
-  // The streak version only when there is a streak to keep.
-  if (kind === "nudge" && !(vars.n > 0)) pool = pool.slice(0, 2);
-  const it = pickInvite(kind, date, salt, pool);
-  return { title: t(it.title, vars), body: t(it.body, vars) };
+// What the morning, tasbeeh and night reminders say on a date: words of the weekday, or of
+// a special day of the Hijri year. `once` marks the special ones: they must not come again
+// a week later.
+export function wordsFor(kind, date, offset = 0) {
+  const day = (plus) => toHijri(new Date(date.getFullYear(), date.getMonth(), date.getDate() + plus, 12), offset);
+  const h = day(0);
+  const next = day(1);
+  const say = (k, vars) => ({ once: true, kind: k, ...invite(k, date, vars) });
+  if (kind === "yaseen") {
+    if (h.month === 10 && h.day === 1) return say("eidFitr");
+    if (h.month === 12 && h.day === 10) return say("eidAdha");
+    if (h.month === 12 && h.day === 1) return say("dhulHijjah");
+    if (h.month === 9) return say("ramadanDay", { day: h.day });
+    return { once: false, kind: `day${date.getDay()}`, ...invite(kind, date) };
+  }
+  if (kind === "mulk") {
+    if (next.month === 9 && next.day === 1) return say("ramadanEve");
+    if (h.month === 9 && next.month === 9 && next.day >= 21) return say("qadr");
+    if (next.month === 12 && next.day === 9) return say("arafahEve");
+    if (next.month === 1 && next.day === 10) return say("ashuraEve");
+    // Not in Ramadan, when every day is a fast, and not on 13 Dhul-Hijjah, a day of Eid.
+    if (next.day === 13 && ![9, 12].includes(next.month)) return say("whiteEve");
+  }
+  if (kind === "tasbeeh" && h.month === 9) return say("ramadanNight");
+  return { once: false, kind, ...invite(kind, date) };
 }
 
 // When to invite someone back to the Quran: two days after they last read

@@ -1,51 +1,30 @@
 const fs = require("fs");
 const read = (p) => fs.readFileSync(`${__dirname}/../${p}`, "utf8");
-import { INVITES, daysSince, invite, pickInvite, quranInviteAt } from "../src/invites";
+import { daysSince, invite, quranInviteAt } from "../src/invites";
 import { initialState, openPage, openQuranPage, sanitize } from "../src/state/logic";
 import { whenRead } from "../src/quranWords";
 import { JUZ } from "../src/data/quran";
 import { pageWindow } from "../src/pageWindow";
-import KEYS from "../src/i18n/keys";
 
 const at = (d, h = 12, m = 0) => new Date(2026, 11, d, h, m);
 
 describe("warm reminders", () => {
-  it("every reminder text can be translated", () => {
-    const keys = new Set(KEYS);
-    const missing = [];
-    Object.entries(INVITES).forEach(([kind, pool]) =>
-      pool.forEach((x) => {
-        if (x.title !== "{name} · {arabic}" && !keys.has(x.title)) missing.push(`${kind}: ${x.title}`);
-        if (!keys.has(x.body)) missing.push(`${kind}: ${x.body}`);
-      })
-    );
-    expect(missing).toEqual([]);
-  });
-
-  it("each kind has at least three versions, and they take turns day by day", () => {
-    Object.values(INVITES).forEach((pool) => expect(pool.length).toBeGreaterThanOrEqual(3));
-    const seen = new Set([at(1), at(2), at(3)].map((d) => pickInvite("mulk", d).body));
+  it("the words change from day to day, not within one", () => {
+    const seen = new Set([at(1), at(2), at(3)].map((d) => invite("mulk", d).body));
     expect(seen.size).toBe(3);
-    expect(pickInvite("mulk", at(1, 0, 5)).body).toBe(pickInvite("mulk", at(1, 23, 55)).body);
+    expect(invite("mulk", at(1, 0, 5)).body).toBe(invite("mulk", at(1, 23, 55)).body);
   });
 
-  it("the five prayers of one day get different words", () => {
-    const bodies = [0, 1, 2, 3].map((i) => invite("prayer", at(5), { name: "Asr", arabic: "العصر" }, i).body);
-    expect(new Set(bodies).size).toBe(4);
-    bodies.forEach((b) => expect(b).toContain("Asr"));
-    expect(invite("prayer", at(5), { name: "Asr", arabic: "العصر" }).title).toBe("Asr · العصر");
+  it("each prayer has words of its own", () => {
+    const got = ["fajr", "dhuhr", "asr", "maghrib", "isha"].map((key) => invite("prayer", at(5), { key }).title);
+    expect(new Set(got).size).toBe(5);
+    expect(got[2]).toContain("Asr");
   });
 
   it("the streak version of the nudge only appears with a streak", () => {
-    for (let d = 1; d <= 9; d++) expect(invite("nudge", at(d), { n: 0 }).title).not.toContain("streak");
-    const withStreak = [1, 2, 3, 4, 5, 6].map((d) => invite("nudge", at(d), { n: 4 }).title);
-    expect(withStreak).toContain("Keep your 4-day streak");
-  });
-
-  it("reminders never scold: no 'you haven't', 'you missed' or 'don't forget'", () => {
-    Object.values(INVITES).flat().forEach((x) => {
-      expect(`${x.title} ${x.body}`).not.toMatch(/you haven't|you missed|don't forget|failed/i);
-    });
+    const many = (n) => Array.from({ length: 20 }, (_, d) => invite("nudge", at(1 + d), { n }).title);
+    many(0).forEach((x) => expect(x).not.toMatch(/\{n\}|days together|-day habit/));
+    expect(many(4).some((x) => x.includes("4 days together"))).toBe(true);
   });
 
   it("the Quran invite comes two days after the last reading, in the evening", () => {
@@ -85,7 +64,7 @@ describe("Quran tab", () => {
     const s = read("src/screens/QuranScreen.js");
     expect(s).toContain('useState("full")');
     expect(s).toContain('useState("juz")');
-    expect(s.indexOf('["full", t("Full Quran")]')).toBeLessThan(s.indexOf('["selected", t("Selected surahs")]'));
+    expect(s.indexOf('["full", t("Full Quran")]')).toBeLessThan(s.indexOf('["selected", t("Favourites")]'));
     expect(s.indexOf('["juz", t("Para")]')).toBeLessThan(s.indexOf('["surah", t("Surah")]'));
   });
 

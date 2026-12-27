@@ -69,7 +69,7 @@ describe("Home, Tasbeeh, Quran and Zakat", () => {
 
   it("the Zikr counter is shown clearly, with how many dhikr it holds", () => {
     const s = read("src/screens/TasbeehScreen.js");
-    expect(s).toContain('t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })');
+    expect(s).toContain('t("{n} dhikr & Your own duas", { n: ZIKR_LIST.length })');
     expect(s).toContain("const invite = m === \"free\" && !on;");
     expect(s).not.toContain("quickChip");
   });

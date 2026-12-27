@@ -17,12 +17,11 @@ export const FARD_RAKAHS = [
 const FATIHA =
   "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿١﴾ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿٢﴾ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿٣﴾ مَٰلِكِ يَوْمِ ٱلدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ﴿٦﴾ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ ﴿٧﴾";
 
-// pose: the drawing shown beside the step.
-// standing | takbir | bowing | rising | prostrating | sitting | salam
+// pose: the picture of the step, one of POSES in components/PrayerPicture.js.
 export const NAMAZ_STEPS = [
   {
     id: "niyyah",
-    pose: "standing",
+    pose: "rising",
     title: "Intention (niyyah)",
     how: "Stand facing the qibla, with wudu. Make the intention in your heart for the prayer you are about to pray, for example the 2 fard of Fajr.",
     meaning: "Actions are judged by their intentions. The intention is in the heart; it does not need to be spoken.",
@@ -40,7 +39,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "thana",
-    pose: "standing",
+    pose: "qiyam",
     title: "Opening praise (thana)",
     how: "Say quietly:",
     arabic: "سُبْحَانَكَ ٱللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ ٱسْمُكَ، وَتَعَالَىٰ جَدُّكَ، وَلَآ إِلَٰهَ غَيْرُكَ",
@@ -50,7 +49,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "taawwudh",
-    pose: "standing",
+    pose: "qiyam",
     title: "Seek refuge, then Bismillah",
     how: "Say quietly:",
     arabic: `أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَٰنِ ٱلرَّجِيمِ ۝ ${BISMILLAH}`,
@@ -60,7 +59,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "fatiha",
-    pose: "standing",
+    pose: "qiyam",
     title: "Surah Al-Fatihah",
     how: "Recite Al-Fatihah in every rak'ah, then say Ameen.",
     arabic: FATIHA,
@@ -71,7 +70,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "surah",
-    pose: "standing",
+    pose: "qiyam",
     title: "A short surah",
     how: "In the first two rak'ahs, recite any surah or a few ayahs after Al-Fatihah, for example Al-Ikhlas:",
     arabic: "قُلْ هُوَ ٱللَّهُ أَحَدٌ ﴿١﴾ ٱللَّهُ ٱلصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ﴿٤﴾",
@@ -81,7 +80,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "ruku",
-    pose: "bowing",
+    pose: "ruku",
     title: "Bowing (ruku)",
     how: "Say Allahu Akbar and bow, hands on your knees and back straight. Say 3 times:",
     arabic: "سُبْحَانَ رَبِّىَ ٱلْعَظِيمِ",
@@ -102,7 +101,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "qawmah-dua",
-    pose: "standing",
+    pose: "rising",
     title: "Standing after ruku: more praise",
     how: "Still standing, you can add this praise:",
     arabic: "رَبَّنَا وَلَكَ ٱلْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
@@ -113,7 +112,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "sajdah",
-    pose: "prostrating",
+    pose: "sajdah",
     title: "Prostration (sajdah)",
     how: "Say Allahu Akbar and go down: forehead and nose, both palms, both knees and the toes on the ground. Say 3 times:",
     arabic: "سُبْحَانَ رَبِّىَ ٱلْأَعْلَىٰ",
@@ -125,7 +124,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "jalsah",
-    pose: "sitting",
+    pose: "jalsa",
     title: "Sitting between the two sajdahs",
     how: "Say Allahu Akbar and sit up calmly, then say:",
     arabic: "رَبِّ ٱغْفِرْ لِى، رَبِّ ٱغْفِرْ لِى",
@@ -135,7 +134,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "sajdah2",
-    pose: "prostrating",
+    pose: "sajdah",
     title: "Second sajdah",
     how: "Say Allahu Akbar and make a second sajdah in the same way, saying Subhana Rabbiyal-A'la 3 times. This completes one rak'ah.",
     arabic: "سُبْحَانَ رَبِّىَ ٱلْأَعْلَىٰ",
@@ -146,7 +145,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "rakah2",
-    pose: "standing",
+    pose: "qiyam",
     title: "Second rak'ah",
     how: "Say Allahu Akbar and stand up. Recite Al-Fatihah and a surah, then ruku and two sajdahs, as before. After the second sajdah, stay sitting.",
     meaning: "In the third and fourth rak'ahs of a fard prayer, recite only Al-Fatihah.",
@@ -154,7 +153,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "tashahhud",
-    pose: "sitting",
+    pose: "jalsa",
     title: "Sitting: at-tahiyyat",
     how: "Sit and recite. In a 3 or 4 rak'ah prayer, after this first sitting stand up for the next rak'ah; in the last sitting, carry on to the salawat.",
     arabic: "ٱلتَّحِيَّاتُ لِلَّهِ وَٱلصَّلَوَاتُ وَٱلطَّيِّبَاتُ، ٱلسَّلَامُ عَلَيْكَ أَيُّهَا ٱلنَّبِىُّ وَرَحْمَةُ ٱللَّهِ وَبَرَكَاتُهُ، ٱلسَّلَامُ عَلَيْنَا وَعَلَىٰ عِبَادِ ٱللَّهِ ٱلصَّٰلِحِينَ، أَشْهَدُ أَنْ لَّآ إِلَٰهَ إِلَّا ٱللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُۥ وَرَسُولُهُۥ",
@@ -164,7 +163,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "salawat",
-    pose: "sitting",
+    pose: "jalsa",
     title: "Salawat on the Prophet ﷺ",
     how: "In the last sitting, after at-tahiyyat:",
     arabic: "ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰٓ ءَالِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَىٰٓ إِبْرَٰهِيمَ وَعَلَىٰٓ ءَالِ إِبْرَٰهِيمَ، إِنَّكَ حَمِيدٌ مَّجِيدٌ، ٱللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰٓ ءَالِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَىٰٓ إِبْرَٰهِيمَ وَعَلَىٰٓ ءَالِ إِبْرَٰهِيمَ، إِنَّكَ حَمِيدٌ مَّجِيدٌ",
@@ -174,7 +173,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "dua",
-    pose: "sitting",
+    pose: "jalsa",
     title: "Dua before salam",
     how: "Then make a dua, such as this one the Prophet ﷺ taught Abu Bakr:",
     arabic: "ٱللَّهُمَّ إِنِّى ظَلَمْتُ نَفْسِى ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ ٱلذُّنُوبَ إِلَّآ أَنتَ، فَٱغْفِرْ لِى مَغْفِرَةً مِّنْ عِندِكَ، وَٱرْحَمْنِىٓ، إِنَّكَ أَنتَ ٱلْغَفُورُ ٱلرَّحِيمُ",
@@ -195,7 +194,7 @@ export const NAMAZ_STEPS = [
   {
     id: "after",
     section: "After every fard prayer",
-    pose: "sitting",
+    pose: "jalsa",
     title: "Istighfar, then peace",
     how: "Right after the salam, say Astaghfirullah 3 times, then:",
     arabic: "ٱللَّهُمَّ أَنتَ ٱلسَّلَامُ وَمِنكَ ٱلسَّلَامُ، تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
@@ -205,7 +204,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "after-tahlil",
-    pose: "sitting",
+    pose: "dua",
     title: "None can hold back what You give",
     how: "Then say:",
     arabic: "لَا إِلَٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ، ٱللَّهُمَّ لَا مَانِعَ لِمَآ أَعْطَيْتَ، وَلَا مُعْطِىَ لِمَا مَنَعْتَ، وَلَا يَنفَعُ ذَا ٱلْجَدِّ مِنكَ ٱلْجَدُّ",
@@ -216,7 +215,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "after-ainni",
-    pose: "sitting",
+    pose: "dua",
     title: "Help me remember and thank You",
     how: "Then:",
     arabic: "ٱللَّهُمَّ أَعِنِّى عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
@@ -227,7 +226,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "after-kursi",
-    pose: "sitting",
+    pose: "dua",
     title: "Ayat al-Kursi",
     how: "Then recite Ayat al-Kursi:",
     arabic: AYATUL_KURSI.arabic,
@@ -238,7 +237,7 @@ export const NAMAZ_STEPS = [
   },
   {
     id: "after-tasbeeh",
-    pose: "sitting",
+    pose: "tasbeeh",
     title: "Tasbeeh after the prayer",
     how: "Finally SubhanAllah 33, Alhamdulillah 33 and Allahu Akbar 34. Count them on the Tasbeeh tab.",
     arabic: "سُبْحَانَ ٱللَّهِ ۝ ٱلْحَمْدُ لِلَّهِ ۝ ٱللَّهُ أَكْبَرُ",

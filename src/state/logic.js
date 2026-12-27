@@ -1,9 +1,11 @@
 // Pure state logic: no React, no storage. Easy to test.
+import { deedsPercent } from "../data/deeds";
 import { addRead, cleanRead, dropRead } from "../quranRead";
 import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
 import { isLang } from "../i18n/langs";
+import { toHijri } from "../hijri";
 import { ADHKAR } from "../data/adhkar";
 import { FATIMA_PHASES, FREE_TARGET, MAX_CUSTOM, MAX_GOAL, ZIKRS, isZikrId } from "../data/zikr";
 import { BEAD_IDS, DEFAULT_BEAD, DEFAULT_SCENE, SCENE_IDS } from "../data/beadIds";
@@ -25,6 +27,10 @@ const dayAfter = (iso) => {
   return localDate(new Date(y, m - 1, d + 1));
 };
 
+// Rest Days: `since` is the first day of the ones running now (null when none);
+// spans are the past ones, [first day, last day, 1 if the streak was kept safe].
+export const REST_DEFAULT = { since: null, spans: [], quiet: true, keep: true, fasts: true, hide: false, tip: false };
+
 export const initialState = (today = localDate()) => ({
   v: STATE_VERSION,
   theme: "auto",
@@ -39,6 +45,10 @@ export const initialState = (today = localDate()) => ({
   habit: { date: today, seconds: 0, hasanat: 0, pages: [] }, // today's reading
   hasanatTotal: 0,
   readGoal: 10, // minutes of Quran a day
+  goalKind: "min", // the daily goal counts "min" (minutes) or "page"
+  pageGoal: 4, // pages of Quran a day, when goalKind is "page"
+  rest: { ...REST_DEFAULT }, // days without namaz, for women; kept only on the phone
+  deeds: { date: today, done: {}, own: [], log: {} }, // Good Deeds: today's ticks, and the ones the user added
   readLog: {}, // date -> seconds read that day (last LOG_DAYS days)
   pageLog: {}, // date -> different Quran pages read that day (last LOG_DAYS days), for the weekly report
   prayed: { date: today, done: [false, false, false, false, false] },
@@ -63,7 +73,10 @@ export const initialState = (today = localDate()) => ({
   tasbeehTotal: 0, // every tap on the Tasbeeh tab, all three counters together
   tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last LOG_DAYS days, for the week of light and the weekly report
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
+  favQuran: [], // paras and surahs marked with a star, "p3" or "s36", newest first
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
+  guideFor: "m", // How to pray: pictures of a man ("m") or a woman ("w")
+  placeAsked: false, // the card of the first launch about the city has been answered
   prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
 
@@ -161,6 +174,10 @@ export function sanitize(raw, today = localDate()) {
       : base.habit;
   out.hasanatTotal = int(raw.hasanatTotal, 0, 1_000_000_000_000, 0);
   out.readGoal = READ_GOALS.includes(raw.readGoal) ? raw.readGoal : 10;
+  out.goalKind = raw.goalKind === "page" ? "page" : "min";
+  out.pageGoal = PAGE_GOALS.includes(raw.pageGoal) ? raw.pageGoal : 4;
+  out.rest = cleanRest(raw.rest, today);
+  out.deeds = cleanDeeds(raw.deeds, today);
   const log = {};
   if (raw.readLog && typeof raw.readLog === "object") {
     for (const [d, n] of Object.entries(raw.readLog)) if (isDate(d) && d <= today) log[d] = int(n, 0, 86_400, 0);
@@ -266,9 +283,12 @@ export function sanitize(raw, today = localDate()) {
   }
   out.adhkar = { date: today, counts };
   out.favDuas = cleanFavDuas(raw.favDuas);
+  out.favQuran = cleanFavQuran(raw.favQuran);
   out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
   out.feel = cleanFeel(raw.feel);
 
+  out.guideFor = raw.guideFor === "w" ? "w" : "m";
+  out.placeAsked = bool(raw.placeAsked, false);
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
   const lon = typeof pr.lon === "number" && pr.lon >= -180 && pr.lon <= 180 ? pr.lon : null;
@@ -305,14 +325,15 @@ export function rollDay(state, today = localDate()) {
   // Flying west can move the phone's date back a day: keep today's counts
   // instead of wiping them. A real new day always moves forward.
   if (today < state.today.date && dayBefore(state.today.date) === today) return state;
-  return {
+  return restFasts({
     ...state,
+    deeds: { ...state.deeds, date: today, done: {}, log: cleanDeedLog({ ...state.deeds.log, [state.today.date]: deedsPercent(state) }) },
     today: { date: today, rounds: 0, read: false },
     adhkar: { date: today, counts: {} },
     habit: { date: today, seconds: 0, hasanat: 0, pages: [] },
     prayed: { date: today, done: [false, false, false, false, false] },
     mothers: { ...state.mothers, practices: { date: today, done: {} } },
-  };
+  }, today);
 }
 
 // Two missed days a month are forgiven ("streak freeze"), for illness or travel.
@@ -323,8 +344,9 @@ const freezesLeft = (streak, today) => (streak.freezeMonth === today.slice(0, 7)
 export function markActive(state, today = localDate()) {
   const st = state.streak;
   if (st.lastDate && st.lastDate >= today) return state; // same day, or the clock went back
-  if (st.lastDate === dayBefore(today)) return { ...state, streak: { ...st, count: st.count + 1, lastDate: today } };
-  if (st.lastDate === dayBefore(dayBefore(today)) && st.count > 0 && freezesLeft(st, today) > 0) {
+  const y = dayToKeep(state, today);
+  if (st.lastDate === y) return { ...state, streak: { ...st, count: st.count + 1, lastDate: today } };
+  if (st.lastDate === dayToKeep(state, y) && st.count > 0 && freezesLeft(st, today) > 0) {
     const month = today.slice(0, 7);
     const used = st.freezeMonth === month ? st.freezesUsed + 1 : 1;
     return { ...state, streak: { count: st.count + 1, lastDate: today, freezeMonth: month, freezesUsed: used } };
@@ -332,11 +354,19 @@ export function markActive(state, today = localDate()) {
   return { ...state, streak: { ...st, count: 1, lastDate: today } };
 }
 
+// The day before `day` that had to be active for the streak: Rest Days are stepped over.
+function dayToKeep(state, day) {
+  let d = dayBefore(day);
+  for (let i = 0; i < 200 && d !== state.streak.lastDate && isKeptRest(state, d); i++) d = dayBefore(d);
+  return d;
+}
+
 // The streak shown on screen: it is broken if neither today nor yesterday was active.
 export function visibleStreak(state, today = localDate()) {
   const st = state.streak;
-  if (st.lastDate && st.lastDate >= dayBefore(today)) return st.count;
-  if (st.lastDate === dayBefore(dayBefore(today)) && freezesLeft(st, today) > 0) return st.count;
+  const y = dayToKeep(state, today);
+  if (st.lastDate && st.lastDate >= y) return st.count;
+  if (st.lastDate === dayToKeep(state, y) && freezesLeft(st, today) > 0) return st.count;
   return 0;
 }
 
@@ -496,7 +526,10 @@ export const READ_GOALS = [5, 10, 15, 20, 30, 60];
 // compares the oldest with the week before that.
 export const LOG_DAYS = 42;
 const trimLog = (log) => Object.fromEntries(Object.entries(log).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-LOG_DAYS));
-export const setReadGoal = (state, m) => (READ_GOALS.includes(m) ? { ...state, readGoal: m } : state);
+export const setReadGoal = (state, m) => (READ_GOALS.includes(m) ? { ...state, goalKind: "min", readGoal: m } : state);
+export const PAGE_GOALS = [1, 2, 4, 7, 14, 28]; // 28 pages are one para
+export const setPageGoal = (state, n) => (PAGE_GOALS.includes(n) ? { ...state, goalKind: "page", pageGoal: n } : state);
+export const goalMet = (state, secs, pages) => (state.goalKind === "page" ? pages >= state.pageGoal : secs > 0 && secs >= state.readGoal * 60);
 
 // The last seven days, oldest first, with minutes read and whether the goal was met.
 export function readingWeek(state, today = localDate()) {
@@ -504,7 +537,8 @@ export function readingWeek(state, today = localDate()) {
   let d = today;
   for (let i = 0; i < 7; i++) {
     const secs = state.readLog[d] || 0;
-    days.unshift({ date: d, minutes: Math.floor(secs / 60), met: secs >= state.readGoal * 60 });
+    const pages = state.pageLog[d] || 0;
+    days.unshift({ date: d, minutes: Math.floor(secs / 60), pages, met: goalMet(state, secs, pages) });
     d = dayBefore(d);
   }
   return days;
@@ -530,6 +564,103 @@ export function visiblePrayStreak(state, today = localDate()) {
   const { lastDate, count } = state.prayStreak;
   const legacy = lastDate && lastDate >= dayBefore(today) ? count : 0;
   return Math.max(legacy, fullDaysStreak(state, today));
+}
+
+// ---- Rest Days ----------------------------------------------------------------
+const restOn = (state, date) => {
+  const r = state.rest;
+  if (r.since && date >= r.since) return r.keep ? 2 : 1;
+  const s = r.spans.find(([a, b]) => a <= date && date <= b);
+  return s ? 1 + s[2] : 0;
+};
+export const isRest = (state, date) => restOn(state, date) > 0;
+export const isKeptRest = (state, date) => restOn(state, date) === 2; // and does not count as missed
+export const REST_BACK = 60; // days a start can lie back (after a birth it can be long)
+const daysFrom = (a, b) => Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 86400000);
+export const restDay = (state, today = localDate()) => (state.rest.since ? Math.max(1, daysFrom(state.rest.since, today) + 1) : 0);
+
+export function cleanRest(raw, today = localDate()) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const spans = (Array.isArray(r.spans) ? r.spans : [])
+    .filter((s) => Array.isArray(s) && isDate(s[0]) && isDate(s[1]) && s[0] <= s[1] && s[1] <= today).map((s) => [s[0], s[1], s[2] === 0 ? 0 : 1]);
+  return {
+    since: isDate(r.since) && r.since <= today ? r.since : null, spans: spans.slice(-40),
+    quiet: r.quiet !== false, keep: r.keep !== false, fasts: r.fasts !== false, hide: r.hide === true, tip: r.tip === true,
+  };
+}
+
+// In Ramadan, the fasts of these days are marked "excused", which adds them to
+// the fasts to make up. A mark the user made is left as it is.
+function restFasts(state, today) {
+  const { since, fasts } = state.rest;
+  if (!since || !fasts) return state;
+  let s = state;
+  for (let d = since, i = 0; d <= today && i < 100; d = dayAfter(d), i++) {
+    const h = toHijri(new Date(`${d}T12:00:00`), state.hijriOffset);
+    if (h.month === 9 && !((s.fasts[h.year] || [])[h.day - 1])) s = setFast(s, h.year, h.day, "e");
+  }
+  return s;
+}
+
+export function startRest(state, since, opts = {}, today = localDate()) {
+  if (!isDate(since) || since > today || daysFrom(since, today) > REST_BACK) return state;
+  const { quiet, keep, fasts } = { ...state.rest, ...opts };
+  return restFasts({ ...state, rest: { ...state.rest, since, quiet: quiet !== false, keep: keep !== false, fasts: fasts !== false, tip: true } }, today);
+}
+
+// Praying again. Started and ended on the same day: a slip, so nothing stays of it.
+export function endRest(state, today = localDate()) {
+  const r = state.rest;
+  if (!r.since) return state;
+  if (r.since < today) return { ...state, rest: { ...r, since: null, spans: [...r.spans, [r.since, today, r.keep ? 1 : 0]].slice(-40) } };
+  const h = toHijri(new Date(`${today}T12:00:00`), state.hijriOffset);
+  const back = r.fasts && h.month === 9 && (state.fasts[h.year] || [])[h.day - 1] === "e" ? setFast(state, h.year, h.day, "") : state;
+  return { ...back, rest: { ...r, since: null } };
+}
+export const setRest = (state, patch) => ({ ...state, rest: cleanRest({ ...state.rest, ...patch }) });
+
+// ---- Good Deeds ----------------------------------------------------------------
+export const DEED_MAX = 60;
+export const MAX_DEEDS = 20;
+export const DEED_SLOTS = ["fajr", "noon", "maghrib", "isha"];
+const isDeedId = (k) => typeof k === "string" && /^[a-z]{3,10}(_[a-z0-9]{1,12})?$/.test(k);
+// How much of each past day's list was done, in percent: the last DEED_DAYS days.
+export const DEED_DAYS = 60;
+export function cleanDeedLog(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const k of Object.keys(raw).filter(isDate).sort().slice(-DEED_DAYS)) {
+    const n = int(raw[k], 0, 100, 0);
+    if (n) out[k] = n;
+  }
+  return out;
+}
+export function cleanDeeds(raw, today = localDate()) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const own = (Array.isArray(r.own) ? r.own : [])
+    .filter((d) => d && isDeedId(d.id) && d.id.startsWith("own_") && typeof d.title === "string" && d.title.trim() && DEED_SLOTS.includes(d.slot))
+    .map((d) => ({ id: d.id, title: d.title.trim().slice(0, DEED_MAX), slot: d.slot })).slice(0, MAX_DEEDS);
+  const done = {};
+  if (r.date === today && r.done && typeof r.done === "object") for (const k of Object.keys(r.done).slice(0, 60)) if (isDeedId(k) && r.done[k] === true) done[k] = true;
+  return { date: today, done, own, log: cleanDeedLog(r.log) };
+}
+export function toggleDeed(state, id, today = localDate()) {
+  if (!isDeedId(id)) return state;
+  const s = rollDay(state, today);
+  const done = { ...s.deeds.done };
+  if (done[id]) delete done[id];
+  else done[id] = true;
+  return { ...s, deeds: { ...s.deeds, date: today, done } };
+}
+export function addDeed(state, title, slot, seed = Date.now().toString(36)) {
+  const name = String(title || "").trim().slice(0, DEED_MAX);
+  if (!name || !DEED_SLOTS.includes(slot) || state.deeds.own.length >= MAX_DEEDS) return state;
+  return { ...state, deeds: { ...state.deeds, own: [...state.deeds.own, { id: `own_${seed}`, title: name, slot }] } };
+}
+export function removeDeed(state, id) {
+  const done = { ...state.deeds.done };
+  delete done[id];
+  return { ...state, deeds: { ...state.deeds, done, own: state.deeds.own.filter((d) => d.id !== id) } };
 }
 
 // ---- Namaz tracker: one month at a glance -------------------------------
@@ -575,9 +706,9 @@ export function setPrayedOn(state, date, index, value, today = localDate()) {
 export function fullDaysStreak(state, today = localDate()) {
   let d = prayedMask(state, today, today) === 31 ? today : dayBefore(today);
   let n = 0;
-  while (prayedMask(state, d, today) === 31 && n < PRAY_LOG_DAYS) {
-    n += 1;
-    d = dayBefore(d);
+  for (let i = 0; i < 2 * PRAY_LOG_DAYS; i++, d = dayBefore(d)) {
+    if (prayedMask(state, d, today) === 31) n += 1;
+    else if (!isKeptRest(state, d)) break; // Rest Days are stepped over, not counted
   }
   return n;
 }
@@ -597,10 +728,10 @@ export function prayerMonth(state, year, month, today = localDate()) {
     const n = countOf(mask);
     if (!future) {
       prayed += n;
-      possible += 5;
+      possible += isKeptRest(state, date) ? n : 5; // nothing is missed on a Rest Day
       if (n === 5) full += 1;
     }
-    days.push({ date, day: d, mask, count: n, future, isToday: date === today });
+    days.push({ date, day: d, mask, count: n, future, isToday: date === today, rest: !future && isRest(state, date) });
   }
   const lead = new Date(year, month - 1, 1).getDay(); // empty cells before day 1 (Sunday first)
   return { year, month, days, lead, prayed, possible, full, percent: possible ? Math.round((prayed / possible) * 100) : 0 };
@@ -741,6 +872,8 @@ export function countDua(state, set, id, max, today = localDate()) {
   s = { ...s, adhkar: { date: today, counts: { ...s.adhkar.counts, [key]: n + 1 } } };
   return n + 1 === max ? markActive(s, today) : s;
 }
+
+export const markPlaceAsked = (state) => (state.placeAsked ? state : { ...state, placeAsked: true });
 
 // Location is kept only to about 1 km, and only on the phone.
 // Save a place (rounded to about 1 km). While the method is on "auto", the
@@ -1011,6 +1144,12 @@ export function toggleFavDua(state, set, id) {
   const favDuas = has ? state.favDuas.filter((k) => k !== key) : [key, ...state.favDuas].slice(0, MAX_FAV_DUAS);
   return { ...state, favDuas };
 }
+// Favourite paras ("p1" to "p30") and surahs ("s1" to "s114") of the Quran tab.
+export const isQuranKey = (k) => typeof k === "string" && ((/^p[1-9]\d?$/.test(k) && +k.slice(1) <= 30) || (/^s[1-9]\d{0,2}$/.test(k) && +k.slice(1) <= 114));
+export const cleanFavQuran = (raw) => (Array.isArray(raw) ? [...new Set(raw.filter(isQuranKey))] : []);
+export const toggleFavQuran = (state, key) => (isQuranKey(key)
+  ? { ...state, favQuran: state.favQuran.includes(key) ? state.favQuran.filter((k) => k !== key) : [key, ...state.favQuran] }
+  : state);
 // The saved duas in order, each with the set it came from. The same dua kept
 // from two sets (Ayat al-Kursi is in several) shows once.
 export function favDuaItems(state) {
@@ -1064,9 +1203,9 @@ export const qazaLeft = (state) => state.qazaSalah.left.reduce((a, b) => a + b, 
 
 // How a Tasbeeh tap feels: vibration and an optional bead sound.
 export const HAPTICS = ["off", "light", "strong"];
-export const SOUNDS = ["off", "bead", "soft", "misbaha", "wood", "stone", "water", "heart", "crystal"];
+export const SOUNDS = ["off", "bead", "soft", "misbaha", "wood", "stone", "water", "steel", "crystal"];
 export function cleanFeel(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
-  return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: SOUNDS.includes(r.sound) ? r.sound : "off" };
+  return { haptic: HAPTICS.includes(r.haptic) ? r.haptic : "light", sound: r.sound === "heart" ? "steel" : SOUNDS.includes(r.sound) ? r.sound : "off" };
 }
 export const setFeel = (state, patch) => ({ ...state, feel: cleanFeel({ ...state.feel, ...patch }) });

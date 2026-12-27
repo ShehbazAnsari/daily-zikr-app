@@ -1,9 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, { FadeOut } from "react-native-reanimated";
-import { appear } from "../motion";
+import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { LETTER_MAX, addLetter, removeLetter, setBag, toggleName, togglePractice } from "../state/logic";
 import { AFFIRMATIONS, AFTER_BIRTH, BAG_DEFAULTS, BOY_NAMES, FASTING_NOTE, GIRL_NAMES, PRACTICES } from "../data/mothers";
@@ -15,6 +14,7 @@ import { motherHeader } from "../data/photos";
 import { CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
+import { RestAfterBirth } from "../components/RestDays";
 
 export const TOOLS = {
   practices: { title: "Daily practices", arabic: "اَعْمَالٌ يَوْمِيَّةٌ", sub: "Duas and good deeds, ticked off each day" },
@@ -42,7 +42,7 @@ export default function MotherToolScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t(tk.title)} sub={t(tk.sub)} arabic={tk.arabic} onBack={() => navigation.goBack()} color={motherNight ? "#3E2029" : "#6E3445"} bg={m.bg} photo={motherHeader(motherNight)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <Body m={m} navigation={navigation} />
+          <Body m={m} navigation={navigation} night={motherNight} />
         </View>
       </ScrollView>
     </View>
@@ -79,6 +79,7 @@ function Practices({ m }) {
   const ts = state.textScale;
   const done = state.mothers.practices.date === state.today.date ? state.mothers.practices.done : {};
   const count = PRACTICES.filter((p) => done[p.id]).length;
+  const shown = useShown(4, undefined, 2, PRACTICES.length);
   return (
     <>
       <Card m={m} style={{ gap: 8 }}>
@@ -89,7 +90,7 @@ function Practices({ m }) {
         </View>
         <Text style={[styles.small, { color: m.sub }]}>{t("The list starts fresh every morning. Do what you can: Allah sees the effort.")}</Text>
       </Card>
-      {PRACTICES.map((p) => (
+      {PRACTICES.slice(0, shown).map((p) => (
         <PressableScale key={p.id} haptic onPress={() => update((s) => togglePractice(s, p.id))} accessibilityLabel={`${t(p.title)}. ${done[p.id] ? t("Done") : t("Not done")}`}
           style={[styles.card, styles.rowCard, { backgroundColor: m.card, borderColor: done[p.id] ? m.rose : m.border }]}>
           <Tick on={!!done[p.id]} m={m} onPress={() => update((s) => togglePractice(s, p.id))} label={t(p.title)} />
@@ -107,7 +108,8 @@ function Practices({ m }) {
 
 // ---- Strength for labour ---------------------------------------------
 
-function Calm({ m }) {
+function Calm({ m, night }) {
+  const onRose = night ? "#3A1A22" : "#FFFFFF"; // the rose is pale at night
   const { state } = useApp();
   const ts = state.textScale;
   const [i, setI] = useState(0);
@@ -115,23 +117,29 @@ function Calm({ m }) {
   const go = (d) => setI((x) => (x + d + AFFIRMATIONS.length) % AFFIRMATIONS.length);
   return (
     <>
-      <Animated.View key={i} entering={appear()} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
+      {/* From left to right, like the numbers: 1 is on the left, Next is on the right. */}
+      <View style={styles.nums}>
+        {AFFIRMATIONS.map((x, k) => (
+          <PressableScale key={k} onPress={() => setI(k)} accessibilityLabel={t("{n} of {m}", { n: k + 1, m: AFFIRMATIONS.length })} accessibilityState={{ selected: k === i }} hitSlop={4}
+            style={[styles.num, { borderColor: k === i ? m.rose : m.border, backgroundColor: k === i ? m.rose : m.card }]}>
+            <Text style={[styles.numText, { color: k === i ? onRose : m.sub }]}>{k + 1}</Text>
+          </PressableScale>
+        ))}
+      </View>
+      <View style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
         <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
         <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
-      </Animated.View>
+      </View>
       <View style={styles.calmNav}>
-        <PressableScale onPress={() => go(1)} accessibilityLabel={t("Next")} style={[styles.calmBtn, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>{t("‹ Next")}</Text>
-        </PressableScale>
-        <View style={styles.dots}>
-          {AFFIRMATIONS.map((_, k) => (
-            <View key={k} style={[styles.dot, { backgroundColor: k === i ? m.rose : m.border }]} />
-          ))}
-        </View>
         <PressableScale onPress={() => go(-1)} accessibilityLabel={t("Previous")} style={[styles.calmBtn, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>{t("Back ›")}</Text>
+          <Text style={[styles.outlineText, { color: m.ink }]}>‹</Text>
+          <Text style={[styles.outlineText, { color: m.ink }]}>{t("Previous")}</Text>
+        </PressableScale>
+        <PressableScale onPress={() => go(1)} accessibilityLabel={t("Next")} style={[styles.calmBtn, { borderColor: m.rose, backgroundColor: m.rose }]}>
+          <Text style={[styles.outlineText, { color: onRose }]}>{t("Next")}</Text>
+          <Text style={[styles.outlineText, { color: onRose }]}>›</Text>
         </PressableScale>
       </View>
       <Note m={m}>{t("Read one, breathe slowly, and repeat it in your heart. Between contractions, short dhikr like “Ya Latif” or “Hasbiyallah” is easy to keep saying.")}</Note>
@@ -177,8 +185,7 @@ function Letters({ m }) {
         </View>
       </Card>
       {letters.map((l) => (
-        <Animated.View key={l.at} entering={appear()}>
-          <Card m={m} style={{ gap: 6 }}>
+          <Card key={l.at} m={m} style={{ gap: 6 }}>
             <View style={styles.rowBetween}>
               <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>
               <PressableScale
@@ -191,7 +198,6 @@ function Letters({ m }) {
             </View>
             <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
           </Card>
-        </Animated.View>
       ))}
       <Note m={m}>{t("Saved only on this phone. One day you can read them to your child, in sha Allah.")}</Note>
     </>
@@ -206,6 +212,8 @@ function Names({ m }) {
   const [q, setQ] = useState("");
   const saved = state.mothers.names;
   const all = useMemo(() => [...BOY_NAMES.map((n) => [...n, "boy"]), ...GIRL_NAMES.map((n) => [...n, "girl"])], []);
+  const shown = useShown(8, undefined, 8, 100);
+  const save = useCallback((n) => update((s) => toggleName(s, n)), [update]);
   const query = q.trim().toLowerCase();
   const list = all
     .filter(([n, , g]) => (tab === "saved" ? saved.includes(n) : g === (tab === "boys" ? "boy" : "girl")))
@@ -222,25 +230,26 @@ function Names({ m }) {
       </View>
       <TextInput value={q} onChangeText={(t) => setQ(t.slice(0, 30))} placeholder={t("Search a name or meaning")} placeholderTextColor={m.sub}
         style={[styles.input, { color: m.ink, borderColor: m.border, backgroundColor: m.card }]} accessibilityLabel={t("Search names")} autoCorrect={false} />
-      {list.map(([n, mean]) => {
-        const on = saved.includes(n);
-        return (
-          <View key={n} style={[styles.card, styles.rowCard, { backgroundColor: m.card, borderColor: m.border }]}>
-            <View style={styles.flex}>
-              <Text style={[styles.itemTitle, { color: m.ink }]}>{n}</Text>
-              <Text style={[styles.small, { color: m.sub }]}>{t(mean)}</Text>
-            </View>
-            <PressableScale onPress={() => update((s) => toggleName(s, n))} accessibilityLabel={on ? `${t("Remove")} ${n}` : `${t("Save")} ${n}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <HeartIcon color={m.rose} size={24} inner={on} />
-            </PressableScale>
-          </View>
-        );
-      })}
+      {list.slice(0, shown).map(([n, mean]) => <NameRow key={n} n={n} mean={mean} on={saved.includes(n)} m={m} onSave={save} />)}
       {list.length === 0 ? <Text style={[styles.small, { color: m.sub, textAlign: "center" }]}>{tab === "saved" ? t("Tap the heart on a name to save it here.") : t("No name matches.")}</Text> : null}
       <Note m={m}>{t("The Prophet ﷺ said: “The names most beloved to Allah are Abdullah and Abdur-Rahman.” (Muslim 2132)")}</Note>
     </>
   );
 }
+
+const NameRow = memo(function NameRow({ n, mean, on, m, onSave }) {
+  return (
+    <View style={[styles.card, styles.rowCard, { backgroundColor: m.card, borderColor: m.border }]}>
+      <View style={styles.flex}>
+        <Text style={[styles.itemTitle, { color: m.ink }]}>{n}</Text>
+        <Text style={[styles.small, { color: m.sub }]}>{t(mean)}</Text>
+      </View>
+      <PressableScale onPress={() => onSave(n)} accessibilityLabel={on ? `${t("Remove")} ${n}` : `${t("Save")} ${n}`} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <HeartIcon color={m.rose} size={24} inner={on} />
+      </PressableScale>
+    </View>
+  );
+});
 
 // ---- Hospital bag -----------------------------------------------------
 
@@ -251,6 +260,7 @@ function Bag({ m }) {
   const [group, setGroup] = useState("Mother");
   const save = (next) => update((s) => setBag(s, next));
   const packed = bag.filter((b) => b.done).length;
+  const shown = useShown(1, undefined, 1, 5);
   const groups = ["Mother", "Baby", ...new Set(bag.map((b) => b.group).filter((g) => g !== "Mother" && g !== "Baby"))];
   return (
     <>
@@ -261,7 +271,7 @@ function Bag({ m }) {
           <View style={[styles.barFill, { width: `${bag.length ? Math.round((packed / bag.length) * 100) : 0}%`, backgroundColor: m.rose }]} />
         </View>
       </Card>
-      {groups.map((g) => (
+      {groups.slice(0, shown).map((g) => (
         <Card key={g} m={m} style={{ gap: 2 }}>
           <Text style={[styles.over, { color: m.rose, marginBottom: 4 }]}>{g === "Mother" ? t("For you") : g === "Baby" ? t("For the baby") : t(g)}</Text>
           {bag.filter((b) => b.group === g).map((b) => (
@@ -305,10 +315,12 @@ function Bag({ m }) {
 
 // ---- After birth -------------------------------------------------------
 
-function AfterBirth({ m }) {
+function AfterBirth({ m, navigation, night }) {
+  const shown = useShown(3, undefined, 2, AFTER_BIRTH.length);
   return (
     <>
-      {AFTER_BIRTH.map((a, i) => (
+      <RestAfterBirth night={night} navigation={navigation} />
+      {AFTER_BIRTH.slice(0, shown).map((a, i) => (
         <Card key={a.title} m={m} style={{ flexDirection: "row", gap: 12 }}>
           <View style={[styles.stepNum, { backgroundColor: m.badge, borderColor: m.rose }]}>
             <Text style={[styles.stepText, { color: m.badgeInk }]}>{i + 1}</Text>
@@ -347,9 +359,10 @@ const styles = StyleSheet.create({
   calmAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, textAlign: "center", writingDirection: "rtl" },
   calmText: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, textAlign: "center" },
   calmNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  calmBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  dots: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, flex: 1, justifyContent: "center" },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  calmBtn: { flex: 1, flexDirection: "row", gap: 7, height: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  nums: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", alignSelf: "center", maxWidth: 296 },
+  num: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.2, alignItems: "center", justifyContent: "center" },
+  numText: { fontFamily: fonts.bodyBold, fontSize: 13 },
   letterInput: { minHeight: 140, borderRadius: 14, borderWidth: 1, padding: 12, fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
   saveSmall: { height: 42, paddingHorizontal: 22 },
   outlineText: { fontFamily: fonts.bodySemi, fontSize: 14 },

@@ -1,6 +1,6 @@
 import "./src/webTouch";
 import React, { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -25,6 +25,10 @@ import { onOpenWeek, openWeek } from "./src/weekOpen";
 import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
 import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
+import { FLOWERS, GLOW, hold } from "./src/held";
+import { DIAL_PICS } from "./src/components/QiblaArt";
+import { BEAD_STYLES, beadById, sceneById } from "./src/data/beads";
+import { heldHeaders, heldTiles } from "./src/data/photos";
 import { homePictures } from "./src/homePictures";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -33,16 +37,18 @@ try {
   SplashScreen.setOptions({ duration: WELCOME.nativeFadeMs, fade: true });
 } catch {}
 
+const ASK_AFTER_MS = 900; // the card has gone down by then
+
 // Keeps phone reminders in step with the settings and with today's reading.
 function ReminderSync() {
-  const { state, loaded, moon } = useApp();
+  const { state, getState, loaded, moon } = useApp();
   const { reminders, today, streak, prayer } = state;
   useEffect(() => {
     if (!loaded) return;
     syncReminders(state).catch(() => {});
     // Only re-run when something that changes the schedule changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon]);
+  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon, state.rest.since, state.rest.quiet]);
 
   // Home screen widget: next prayer, today's rounds and the streak.
   useEffect(() => {
@@ -50,11 +56,14 @@ function ReminderSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count, moon]);
 
-  // First launch: ask once whether reminders may be shown.
+  // First launch: ask once whether reminders may be shown, after the card about the city
+  // has been answered, so that two questions never come together.
+  const settled = loaded && (state.placeAsked || prayer.lat !== null);
   useEffect(() => {
-    if (loaded) askPermission().then((ok) => ok && syncReminders(state)).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded]);
+    if (!settled) return undefined;
+    const id = setTimeout(() => askPermission().then((ok) => ok && syncReminders(getState())).catch(() => {}), ASK_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [settled, getState]);
   return null;
 }
 
@@ -101,6 +110,15 @@ function Root() {
     const id = setTimeout(() => setPictures(true), HOME_WAIT_MS);
     return () => clearTimeout(id);
   }, [ready, pictures]);
+  // On a phone: what every page wears, and the chosen beads with their scene, while the welcome
+  // is up; then the headers, and on an iPhone the tiles too (an older Android has less memory).
+  useEffect(() => {
+    if (!loaded || inBrowser) return;
+    const { bead, scene } = getState().tasbeeh;
+    const b = beadById(bead, night);
+    hold([FLOWERS, GLOW, ...DIAL_PICS, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : []),
+      ...BEAD_STYLES.flatMap((x) => [x.bead, x.tassel])]); // last: another stone is there the moment it is chosen
+  }, [loaded, night, getState]);
   const leaving = welcomeDone({ ready: ready && pictures, elapsed });
 
   // Home is up: get the other screens' pictures ready before they are opened.

@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 import { IMAM_PX } from "../data/beads";
+import { useHeld } from "../held";
 
 // A real tasbeeh string: big stone beads on a gently sagging thread that runs
 // across the whole screen, with the imam bead and its tassel standing in the
@@ -58,6 +59,7 @@ export function stringTable(half) {
 }
 
 function Bead({ i, phase, scale, cx, src, table, coat }) {
+  const pic = useHeld(src);
   const size = BEAD_SIZE * scale;
   const { X, Y, len, count } = table;
   const total = count * BEAD_GAP;
@@ -79,7 +81,7 @@ function Bead({ i, phase, scale, cx, src, table, coat }) {
   });
   return (
     <Animated.View style={[styles.bead, { width: size, height: size }, style]}>
-      <Image source={src} style={{ width: size, height: size }} contentFit="contain" />
+      <Image source={pic} style={{ width: size, height: size }} contentFit="contain" transition={0} priority="high" cachePolicy="memory-disk" />
       {coat ? (
         <>
           <Animated.View style={[styles.abs, { left: -7 * scale, top: -7 * scale, width: 64 * scale, height: 64 * scale, transformOrigin: [32 * scale, 8 * scale, 0] }, coat.cap]}>
@@ -156,6 +158,7 @@ export default memo(function BeadMala({ ref, scale, width, bead, still, day, sky
   };
   useImperativeHandle(ref, () => ({ pull, nudge }), [still, sky]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const tassel = useHeld(bead.tassel);
   const cx = width / 2;
   const imamY = (STRING_Y - LAYER_TOP) * scale;
   const k = TASSEL * scale;
@@ -194,7 +197,7 @@ export default memo(function BeadMala({ ref, scale, width, bead, still, day, sky
         </Svg>
       </Animated.View>
       <Animated.View style={[styles.abs, { left: cx - ox, top: imamY - oy, width: tw, height: th, transformOrigin: [ox, oy, 0] }, tasselStyle]}>
-        <Image source={bead.tassel} style={{ width: tw, height: th }} contentFit="contain" />
+        <Image source={tassel} style={{ width: tw, height: th }} contentFit="contain" transition={0} priority="high" cachePolicy="memory-disk" />
         {sky ? (
           <Animated.View style={[styles.abs, { left: ox - 55 * scale, top: -13 * scale, width: 110 * scale, height: 50 * scale, transformOrigin: [55 * scale, 20 * scale, 0] }, capStyle]}>
             <Image source={day ? TOP_DAY : TOP_NIGHT} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} />

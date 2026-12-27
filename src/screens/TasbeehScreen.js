@@ -3,19 +3,8 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimension
 import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, {
-  Easing,
-  FadeIn,
-  ZoomIn,
-  useReducedMotion,
-  useAnimatedProps,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
-import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import Animated, { Easing, ZoomIn, useReducedMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
+import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { LinearGradient as Fill } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { useApp } from "../state/AppState";
@@ -31,6 +20,7 @@ import Sheet, { SheetScroll } from "../components/Sheet";
 import { t } from "../i18n";
 import FeelSheet from "../components/FeelSheet";
 import FitText from "../components/FitText";
+import GemButton from "../components/GemButton";
 import TapHint from "../components/TapHint";
 import BeadMala, { LAYER_TOP, STRING_Y } from "../components/BeadMala";
 import { PerchBird, WeatherFront, useClock, useWeather } from "../components/Weather";
@@ -38,10 +28,11 @@ import { darkSky, openSky } from "../weather";
 import { fatimaPart, nearGoal } from "../heartPath";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
-import { SCENES, beadById, sceneById } from "../data/beads";
+import { DEFAULT_SCENE, SCENES, beadById, sceneById } from "../data/beads";
 import { NEXT_ON } from "../next";
 import { NEXT_ART } from "../data/nextPieces";
 import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "../components/NextScenes";
+import { useBreathLoop } from "../loops";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -231,10 +222,7 @@ export default function TasbeehScreen() {
   const todayTaps = week[6].n;
   const streak = visibleStreak(state);
   const glowV = useSharedValue(0);
-  useEffect(() => {
-    if (still) return;
-    glowV.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [still, glowV]);
+  useBreathLoop(glowV, !still, 1600);
   const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
 
   const ofText = fatima ? t("of {n}", { n: limit }) : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit");
@@ -257,7 +245,7 @@ export default function TasbeehScreen() {
         {[
           ["count", t("Counter"), t("Any dua, just count")],
           ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
-          ["free", t("Zikr counter"), t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })],
+          ["free", t("Zikr counter"), t("{n} dhikr & Your own duas", { n: ZIKR_LIST.length })],
         ].map(([m, label, sub]) => {
           const on = tb.mode === m;
           const invite = m === "free" && !on;
@@ -343,10 +331,10 @@ export default function TasbeehScreen() {
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scenes")}: ${lookName}. ${t("Choose your beads and scenes")}`}>
+          accessibilityLabel={`${t("Beads & Scenes")}: ${lookName}. ${t("Choose your beads and scenes")}`}>
           <Image source={scene.next ? NEXT_ART.icons[scene.next] : bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
-            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scenes")}</FitText>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & Scenes")}</FitText>
             <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{lookName}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
@@ -436,7 +424,7 @@ export default function TasbeehScreen() {
         </View>
       ) : null}
 
-      {/* Reset, Beads & scenes and Vibration, in one row at the bottom. */}
+      {/* Reset, Beads & Scenes and Vibration, in one row at the bottom. */}
       {controls}
 
       <OpenBeadSheet
@@ -445,7 +433,7 @@ export default function TasbeehScreen() {
         onClose={() => setBeadSheet(false)}
         bead={tb.bead}
         scene={tb.scene}
-        onBead={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, bead: id } }))}
+        onBead={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, bead: id, scene: DEFAULT_SCENE } }))} // the stone brings its own scene; another can be chosen after
         onScene={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, scene: id } }))}
       />
 
@@ -756,7 +744,6 @@ const styles = StyleSheet.create({
   zInfo: { position: "absolute", alignItems: "flex-end" },
   zInfoSmall: { fontFamily: fonts.bodySemi, opacity: 0.85, textAlign: "right" },
   zInfoBig: { fontFamily: fonts.bodyBold, textAlign: "right" },
-  zTap: { fontFamily: fonts.bodyBold, textShadowColor: "rgba(0,0,0,0.3)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   zCtrl: { height: "100%", alignItems: "center", justifyContent: "center", gap: 3 },
   zFeel: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2 },
   zCtrlText: { fontFamily: fonts.bodyBold },
@@ -778,7 +765,7 @@ const styles = StyleSheet.create({
   feelBtn: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
   modeSwitch: { flex: 1, flexDirection: "row", padding: 4, gap: 4, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
   modeBtn: { flex: 1, height: 48, maxWidth: 190, paddingHorizontal: 8, borderRadius: 20, justifyContent: "center", alignItems: "center" },
-  modeGlow: { ...StyleSheet.absoluteFillObject, borderRadius: 19, borderWidth: 1.4, borderColor: gold.bright },
+  modeGlow: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: 19, borderWidth: 1.4, borderColor: gold.bright },
   modeSub: { fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 1 },
   modeBtnOn: { backgroundColor: gold.base },
   modeText: { fontFamily: fonts.bodySemi, fontSize: 12 },
@@ -882,44 +869,6 @@ const sheetStyles = StyleSheet.create({
   goalNum: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   goalSub: { fontFamily: fonts.body, fontSize: 11, color: "#B8B3D6" },
   note: { fontFamily: fonts.body, fontSize: 12, lineHeight: 18, color: "#B8B3D6", marginTop: 12, marginBottom: 4 },
-});
-
-// The tap button: a soft gem in the chosen stone's colours that fades into
-// the scene, with light falling from the top. No hard rim, so it feels part
-// of the background.
-const GemButton = memo(function GemButton({ size, bead, S }) {
-  const c = size / 2;
-  const g = size * 0.9; // the gem itself; the rest is its glow
-  const id = `gem-${bead.id}`;
-  return (
-    <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none">
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id={`${id}-glow`} cx="50%" cy="50%" r="50%">
-            <Stop offset="0.55" stopColor={bead.glow} stopOpacity={0.34} />
-            <Stop offset="1" stopColor={bead.glow} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id={id} cx="50%" cy="42%" r="50%" fx="50%" fy="42%">
-            <Stop offset="0" stopColor={bead.top} stopOpacity={0.86} />
-            <Stop offset="0.34" stopColor={bead.top} stopOpacity={0.76} />
-            <Stop offset="0.73" stopColor={bead.bottom} stopOpacity={0.66} />
-            <Stop offset="0.93" stopColor={bead.bottom} stopOpacity={0.36} />
-            <Stop offset="1" stopColor={bead.bottom} stopOpacity={0} />
-          </RadialGradient>
-          <RadialGradient id={`${id}-hi`} cx="50%" cy="30%" r="50%">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.42} />
-            <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={c} cy={c} r={c} fill={`url(#${id}-glow)`} />
-        <Circle cx={c} cy={c} r={g / 2} fill={`url(#${id})`} />
-        <Circle cx={c} cy={c} r={g * 0.36} fill="none" stroke="#FFFFFF" strokeOpacity={0.3} strokeWidth={1.5} />
-        <Circle cx={c} cy={c} r={g * 0.47} fill="none" stroke={bead.glow} strokeOpacity={0.55} strokeWidth={1.2} />
-        <Ellipse cx={c} cy={c - g * 0.21} rx={g * 0.29} ry={g * 0.145} fill={`url(#${id}-hi)`} />
-      </Svg>
-      <Text style={[styles.zTap, { color: bead.ink, fontSize: 17 * S, letterSpacing: 4 * S, marginTop: 2 * S }]}>{t("Tap").toUpperCase()}</Text>
-    </View>
-  );
 });
 
 // A small gold pill, like "Goal 100" or "Change".

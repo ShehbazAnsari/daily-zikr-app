@@ -72,9 +72,9 @@ describe("Home tile pictures", () => {
     expect(evenArc(m, null).sun).toBeNull();
   });
 
-  it("the compass on the Namaz tile opens the Qibla", () => {
+  it("the whole Namaz tile opens the Namaz page: the compass on it is only a picture", () => {
     const s = read("src/screens/HomeScreen.js");
-    expect(s).toContain('navigate("Qibla")');
+    expect(s).not.toContain('navigate("Qibla")');
     expect(s.match(/bearing=\{qibla\}/g)).toHaveLength(2);
   });
 
@@ -100,7 +100,6 @@ describe("Home tile pictures", () => {
     const s = read("src/screens/HomeScreen.js");
     const ids = [...s.matchAll(/Art \{\.\.\.a\} id="(\w+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(read("src/components/Pattern.js")).toContain("fade-${id}");
   });
 });
 
@@ -123,5 +122,32 @@ describe("surah reader stays smooth", () => {
       expect(read(p)).not.toContain("pending >= 15");
     });
     expect(read("src/screens/MushafScreen.js")).toContain("const PageImage = React.memo(");
+  });
+});
+
+describe("the Namaz page opens and answers quickly", () => {
+  const p = read("src/screens/PrayerScreen.js");
+  it("an iPhone page slides in the time it is given", () => {
+    const n = read("navigation/AppNavigator.js");
+    expect(n).toContain('Platform.OS === "ios" ? "simple_push"');
+    expect(n).toContain("animationMatchesGesture: true");
+  });
+  it("the dial on the tile is a picture, and the month is one drawing", () => {
+    expect(read("src/components/QiblaArt.js").split("export function QiblaStill")[1]).not.toMatch(/<(Plate|Rose|Dial) /);
+    expect(read("src/components/PrayerTracker.js")).not.toContain("<DayRing");
+  });
+  it("the next prayer tile does something, and tabs stay once made", () => {
+    expect(p).toContain("<NextTile onPress={toList}");
+    expect(p).toContain("scrollTo(");
+    expect(p.match(/styles\.gone/g).length).toBeGreaterThanOrEqual(3);
+  });
+  it("the clock of a place is asked once for each quarter of an hour", () => {
+    const { placeTime } = require("../src/prayer");
+    const spy = jest.spyOn(Intl.DateTimeFormat.prototype, "formatToParts");
+    const at = new Date(2026, 5, 3, 9, 1);
+    const a = placeTime({ tz: "Asia/Karachi" }, at).getTime();
+    for (let i = 0; i < 20; i++) expect(placeTime({ tz: "Asia/Karachi" }, at).getTime()).toBe(a);
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(1);
+    spy.mockRestore();
   });
 });

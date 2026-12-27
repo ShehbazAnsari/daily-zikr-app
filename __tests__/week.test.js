@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { SOUNDS, addReading, initialState, sanitize, setFeel } from "../src/state/logic";
 import { duration, hasWeek, openingWeek, weekLabel, weekReport, weekStart } from "../src/week";
-import { INVITES } from "../src/invites";
+import { wordsIn } from "../src/invites";
 import { setLang, t } from "../src/i18n";
 import { LANG_CODES } from "../src/i18n/langs";
 
@@ -108,7 +108,7 @@ describe("weekly report", () => {
     expect(n).toMatch(/if \(state\.reminders\.weekly\)/);
     expect(n).toMatch(/data: \{ open: "week" \}/);
     expect(read("App.js")).toMatch(/watchWeekTap\(openWeek\)/);
-    expect(INVITES.week.length).toBeGreaterThanOrEqual(3);
+    expect(wordsIn("en").week.length).toBeGreaterThanOrEqual(3);
     expect(initialState(TODAY).reminders.weekly).toBe(true);
     expect(sanitize({ ...initialState(TODAY), reminders: { weekly: false } }, TODAY).reminders.weekly).toBe(false);
   });

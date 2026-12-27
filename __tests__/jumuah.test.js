@@ -1,3 +1,4 @@
+import { wordsIn } from "../src/invites";
 import { initialState, setPrayerPlace } from "../src/state/logic";
 import { fridayHourAlert, HOUR_BEFORE, isFriday } from "../src/jumuah";
 import { prayerDay } from "../src/prayer";
@@ -19,7 +20,7 @@ describe("Jumu'ah", () => {
     expect(a.at.getDate()).toBe(11);
     const maghrib = prayerDay(mumbai.prayer, new Date(2026, 11, 11, 12)).find((x) => x.key === "maghrib").time;
     expect(maghrib.getTime() - a.at.getTime()).toBe(HOUR_BEFORE * 60000);
-    expect(a.title).toBe("The hour of acceptance");
+    expect(wordsIn("en").fridayHour.map((x) => x[0])).toContain(a.title);
   });
   it("on Friday before the hour, it is today; after it, next Friday", () => {
     expect(fridayHourAlert(mumbai, new Date(2026, 11, 11, 12)).at.getDate()).toBe(11);

@@ -2,10 +2,11 @@ import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState 
 import { PixelRatio, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useIsFocused } from "@react-navigation/native";
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { AMOUNT, COME, DOWN, FIXED, STAGES, STAY, birdAt, goalBird, nextStage, openSky, perchWait } from "../weather";
 import { BIRDS, BIRD_CELL } from "../data/birdFrames";
 import { BEAD_GAP, STRING_Y, stringTable } from "./BeadMala";
+import { useClockLoop } from "../loops";
 
 // The living weather of the tasbeeh (see weather.js). Everything that moves, moves on the UI
 // thread or is a film the phone plays by itself; the page is drawn again only when the weather
@@ -19,6 +20,7 @@ const ART = {
   snowFar: require("../../assets/weather/snow_far.webp"),
   snowNear: require("../../assets/weather/snow_near.webp"),
 };
+export const CLOUDS = { day: ART.fair, night: ART.night };
 export const PLACES = {
   fall: { day: require("../../assets/weather/wf_day.jpg"), night: require("../../assets/weather/wf_night.jpg") },
   snow: { day: require("../../assets/weather/sn_day.jpg"), night: require("../../assets/weather/sn_night.jpg") },
@@ -92,7 +94,7 @@ export const WaterFilms = memo(function WaterFilms({ width, height, night }) {
 
 const CLOUD = 305 / 760;
 // One bank of clouds, drifting slowly round and round.
-function Bank({ src, y, w, secs, amount, most, clock, width, flip }) {
+export function Bank({ src, y, w, secs, amount, most, clock, width, flip }) {
   const n = Math.ceil(width / w) + 1;
   const style = useAnimatedStyle(() => {
     const o = amount.value * most;
@@ -266,12 +268,7 @@ export const WeatherFront = memo(function WeatherFront({ ref, width, height, sky
 // The clock of what falls in front (the sky has its own, in TasbeehSky).
 export function useClock(on) {
   const clock = useSharedValue(0);
-  useEffect(() => {
-    if (!on) return undefined;
-    clock.value = 0;
-    clock.value = withRepeat(withTiming(3600, { duration: 3600000, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(clock);
-  }, [on, clock]);
+  useClockLoop(clock, on, 3600, 3600000);
   return clock;
 }
 

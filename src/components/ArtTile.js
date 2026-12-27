@@ -14,8 +14,10 @@ import { fonts } from "../theme/fonts";
 export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPress, label, height = 128, dim, big, titleLines = 3 }) {
   const [size, setSize] = useState(null);
   const measure = art ? (e) => setSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) }) : undefined;
+  // Kept as one finished picture by the phone (its photo, two shades, frame and words), so a
+  // page of these slides aside without being put together again for every frame.
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={label}
+    <PressableScale onPress={onPress} accessibilityLabel={label} shouldRasterizeIOS renderToHardwareTextureAndroid
       onLayout={measure}
       style={[styles.tile, { minHeight: height, borderColor: tone.border }, dim && { opacity: 0.62 }]}>
       {photo ? <PhotoTileArt photo={photo} color={tone.light ? tone.bg[0] : deep(tone.bg[0])} light={tone.light} />

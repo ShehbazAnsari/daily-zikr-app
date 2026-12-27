@@ -4,7 +4,8 @@ import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, wi
 import { useIsFocused } from "@react-navigation/native";
 import Svg, { Ellipse, Path } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
-import { FLOCK, birdWait, nextFlock, nextStar, starWait, wingAt } from "../skyVisits";
+import { FLOCK, GLIDERS, SPARKLES, birdWait, gliderAt, nextFlock, nextStar, starWait, wingAt } from "../skyVisits";
+import { Bank, CLOUDS } from "./Weather";
 import { clockNow } from "../clock";
 
 // What passes across the sky behind the tasbeeh (see skyVisits.js). Nothing here ever
@@ -141,7 +142,57 @@ export const Birds = memo(function Birds({ width, height, clock, color = "#4B383
   );
 });
 
+// A bird sailing far away on still wings, with a beat now and then.
+const Glider = memo(function Glider({ g, clock, width, height, color }) {
+  const place = useAnimatedStyle(() => {
+    const p = gliderAt(clock.value, g);
+    return { opacity: 0.72, transform: [{ translateX: p.x * width }, { translateY: p.y * height }, { scale: p.size }, { scaleX: Math.abs(p.face) < 0.25 ? (p.face < 0 ? -0.25 : 0.25) : p.face }] };
+  });
+  const wings = useAnimatedStyle(() => ({ transform: [{ scaleY: 0.5 + 0.5 * wingAt(clock.value * 0.5, g) }] }));
+  return (
+    <Animated.View style={[styles.bird, place]}>
+      <Animated.View style={[styles.wings, wings]}><Svg width={26} height={12} viewBox="0 0 26 12"><Path d={WING} fill={color} /></Svg></Animated.View>
+      <Svg width={26} height={16} viewBox="0 0 26 16" style={styles.body}><Ellipse cx={13.6} cy={10.2} rx={3.6} ry={1.35} fill={color} /></Svg>
+    </Animated.View>
+  );
+});
+
+// A star that breathes: four fine points.
+const Sparkle = memo(function Sparkle({ q, clock, width, height }) {
+  const [x, y, size, secs, from] = q;
+  const style = useAnimatedStyle(() => {
+    const u = 0.5 + 0.5 * Math.sin((6.2832 * (clock.value + from)) / secs);
+    return { opacity: 0.12 + 0.88 * u * u, transform: [{ scale: 0.55 + 0.5 * u }] };
+  });
+  return (
+    <Animated.View style={[styles.sparkle, { left: x * width - size, top: y * height - size, width: size * 2, height: size * 2 }, style]}>
+      <Svg width={size * 2} height={size * 2} viewBox="-10 -10 20 20">
+        <Path d="M0 -10C0.7 -2.4 2.4 -0.7 10 0C2.4 0.7 0.7 2.4 0 10C-0.7 2.4 -2.4 0.7 -10 0C-2.4 -0.7 -0.7 -2.4 0 -10Z" fill="#FFF8E2" />
+      </Svg>
+    </Animated.View>
+  );
+});
+
+// The open sky over a real scene: light clouds that drift by and two birds far off by day;
+// thin clouds in the moonlight and a few sparkling stars by night. The clouds are the
+// weather's own pictures, so nothing is added to the app.
+export const OpenSky = memo(function OpenSky({ width, height, night, clock }) {
+  const u = Math.max(width / 390, height / 844);
+  const amount = useSharedValue(0);
+  useEffect(() => { amount.value = withTiming(1, { duration: 2600 }); }, [amount]);
+  const src = night ? CLOUDS.night : CLOUDS.day;
+  return (
+    <View testID="open-sky" pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {night ? SPARKLES.map((q, i) => <Sparkle key={i} q={q} clock={clock} width={width} height={height} />) : null}
+      <Bank src={src} y={70 * u} w={620 * u} secs={190} amount={amount} most={night ? 0.34 : 0.62} clock={clock} width={width} />
+      <Bank src={src} y={150 * u} w={430 * u} secs={120} amount={amount} most={night ? 0.22 : 0.42} clock={clock} width={width} flip />
+      {night ? null : GLIDERS.map((g, i) => <Glider key={i} g={g} clock={clock} width={width} height={height} color="#5A4646" />)}
+    </View>
+  );
+});
+
 const styles = StyleSheet.create({
+  sparkle: { position: "absolute", opacity: 0 },
   star: { position: "absolute", left: 0, top: -7, height: 14, opacity: 0 },
   trail: { position: "absolute", left: 0, right: 2, top: 5.8, height: 2.4, borderRadius: 2, overflow: "hidden" },
   halo: { position: "absolute", right: -5, top: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(200,220,255,0.09)" },

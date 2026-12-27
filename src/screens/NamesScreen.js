@@ -1,9 +1,7 @@
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated from "react-native-reanimated";
-import { rise } from "../motion";
 import { useShown } from "../later";
 import { useLook } from "../state/AppState";
 import { NAMES, nameOfTheDay } from "../data/names";
@@ -15,15 +13,15 @@ import CardPhoto from "../components/CardPhoto";
 import { homeHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import Sheet from "../components/Sheet";
-import { t } from "../i18n";
+import { isRTL, t } from "../i18n";
 import FitText from "../components/FitText";
 
 const toArabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 export default function NamesScreen({ navigation }) {
-  const { duas: colors, night, now } = useLook();
+  const { duas: colors, night, now, lang } = useLook();
   const insets = useSafeAreaInsets();
-  const shown = useShown(15);
+  const shown = useShown(12, undefined, 9, NAMES.length);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const cols = w >= 520 ? 4 : 3;
@@ -31,6 +29,8 @@ export default function NamesScreen({ navigation }) {
   const cellW = Math.floor((w - 36 - gap * (cols - 1)) / cols);
   const today = nameOfTheDay(now);
   const [open, setOpen] = useState(null);
+  // The names, and Previous and Next, run the way the app's own language is read.
+  const row = { flexDirection: isRTL() ? "row-reverse" : "row" };
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -52,20 +52,9 @@ export default function NamesScreen({ navigation }) {
             {t("The Prophet ﷺ said: Allah has ninety-nine names; whoever learns them by heart will enter Paradise. (Bukhari, Muslim)")}
           </Text>
 
-          <View style={[styles.grid, { gap }]} accessibilityLabel={t("Names, read from right to left")}>
+          <View style={[styles.grid, row, { gap }]} accessibilityLabel={isRTL() ? t("Names, read from right to left") : undefined}>
             {NAMES.slice(0, shown).map((n) => (
-              <Animated.View key={n.n} entering={n.n < 16 ? rise(n.n / 3) : undefined}>
-                <PressableScale
-                  onPress={() => setOpen(n)}
-                  accessibilityLabel={`${n.n}. ${n.name}, ${t(n.meaning)}`}
-                  style={[styles.cell, { width: cellW, backgroundColor: colors.tile, borderColor: n.n === today.n ? gold.base : colors.cardBorder }]}
-                >
-                  <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
-                  <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.4}>{n.arabic}</FitText>
-                  <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{n.name}</FitText>
-                  <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.7}>{t(n.meaning)}</FitText>
-                </PressableScale>
-              </Animated.View>
+              <NameCell key={n.n} n={n} width={cellW} colors={colors} today={n.n === today.n} lang={lang} onPress={setOpen} />
             ))}
           </View>
         </View>
@@ -79,12 +68,12 @@ export default function NamesScreen({ navigation }) {
             <Text style={styles.detailCall}>
               {t("Call on Allah by this name in your duas: “Ya {name}”.", { name: open.name.replace(/^(Al|Ar|As|Ash|At|Ad|Az|An)-/, "") })}
             </Text>
-            <View style={[styles.navRow, { flexDirection: "row-reverse" }]}>
+            <View style={[styles.navRow, row]}>
               <PressableScale onPress={() => setOpen(NAMES[(open.n - 2 + 99) % 99])} style={styles.navBtn} accessibilityLabel={t("Previous name")}>
-                <Text style={styles.navText}>{t("Previous ›")}</Text>
+                <Text style={styles.navText}>{isRTL() ? t("Previous ›") : `‹ ${t("Previous")}`}</Text>
               </PressableScale>
               <PressableScale onPress={() => setOpen(NAMES[open.n % 99])} style={[styles.navBtn, styles.navNext]} accessibilityLabel={t("Next name")}>
-                <Text style={[styles.navText, { color: "#0B2230" }]}>{t("‹ Next")}</Text>
+                <Text style={[styles.navText, { color: "#0B2230" }]}>{isRTL() ? t("‹ Next") : `${t("Next")} ›`}</Text>
               </PressableScale>
             </View>
           </View>
@@ -93,6 +82,19 @@ export default function NamesScreen({ navigation }) {
     </View>
   );
 }
+
+// Its own part: opening a name does not draw the other ninety-eight again.
+const NameCell = memo(function NameCell({ n, width, colors, today, onPress }) {
+  return (
+    <PressableScale onPress={() => onPress(n)} accessibilityLabel={`${n.n}. ${n.name}, ${t(n.meaning)}`}
+      style={[styles.cell, { width, backgroundColor: colors.tile, borderColor: today ? gold.base : colors.cardBorder }]}>
+      <Text style={[styles.num, { color: colors.goldText }]}>{toArabicDigits(n.n)}</Text>
+      <FitText style={[styles.cellAr, { color: colors.arabic }]} numberOfLines={1} minimumFontScale={0.4}>{n.arabic}</FitText>
+      <FitText style={[styles.cellName, { color: colors.ink }]} numberOfLines={1} minimumFontScale={0.5}>{n.name}</FitText>
+      <FitText style={[styles.cellMeaning, { color: colors.sub }]} numberOfLines={3} minimumFontScale={0.7}>{t(n.meaning)}</FitText>
+    </PressableScale>
+  );
+});
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -103,7 +105,7 @@ const styles = StyleSheet.create({
   todayName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
   todayMeaning: { fontFamily: fonts.bodyMedium, fontSize: 14, color: "#CFE0D8", textAlign: "center" },
   lead: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center", paddingHorizontal: 8 },
-  grid: { flexDirection: "row-reverse", flexWrap: "wrap" },
+  grid: { flexWrap: "wrap" },
   cell: { borderRadius: 18, borderWidth: 1, paddingVertical: 10, paddingHorizontal: 8, alignItems: "center", height: 174 },
   num: { fontFamily: fonts.quran, fontSize: 13, lineHeight: 33 },
   cellAr: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55 },

@@ -7,7 +7,7 @@ import * as Location from "expo-location";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useApp } from "../state/AppState";
-import { easeHeading, hasPlace, headingOf, isFacing, letters, norm, qiblaBearing, qiblaKm, sunAt, sunUseful, turnTo, unwrap, windOf } from "../qibla";
+import { easeHeading, hasPlace, headingOf, isFacing, isWeak, letters, norm, qiblaBearing, qiblaFrom, qiblaKm, sunAt, sunUseful, turnTo, unwrap, windOf } from "../qibla";
 import { declination } from "../data/declination";
 import { countPulse } from "../feel";
 import { BRIGHT, Dial, HALF, Kaaba, LETTER_R, Letter, Plate, RIM, Rose, Rug, SunMark, at } from "../components/QiblaArt";
@@ -29,6 +29,7 @@ function useCompass(place) {
   const [mode, setMode] = useState(Platform.OS === "web" ? "hand" : "wait");
   const [heading, setHeading] = useState(null);
   const [weak, setWeak] = useState(false);
+  const [spot, setSpot] = useState(null); // where the phone itself is; it stays on the phone
   const target = useRef(null);
   const cur = useRef(null);
   const sub = useRef(null);
@@ -47,11 +48,14 @@ function useCompass(place) {
       if (!alive.current) return;
       if (p.status !== "granted") return setMode(p.canAskAgain ? "ask" : "blocked");
       setMode((m) => (m === "live" ? m : "wait"));
+      Location.getLastKnownPositionAsync({ maxAge: 6 * 60 * 60 * 1000, requiredAccuracy: 5000 })
+        .then((x) => x || Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low, mayShowUserSettingsDialog: false }))
+        .then((x) => alive.current && x?.coords && setSpot({ lat: x.coords.latitude, lon: x.coords.longitude })).catch(() => {});
       const s = await Location.watchHeadingAsync((h) => {
         const deg = headingOf(h, eastRef.current);
         if (deg === null) return;
         target.current = deg;
-        setWeak(h.accuracy < 2);
+        setWeak(isWeak(h.accuracy, Platform.OS === "ios"));
         setMode("live");
       }, () => alive.current && setMode("hand"));
       if (alive.current) sub.current = s;
@@ -93,7 +97,7 @@ function useCompass(place) {
     return () => clearInterval(tick);
   }, [mode]);
 
-  return { mode, heading, weak, begin };
+  return { mode, heading, weak, begin, spot };
 }
 
 // Something that rides on the turning dial but stays upright.
@@ -198,9 +202,10 @@ export default function QiblaScreen({ navigation }) {
   const { state, now } = useApp();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const p = state.prayer;
-  const placed = hasPlace(p);
-  const { mode, heading, weak, begin } = useCompass(placed ? p : null);
+  const saved = state.prayer;
+  const placed = hasPlace(saved);
+  const { mode, heading, weak, begin, spot } = useCompass(placed ? saved : null);
+  const p = qiblaFrom(saved, spot);
   const bearing = placed ? qiblaBearing(p.lat, p.lon) : 0;
   const sun = placed ? sunAt(p.lat, p.lon, now) : null;
   const sunOn = !!sun && sunUseful(sun);
@@ -230,7 +235,7 @@ export default function QiblaScreen({ navigation }) {
         <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={styles.back}><BackIcon color={gold.soft} /></PressableScale>
         <View style={styles.flex}>
           <FitText style={styles.title} accessibilityRole="header">{t("Qibla")}</FitText>
-          {placed ? <FitText style={styles.sub} numberOfLines={2} minimumFontScale={0.85}>{[p.place, t("{km} km to Makkah", { km: qiblaKm(p.lat, p.lon).toLocaleString("en-US") })].filter(Boolean).join(" · ")}</FitText> : null}
+          {placed ? <FitText style={styles.sub} numberOfLines={2} minimumFontScale={0.85}>{[p.own ? t("My location") : p.place, t("{km} km to Makkah", { km: qiblaKm(p.lat, p.lon).toLocaleString("en-US") })].filter(Boolean).join(" · ")}</FitText> : null}
         </View>
         <FitText style={styles.arabic}>ٱلْقِبْلَة</FitText>
       </View>
@@ -247,8 +252,9 @@ export default function QiblaScreen({ navigation }) {
             <QiblaDial size={size} bearing={bearing} sunAz={sunOn ? sun.az : null} heading={live ? heading : null} on={on} turn={turn} hand={mode === "hand" || mode === "ask" || mode === "blocked"} />
             {live ? (
               <View style={styles.chips}>
-                <View style={styles.chip}><View style={[styles.dot, { backgroundColor: weak ? "#F2A65A" : "#8FD6A4" }]} /><Text style={styles.chipText}>{t(weak ? "Compass: weak" : "Compass: accurate")}</Text></View>
-                <View style={styles.chip}><Text style={styles.chipText}>{where}</Text></View>
+                <View style={styles.chip}><View style={[styles.dot, { backgroundColor: weak ? "#F2A65A" : "#8FD6A4" }]} /><Text style={styles.chipText}>{t(weak ? "Compass: weak" : "Compass: ready")}</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>{`${t("Qibla")}: ${where}`}</Text></View>
+                <View style={styles.chip}><Text style={styles.chipText}>{t("Phone: {n}°", { n: Math.round(heading) % 360 })}</Text></View>
               </View>
             ) : null}
             <View style={{ width: width - pad * 2, gap: 10 }}>
@@ -256,7 +262,7 @@ export default function QiblaScreen({ navigation }) {
                 <Card icon={<CompassIcon color={BRIGHT} />} body={t("Your phone's compass needs the location permission. Nothing leaves your phone.")} action={t("Turn on the compass")}
                   onPress={() => (mode === "blocked" ? Linking.openSettings().catch(() => {}) : begin(true))} />
               ) : null}
-              {live && weak ? <Card icon={<EightIcon />} body={t("Move your phone in a figure 8, away from metal and magnets.")} /> : null}
+              {live ? <Card icon={<EightIcon />} body={t("Not exact? Take off a magnetic cover, step away from metal, and move the phone in a figure 8.")} /> : null}
               {live && sunOn ? <Card icon={<SunIconBig />} title={t("Check with the sun")} body={t("The real sun should be where the dial shows it.")} /> : null}
               {mode === "hand" ? (
                 <Card icon={sunOn ? <SunIconBig /> : <CompassIcon color={BRIGHT} />} title={t("No compass here")}

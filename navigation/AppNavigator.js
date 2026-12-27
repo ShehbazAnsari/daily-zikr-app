@@ -1,10 +1,10 @@
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Easing } from "react-native";
+import { Platform } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
 import TabBar from "../src/components/TabBar";
+import { createTabPages } from "../src/components/TabPages";
 import TabShell from "../src/components/TabShell";
 import HomeScreen from "../src/screens/HomeScreen";
 import QuranScreen from "../src/screens/QuranScreen";
@@ -23,6 +23,7 @@ import ZakatScreen from "../src/screens/ZakatScreen";
 import SunnahScreen from "../src/screens/SunnahScreen";
 import NamazGuideScreen from "../src/screens/NamazGuideScreen";
 import QiblaScreen from "../src/screens/QiblaScreen";
+import DeedsScreen from "../src/screens/DeedsScreen";
 import withSwipeBack from "../src/components/SwipeBack";
 import { navRef, watchWidgetTaps } from "../src/widgetOpen";
 
@@ -34,6 +35,7 @@ const Names = withSwipeBack(NamesScreen);
 const Prayer = withSwipeBack(PrayerScreen);
 const MotherTool = withSwipeBack(MotherToolScreen, "Mothers");
 const Ramadan = withSwipeBack(RamadanScreen);
+const Deeds = withSwipeBack(DeedsScreen, "Home");
 const Zakat = withSwipeBack(ZakatScreen);
 const Sunnah = withSwipeBack(SunnahScreen);
 const NamazGuide = withSwipeBack(NamazGuideScreen);
@@ -68,44 +70,15 @@ const DuasTab = asTab(DuasScreen);
 const MothersTab = asTab(MothersScreen);
 
 const Stack = createNativeStackNavigator();
-const Tabs = createBottomTabNavigator();
-
-// Switching tabs: the new page opens from its middle like a flower, over the old
-// one, which stays solid and swells a little beneath, so nothing shows through.
-// Only scaled and faded on the phone's own drawing thread; no page is redrawn.
-export const TAB_TRANSITION = {
-  animation: "timing",
-  config: { duration: 230, easing: Easing.bezier(0.22, 1, 0.36, 1) },
-};
-const ends = (progress, out, mid) => progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [out, mid, out] });
-export const blooming = ({ current: { progress } }) => ({
-  sceneStyle: { opacity: ends(progress, 0, 1), transform: [{ scale: ends(progress, 0.955, 1) }] },
-});
-// Solid to the last moment, then gone: the other tabs rest unseen, or one of
-// them would show beneath instead of the page being left.
-export const leaving = ({ current: { progress } }) => ({
-  sceneStyle: { opacity: progress.interpolate({ inputRange: [-1, -0.995, 0.995, 1], outputRange: [0, 1, 1, 0] }), transform: [{ scale: ends(progress, 1.03, 1) }] },
-});
-const TAB_BASE = {
-  headerShown: false,
-  lazy: true,
-  freezeOnBlur: false,
-  animation: "fade",
-  transitionSpec: TAB_TRANSITION,
-};
-const ARRIVES = { ...TAB_BASE, sceneStyleInterpolator: blooming };
-const LEAVES = { ...TAB_BASE, sceneStyleInterpolator: leaving };
-const tabOptions = ({ navigation }) => (navigation.isFocused() ? ARRIVES : LEAVES);
+const Tabs = createTabPages();
 
 function MainTabs() {
   return (
     <Tabs.Navigator
       tabBar={(props) => <TabBar {...props} />}
       // Tabs you are not looking at stand still (HoldWhileAway), so a tasbeeh count
-      // only redraws the screen in front. freezeOnBlur is off on purpose: it hides
-      // a tab by taking its page apart and builds it again on every return, which
-      // is what made switching slow on older phones.
-      screenOptions={tabOptions}
+      // only redraws the screen in front. They are never taken off the screen or moved:
+      // see TabPages.
     >
       <Tabs.Screen name="Home" component={HomeTab} />
       <Tabs.Screen name="Quran" component={QuranTab} />
@@ -134,7 +107,10 @@ export default function AppNavigator() {
         screenOptions={{
           headerShown: false,
           freezeOnBlur: false,
-          animation: "slide_from_right",
+          // iPhone: "slide_from_right" there means Apple's own slide, which ignores the time below,
+          // takes longer and lets no tap through until it ends. This one keeps to it.
+          animation: Platform.OS === "ios" ? "simple_push" : "slide_from_right",
+          animationMatchesGesture: true, // so a swipe back still follows the finger
           animationDuration: 220,
           gestureEnabled: true,
           fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
@@ -142,7 +118,7 @@ export default function AppNavigator() {
         }}
       >
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", animationMatchesGesture: false, fullScreenGestureEnabled: false }} />
         <Stack.Screen name="Mushaf" component={MushafScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false, gestureEnabled: false }} />
         <Stack.Screen name="Settings" component={Settings} />
         <Stack.Screen name="Adhkar" component={Adhkar} />
@@ -150,6 +126,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Prayer" component={Prayer} />
         <Stack.Screen name="MotherTool" component={MotherTool} />
         <Stack.Screen name="Ramadan" component={Ramadan} />
+        <Stack.Screen name="Deeds" component={Deeds} />
         <Stack.Screen name="Zakat" component={Zakat} />
         <Stack.Screen name="Sunnah" component={Sunnah} />
         <Stack.Screen name="NamazGuide" component={NamazGuide} />

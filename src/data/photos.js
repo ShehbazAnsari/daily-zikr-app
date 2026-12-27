@@ -33,6 +33,7 @@ export function homeHeaderKey(now = new Date(), night = false, offset = 0) {
   return night ? "night" : "day";
 }
 export const homeHeader = (now, night, offset) => H[homeHeaderKey(now, night, offset)];
+export const greenHeader = (night) => (night ? H.night : H.day); // the Good Deeds page
 export const quranHeader = (night) => (night ? H.quranNight : H.quranDay);
 export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
 export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
@@ -97,7 +98,7 @@ export const SOUND_PHOTO = {
   water: require("../../assets/tiles/snd_water.jpg"),
   bead: require("../../assets/tiles/snd_bead.jpg"),
   soft: require("../../assets/tiles/snd_soft.jpg"),
-  heart: require("../../assets/tiles/snd_heart.jpg"),
+  steel: require("../../assets/tiles/snd_steel.jpg"),
   crystal: require("../../assets/tiles/snd_crystal.jpg"),
 };
 // The picture for a tile at this time of day; one that has only a day or a
@@ -107,6 +108,10 @@ export function tilePhoto(key, night = false) {
   if (!t) return null;
   return (night ? t.night || t.day : t.day || t.night) || null;
 }
+
+// What a phone keeps ready (src/held.js): the headers of the tabs and the tiles of Duas and Mothers.
+export const heldHeaders = (night) => [quranHeader(night), duasHeader(night), motherHeader(night), prayerHeader(night)];
+export const heldTiles = (night) => ["morning", "evening", "sleep", "wudu", "names", "kids", "family", "relief", "namaz", "ramadan", "zakat", "quran", "m_dua", "m_week", "m_practices", "m_names", "m_letters", "m_calm", "m_bag", "m_after"].map((k) => tilePhoto(k, night));
 
 // Every picture of the app for one time of day, headers first: the list the web
 // preview fetches ahead (src/warm.js), so a tab never opens before its photos.
