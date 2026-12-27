@@ -1,8 +1,7 @@
 // Jumu'ah (Friday): the reminder for the hour of acceptance, an hour before
 // Maghrib. Pure, so it can be tested.
 import { placeTime, prayerDay } from "./prayer";
-import { t } from "./i18n";
-import { inHinglish, invite } from "./invites";
+import { invite } from "./invites";
 
 export const HOUR_BEFORE = 60; // minutes before Maghrib
 export const FALLBACK = { weekday: 6, hour: 17, minute: 30 }; // Friday 5:30 PM when no city is set (weekday: Sunday = 1)
@@ -26,7 +25,4 @@ export function fridayHourAlert(state, from = new Date()) {
   return null;
 }
 
-export const fridayHourText = (date = new Date()) => (inHinglish() ? invite("fridayHour", date) : {
-  title: t("The hour of acceptance"),
-  body: t("The last hour of Friday is here. Make dua: Allah gives whatever a Muslim asks in it."),
-});
+export const fridayHourText = (date = new Date()) => invite("fridayHour", date);

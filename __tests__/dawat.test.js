@@ -2,15 +2,15 @@
 // the day of the week and the Hijri year, and that an iPhone has room for all of them.
 jest.mock("react-native", () => ({ Platform: { OS: "ios" } }));
 jest.mock("expo-notifications", () => ({ SchedulableTriggerInputTypes: { DATE: "date", WEEKLY: "weekly", DAILY: "daily" }, AndroidImportance: {} }));
-import { DAWAT } from "../src/data/dawat";
-import { MORE, speakFor, wordsFor } from "../src/invites";
+import { speakFor, VOICES, voiceOf, wordsFor, wordsIn } from "../src/invites";
 import { MOST, planReminders } from "../src/notifications";
 import { initialState, setPrayerPlace, setRest, startRest } from "../src/state/logic";
 import { setLang } from "../src/i18n";
-import KEYS from "../src/i18n/keys";
+import { LANGS } from "../src/i18n/langs";
 import { ramadanDates } from "../src/ramadan";
 import { toHijri } from "../src/hijri";
 
+const DAWAT = wordsIn("hinglish");
 const place = (country, lat, lon, tz) => {
   const s = setPrayerPlace(initialState("2026-12-28"), lat, lon, "x", { method: "Karachi", asr: "Hanafi" }, { country, tz });
   return { ...s, prayer: { ...s.prayer, notify: [true, true, true, true, true] } };
@@ -20,11 +20,11 @@ const dubai = place("AE", 25.2, 55.27);
 const now = new Date(2026, 11, 28, 5, 0); // a Monday
 const all = Object.entries(DAWAT).flatMap(([k, pool]) => pool.map(([title, body]) => ({ k, title, body })));
 const text = (p) => p.map((x) => `${x.content.title}|${x.content.body}`);
-afterEach(() => setLang("en"));
+afterEach(() => { setLang("en"); speakFor(null); });
 
 describe("the words", () => {
   it("there are many, no two the same, short enough for a lock screen", () => {
-    expect(all.length).toBeGreaterThanOrEqual(150);
+    expect(all.length).toBe(220);
     expect(new Set(all.map((x) => x.title)).size).toBe(all.length);
     expect(new Set(all.map((x) => x.body)).size).toBe(all.length);
     all.forEach((x) => expect([x.title, x.title.length <= 44, x.body.length <= 165]).toEqual([x.title, true, true]));
@@ -37,21 +37,41 @@ describe("the words", () => {
       expect(s.replace(/\{(m|n|day|where)\}/g, "")).not.toMatch(/[{}]/);
     });
   });
-  it("the others can all be translated", () => {
-    const keys = new Set(KEYS);
-    Object.values(MORE).flat().forEach((x) => { if (x.title[0] !== "{") expect([x.title, keys.has(x.title)]).toEqual([x.title, true]); expect([x.body, keys.has(x.body)]).toEqual([x.body, true]); });
+  it("every language of the app says all of them: the same number, sources and blanks", () => {
+    expect(VOICES.filter((v) => v !== "hinglish").sort()).toEqual(LANGS.map((l) => l.code || l.key || l[0]).sort());
+    const nums = (x) => (x.match(/\d+:\d+(-\d+)?|\((?:[^()\d])*\d+\)/g) || []).map((y) => y.replace(/[^\d:-]|-(?=\D|\d{4})/g, "")).filter(Boolean);
+    VOICES.forEach((v) => {
+      const w = wordsIn(v);
+      expect([v, Object.keys(w)]).toEqual([v, Object.keys(DAWAT)]);
+      Object.keys(DAWAT).forEach((k) => {
+        expect([v, k, w[k].length]).toEqual([v, k, DAWAT[k].length]);
+        w[k].forEach((x, i) => {
+          expect([v, k, i, x[1].match(/\{\w+\}/g)]).toEqual([v, k, i, wordsIn("en")[k][i][1].match(/\{\w+\}/g)]);
+          expect([v, k, i, x.join().includes("@")]).toEqual([v, k, i, false]);
+          if (v !== "hinglish") expect([v, k, i, nums(x[1])]).toEqual([v, k, i, nums(wordsIn("en")[k][i][1])]);
+          else expect([v, k, i, nums(x[1])]).toEqual([v, k, i, nums(wordsIn("en")[k][i][1])]);
+        });
+      });
+      const t = Object.values(w).flat();
+      expect([v, new Set(t.map((x) => x[1])).size]).toEqual([v, t.length]);
+      t.forEach((x) => expect([v, x[0], x[0].length <= 64, x[1].length <= 215]).toEqual([v, x[0], true, true]));
+    });
   });
 });
 
 describe("which language", () => {
-  it("Hinglish in India, Pakistan and Bangladesh, whatever the app's language; elsewhere that language", () => {
+  it("Hinglish in India and Pakistan, Bengali in Bangladesh, elsewhere the language of the app", () => {
+    ["en", "ur", "hi", "de"].forEach((l) => {
+      expect(voiceOf({ country: "IN" }, l)).toBe("hinglish");
+      expect(voiceOf({ country: "PK" }, l)).toBe("hinglish");
+      expect(voiceOf({ country: "BD" }, l)).toBe("bn");
+      expect(voiceOf({ country: "AE" }, l)).toBe(l);
+    });
+    expect(voiceOf({ country: "IN" }, "bn")).toBe("bn"); // West Bengal, by choice
     setLang("ur");
-    ["IN", "PK", "BD"].forEach((c) => { expect(speakFor({ country: c })).toBe(true); expect(wordsFor("tasbeeh", now).body).toMatch(/[a-z]/); });
-    expect(text(planReminders(mumbai, now)).join()).not.toMatch(/[\u0900-\u097F]/);
-    const ae = planReminders(dubai, now);
-    expect(ae.find((x) => x.key === "mulk").content.body).toMatch(/[\u0600-\u06FF]/);
-    setLang("en");
-    expect(planReminders(dubai, now).find((x) => x.key === "mulk").content.body).toMatch(/Mulk|sleep|book/i);
+    expect(text(planReminders(mumbai, now)).join()).toMatch(/Aaiye/);
+    expect(planReminders(dubai, now).find((x) => x.key === "mulk").content.body).toMatch(/[\u0600-\u06FF]/);
+    planReminders(place("BD", 23.8, 90.4), now).forEach((x) => expect(x.content.title).toMatch(/[\u0980-\u09FF]/));
   });
 });
 
