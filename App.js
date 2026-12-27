@@ -1,6 +1,6 @@
 import "./src/webTouch";
 import React, { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -25,6 +25,9 @@ import { onOpenWeek, openWeek } from "./src/weekOpen";
 import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
 import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
+import { FLOWERS, GLOW, hold } from "./src/held";
+import { beadById, sceneById } from "./src/data/beads";
+import { heldHeaders, heldTiles } from "./src/data/photos";
 import { homePictures } from "./src/homePictures";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -101,6 +104,14 @@ function Root() {
     const id = setTimeout(() => setPictures(true), HOME_WAIT_MS);
     return () => clearTimeout(id);
   }, [ready, pictures]);
+  // On a phone: what every page wears, and the chosen beads with their scene, while the welcome
+  // is up; then the headers, and on an iPhone the tiles too (an older Android has less memory).
+  useEffect(() => {
+    if (!loaded || inBrowser) return;
+    const { bead, scene } = getState().tasbeeh;
+    const b = beadById(bead, night);
+    hold([FLOWERS, GLOW, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : [])]);
+  }, [loaded, night, getState]);
   const leaving = welcomeDone({ ready: ready && pictures, elapsed });
 
   // Home is up: get the other screens' pictures ready before they are opened.

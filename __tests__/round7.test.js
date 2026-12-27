@@ -85,7 +85,7 @@ describe("Quran tab", () => {
     const s = read("src/screens/QuranScreen.js");
     expect(s).toContain('useState("full")');
     expect(s).toContain('useState("juz")');
-    expect(s.indexOf('["full", t("Full Quran")]')).toBeLessThan(s.indexOf('["selected", t("Selected surahs")]'));
+    expect(s.indexOf('["full", t("Full Quran")]')).toBeLessThan(s.indexOf('["selected", t("Favourites")]'));
     expect(s.indexOf('["juz", t("Para")]')).toBeLessThan(s.indexOf('["surah", t("Surah")]'));
   });
 

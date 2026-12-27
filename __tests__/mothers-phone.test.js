@@ -3,7 +3,6 @@
 import fs from "fs";
 import path from "path";
 import { findMe } from "../src/findMe";
-import { TOP, rowStrength, rowsFor } from "../src/ornamentRows";
 import { colsFor } from "../src/sheetGrid";
 import { BEAD_STYLES } from "../src/data/beads";
 import { NAMAZ_STEPS } from "../src/data/namaz";
@@ -124,13 +123,14 @@ describe("location on the first try", () => {
   });
 });
 
-describe("background flowers", () => {
-  it("are softest under the header and reach full strength at the foot", () => {
-    const rows = rowsFor(800, 60);
-    const s = Array.from({ length: rows }, (_, i) => rowStrength(i, rows));
-    expect(s[0]).toBeCloseTo(TOP);
-    expect(s[rows - 1]).toBeCloseTo(1);
-    s.slice(1).forEach((v, i) => expect(v).toBeGreaterThan(s[i]));
+describe("the background and the headers", () => {
+  it("are pictures: no page-wide drawing is painted again each time a page opens", () => {
+    const s = fs.readFileSync(path.join(__dirname, "..", "src/components/Pattern.js"), "utf8");
+    const page = s.slice(s.indexOf("function Flowers"), s.indexOf("function Lattice"));
+    expect(page).not.toContain("<Svg");
+    const band = s.split("export function HeaderBand")[1];
+    expect(band).not.toMatch(/SvgPattern|RadialGradient/);
+    expect(band).toContain("height={height + 4 - top}"); // only the curve at the foot
   });
 });
 

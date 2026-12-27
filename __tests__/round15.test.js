@@ -19,7 +19,7 @@ describe("Tasbeeh bead mala: every stone, its own tassel", () => {
   it("opens on the Auto stone with its own day/night scene, and keeps a saved choice", () => {
     expect(DEFAULT_BEAD).toBe("auto");
     expect(DEFAULT_SCENE).toBe("beads");
-    expect(SCENE_IDS).toEqual(["beads", "p_white", "p_violet", "p_green", "p_red", "p_warm", "auto", "fajr", "dhuhr", "asr", "maghrib", "isha", "garden", "rain", "desert", "lanterns", "fireflies"]);
+    expect(SCENE_IDS).toEqual(["beads", "p_white", "p_violet", "p_green", "p_red", "p_warm", "p_blue", "p_rose", "p_wood", "p_gold", "auto", "fajr", "dhuhr", "asr", "maghrib", "isha", "garden", "rain", "desert", "lanterns", "fireflies"]);
     const s = initialState("2026-12-18");
     const kept = sanitize({ ...s, tasbeeh: { ...s.tasbeeh, bead: "jade", scene: "isha" } }, "2026-12-18");
     expect(kept.tasbeeh.bead).toBe("jade");

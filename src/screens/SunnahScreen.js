@@ -25,7 +25,7 @@ import { t } from "../i18n";
 // so nothing hides off screen. A tap opens the topic: its duas, which count and
 // save like any adhkar, then its sunnahs, each with the hadith it comes from.
 // At the end of a topic, the next one is one tap away.
-export default function SunnahScreen({ route, navigation }) {
+export default function SunnahScreen({ route, navigation, onInner }) {
   const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -57,8 +57,10 @@ export default function SunnahScreen({ route, navigation }) {
   );
   // iPhone's own swipe back cannot be held, so it waits until the grid is showing.
   useEffect(() => {
-    navigation.setOptions({ gestureEnabled: !picked || !!route.params?.topic });
-  }, [navigation, picked, route.params?.topic]);
+    const inside = !!picked && !route.params?.topic;
+    navigation.setOptions({ gestureEnabled: !inside });
+    onInner?.(inside); // meanwhile our own swipe takes the finger back to the grid
+  }, [navigation, picked, route.params?.topic, onInner]);
   const at = SUNNAH_TOPICS.findIndex((x) => x.key === topic.key);
   const next = SUNNAH_TOPICS[(at + 1) % SUNNAH_TOPICS.length];
 

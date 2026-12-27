@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useId } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Defs, LinearGradient as SvgGrad, Stop } from "react-native-svg";
 import PressableScale from "./PressableScale";
 import { CheckIcon } from "./Icons";
+import { FavStar } from "../screens/AdhkarScreen";
 import FitText from "./FitText";
 import { fonts } from "../theme/fonts";
 import { t } from "../i18n";
@@ -28,7 +29,7 @@ export const petalEdge = (c, r, dip = 0.86) => {
 function StarBadge({ n, tone, size = 46, list }) {
   // Both lists stay on the page, one hidden: on the web, a gradient borrowed
   // from the hidden one draws nothing, so each list has its own ids.
-  const id = `sb${list}${n}${tone.ink.slice(1, 3)}`;
+  const id = `sb${list}${n}${tone.ink.slice(1, 3)}${useId().replace(/\W/g, "")}`; // a favourite is on the page twice
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
@@ -42,6 +43,16 @@ function StarBadge({ n, tone, size = 46, list }) {
       </Svg>
       <Text style={[styles.starNum, { color: tone.starInk, fontSize: n > 99 ? 12 : 14 }]}>{n}</Text>
     </View>
+  );
+}
+
+// The star at the end of a row keeps it under Favourites.
+function Keep({ id, on, onFav, name, tone }) {
+  return (
+    <PressableScale onPress={() => onFav(id)} hitSlop={{ top: 12, bottom: 12, left: 4, right: 10 }} accessibilityState={{ selected: !!on }}
+      accessibilityLabel={`${name}: ${on ? t("Remove from favourites") : t("Add to favourites")}`} style={styles.keep}>
+      <FavStar on={on} size={22} color={tone.gold} />
+    </PressableScale>
   );
 }
 
@@ -74,7 +85,7 @@ function ReadLine({ done, of, here, tone }) {
 
 // One para: number in a star, its name in English and Arabic, where it starts,
 // how many pages, and how much of it you have read.
-export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, here, done, tone, page, onOpen }) {
+export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, here, done, tone, page, onOpen, fav, onFav }) {
   return (
     <Card tone={tone} here={here} onPress={() => onOpen(page)}
       label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${done ? t("{n} of {m} pages read", { n: done, m: pages }) : t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
@@ -85,22 +96,24 @@ export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, her
         <ReadLine done={done} of={pages} here={here} tone={tone} />
       </View>
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{arabic}</FitText>
+      <Keep id={`p${j.n}`} on={fav} onFav={onFav} name={t("Para {n}", { n: j.n })} tone={tone} />
     </Card>
   );
 });
 
 // One surah: number, name, meaning, ayahs, where revealed, and its Arabic name.
-export const SurahRow = React.memo(function SurahRow({ x, here, done, of, tone, page, onOpen }) {
+export const SurahRow = React.memo(function SurahRow({ x, here, done, of, tone, page, onOpen, fav, onFav }) {
   const meta = `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`;
   return (
     <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${done ? `. ${t("{n} of {m} pages read", { n: done, m: of })}` : ""}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={x.n} tone={tone} list="s" />
       <View style={styles.mid}>
         <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.6}>{x.name}</FitText>
-        <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={1} minimumFontScale={0.6}>{meta}</FitText>
+        <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{meta}</FitText>
         <ReadLine done={done} of={of} here={here} tone={tone} />
       </View>
       <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>
+      <Keep id={`s${x.n}`} on={fav} onFav={onFav} name={x.name} tone={tone} />
     </Card>
   );
 });
@@ -110,9 +123,10 @@ const styles = StyleSheet.create({
   inner: { position: "absolute", top: 4, left: 4, right: 4, bottom: 4, borderRadius: 16, borderWidth: 1 },
   starNum: { fontFamily: fonts.bodyBold, textAlign: "center" },
   mid: { flex: 1 },
+  keep: { width: 30, height: 40, alignItems: "center", justifyContent: "center", marginLeft: -4 },
   name: { fontFamily: fonts.display, fontSize: 19, lineHeight: 23 },
   meta: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, marginTop: 1 },
-  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "32%", textAlign: "right" },
+  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "28%", textAlign: "right" },
   hereRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 },
   track: { flex: 1, height: 5, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
   fill: { height: 5, borderRadius: 3 },
