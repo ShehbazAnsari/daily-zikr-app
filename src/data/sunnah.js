@@ -382,22 +382,22 @@ export const SUNNAH_DUAS = {
 
 export const SUNNAH_SETS = {
   sunnah_eat: {
-    title: "Eating & drinking",
+    title: "Eating & Drinking",
     sub: "Bismillah, the right hand, and thanks after",
     arabic: "آدَابُ ٱلطَّعَامِ",
   },
   sunnah_dawat: {
-    title: "Dawat & guests",
+    title: "Dawat & Guests",
     sub: "Duas for your host, and the manners of a guest",
     arabic: "ٱلدَّعْوَةُ",
   },
   sunnah_sleep: {
-    title: "Sleeping & waking",
+    title: "Sleeping & Waking",
     sub: "Wudu, the right side, and the duas of night and morning",
     arabic: "آدَابُ ٱلنَّوْمِ",
   },
   sunnah_toilet: {
-    title: "Toilet & istinja",
+    title: "Toilet & Istinja",
     sub: "Going in, coming out, and staying clean",
     arabic: "آدَابُ ٱلْخَلَاءِ",
   },
@@ -412,7 +412,7 @@ export const SUNNAH_SETS = {
     arabic: "آدَابُ ٱلسَّفَرِ",
   },
   sunnah_home: {
-    title: "Leaving & entering home",
+    title: "Leaving & Entering home",
     sub: "Duas at the door, and salam to your family",
     arabic: "آدَابُ ٱلْبَيْتِ",
   },
@@ -427,12 +427,12 @@ export const SUNNAH_SETS = {
     arabic: "آدَابُ ٱلْوُضُوءِ",
   },
   sunnah_sneeze: {
-    title: "Sneezing & yawning",
+    title: "Sneezing & Yawning",
     sub: "What to say, and how to answer",
     arabic: "آدَابُ ٱلْعُطَاسِ",
   },
   sunnah_salam: {
-    title: "Salam & gatherings",
+    title: "Salam & Gatherings",
     sub: "Greeting, answering, and closing a sitting",
     arabic: "آدَابُ ٱلسَّلَامِ",
   },
@@ -442,7 +442,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "eat",
     set: "sunnah_eat",
-    title: "Eating & drinking",
+    title: "Eating & Drinking",
     sub: "Bismillah, the right hand, and thanks after",
     arabic: "آدَابُ ٱلطَّعَامِ",
     sunnahs: [
@@ -491,7 +491,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "dawat",
     set: "sunnah_dawat",
-    title: "Dawat & guests",
+    title: "Dawat & Guests",
     sub: "Duas for your host, and the manners of a guest",
     arabic: "ٱلدَّعْوَةُ",
     sunnahs: [
@@ -520,7 +520,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "sleep",
     set: "sunnah_sleep",
-    title: "Sleeping & waking",
+    title: "Sleeping & Waking",
     sub: "Wudu, the right side, and the duas of night and morning",
     arabic: "آدَابُ ٱلنَّوْمِ",
     sunnahs: [
@@ -569,7 +569,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "toilet",
     set: "sunnah_toilet",
-    title: "Toilet & istinja",
+    title: "Toilet & Istinja",
     sub: "Going in, coming out, and staying clean",
     arabic: "آدَابُ ٱلْخَلَاءِ",
     sunnahs: [
@@ -688,7 +688,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "home",
     set: "sunnah_home",
-    title: "Leaving & entering home",
+    title: "Leaving & Entering home",
     sub: "Duas at the door, and salam to your family",
     arabic: "آدَابُ ٱلْبَيْتِ",
     sunnahs: [
@@ -795,7 +795,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "sneeze",
     set: "sunnah_sneeze",
-    title: "Sneezing & yawning",
+    title: "Sneezing & Yawning",
     sub: "What to say, and how to answer",
     arabic: "آدَابُ ٱلْعُطَاسِ",
     sunnahs: [
@@ -816,7 +816,7 @@ export const SUNNAH_TOPICS = [
   {
     key: "salam",
     set: "sunnah_salam",
-    title: "Salam & gatherings",
+    title: "Salam & Gatherings",
     sub: "Greeting, answering, and closing a sitting",
     arabic: "آدَابُ ٱلسَّلَامِ",
     sunnahs: [

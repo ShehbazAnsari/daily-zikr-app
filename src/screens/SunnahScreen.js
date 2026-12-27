@@ -20,7 +20,7 @@ import { tilePhoto, duasHeader } from "../data/photos";
 import { DuaCard } from "./AdhkarScreen";
 import { t } from "../i18n";
 
-// Sunnah & duas opens on a grid of every topic (eating, travel, sleep…), each a
+// Sunnah & Duas opens on a grid of every topic (eating, travel, sleep…), each a
 // big picture tile with its Arabic name and how many duas and sunnahs it holds,
 // so nothing hides off screen. A tap opens the topic: its duas, which count and
 // save like any adhkar, then its sunnahs, each with the hadith it comes from.
@@ -43,7 +43,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
   // Back from a topic goes to the grid, unless the topic was opened directly.
   const back = () => (picked && !route.params?.topic ? choose(null) : navigation.goBack());
   // The phone's back button and the swipe back do the same: from an open topic
-  // they return to the topic grid, and only leave Sunnah & duas from the grid.
+  // they return to the topic grid, and only leave Sunnah & Duas from the grid.
   const open = useRef(picked);
   open.current = picked;
   useEffect(
@@ -69,7 +69,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Sunnah & duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
+        <ScreenHeader title={t("Sunnah & Duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
 
         {!picked ? (
           <View style={{ width: w, paddingHorizontal: 18, marginTop: 10 }}>

@@ -1838,4 +1838,6 @@ export default [
   /* 1834 */ "Lisez celle que vous voulez, le jour que vous voulez. Seul ce que vous cochez est gardé.",
   /* 1835 */ "Lu 1 jour",
   /* 1836 */ "Lu {n} jours",
+  /* 1837 */ "Sourates et suivi",
+  /* 1838 */ "Invocations et outils",
 ];

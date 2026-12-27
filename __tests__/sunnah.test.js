@@ -1,4 +1,4 @@
-// Sunnah & duas: everyday acts, each dua and sunnah with its source, in all
+// Sunnah & Duas: everyday acts, each dua and sunnah with its source, in all
 // three languages, and wired into the adhkar sets so counting and saving work.
 import fs from "fs";
 import path from "path";

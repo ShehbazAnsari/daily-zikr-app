@@ -115,7 +115,7 @@ export default function AdhkarScreen({ route, navigation }) {
   );
 }
 
-// A heading over a group of duas in a set, such as "Loan & debt".
+// A heading over a group of duas in a set, such as "Loan & Debt".
 function GroupHeader({ text, colors, first }) {
   return (
     <View style={[styles.group, first && { marginTop: 2 }]} accessibilityRole="header">

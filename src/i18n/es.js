@@ -1838,4 +1838,6 @@ export default [
   /* 1834 */ "Lee cualquiera, cualquier día. Solo se guarda lo que marcas.",
   /* 1835 */ "Leído 1 día",
   /* 1836 */ "Leído {n} días",
+  /* 1837 */ "Suras y registro",
+  /* 1838 */ "Duas y herramientas",
 ];

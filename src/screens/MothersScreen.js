@@ -35,6 +35,23 @@ const MAX_W = 560;
 const ROSE_DAY = { base: "#FCE8E5", edge: "#DDA5A8", frame: "rgba(183,110,121,0.35)", accent: "#93465A", ink: "#4E2A31", dua: "#8A3B4C", sub: "#6B434A", track: "rgba(183,110,121,0.22)", fill: ["#E8AEB2", "#B76E79"], pill: "rgba(255,246,244,0.93)" };
 const ROSE_NIGHT = { base: "#43202C", edge: "#C98A96", frame: "rgba(242,184,198,0.32)", accent: "#F5C2CC", ink: "#FBEDE6", dua: "#F9D3D8", sub: "#E9CACC", track: "rgba(242,184,198,0.2)", fill: ["#F5C9CF", "#D98C9B"], pill: "rgba(67,32,44,0.88)" };
 
+// The two parts of the page: the due date, the tracker and the surahs; then the dua and the tools.
+function Parts({ value, onChange, night, w }) {
+  return (
+    <View accessibilityRole="tablist" style={[styles.parts, { width: w - 40 }, night && styles.partsNight]}>
+      {[["read", t("Surahs & Tracker")], ["tools", t("Duas & Tools")]].map(([k, label]) => {
+        const on = k === value;
+        return (
+          <PressableScale key={k} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label} onPress={() => onChange(k)} scaleTo={0.97} style={styles.part}>
+            {on ? <LinearGradient colors={night ? ["#C98A96", "#93465A"] : ["#A2566B", "#6E3445"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+            <FitText style={[styles.partText, { color: on ? "#FFF6F0" : night ? "#E9CACC" : "#6E3445" }]} numberOfLines={1} minimumFontScale={0.6}>{label}</FitText>
+          </PressableScale>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function MothersScreen({ navigation }) {
   const { state, update, mother: m, motherNight } = useApp();
   const insets = useSafeAreaInsets();
@@ -50,6 +67,7 @@ export default function MothersScreen({ navigation }) {
   const week = motherDays(state, weekStart, 7, today);
   const readToday = ((state.mothers.surahs || {})[today] || []).filter((id) => MOTHER_IDS.includes(id));
   const [monthOpen, setMonthOpen] = useState(false);
+  const [part, setPart] = useState("read");
   // What was read today, by name: there is no number to reach.
   const todayText = readToday.length ? readToday.map((id) => t(SURAHS[id].name).replace(/^Surah /, "")).join(", ") : t("Tick what you read today");
 
@@ -62,19 +80,9 @@ export default function MothersScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         {/* The same header band as Quran and Duas, in deep rose, with a real picture. */}
         <ScreenHeader title={t("For expecting mothers")} arabic="رَبِّ هَبْ لِي" color={motherNight ? "#3E2029" : "#6E3445"} id="mothers" bg={m.bg} photo={motherHeader(motherNight)} />
-        {/* The dua and the pregnancy card: a real picture on the right melting
-            into the card, with a rose edge and frame. */}
-        <View style={[styles.duaCard, { width: w - 40, backgroundColor: G.base, borderColor: G.edge }]}>
-          <CardPhoto photo={tilePhoto("m_dua", motherNight)} color={G.base} radius={22} strength={0.7} words={0.44} />
-          <View pointerEvents="none" style={[styles.roseFrame, { borderColor: G.frame }]} />
-          <View style={styles.duaWords}>
-          <View style={styles.duaHeart}><HeartIcon color={G.accent} size={22} inner /></View>
-          <Text style={[styles.dua, { color: G.dua }]}>{MOTHERS_DUA.arabic}</Text>
-          </View>
-          <Text style={[styles.duaMeaning, { color: G.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
-        </View>
-
-        <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 16 }}>
+        {/* Two parts, as short as each can be. Both stay ready, one is hidden, so a change is instant. */}
+        <Parts value={part} onChange={setPart} night={motherNight} w={w} />
+        <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 12, display: part === "read" ? "flex" : "none" }}>
           <PressableScale
             onPress={() => setEditing(true)}
             accessibilityLabel={preg ? `${t("Week {n}", { n: preg.week })}, ${t(preg.trimester.name)}, ${preg.left} ${t("days to go")}. ${t("Tap to change the due date")}` : t("Add your due date")}
@@ -108,23 +116,6 @@ export default function MothersScreen({ navigation }) {
             )}
           </PressableScale>
 
-          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
-          <View style={styles.tools}>
-            {Object.entries(TOOLS).map(([k, tk], i) => {
-              const tone = motherNight
-                ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
-                : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
-              return (
-                <Animated.View key={k} entering={rise(i)} style={styles.toolWrap}>
-                  <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
-                    photo={tilePhoto(`m_${k}`, motherNight)}
-                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#F2D58A" : "#7E5516" }, motherNight && styles.toolArNight]} numberOfLines={1}>{tk.arabic}</FitText>}
-                    title={t(tk.title)} sub={t(tk.sub)} />
-                </Animated.View>
-              );
-            })}
-          </View>
-          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Surahs to read")}</Text>
           {/* Today's surahs at a glance, and the week behind them. */}
           <PressableScale onPress={() => setMonthOpen(true)} style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
             accessibilityLabel={`${t("Today")}: ${todayText}. ${preg ? t("See all nine months") : t("See the month")}`}>
@@ -197,6 +188,35 @@ export default function MothersScreen({ navigation }) {
               </Animated.View>
             );
           })}
+        </View>
+        <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 12, display: part === "tools" ? "flex" : "none" }}>
+          {/* The dua and the pregnancy card: a real picture on the right melting
+              into the card, with a rose edge and frame. */}
+          <View style={[styles.duaCard, { backgroundColor: G.base, borderColor: G.edge }]}>
+            <CardPhoto photo={tilePhoto("m_dua", motherNight)} color={G.base} radius={22} strength={0.7} words={0.44} />
+            <View pointerEvents="none" style={[styles.roseFrame, { borderColor: G.frame }]} />
+            <View style={styles.duaWords}>
+            <View style={styles.duaHeart}><HeartIcon color={G.accent} size={22} inner /></View>
+            <Text style={[styles.dua, { color: G.dua }]}>{MOTHERS_DUA.arabic}</Text>
+            </View>
+            <Text style={[styles.duaMeaning, { color: G.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
+          </View>
+          <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
+          <View style={styles.tools}>
+            {Object.entries(TOOLS).map(([k, tk], i) => {
+              const tone = motherNight
+                ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
+                : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
+              return (
+                <Animated.View key={k} entering={rise(i)} style={styles.toolWrap}>
+                  <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
+                    photo={tilePhoto(`m_${k}`, motherNight)}
+                    top={<FitText style={[styles.toolAr, { color: motherNight ? "#F2D58A" : "#7E5516" }, motherNight && styles.toolArNight]} numberOfLines={1}>{tk.arabic}</FitText>}
+                    title={t(tk.title)} sub={t(tk.sub)} />
+                </Animated.View>
+              );
+            })}
+          </View>
         </View>
       </ScrollView>
       {preg ? (
@@ -417,6 +437,10 @@ const sheet = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  parts: { flexDirection: "row", padding: 5, gap: 4, borderRadius: 18, borderWidth: 1, backgroundColor: "#F6DDDB", borderColor: "#E3BDB8", marginTop: 14 },
+  partsNight: { backgroundColor: "#3A1E27", borderColor: "rgba(217,154,164,0.45)" },
+  part: { flex: 1, height: 44, borderRadius: 14, overflow: "hidden", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  partText: { fontFamily: fonts.bodySemi, fontSize: 14.5 },
   flex: { flex: 1 },
   over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   preg: { borderRadius: 22, borderWidth: 1.4, padding: 18, gap: 8, overflow: "hidden" },
@@ -448,7 +472,7 @@ const styles = StyleSheet.create({
   toolArNight: { textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 7, textShadowOffset: { width: 0, height: 1 } },
   toolAr: { fontFamily: fonts.quran, fontSize: 15, lineHeight: 38, textAlign: "left", maxWidth: "58%", paddingTop: 2 },
   toolTitle: { fontFamily: fonts.display, fontSize: 19 },
-  duaCard: { marginTop: 14, borderRadius: 22, borderWidth: 1.4, paddingHorizontal: 18, paddingVertical: 16, gap: 6, overflow: "hidden" },
+  duaCard: { borderRadius: 22, borderWidth: 1.4, paddingHorizontal: 18, paddingVertical: 16, gap: 6, overflow: "hidden" },
   duaWords: { width: "70%" },
   duaHeart: { marginBottom: -14 },
   roseFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1 },

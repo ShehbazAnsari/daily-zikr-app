@@ -1838,4 +1838,6 @@ export default [
   /* 1834 */ "Baca yang mana satu, pada bila-bila hari. Hanya yang ditanda disimpan.",
   /* 1835 */ "Dibaca 1 hari",
   /* 1836 */ "Dibaca {n} hari",
+  /* 1837 */ "Surah & Penjejak",
+  /* 1838 */ "Doa & Alat",
 ];

@@ -143,7 +143,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
   const scenes = SCENES.filter((s) => !s.hidden).length;
   const tall = Math.max(Math.ceil((BEAD_STYLES.length + SOON_BEADS.length + 1) / cols) * (ball + 10 + 40), (NEXT_ON ? 0 : soonHeight(inner)) + Math.ceil(scenes / sceneCols) * (tileH + 47)) + 8;
   return (
-    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & scenes")} subtitle={t("Choose your beads and scenes")}>
+    <Sheet tone="tasbeeh" visible={visible} onClose={onClose} title={t("Beads & Scenes")} subtitle={t("Choose your beads and scenes")}>
       <SheetScroll showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 6 }}
         onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && Math.abs(w - inner) > 1) setInner(w); }}>
         <Tabs dark value={tab} onChange={setTab} tabs={[{ key: "beads", label: t("Beads") }, { key: "scenes", label: t("Scenes") }]} />
@@ -166,7 +166,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
             {bead === "auto" ? <Check /> : null}
             </View>
             <FitText style={[styles.name, bead === "auto" && styles.nameOn]} numberOfLines={1} minimumFontScale={0.45}>{t("Auto")}</FitText>
-            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.45}>{t("Day & night")}</FitText>
+            <FitText style={styles.sub} numberOfLines={1} minimumFontScale={0.45}>{t("Day & Night")}</FitText>
           </PressableScale>
           {BEAD_STYLES.map((b) => {
             const on = b.id === bead;
@@ -198,7 +198,7 @@ export default function BeadSheet({ visible, onClose, bead, scene, onBead, onSce
           {SCENES.filter((s) => !s.hidden).map((s) => {
             const on = s.id === scene;
             return (
-              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t(s.name)}. ${t("Day & night")}` : t(s.name)}
+              <PressableScale key={s.id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={s.id === "auto" ? t("Auto, changes with the time of day") : s.id === "weather" ? `${t("Auto")}. ${t("Weather changes")}` : s.id === "beads" ? `${t(s.name)}. ${t("Day & Night")}` : t(s.name)}
                 onPress={() => onScene(s.id)} style={[styles.cell, { width: sceneCell }]}>
                 <View style={[styles.tile, { width: tileW, height: tileH }, on && styles.tileOn]}>
                   <ScenePic s={s} w={tileW} h={tileH} />

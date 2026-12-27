@@ -15,10 +15,10 @@ export default function withSwipeBack(Screen, tone = "Duas") {
     const x = useSharedValue(0);
     const [ready, setReady] = useState(false);
     // iPhone: its own swipe leaves a whole page. A page that has one inside it (a topic of
-    // Sunnah & duas) holds that back and asks for this one meanwhile.
+    // Sunnah & Duas) holds that back and asks for this one meanwhile.
     const [inner, setInner] = useState(false);
     useEffect(() => startTransition(() => setReady(true)), []);
-    // A screen can keep the user inside it (Sunnah & duas goes back from a
+    // A screen can keep the user inside it (Sunnah & Duas goes back from a
     // topic to its grid); then the page slides back into place.
     const settle = () => {
       if (props.navigation.isFocused()) x.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) });

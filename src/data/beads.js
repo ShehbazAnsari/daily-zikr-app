@@ -96,22 +96,22 @@ export function photoSceneId(beadId, night) {
 const ALL_SCENES = [
   // the stone's own scene under a clear sky; rain, snow and birds pass by themselves (weather.js)
   { id: "weather", name: "Auto", sub: "Weather changes", tile: ["#9FB9D6", "#33465F"] },
-  { id: "beads", name: NEXT_ON ? "Your beads" : "Auto", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
+  { id: "beads", name: NEXT_ON ? "Your beads" : "Auto", sub: "Day & Night", tile: ["#F2D3A2", "#141836"] },
   { id: "falls", name: "Waterfall", sub: "Clear sky", tile: ["#BFD3E6", "#2E5747"] },
   { id: "rainfall", name: "Rainfall", sub: "Waterfall", tile: ["#6F7F92", "#24333A"] },
   { id: "snowfall", name: "Snowfall", sub: "Snow valley", tile: ["#C9D6E6", "#8CA0BC"] },
-  { id: "heart", next: "heart", name: "Heart and cloud", sub: "Day & night", tile: ["#BCD3E8", "#E2C79E"] },
-  { id: "rose", next: "rose", name: "Rose and rain", sub: "Day & night", tile: ["#DCE6EC", "#2E5B2B"] },
+  { id: "heart", next: "heart", name: "Heart and cloud", sub: "Day & Night", tile: ["#BCD3E8", "#E2C79E"] },
+  { id: "rose", next: "rose", name: "Rose and rain", sub: "Day & Night", tile: ["#DCE6EC", "#2E5B2B"] },
   // the real scenes of the stones, for any stone; each has its day and its night
-  { id: "p_white", family: "white", name: "White masjid", sub: "Day & night", tile: ["#CFE0F0", "#0C1636"] },
-  { id: "p_violet", family: "violet", name: "Lake masjid", sub: "Day & night", tile: ["#B9AEE6", "#1A1650"] },
-  { id: "p_green", family: "green", name: "Green courtyard", sub: "Day & night", tile: ["#D7EBE2", "#0B2A2E"] },
-  { id: "p_red", family: "red", name: "Red courtyard", sub: "Day & night", tile: ["#F0C9C0", "#1E0F22"] },
-  { id: "p_warm", family: "warm", name: "Sand dunes", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
-  { id: "p_blue", family: "blue", name: "Blue domes", sub: "Day & night", tile: ["#A9CBEE", "#0A1A40"] },
-  { id: "p_rose", family: "rose", name: "Blossom garden", sub: "Day & night", tile: ["#F3D3DC", "#3A2350"] },
-  { id: "p_wood", family: "wood", name: "Wooden hall", sub: "Day & night", tile: ["#5A2E17", "#160C07"] },
-  { id: "p_gold", family: "gold", name: "Golden lake", sub: "Day & night", tile: ["#F4DDB4", "#101B30"] },
+  { id: "p_white", family: "white", name: "White masjid", sub: "Day & Night", tile: ["#CFE0F0", "#0C1636"] },
+  { id: "p_violet", family: "violet", name: "Lake masjid", sub: "Day & Night", tile: ["#B9AEE6", "#1A1650"] },
+  { id: "p_green", family: "green", name: "Green courtyard", sub: "Day & Night", tile: ["#D7EBE2", "#0B2A2E"] },
+  { id: "p_red", family: "red", name: "Red courtyard", sub: "Day & Night", tile: ["#F0C9C0", "#1E0F22"] },
+  { id: "p_warm", family: "warm", name: "Sand dunes", sub: "Day & Night", tile: ["#F2D3A2", "#141836"] },
+  { id: "p_blue", family: "blue", name: "Blue domes", sub: "Day & Night", tile: ["#A9CBEE", "#0A1A40"] },
+  { id: "p_rose", family: "rose", name: "Blossom garden", sub: "Day & Night", tile: ["#F3D3DC", "#3A2350"] },
+  { id: "p_wood", family: "wood", name: "Wooden hall", sub: "Day & Night", tile: ["#5A2E17", "#160C07"] },
+  { id: "p_gold", family: "gold", name: "Golden lake", sub: "Day & Night", tile: ["#F4DDB4", "#101B30"] },
   // Dhuhr, Asr and Isha looked too much like the others: kept for whoever chose one, no longer offered.
   { id: "auto", hidden: true, name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
   { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
@@ -148,7 +148,7 @@ export const sceneById = (id, date, look) => {
   if (own || id === "weather" || id === "auto" || !id || FIXED[id]) {
     const night = !!(look && look.night);
     const pid = own ? `${own.family}_${night ? "night" : "day"}` : photoSceneId(look && look.bead, night);
-    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, indoor: pid.startsWith("wood"), weather: own ? "beads" : FIXED[id] ? id : NEXT_ON ? "auto" : "beads" };
+    return { id: pid, name: "Your beads", sub: "Day & Night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, indoor: pid.startsWith("wood"), weather: own ? "beads" : FIXED[id] ? id : NEXT_ON ? "auto" : "beads" };
   }
   const next = SCENES.find((s) => s.id === id && s.next);
   if (next) {

@@ -1838,4 +1838,6 @@ export default [
   /* 1834 */ "Dilediğinizi dilediğiniz gün okuyun. Yalnızca işaretledikleriniz saklanır.",
   /* 1835 */ "1 gün okundu",
   /* 1836 */ "{n} gün okundu",
+  /* 1837 */ "Sureler ve takip",
+  /* 1838 */ "Dualar ve araçlar",
 ];

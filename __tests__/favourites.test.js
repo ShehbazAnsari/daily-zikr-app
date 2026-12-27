@@ -34,7 +34,15 @@ test("the next stones can be seen but not chosen; the look-alike scenes are no l
   expect(sceneById("isha").id).toBe("isha"); // one saved earlier still shows
 });
 
-test("an open topic of Sunnah & duas goes back with a swipe on an iPhone too", () => {
+test("an open topic of Sunnah & Duas goes back with a swipe on an iPhone too", () => {
   expect(read("src/screens/SunnahScreen.js")).toContain("onInner?.(inside)");
   expect(read("src/components/SwipeBack.js")).toContain('Platform.OS !== "ios" || inner');
+});
+
+test("the Mothers tab has two parts, and no name has a small letter after an &", () => {
+  const s = read("src/screens/MothersScreen.js");
+  const order = ["Add your due date", "styles.tracker,", "MOTHER_IDS.slice(0, shown)", "{MOTHERS_DUA.arabic}", '{t("Tools")}'].map((k) => s.indexOf(k, s.indexOf("<Parts value")));
+  expect(order.every((x) => x > 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  expect(read("src/i18n/keys.js")).not.toMatch(/& [a-z]/);
 });
