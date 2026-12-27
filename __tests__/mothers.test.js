@@ -74,3 +74,12 @@ describe("where a surah opens", () => {
     expect(sanitize({ ...s, finished: { yusuf: "bad", evil: D1 } }, D1).finished).toEqual({});
   });
 });
+
+test("Labour duas go from left to right: Previous on the left, Next on the right, with numbers", () => {
+  const src = require("fs").readFileSync(`${__dirname}/../src/screens/MotherToolScreen.js`, "utf8");
+  const calm = src.slice(src.indexOf("function Calm("), src.indexOf("// ---- Letters"));
+  expect(calm.indexOf('t("Previous")')).toBeGreaterThan(0);
+  expect(calm.indexOf('t("Previous")')).toBeLessThan(calm.indexOf('t("Next")'));
+  expect(calm).toContain("{k + 1}");
+  expect(calm).not.toContain("row-reverse");
+});
