@@ -51,10 +51,24 @@ export function headingOf(h, declinationHere = 0) {
   return null;
 }
 
-// Facing it: easy to reach, and not lost again by a trembling hand.
-export const FACING_IN = 4;
-export const FACING_OUT = 7;
+// Facing it: close, and not lost again by a trembling hand. (It was 4 and 7: at
+// 7 the page said "facing" while the Kaaba stood plainly to one side.)
+export const FACING_IN = 2;
+export const FACING_OUT = 4;
 export const isFacing = (turn, was) => Math.abs(turn) <= (was ? FACING_OUT : FACING_IN);
+
+// How sure the phone is of its compass. 3 is the best it says; on an iPhone that
+// only means "within 20 degrees", so anything less already needs the figure 8.
+export const isWeak = (accuracy, ios) => accuracy < (ios ? 3 : 2);
+
+// Where to measure from: the phone's own spot when it is far from the chosen city
+// (a trip, or another city picked for its prayer times), else the chosen city.
+export const FAR_KM = 25;
+export function qiblaFrom(saved, spot) {
+  if (!hasPlace(saved) || !hasPlace(spot)) return { ...saved, own: false };
+  const s = Math.sin(((spot.lat - saved.lat) * R) / 2) ** 2 + Math.cos(spot.lat * R) * Math.cos(saved.lat * R) * Math.sin(((spot.lon - saved.lon) * R) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(s))) > FAR_KM ? { lat: spot.lat, lon: spot.lon, own: true } : { ...saved, own: false };
+}
 
 // One small step of the needle towards the newest reading: big turns are
 // followed at once, the trembling of a still hand is averaged away. It always

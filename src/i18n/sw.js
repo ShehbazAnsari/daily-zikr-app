@@ -1840,4 +1840,7 @@ export default [
   /* 1836 */ "Imesomwa siku {n}",
   /* 1837 */ "Sura na rekodi",
   /* 1838 */ "Dua na zana",
+  /* 1839 */ "Dira: tayari",
+  /* 1840 */ "Simu: {n}°",
+  /* 1841 */ "Si sahihi? Ondoa kava lenye sumaku, kaa mbali na chuma, na uzungushe simu kwa umbo la 8.",
 ];

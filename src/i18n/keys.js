@@ -1841,4 +1841,7 @@ export default [
   /* 1836 */ "Read on {n} days",
   /* 1837 */ "Surahs & Tracker",
   /* 1838 */ "Duas & Tools",
+  /* 1839 */ "Compass: ready",
+  /* 1840 */ "Phone: {n}°",
+  /* 1841 */ "Not exact? Take off a magnetic cover, step away from metal, and move the phone in a figure 8.",
 ];
