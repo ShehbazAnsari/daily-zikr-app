@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { SvgXml } from "react-native-svg";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -8,6 +8,7 @@ import { SCENE_ART } from "../data/sceneArt";
 import { Birds, ShootingStar } from "./SkyVisitors";
 import { PLACES, WaterFilms, WeatherSky } from "./Weather";
 import { openSky } from "../weather";
+import { useClockLoop } from "../loops";
 
 // The Tasbeeh background: one of ten scenes we drew ourselves (dawn, noon,
 // afternoon, sunset, night, garden, rain, desert, Ramzan lanterns and
@@ -206,18 +207,12 @@ const Scene = memo(function Scene({ id, width, height, clock }) {
   );
 });
 
-export default memo(function TasbeehSky({ width, height, scene, still, weather, children }) {
+export default memo(function TasbeehSky({ width, height, scene, still, weather, children, birds = true }) {
   const clock = useSharedValue(STILL_AT);
   useEffect(() => {
-    cancelAnimation(clock);
-    if (still) {
-      clock.value = STILL_AT;
-      return undefined;
-    }
-    clock.value = 0;
-    clock.value = withRepeat(withTiming(LOOP, { duration: LOOP * 1000, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(clock);
+    clock.value = still ? STILL_AT : 0;
   }, [still, clock]);
+  useClockLoop(clock, !still, LOOP, LOOP * 1000);
   // the heart and the rose bring their own background
   if (children) return <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">{children}</View>;
   return (
@@ -235,7 +230,7 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather, 
       {/* Passing now and then: a shooting star by night, birds by day. The drawn scenes
           have their own, except the fireflies' night. Not when the phone asks for less motion. */}
       {still || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />
-        : scene.photo ? <Birds width={width} height={height} clock={clock} /> : null}
+        : scene.photo && birds ? <Birds width={width} height={height} clock={clock} /> : null}
     </View>
   );
 });

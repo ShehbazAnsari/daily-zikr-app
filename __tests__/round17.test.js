@@ -38,7 +38,8 @@ describe("real scenes that follow the stone and the time of day (round 17)", () 
   it("the goal ring and the tap ripple wear the stone's colours, never the old gold", () => {
     const s = read("src/screens/TasbeehScreen.js");
     expect(s).not.toContain('stopColor="#FFE9A8"');
-    expect(s).toContain("stopColor={bead.glow}");
+    expect(s).toContain("stopColor={scene.next ? gold.bright : bead.glow}");
+    expect(read("src/components/GemButton.js")).toContain("stopColor={bead.glow}");
     expect(s).toContain("color={bead.glow} edge={bead.top}");
     expect(s).toContain("id={`rip-${id}`}");
   });

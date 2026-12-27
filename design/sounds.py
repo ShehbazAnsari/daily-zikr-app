@@ -74,21 +74,16 @@ def water(rng, k):
     return out
 
 
-def heart(rng, k):
-    # Lub-dub. A phone cannot play a real heart's deep notes, so its body is a little higher and warm.
-    n = int(0.42 * SR)
+def steel(rng, k):
+    # Two polished steel beads touch: a bright little "ting". Each tone is a close pair, which is what makes metal shimmer.
+    n = int(0.60 * SR)
+    tone = (1.0, 1.03, 0.975)[k]
+    m = []
+    for f, d, a in ((2240, 170, 0.60), (3630, 130, 0.52), (5480, 85, 0.30), (7920, 45, 0.15)):
+        m += [(f * tone, d, a * 0.6), (f * tone * 1.0045, d * 0.85, a * 0.4)]
+    x = hit(n, 1, m, (0.14, 0.5), rng) + hit(n, 48 + 5 * k, m, (0.05, 0.5), rng, 0.30) + hit(n, 83 + 7 * k, m, (0.02, 0.5), rng, 0.11)
     t = np.arange(n) / SR
-    tone = 1 + 0.03 * (k - 1)
-    out = np.zeros(n)
-    for at, f0, f1, d, a in ((0.002, 350, 214, 0.055, 1.0), (0.150 + 0.004 * k, 420, 262, 0.040, 0.62)):
-        u = np.clip(t - at, 0, None)
-        f = (f1 + (f0 - f1) * np.exp(-u / 0.022)) * tone
-        ph = 2 * np.pi * np.cumsum(f * (t >= at)) / SR
-        env = np.exp(-u / d) * (1 - np.exp(-u / 0.004)) * (t >= at)
-        out += a * env * (np.sin(ph) + 0.50 * np.sin(2 * ph + 0.4) + 0.20 * np.sin(3 * ph + 0.9) + 0.09 * np.sin(5 * ph))
-        thud = band(rng.standard_normal(n), 160, 900)
-        out += a * 0.16 * thud / np.abs(thud).max() * np.exp(-u / 0.014) * (t >= at)
-    return out
+    return x * (1 - np.exp(-t / 0.0007))
 
 
 def crystal(rng, k):
@@ -106,10 +101,10 @@ def crystal(rng, k):
 
 
 # Peak levels chosen so all of them sound about as loud as the first two.
-LEVEL = {"misbaha": 0.80, "wood": 0.62, "stone": 0.42, "water": 0.46, "heart": 0.88, "crystal": 0.40}
+LEVEL = {"misbaha": 0.80, "wood": 0.62, "stone": 0.42, "water": 0.46, "steel": 0.40, "crystal": 0.40}
 
 if __name__ == "__main__":
-    for make in (misbaha, wood, stone, water, heart, crystal):
+    for make in (misbaha, wood, stone, water, steel, crystal):
         for k in range(3):
             x = make(np.random.default_rng(33 + k), k)
             fade = int(0.012 * SR)

@@ -38,7 +38,7 @@ describe("Tasbeeh count is never under the thumb", () => {
     expect(src).toMatch(/styles\.zCount, \{ left: X\(22\), top: T\(236\)/);
     expect(src).toMatch(/top: B\(475\)/);
     expect(src).toContain("<GemButton size={disc} bead={bead} S={S} lang={lang} />");
-    expect(read("src/screens/TasbeehScreen.js").match(/function GemButton[\s\S]*?\n}\n/)[0]).not.toMatch(/count/);
+    expect(read("src/components/GemButton.js")).not.toMatch(/count/);
   });
   it("the Beads button opens the picker with every stone and scene", () => {
     const src = read("src/screens/TasbeehScreen.js");
