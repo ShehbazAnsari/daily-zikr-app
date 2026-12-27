@@ -133,8 +133,10 @@ export const DuaCard = memo(function DuaCard({ set, d, i, n, colors, night, onCo
           <View style={[styles.medal, { borderColor: gold.base, backgroundColor: done ? gold.base : night ? "rgba(201,162,77,0.12)" : "#FFF7E4" }]}>
             <Text style={[styles.medalText, { color: done ? "#2A0A14" : colors.goldText }]}>{i + 1}</Text>
           </View>
-          <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
-          <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
+          <View style={styles.titles}>
+            <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
+            <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
+          </View>
           <PressableScale onPress={() => onFav(set, d)} accessibilityRole="button" accessibilityState={{ selected: fav }}
             accessibilityLabel={fav ? t("Remove {name} from My duas", { name: t(d.title) }) : t("Save {name} to My duas", { name: t(d.title) })}
             style={[styles.favBtn, { borderColor: fav ? gold.base : colors.cardBorder, backgroundColor: fav ? "rgba(201,162,77,0.14)" : "transparent" }]}>
@@ -212,8 +214,9 @@ const styles = StyleSheet.create({
   divLine: { flex: 1, height: 1 },
   divGem: { width: 7, height: 7, borderWidth: 1.2, transform: [{ rotate: "45deg" }] },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
-  title: { fontFamily: fonts.display, fontSize: 20, flex: 1, minWidth: 0 },
-  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%", flexShrink: 0 },
+  title: { fontFamily: fonts.display, fontSize: 20 },
+  titles: { flex: 1, minWidth: 0, gap: 5, alignItems: "flex-start" }, // the name has the whole line, its source under it
+  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "100%" },
   arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "right", writingDirection: "rtl" },
   translit: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, fontStyle: "italic" },
   meaning: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },

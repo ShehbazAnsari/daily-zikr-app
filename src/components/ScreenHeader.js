@@ -15,6 +15,8 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
   const { width } = useWindowDimensions();
   const h = height + insets.top;
   const small = width < 350;
+  // A narrow phone with a long name: a little smaller, so the words stay clear of the curve.
+  const tight = width < 380 && !!onBack && title.length > 12;
   return (
     <View style={{ width, height: h }}>
       <HeaderBand width={width} height={h} color={color} photo={photo} bg={bg} />
@@ -25,10 +27,10 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
           </PressableScale>
         ) : null}
         <View style={styles.flex}>
-          <FitText style={[styles.title, title.length > 12 && { fontSize: title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={title.length > 12 ? 2 : 1} minimumFontScale={0.6}>{title}</FitText>
-          {sub ? <FitText style={styles.sub} numberOfLines={3} minimumFontScale={0.62}>{sub}</FitText> : null}
+          <FitText style={[styles.title, title.length > 12 && { fontSize: tight ? (title.length > 15 ? 18 : 20) : title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={title.length > 12 ? 2 : 1} minimumFontScale={0.6}>{title}</FitText>
+          {sub ? <FitText style={[styles.sub, tight && { fontSize: 11 }]} numberOfLines={tight ? 2 : 3} minimumFontScale={0.62}>{sub}</FitText> : null}
         </View>
-        {arabic ? <FitText style={[styles.arabic, small && { fontSize: 18, lineHeight: 45, maxWidth: "34%" }]} numberOfLines={1} minimumFontScale={0.6}>{arabic}</FitText> : null}
+        {arabic ? <FitText style={[styles.arabic, (small || tight) && { fontSize: 18, lineHeight: 45, maxWidth: small ? "34%" : "36%" }]} numberOfLines={1} minimumFontScale={0.6}>{arabic}</FitText> : null}
       </View>
     </View>
   );
