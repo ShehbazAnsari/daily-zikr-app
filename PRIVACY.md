@@ -18,6 +18,7 @@ The app saves the following **only on your device**, so it can remember your pla
 - Your last Quran page and surah pages, your recent readings and reading time
 - Tasbeeh and adhkar counts, your streak and your daily goals
 - Prayer-time settings (city or rounded location, calculation method) and prayers you mark as prayed
+- Rest Days (days without namaz), if you use them, and the Good Deeds you tick or add
 - For expecting mothers: due date, surahs read, letters to baby, saved names and hospital bag list
 - Ramadan and Zakat entries
 - App settings such as language, theme, text size and reminders

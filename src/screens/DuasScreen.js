@@ -29,6 +29,8 @@ import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
 import Lux, { shade } from "../components/Lux";
 import { favDuaItems } from "../state/logic";
+import { deedsToday } from "../data/deeds";
+import Svg, { Circle } from "react-native-svg";
 import { FavStar } from "./AdhkarScreen";
 import Sheet from "../components/Sheet";
 import FitText from "../components/FitText";
@@ -49,6 +51,8 @@ export default function DuasScreen({ navigation }) {
   const hijri = toHijri(now, state.hijriOffset);
   const ramadanSub = hijri.month === 9 ? t("Day {n}: fasts, taraweeh and paras", { n: hijri.day }) : t("Fast tracker, qaza and a 30-day khatam");
 
+  const deeds = deedsToday(state);
+  const deedsDone = deeds.filter((d) => d.done).length;
   const saved = favDuaItems(state).length;
   const zr = zakatCalc(state.zakat);
   const zakatSub = zr.due ? t("{amount} due this year", { amount: fmtMoney(zr.zakat, state.zakat.currency) }) : t("Calculator for cash, gold and silver");
@@ -175,6 +179,18 @@ export default function DuasScreen({ navigation }) {
             </Animated.View>
           ) : null}
 
+          <Animated.View entering={rise(2)}>
+            <PressableScale onPress={() => navigation.navigate("Deeds")} accessibilityLabel={`${t("Good Deeds")}. ${t("{n} of {m} done today", { n: deedsDone, m: deeds.length })}`} style={[styles.deeds, { backgroundColor: night ? "#123A2F" : "#1F5A47" }]}>
+              <CardPhoto photo={tilePhoto("namaz_rug", night)} color={night ? "#123A2F" : "#1F5A47"} radius={22} strength={0.8} words={0.4} />
+              <View pointerEvents="none" style={styles.deedsFrame} />
+              <View style={styles.flex}>
+                <Text style={styles.deedsTitle}>{t("Good Deeds")}</Text>
+                <Text style={styles.deedsSub}>{t("{n} of {m} done today", { n: deedsDone, m: deeds.length })}</Text>
+              </View>
+              <DeedsRing n={deedsDone} of={deeds.length} />
+            </PressableScale>
+          </Animated.View>
+
           <View style={styles.grid}>
             {tiles.slice(0, shown).map((s, i) => {
               const tone = {
@@ -233,7 +249,28 @@ export default function DuasScreen({ navigation }) {
   );
 }
 
+// How many of today's good deeds are done.
+function DeedsRing({ n, of }) {
+  const len = 2 * Math.PI * 24;
+  return (
+    <View style={styles.ring}>
+      <Svg width={56} height={56} viewBox="-28 -28 56 56">
+        <Circle r={24} fill="rgba(8,32,24,0.78)" stroke="rgba(255,255,255,0.25)" strokeWidth={4.5} />
+        {n ? <Circle r={24} fill="none" stroke={gold.bright} strokeWidth={4.5} strokeLinecap="round" strokeDasharray={`${(len * n) / of} ${len}`} transform="rotate(-90)" /> : null}
+      </Svg>
+      <View style={[StyleSheet.absoluteFill, styles.ringMid]}><Text style={styles.ringN}>{n}</Text></View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  deeds: { minHeight: 92, borderRadius: 22, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.65)", overflow: "hidden", flexDirection: "row", alignItems: "center", paddingLeft: 17, paddingRight: 18, paddingVertical: 12, gap: 10 },
+  deedsFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.3)" },
+  deedsTitle: { fontFamily: fonts.display, fontSize: 23, lineHeight: 28, color: "#FBF4E4" },
+  deedsSub: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: "#DCEBE4" },
+  ring: { width: 56, height: 56 },
+  ringMid: { alignItems: "center", justifyContent: "center" },
+  ringN: { fontFamily: fonts.display, fontSize: 21, color: "#FFFFFF", fontVariant: ["lining-nums"] },
   flex: { flex: 1 },
   prayer: { borderRadius: 24, padding: 16, overflow: "hidden", borderWidth: 1, borderColor: "rgba(201,162,77,0.6)", gap: 4, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   prayerTop: { flexDirection: "row", alignItems: "center", gap: 8 },

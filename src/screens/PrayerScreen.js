@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import { useApp } from "../state/AppState";
-import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, visiblePrayStreak } from "../state/logic";
+import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, setRest as setRestLook, visiblePrayStreak } from "../state/logic";
 import { CITIES, regionDefaults, searchCities, whereIs } from "../data/cities";
 import { findMe } from "../findMe";
 import { fmtAt, fmtLeft, prayerStatus } from "../prayer";
@@ -13,12 +13,17 @@ import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
-import CardPhoto from "../components/CardPhoto";
+import { LinearGradient } from "expo-linear-gradient";
+import { Image } from "expo-image";
+import { FLOWERS, GLOW, useHeld } from "../held";
+import { useShown } from "../later";
+import { Drop, RestCard, RestChip, RestSheet } from "../components/RestDays";
+import GoldSwitch from "../components/GoldSwitch";
 import { prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import ArtTile from "../components/ArtTile";
 import { QiblaStill } from "../components/QiblaArt";
-import { hasPlace, qiblaBearing, windOf } from "../qibla";
+import { hasPlace, qiblaBearing, qiblaKm, windOf } from "../qibla";
 
 // "How to pray" wears the same colour as this screen's prayer card, so it belongs to the page.
 const guideTone = (hero) => ({ bg: [shade(hero, 0.1), shade(hero, -0.4)], border: "rgba(201,162,77,0.6)", frame: "rgba(233,200,119,0.3)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.85)" });
@@ -30,7 +35,7 @@ import { PrayerMonth, RamadanTracker } from "../components/PrayerTracker";
 import { ramadanPhase } from "../ramadan";
 import QazaCard from "../components/QazaCard";
 import Tabs from "../components/Tabs";
-import Lux, { shade } from "../components/Lux";
+import { shade } from "../components/Lux";
 import FitText from "../components/FitText";
 
 export default function PrayerScreen({ navigation }) {
@@ -48,6 +53,11 @@ export default function PrayerScreen({ navigation }) {
   const shown = searchCities(query);
   const [methods, setMethods] = useState(false);
   const [tab, setTab] = useState("today");
+  const [rest, setRest] = useState(false);
+  const resting = !!state.rest.since;
+  const below = useShown(0) > 0; // the month, below the fold, is added once the page has arrived
+  // The line for sisters is there on the first visit only.
+  useEffect(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))), [update]);
 
   const useMyLocation = async () => {
     setMsg("");
@@ -85,12 +95,11 @@ export default function PrayerScreen({ navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Prayer times")} sub={placeLabel || t("Set your place")} arabic="مَوَاقِيتُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="prayer" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
+          <QiblaTile width={w - 36} bearing={qibla} line={qiblaLine} km={hasPlace(p) ? qiblaKm(p.lat, p.lon) : null} night={night} onPress={() => navigation.navigate("Qibla")} />
           <View style={styles.pair}>
-          <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={150} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
+            {status ? <View style={styles.flex}><NextTile status={status} place={p} night={night} hero={colors.hero} done={prayedCount} resting={!!state.rest.since} streak={prayStreak} /></View> : null}
+            <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={158} onPress={() => navigation.navigate("NamazGuide")} label={`${t("How to pray")}. ${t("Every position, what to say and what it means")}`}
             photo={tilePhoto("guide", night)} titleLines={2} title={t("How to pray")} sub={t("Every position, what to say and what it means")} /></View>
-          <View style={styles.flex}><ArtTile tone={guideTone(colors.hero)} height={150} onPress={() => navigation.navigate("Qibla")} label={`${t("Qibla")}. ${qiblaLine}`}
-            art={({ w: tw, h: th }) => { const d = Math.min(tw, th) * 0.98; return <View style={{ position: "absolute", right: -d * 0.1, top: -d * 0.12 }}><QiblaStill id="qtile" size={d} bearing={qibla ?? 0} /></View>; }}
-            title={t("Qibla")} sub={qiblaLine} /></View>
           </View>
           {status === null ? (
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -110,52 +119,39 @@ export default function PrayerScreen({ navigation }) {
             </View>
           ) : (
             <>
-              <View style={[styles.next, { backgroundColor: colors.hero }]}>
-                <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.28)" radius={24} />
-                <CardPhoto photo={prayerHeader(night)} color={shade(colors.hero, -0.2)} radius={24} strength={0.8} />
-                <Text style={styles.over}>{t("Next prayer")}</Text>
-                <View style={styles.nextRow}>
-                  <Text style={styles.nextName}>{status.next.label}</Text>
-                  <Text style={styles.nextAr}>{status.next.arabic}</Text>
-                </View>
-                <Text style={[styles.nextTime, { color: colors.heroSub }]}>{fmtAt(status.next.time, p)} · {t("in {time}", { time: fmtLeft(status.minutesLeft) })}</Text>
-                <View style={styles.prayedRow}>
-                  <Text style={[styles.nextTime, { color: colors.heroSub }]}>{t("{n}/5 prayed today", { n: prayedCount })}</Text>
-                  {prayStreak > 0 ? (
-                    <View style={styles.prayedStreak}>
-                      <FlameIcon color={gold.base} />
-                      <Text style={styles.prayedStreakText}>{t("{n}-day all five", { n: prayStreak })}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              </View>
-
               <Tabs tabs={[
-                { key: "today", label: t("Today") },
-                { key: "tracker", label: t("Tracker") },
+                { key: "today", label: t("Namaz") },
                 { key: "qaza", label: t("Qaza") },
                 { key: "settings", label: t("Settings") },
               ]} value={tab} onChange={setTab} dark={night} />
 
               {tab === "today" ? (
                 <>
-              <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder, paddingVertical: 6 }]}>
-                <Text style={[styles.small, { color: colors.sub, paddingHorizontal: 4, paddingTop: 6 }]}>{t("Tap the circle when you have prayed.")}</Text>
+              <View style={[styles.card, styles.today, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+                {resting ? <RestCard night={night} onEnd={() => setRest(true)} /> : (
+                  <View style={styles.todayHead}>
+                    <View style={styles.flex}>
+                      <Text style={[styles.h, { color: colors.ink }]}>{t("Today")}</Text>
+                      <Text style={[styles.small, { color: colors.sub }]}>{state.rest.hide || state.rest.tip ? t("Tap the circle when you have prayed.") : t("For sisters: pause namaz on your days")}</Text>
+                    </View>
+                    {state.rest.hide ? null : <RestChip night={night} onPress={() => setRest(true)} />}
+                  </View>
+                )}
                 {status.today.map((pt, i) => {
                   const pi = PRAYER_INDEX[pt.key];
                   const prayed = pi !== undefined && state.prayed.done[pi];
                   const isNext = pt.key === status.next.key && pt.time.getDate() === status.next.time.getDate();
                   const isNow = status.current && pt.key === status.current.key;
                   return (
-                    <View key={pt.key} style={[styles.row, i < status.today.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.rule }, isNext && styles.rowNext]}>
-                      {pi !== undefined ? (
+                    <View key={pt.key} style={[styles.row, { borderTopWidth: 1, borderTopColor: colors.rule }, isNow && !resting && { backgroundColor: night ? "rgba(233,200,119,0.12)" : "#FBF3DF" }, resting && styles.faint]}>
+                      {pi !== undefined && resting && !prayed ? <View style={styles.dropCell}><Drop size={23} soft /></View> : pi !== undefined ? (
                         <PressableScale
                           onPress={() => update((s) => setPrayed(s, pi, !prayed))}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: prayed }}
                           accessibilityLabel={t("{name} prayed", { name: pt.label })}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          style={[styles.tick, { borderColor: prayed ? gold.base : colors.cardBorder, backgroundColor: prayed ? gold.base : "transparent" }]}
+                          style={[styles.tick, { borderColor: prayed ? gold.base : night ? "#7A6896" : "#C9B9DA", backgroundColor: prayed ? gold.base : "transparent" }]}
                         >
                           {prayed ? <CheckIcon color="#0B2230" size={14} /> : null}
                         </PressableScale>
@@ -175,13 +171,8 @@ export default function PrayerScreen({ navigation }) {
                 })}
               </View>
 
-                </>
-              ) : null}
-
-              {tab === "tracker" ? (
-                <>
-              {season.phase === "ramadan" || season.phase === "eid" ? <RamadanTracker year={season.year} width={w} /> : null}
-              <PrayerMonth colors={colors} night={night} width={w} />
+              {below && (season.phase === "ramadan" || season.phase === "eid") ? <RamadanTracker year={season.year} width={w} /> : null}
+              {below ? <PrayerMonth colors={colors} night={night} width={w} /> : null}
                 </>
               ) : null}
 
@@ -224,12 +215,19 @@ export default function PrayerScreen({ navigation }) {
                   </PressableScale>
                 ) : null}
                 <Text style={[styles.small, { color: colors.sub }]}>{t("Shown on the clock of the place you chose. Times can differ by a few minutes from your masjid; follow your masjid's timetable where they do.")}</Text>
+                <View style={[styles.setting, { borderBottomWidth: 0, borderTopWidth: 1, borderColor: colors.rule }]}>
+                  <Drop size={20} />
+                  <Text style={[styles.settingValue, { color: colors.ink }]}>{t("Show the Rest Days button")}</Text>
+                  <GoldSwitch value={!state.rest.hide} onValueChange={(v) => update((st) => setRestLook(st, { hide: !v }))} accessibilityLabel={t("Show the Rest Days button")} />
+                </View>
               </View>
               ) : null}
             </>
           )}
         </View>
       </ScrollView>
+
+      <RestSheet visible={rest} onClose={() => setRest(false)} night={night} />
 
       <Sheet tone="duas" visible={cities} onClose={() => setCities(false)} title={t("Pick your city")} subtitle={t("Times are shown on the city's own clock")}>
         <PressableScale
@@ -296,6 +294,62 @@ export default function PrayerScreen({ navigation }) {
   );
 }
 
+// The Qibla, across the page: its direction, the way to Makkah and the dial.
+function QiblaTile({ bearing, line, km, night, width, onPress }) {
+  const d = Math.round(Math.min(196, width * 0.555)); // the words keep the left half on a narrow phone too
+  const glow = useHeld(GLOW);
+  const flowers = useHeld(FLOWERS);
+  return (
+    <PressableScale onPress={onPress} accessibilityLabel={`${t("Qibla")}. ${line}`} style={styles.qibla}>
+      <LinearGradient colors={night ? ["#160D22", "#271642", "#3A2360"] : ["#2A1740", "#43265F", "#5B3A7C"]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
+      <Image source={flowers} style={styles.qiblaFlowers} contentFit="cover" transition={0} />
+      <Image source={glow} tintColor={gold.bright} style={styles.qiblaGlow} contentFit="fill" transition={0} />
+      <View style={{ position: "absolute", right: -d * 0.1, top: (126 - d) / 2 }} pointerEvents="none"><QiblaStill id="qtile" size={d} bearing={bearing ?? 0} /></View>
+      <View pointerEvents="none" style={styles.goldFrame} />
+      <View style={styles.qiblaWords}>
+        <View style={styles.qiblaTop}>
+          <FitText style={styles.qiblaName} numberOfLines={1} minimumFontScale={0.6}>{t("Qibla")}</FitText>
+          <Text style={styles.qiblaAr}>ٱلْقِبْلَة</Text>
+        </View>
+        <FitText style={styles.qiblaLine} numberOfLines={2} minimumFontScale={0.75}>{km === null ? line : `${line} · ${t("{km} km to Makkah", { km: km.toLocaleString("en-US") })}`}</FitText>
+        <LinearGradient colors={["#F6DFA6", "#E0B95F"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.qiblaBtn}>
+          <Text style={styles.qiblaBtnText}>{t("Open compass")}</Text>
+        </LinearGradient>
+      </View>
+    </PressableScale>
+  );
+}
+
+// The next prayer, the same size as "How to pray" beside it.
+function NextTile({ status, place, night, hero, done, resting, streak }) {
+  const pic = useHeld(prayerHeader(night));
+  const c = shade(hero, -0.3);
+  const time = fmtAt(status.next.time, place);
+  const left = t("in {time}", { time: fmtLeft(status.minutesLeft) });
+  return (
+    <View style={[styles.next, { backgroundColor: c }]} accessible accessibilityLabel={`${t("Next prayer")}: ${status.next.label}, ${time}, ${left}. ${t("{n}/5 prayed today", { n: done })}`}>
+      <Image source={pic} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" transition={0} />
+      <LinearGradient colors={[c + "B0", c + "20", c + "EE"]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={styles.goldFrame} />
+      <FitText style={styles.over} numberOfLines={1} minimumFontScale={0.7}>{t("Next prayer")}</FitText>
+      <View>
+        <View style={styles.nextRow}>
+          <FitText style={[styles.nextName, styles.flex]} numberOfLines={1} minimumFontScale={0.6}>{status.next.label}</FitText>
+          <Text style={styles.nextAr}>{status.next.arabic}</Text>
+        </View>
+        <FitText style={styles.nextTime} numberOfLines={2} minimumFontScale={0.75}><Text style={styles.nextClock}>{time}</Text> · {left}</FitText>
+        {resting ? null : (
+          <View style={styles.dots}>
+            {[0, 1, 2, 3, 4].map((i) => <View key={i} style={[styles.dot, i < done && styles.dotOn]} />)}
+            <Text style={styles.dotText}>{done}/5</Text>
+            {streak > 0 ? <><FlameIcon color={gold.bright} /><Text style={styles.dotText}>{streak}</Text></> : null}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
 function SettingRow({ label, value, colors, onPress }) {
   return (
     <PressableScale onPress={onPress} accessibilityLabel={`${label}: ${value}. ${t("Tap to change")}`} style={[styles.setting, { borderColor: colors.rule }]}>
@@ -309,9 +363,6 @@ function SettingRow({ label, value, colors, onPress }) {
 const PRAYER_INDEX = { fajr: 0, dhuhr: 1, asr: 2, maghrib: 3, isha: 4 };
 
 const styles = StyleSheet.create({
-  prayedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)" },
-  prayedStreak: { flexDirection: "row", alignItems: "center", gap: 5 },
-  prayedStreakText: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft },
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   tickSpace: { width: 26 },
   flex: { flex: 1 },
@@ -326,14 +377,33 @@ const styles = StyleSheet.create({
   secondaryText: { textAlign: "center", fontFamily: fonts.bodySemi, fontSize: 14 },
   wait: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, textAlign: "center" },
   msg: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#C0392B", textAlign: "center" },
-  next: { overflow: "hidden", borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, borderWidth: 1, borderColor: "rgba(201,162,77,0.6)" },
-  over: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
-  nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  nextName: { fontFamily: fonts.display, fontSize: 26, color: "#F7F3E8" },
-  nextAr: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.85)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
-  nextTime: { fontFamily: fonts.bodyMedium, fontSize: 13, color: "#CFE0D8" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 4 },
-  rowNext: { backgroundColor: "rgba(201,162,77,0.14)", borderRadius: 12, paddingHorizontal: 10 },
+  qibla: { height: 128, borderRadius: 22, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.75)", overflow: "hidden", justifyContent: "center" },
+  qiblaFlowers: { position: "absolute", left: 0, right: 0, top: -120, height: 420, opacity: 0.16 },
+  qiblaGlow: { position: "absolute", right: -30, top: -56, width: 240, height: 240, opacity: 0.35 },
+  goldFrame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 17, borderWidth: 1, borderColor: "rgba(233,200,119,0.36)" },
+  qiblaWords: { width: "50%", paddingLeft: 18, alignItems: "flex-start" },
+  qiblaTop: { flexDirection: "row", alignItems: "center", gap: 8, height: 34, maxWidth: "100%" },
+  qiblaName: { fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: "#FBF4E4", flexShrink: 1 },
+  qiblaAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 44, color: "#F0D79C" },
+  qiblaLine: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: "#EFE6F6", marginTop: 1 },
+  qiblaBtn: { marginTop: 8, height: 32, borderRadius: 16, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", maxWidth: "100%" },
+  qiblaBtnText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: "#2A1740" },
+  next: { flex: 1, minHeight: 158, overflow: "hidden", borderRadius: 22, padding: 14, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.65)", justifyContent: "space-between" },
+  over: { fontFamily: fonts.bodyBold, fontSize: 10.5, letterSpacing: 0.9, textTransform: "uppercase", color: "#F0D79C", textShadowColor: "rgba(0,0,0,0.7)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  nextRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, height: 36 },
+  nextName: { fontFamily: fonts.display, fontSize: 25, lineHeight: 30, color: "#FBF4E4", textShadowColor: "rgba(0,0,0,0.7)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  nextAr: { fontFamily: fonts.quran, fontSize: 18, lineHeight: 45, color: "#F6DE9A", textShadowColor: "rgba(0,0,0,0.9)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
+  nextTime: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: "#F3ECF8", textShadowColor: "rgba(0,0,0,0.8)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  nextClock: { fontFamily: fonts.bodyBold },
+  dots: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 7 },
+  dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1.2, borderColor: "rgba(240,215,156,0.85)" },
+  dotOn: { backgroundColor: gold.bright, borderColor: gold.bright },
+  dotText: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#F3ECF8", marginLeft: 2 },
+  today: { padding: 0, gap: 0, overflow: "hidden" },
+  todayHead: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, paddingLeft: 16, paddingRight: 10 },
+  faint: { opacity: 0.72 },
+  dropCell: { width: 26, alignItems: "center" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, height: 50, paddingHorizontal: 16 },
   rowName: { fontFamily: fonts.bodySemi, fontSize: 15 },
   nowTag: { fontFamily: fonts.bodySemi, fontSize: 12 },
   rowAr: { fontFamily: fonts.quran, fontSize: 17, lineHeight: 43 },

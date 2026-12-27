@@ -6,7 +6,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "
 
 // The app's own switch: a gold bead that slides along an emerald track. The
 // phone's switch looks different on every phone; this one is the same on all.
-export default function GoldSwitch({ value, onValueChange, disabled, accessibilityLabel, track = "#E4D8BC" }) {
+export default function GoldSwitch({ value, onValueChange, disabled, accessibilityLabel, track = "#E4D8BC", lit: green = ["#0C3029", "#1F6150"] }) {
   const on = useSharedValue(value ? 1 : 0);
   useEffect(() => {
     on.value = withTiming(value ? 1 : 0, { duration: 190, easing: Easing.out(Easing.cubic) });
@@ -29,7 +29,7 @@ export default function GoldSwitch({ value, onValueChange, disabled, accessibili
     >
       <View style={[styles.track, { backgroundColor: track }]} />
       <Animated.View style={[styles.track, lit]}>
-        <LinearGradient colors={["#0C3029", "#1F6150"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 15 }]} />
+        <LinearGradient colors={green} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[StyleSheet.absoluteFill, { borderRadius: 15 }]} />
       </Animated.View>
       <Animated.View style={[styles.bead, bead]}>
         <LinearGradient colors={["#FFFFFF", "#E9E2D2"]} style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} />

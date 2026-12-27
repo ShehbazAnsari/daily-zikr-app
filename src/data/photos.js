@@ -33,6 +33,7 @@ export function homeHeaderKey(now = new Date(), night = false, offset = 0) {
   return night ? "night" : "day";
 }
 export const homeHeader = (now, night, offset) => H[homeHeaderKey(now, night, offset)];
+export const greenHeader = (night) => (night ? H.night : H.day); // the Good Deeds page
 export const quranHeader = (night) => (night ? H.quranNight : H.quranDay);
 export const duasHeader = (night) => (night ? H.duasNight : H.duasDay);
 export const motherHeader = (night) => (night ? H.motherNight : H.motherDay);
