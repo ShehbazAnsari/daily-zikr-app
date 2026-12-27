@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Tetapkan bandar untuk sahur & berbuka ›",
   /* 271 */ "Sediakan dengan satu ketikan",
   /* 272 */ "Tetapkan waktu solat",
-  /* 273 */ "Tetapkan bandar anda dahulu (Doa → Waktu solat). Kemudian setiap solat boleh memberitahu anda tepat pada waktunya.",
+  /* 273 */ "Tetapkan bandar anda dahulu (Utama → Solat). Kemudian setiap solat boleh memberitahu anda tepat pada waktunya.",
   /* 274 */ "Tetapkan bandar anda untuk waktu sahur dan berbuka",
   /* 275 */ "Tetapkan sasaran anda",
   /* 276 */ "Tetapkan tempat anda",

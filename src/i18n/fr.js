@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Choisir la ville pour le suhour et l'iftar ›",
   /* 271 */ "Configurer en un geste",
   /* 272 */ "Configurer les horaires de prière",
-  /* 273 */ "Choisissez d'abord votre ville (Duas → Horaires de prière). Ensuite, chaque prière pourra vous avertir à l'heure.",
+  /* 273 */ "Choisissez d'abord votre ville (Accueil → Prière). Ensuite, chaque prière pourra vous avertir à l'heure.",
   /* 274 */ "Choisissez votre ville pour les horaires du suhour et de l'iftar",
   /* 275 */ "Définissez votre objectif",
   /* 276 */ "Définissez votre lieu",

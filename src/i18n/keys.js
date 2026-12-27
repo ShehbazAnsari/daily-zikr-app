@@ -275,7 +275,7 @@ export default [
   /* 270 */ "Set city for sehri & Iftar ›",
   /* 271 */ "Set up in one tap",
   /* 272 */ "Set up prayer times",
-  /* 273 */ "Set your city first (Duas → Prayer times). Then each prayer can notify you on time.",
+  /* 273 */ "Set your city first (Home → Namaz). Then each prayer can notify you on time.",
   /* 274 */ "Set your city for sehri and iftar times",
   /* 275 */ "Set your goal",
   /* 276 */ "Set your place",

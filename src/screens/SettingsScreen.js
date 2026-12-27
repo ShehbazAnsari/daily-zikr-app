@@ -266,7 +266,7 @@ export default function SettingsScreen({ navigation }) {
             <Heading icon={MasjidIcon} color="#FBF4E4">{t("Azan at prayer times")}</Heading>
             {state.prayer.lat === null ? (
               <PressableScale onPress={() => navigation.navigate("Prayer")} style={[styles.warn, { borderColor: gold.base }]}>
-                <Text style={[styles.small, { color: "#F3ECD9" }]}>{t("Set your city first (Duas → Prayer times). Then each prayer can notify you on time.")}</Text>
+                <Text style={[styles.small, { color: "#F3ECD9" }]}>{t("Set your city first (Home → Namaz). Then each prayer can notify you on time.")}</Text>
               </PressableScale>
             ) : null}
             <View style={styles.azan}>

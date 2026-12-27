@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Atur kota untuk sahur & buka puasa ›",
   /* 271 */ "Atur dengan satu ketukan",
   /* 272 */ "Atur waktu salat",
-  /* 273 */ "Atur kota Anda dulu (Doa → Waktu salat). Lalu setiap salat bisa memberi notifikasi tepat waktu.",
+  /* 273 */ "Atur kota Anda dulu (Beranda → Salat). Lalu setiap salat bisa memberi notifikasi tepat waktu.",
   /* 274 */ "Atur kota Anda untuk waktu sahur dan buka puasa",
   /* 275 */ "Atur target Anda",
   /* 276 */ "Atur tempat Anda",

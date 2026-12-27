@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Stadt für Suhur & Iftar festlegen ›",
   /* 271 */ "Mit einem Tipp einrichten",
   /* 272 */ "Gebetszeiten einrichten",
-  /* 273 */ "Lege zuerst deine Stadt fest (Duas → Gebetszeiten). Dann kann dich jedes Gebet pünktlich benachrichtigen.",
+  /* 273 */ "Lege zuerst deine Stadt fest (Start → Gebet). Dann kann dich jedes Gebet pünktlich benachrichtigen.",
   /* 274 */ "Lege deine Stadt für Suhur- und Iftar-Zeiten fest",
   /* 275 */ "Ziel festlegen",
   /* 276 */ "Ort festlegen",

@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Weka mji kwa daku na futari ›",
   /* 271 */ "Weka kwa mguso mmoja",
   /* 272 */ "Weka nyakati za swala",
-  /* 273 */ "Kwanza weka mji wako (Dua → Nyakati za swala). Kisha kila swala inaweza kukuarifu kwa wakati.",
+  /* 273 */ "Kwanza weka mji wako (Nyumbani → Swala). Kisha kila swala inaweza kukuarifu kwa wakati.",
   /* 274 */ "Weka mji wako kwa nyakati za daku na futari",
   /* 275 */ "Weka lengo lako",
   /* 276 */ "Weka mahali pako",

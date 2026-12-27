@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Elegir ciudad para suhur e iftar ›",
   /* 271 */ "Configúralo con un toque",
   /* 272 */ "Configurar horarios de oración",
-  /* 273 */ "Primero elige tu ciudad (Duas → Horarios de oración). Así cada oración podrá avisarte a tiempo.",
+  /* 273 */ "Primero elige tu ciudad (Inicio → Oración). Así cada oración podrá avisarte a tiempo.",
   /* 274 */ "Elige tu ciudad para los horarios de suhur e iftar",
   /* 275 */ "Fija tu meta",
   /* 276 */ "Fija tu lugar",

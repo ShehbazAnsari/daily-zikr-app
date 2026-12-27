@@ -274,7 +274,7 @@ export default [
   /* 270 */ "Sahur ve iftar için şehir seç ›",
   /* 271 */ "Tek dokunuşla kurun",
   /* 272 */ "Namaz vakitlerini kur",
-  /* 273 */ "Önce şehrinizi seçin (Dualar → Namaz vakitleri). Ardından her namaz size zamanında bildirim verebilir.",
+  /* 273 */ "Önce şehrinizi seçin (Ana sayfa → Namaz). Ardından her namaz size zamanında bildirim verebilir.",
   /* 274 */ "Sahur ve iftar vakitleri için şehrinizi seçin",
   /* 275 */ "Hedefinizi belirleyin",
   /* 276 */ "Yerinizi belirleyin",
