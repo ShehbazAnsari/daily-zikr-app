@@ -286,7 +286,7 @@ export const clampPage = (p) => Math.max(0, Math.min(MUSHAF_TOTAL - 1, Number.is
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  stage: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  stage: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   stack: { position: "absolute", borderRadius: 8, borderWidth: 1 },
   page: { borderRadius: 6, overflow: "hidden", borderWidth: 1, backgroundColor: "#FFFFFF", shadowColor: "#3E0D16", shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   nightVeil: { backgroundColor: "rgba(40,22,10,0.16)" },

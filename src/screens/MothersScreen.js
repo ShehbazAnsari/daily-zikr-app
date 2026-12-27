@@ -2,8 +2,6 @@ import React, { useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated from "react-native-reanimated";
-import { rise } from "../motion";
 import { useShown } from "../later";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
@@ -55,7 +53,7 @@ function Parts({ value, onChange, night, w }) {
 export default function MothersScreen({ navigation }) {
   const { state, update, mother: m, motherNight } = useApp();
   const insets = useSafeAreaInsets();
-  const shown = useShown(1);
+  const shown = useShown(1, undefined, 1, MOTHER_IDS.length);
   const { width } = useWindowDimensions();
   const w = Math.min(width, MAX_W);
   const preg = pregnancyInfo(state.mothers.due);
@@ -68,6 +66,7 @@ export default function MothersScreen({ navigation }) {
   const readToday = ((state.mothers.surahs || {})[today] || []).filter((id) => MOTHER_IDS.includes(id));
   const [monthOpen, setMonthOpen] = useState(false);
   const [part, setPart] = useState("read");
+  const tools = useShown(0, 600) > 0 || part === "tools"; // the other part is made ready in the quiet
   // What was read today, by name: there is no number to reach.
   const todayText = readToday.length ? readToday.map((id) => t(SURAHS[id].name).replace(/^Surah /, "")).join(", ") : t("Tick what you read today");
 
@@ -161,7 +160,7 @@ export default function MothersScreen({ navigation }) {
             const sc = surahColors[id][motherNight ? "night" : "day"];
             const saved = state.pages[id];
             return (
-              <Animated.View key={id} entering={rise(i)}>
+              <View key={id}>
                 <PressableScale
                   onPress={() => navigation.navigate("Reader", { surah: id })}
                   accessibilityLabel={`${t(s.name)}. ${t(s.note)}. ${t("{n} pages", { n: s.pages.length })}`}
@@ -185,10 +184,11 @@ export default function MothersScreen({ navigation }) {
                     {readToday.includes(id) ? <Text style={styles.tickMark}>✓</Text> : null}
                   </PressableScale>
                 </PressableScale>
-              </Animated.View>
+              </View>
             );
           })}
         </View>
+        {tools ? (
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 12, display: part === "tools" ? "flex" : "none" }}>
           {/* The dua and the pregnancy card: a real picture on the right melting
               into the card, with a rose edge and frame. */}
@@ -208,16 +208,17 @@ export default function MothersScreen({ navigation }) {
                 ? { bg: ["#5C3A44", "#2A1A20"], border: "rgba(217,154,164,0.45)", frame: "rgba(233,200,119,0.25)", ink: "#F7E6E3", sub: "#D9B4B8" }
                 : { light: true, bg: ["#FBE7E3", "#EFC6C6"], border: "#E3BDB8", frame: "rgba(201,162,77,0.4)", ink: "#4E2A31", sub: "#7E4E55" };
               return (
-                <Animated.View key={k} entering={rise(i)} style={styles.toolWrap}>
+                <View key={k} style={styles.toolWrap}>
                   <ArtTile tone={tone} height={124} onPress={() => navigation.navigate("MotherTool", { tool: k })} label={`${t(tk.title)}. ${t(tk.sub)}`}
                     photo={tilePhoto(`m_${k}`, motherNight)}
                     top={<FitText style={[styles.toolAr, { color: motherNight ? "#F2D58A" : "#7E5516" }, motherNight && styles.toolArNight]} numberOfLines={1}>{tk.arabic}</FitText>}
                     title={t(tk.title)} sub={t(tk.sub)} />
-                </Animated.View>
+                </View>
               );
             })}
           </View>
         </View>
+        ) : null}
       </ScrollView>
       {preg ? (
         <NineMonths visible={monthOpen} onClose={() => setMonthOpen(false)} state={state} today={today} preg={preg} due={state.mothers.due} />

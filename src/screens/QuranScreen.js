@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { FlatList, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { rise } from "../motion";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -112,7 +111,7 @@ export default function QuranScreen({ navigation }) {
     const total = s.pages.length;
     const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
-      <Animated.View key={id} entering={rise(i)}>
+      <View key={id}>
         <PressableScale
           onPress={() => navigation.navigate("Reader", { surah: id })}
           accessibilityLabel={`${t(s.name)}. ${meta}`}
@@ -134,7 +133,7 @@ export default function QuranScreen({ navigation }) {
           </View>
           <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
         </PressableScale>
-      </Animated.View>
+      </View>
     );
   };
 

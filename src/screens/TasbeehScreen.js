@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
   feelBtn: { width: 46, height: 46, borderRadius: 23, borderWidth: 1, borderColor: "rgba(201,162,77,0.45)", backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center" },
   modeSwitch: { flex: 1, flexDirection: "row", padding: 4, gap: 4, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(201,162,77,0.35)" },
   modeBtn: { flex: 1, height: 48, maxWidth: 190, paddingHorizontal: 8, borderRadius: 20, justifyContent: "center", alignItems: "center" },
-  modeGlow: { ...StyleSheet.absoluteFillObject, borderRadius: 19, borderWidth: 1.4, borderColor: gold.bright },
+  modeGlow: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: 19, borderWidth: 1.4, borderColor: gold.bright },
   modeSub: { fontFamily: fonts.bodyMedium, fontSize: 10, marginTop: 1 },
   modeBtnOn: { backgroundColor: gold.base },
   modeText: { fontFamily: fonts.bodySemi, fontSize: 12 },

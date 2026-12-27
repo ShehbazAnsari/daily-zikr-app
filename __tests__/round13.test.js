@@ -48,7 +48,7 @@ describe("Waqiah between Maghrib and Isha", () => {
 describe("Sunnah & Duas topics are all visible", () => {
   it("opens on a grid of every topic, with a next-topic link", () => {
     const src = read("src/screens/SunnahScreen.js");
-    expect(src).toContain("SUNNAH_TOPICS.map((x, i)");
+    expect(src).toContain("SUNNAH_TOPICS.slice(0, shown).map((x, i)");
     expect(src).toContain("<ArtTile");
     expect(src).not.toContain("horizontal\n");
     expect(src).toContain('t("Next topic")');

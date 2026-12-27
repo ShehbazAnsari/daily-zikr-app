@@ -154,14 +154,20 @@ export function AppStateProvider({ children }) {
 // pieces that give way to a finger.
 // `near`: its tab is chosen but a page lies over it (the Quran reader over the
 // Quran tab). Then it catches up quietly behind, so coming back shows nothing jump.
+const BACK_MS = 240;
 export function HoldWhileAway({ active, near = false, children }) {
   const live = useContext(Ctx);
   const held = useRef(live);
   const [caught, setCaught] = useState(active);
+  const covered = useRef(false); // a page lay over its tab, as opposed to another tab being open
   useEffect(() => {
-    if (active) startTransition(() => setCaught(true));
-    else setCaught(false);
+    if (!active) { setCaught(false); return undefined; }
+    if (!covered.current) { startTransition(() => setCaught(true)); return undefined; }
+    // Coming back from a page: it has the phone to itself until it has slid away.
+    const id = setTimeout(() => startTransition(() => setCaught(true)), BACK_MS);
+    return () => clearTimeout(id);
   }, [active]);
+  useEffect(() => { if (!active) covered.current = near; }, [active, near]);
   const [, setSeen] = useState(null);
   const due = useRef(null); // what it may catch up to while covered
   useEffect(() => {

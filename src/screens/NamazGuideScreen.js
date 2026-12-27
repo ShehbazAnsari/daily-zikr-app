@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated from "react-native-reanimated";
-import { rise } from "../motion";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { FARD_RAKAHS, NAMAZ_STEPS } from "../data/namaz";
@@ -29,7 +27,7 @@ const PARTS = { how: NAMAZ_STEPS.slice(0, AFTER), after: NAMAZ_STEPS.slice(AFTER
 export default function NamazGuideScreen({ navigation }) {
   const { state, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
-  const shown = useShown(4);
+  const shown = useShown(2, undefined, 2, NAMAZ_STEPS.length);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const ts = state.textScale || 1;
@@ -44,7 +42,7 @@ export default function NamazGuideScreen({ navigation }) {
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <Tabs dark={night} value={tab} onChange={setTab} tabs={[{ key: "how", label: t("How to pray") }, { key: "after", label: t("After namaz") }]} />
           {tab === "how" ? (
-          <Animated.View entering={rise()} style={[styles.hero, { backgroundColor: colors.hero }]}>
+          <View style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={22} />
             <Text style={styles.heroOver}>{t("Fard rak'ahs")}</Text>
             <View style={styles.rakahs}>
@@ -56,7 +54,7 @@ export default function NamazGuideScreen({ navigation }) {
               ))}
             </View>
             <Text style={styles.heroNote}>{t("One rak'ah is: standing with Al-Fatihah, one ruku and two sajdahs. Below is a 2 rak'ah prayer, like the fard of Fajr.")}</Text>
-          </Animated.View>
+          </View>
           ) : null}
 
           {PARTS[tab].slice(0, shown).map((s, i) => (
@@ -68,7 +66,7 @@ export default function NamazGuideScreen({ navigation }) {
                 <View style={[styles.sectionLine, { backgroundColor: gold.base }]} />
               </View>
             ) : null}
-            <Animated.View entering={i < 4 ? rise(i) : undefined} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <View style={styles.top}>
                 <View style={[styles.poseBox, { borderColor: colors.cardBorder }]}>
                   <PrayerPose pose={s.pose} color={colors.goldText} size={44} />
@@ -99,7 +97,7 @@ export default function NamazGuideScreen({ navigation }) {
                   <ChevronIcon color="#F2E3B8" size={16} />
                 </PressableScale>
               ) : null}
-            </Animated.View>
+            </View>
             </React.Fragment>
           ))}
 

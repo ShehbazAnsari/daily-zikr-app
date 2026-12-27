@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   hero: { borderRadius: 24, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.7)", overflow: "hidden", padding: 17, gap: 14 },
   frame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 19, borderWidth: 1, borderColor: "rgba(233,200,119,0.32)" },
   top: { flexDirection: "row", alignItems: "center", gap: 14 },
-  mid: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
+  mid: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   n: { fontFamily: fonts.bodyBold, fontSize: 18, color: "#FBF4E4" },
   of: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#DCEBE4" },
   words: { width: "46%" },
