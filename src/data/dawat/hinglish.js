@@ -1,8 +1,8 @@
-// Reminder words in Hinglish (Hindi and Urdu in English letters), used in India,
-// Pakistan and Bangladesh. Each one is an invitation: kind, unhurried, never a scolding.
+// Reminder words in Hinglish (Hindi and Urdu in English letters), used in India and
+// Pakistan. Each one is an invitation: kind, unhurried, never a scolding.
 // Written as [title, body]. Every ayah and hadith named here is for the Alim's review.
-// Elsewhere the words in invites.js are shown, in the language chosen in the app.
-export const DAWAT = {
+// The other files here say the same, one for one, in the app's languages (design/dawat.py).
+export default {
   // The five prayers, each with words of its own
   fajr: [
     ["Fajr ho gayi 🌅", "Aaiye, din ki pehli mulaqat apne Rab se karein. Namaz neend se behtar hai."],
@@ -13,6 +13,8 @@ export const DAWAT = {
     ["Fajr · naya din, nayi umeed", "Kal jo bhi hua, aaj ek nayi subah hai. Pehla sajda shukr ka, aaiye."],
     ["Assalamu alaikum, Fajr ka waqt hai", "Khamosh subah, aap aur aap ka Rab. Is se khoobsurat shuruaat aur kya hogi?"],
     ["Fajr · Jannat ki khushkhabri", "Jo do thandi namazein (Fajr aur Asr) padhe, woh Jannat mein jayega (Bukhari 574). Pehli ka waqt ho gaya."],
+    ["Fajr · khidki khol lijiye 🌬️", "Taazi hawa, halki roshni aur Allah ka naam. Din is se pyaara shuru nahi hota."],
+    ["Neend meethi hai, namaz us se bhi meethi", "Bas ek qadam uthaiye, baaki Allah aasaan kar dega. Fajr ka waqt hai."],
   ],
   dhuhr: [
     ["Zohar ka waqt ☀️", "Kaam thoda ruk sakta hai. Aaiye, chand minute Allah ke saath, phir baaki din aur aasaan."],
@@ -23,6 +25,8 @@ export const DAWAT = {
     ["Zohar ho gayi", "Allah ko sab se pyaara amal waqt par namaz hai (Bukhari 527). Abhi waqt bilkul taaza hai."],
     ["Zohar · ek chhoti si guzarish", "Jo haath mein hai use do minute rakh dijiye. Rizq dene wala khud bula raha hai."],
     ["Zohar · nehar ka paani", "Paanch namazein us nehar jaisi hain jis mein din mein paanch baar nahaya jaye (Bukhari 528). Aaiye, dil dho lein."],
+    ["Zohar · khane se pehle ya baad?", "Jaise aasaan ho, bas Zohar saath rahe. Chand minute, bahut sukoon."],
+    ["Dopahar ki dhoop, sajde ki thandak", "Garmi, traffic, kaam. In sab ke beech ek thandi jagah hai, aap ki jaanamaz. Zohar ho gayi."],
   ],
   asr: [
     ["Asr ka waqt 🌤️", "Din dhal raha hai, aur Allah ki rehmat waise hi khuli hai. Aaiye, Asr padh lein."],
@@ -33,6 +37,8 @@ export const DAWAT = {
     ["Asr · thakan ka ilaaj", "Shaam hone ko hai, dil thak gaya ho to sajde mein rakh dijiye. Wahan bojh halka hota hai."],
     ["Asr · zamane ki qasam", "Allah ne waqt ki qasam khayi (Al-Asr 103:1). Is waqt ka sab se accha istemaal, Asr ki namaz."],
     ["Asr ho gayi", "Bas chand minute, aur aaj ka din yaadgaar ban jayega. Aap ka Rab sun raha hai."],
+    ["Asr · taaza dam ho jaiye", "Wuzu ka paani chehre par, aur dil phir se taaza. Aaiye."],
+    ["Asr · aaj ki chhoti si jeet", "Masroof din mein namaz ke liye waqt nikaalna, yahi asli jeet hai."],
   ],
   maghrib: [
     ["Maghrib ka waqt 🌇", "Suraj doob gaya, rehmat nahi. Aaiye, Maghrib mein din ka shukr ada karein."],
@@ -43,6 +49,8 @@ export const DAWAT = {
     ["Maghrib · sajde ki nazdeeki", "Banda apne Rab ke sab se qareeb sajde mein hota hai (Muslim 482). Dil ki baat wahin keh dijiye."],
     ["Maghrib · din ka khoobsurat ant", "Din jaisa bhi guzra, uska ant sajde par ho to din accha hai."],
     ["Aaiye kaamyabi ki taraf, Maghrib", "Hayya alal falah. Yeh awaaz aap hi ke liye hai."],
+    ["Aasmaan ka rang badal gaya 🌆", "Jis ne yeh rang banaye, wahi bula raha hai. Maghrib ho gayi."],
+    ["Maghrib · sab ek saath", "Bachchon ko bhi paas khada kar lijiye. Yeh yaadein umar bhar rehti hain."],
   ],
   isha: [
     ["Isha ka waqt 🌙", "Din poora hua. Sone se pehle ek aakhri mulaqat apne Rab se, aaiye."],
@@ -53,6 +61,8 @@ export const DAWAT = {
     ["Isha · Allah sunta hai", "Jo kisi se na keh sake, woh usse keh dijiye. Isha ka waqt ho gaya."],
     ["Isha · kal ki achhi shuruaat aaj raat", "Isha padh kar soiye, Fajr InshaAllah aasaan lagegi."],
     ["Isha ho gayi ✨", "Taaron bhari raat aur ek pukaar: aaiye namaz ki taraf."],
+    ["Isha · din ka hisaab, narmi se", "Jo accha hua us par shukr, jo reh gaya us par istighfar. Phir Isha."],
+    ["Chaand nikal aaya, Isha 🌙", "Ek khamosh raat, ek sachcha sajda. Aaj ke din ka sab se pyaara ant."],
   ],
   // Dhuhr on a Friday
   jumuah: [
@@ -62,42 +72,51 @@ export const DAWAT = {
     ["Aaj ki namaz khaas hai", "Saaf kapde, khushboo aur khush dil. Jumu'ah ka waqt ho gaya."],
     ["Jumu'ah · khush-naseebon ki mehfil", "Suraj jin dinon par nikla, un mein sab se behtar Jumu'ah hai (Muslim 854). Aap bhi isme shaamil ho jaiye."],
     ["Jumu'ah ho gayi", "Aaj duaon mein apne maa-baap aur poori ummah ko yaad rakhiye."],
+    ["Jumu'ah · thoda jaldi chalein?", "Jo jaldi aaye us ka sawab bada hai (Bukhari 881). Aaiye, pehli saff ki taraf."],
+    ["Jumu'ah · dil ki khuraak", "Hafte bhar ki daud ke baad ek mehfil, jahan dil ko sukoon milta hai."],
   ],
   // The morning, by the day of the week (0 is Sunday)
   day0: [
     ["Itwaar ki pyaari subah ☀️", "Aaj thodi fursat hai? Surah Yaseen ke chand safhe, chhutti ko barkat wali bana denge."],
     ["Naya hafta, Bismillah", "Jo Allah par bharosa kare, Allah uske liye kaafi hai (At-Talaq 65:3). Yaseen se hafte ki shuruaat kijiye."],
     ["Itwaar mubarak", "Ghar walon ke saath baith kar ek safha Quran. Aaj ke liye isse accha plan kya hoga?"],
+    ["Phone baad mein, Quran pehle", "Screen mein khone se pehle ek ayat. Dekhiye Itwaar kitna alag lagta hai."],
   ],
   day1: [
     ["Peer ki subah, ek khaas din", "Nabi ﷺ isi din paida hue aur is din roza rakhte the (Muslim 1162). Aaj Yaseen ke saath ek durood bhi."],
     ["Peer mubarak ✨", "Aaj amal Allah ke saamne pesh hote hain (Tirmidhi 747). Subah Quran se ho to kya baat hai."],
     ["Hafta shuru, dil taaza", "Kaam se pehle Allah ka kalaam. Surah Yaseen wahin khuli hai jahan aap ne chhodi thi."],
+    ["Naye hafte ki dua 🤲", "Ya Allah, is hafte mein bhalai likh de. Ameen. Ab Yaseen ka ek safha."],
   ],
   day2: [
     ["Mangal ki roshan subah", "Mushkil ke saath aasaani hai (Ash-Sharh 94:6). Yeh waada saath le kar din shuru kijiye."],
     ["Subah bakhair 🌿", "Do rakaat chaasht poore jism ke jodon ka sadqa hai (Muslim 720). Aur uske saath thodi si Yaseen?"],
     ["Aaj kisi ko muskura kar miliye", "Apne bhai ke liye muskurana bhi sadqa hai (Tirmidhi 1956). Pehle Yaseen, phir muskaan."],
+    ["Aaj ek choti si neki", "Zarra barabar neki bhi dekhi jayegi (Az-Zalzalah 99:7). Aaj kaun si karein?"],
   ],
   day3: [
     ["Budh ki subah, thoda sukoon", "Tumhare Rab ne tumhe na chhoda, na naraaz hua (Ad-Duha 93:3). Yaseen khuli hai, aaiye."],
     ["Hafte ke beech ek saans", "Aadha hafta guzar gaya, Alhamdulillah. Chand safhe Yaseen ke, aur dil phir taaza."],
     ["Shukr wali subah", "Shukr karoge to main aur dunga (Ibrahim 14:7). Aaj teen nematein ginte hue Quran kholiye."],
+    ["Maa-baap ke liye ek dua", "Rabbir-hamhuma kama rabbayani saghira (Al-Isra 17:24). Ho sake to aaj ek phone bhi."],
   ],
   day4: [
     ["Jumeraat mubarak", "Peer aur Jumeraat ko Jannat ke darwaze khole jaate hain (Muslim 2565). Aaj kisi ko maaf kar dijiye, dil halka ho jayega."],
     ["Jumeraat ki khaas subah", "Aaj bhi amal pesh hote hain (Tirmidhi 747). Surah Yaseen se subah sajaiye."],
     ["Kal Jumu'ah hai 🌸", "Aaj se hi durood shuru kijiye, aur Yaseen ke chand safhe bhi."],
+    ["Shukr ki list", "Sehat, ghar, apne log. Allah ki nematein ginna chaho to gin na sako (An-Nahl 16:18)."],
   ],
   day5: [
     ["Jumu'ah ki noorani subah ✨", "Aaj har subah se alag subah hai. Durood, Quran aur bahut saari duaein."],
     ["Jumu'ah Mubarak, uthiye pyaar se", "Aaj ghusl aur khushboo Sunnat hain (Bukhari 883). Eid jaisa ehsaas, har hafte."],
     ["Aaj durood ka din hai", "Jo ek baar durood bheje, Allah us par das rahmatein bhejta hai (Muslim 408). Subah isi se shuru kijiye."],
+    ["Teen tohfe, ek din 🎁", "Al-Kahf, durood aur dua. Aaj Jumu'ah hai, teenon le lijiye."],
   ],
   day6: [
     ["Hafte ki subah, araam se", "Jaldi kis baat ki? Aaj Surah Yaseen ko thoda theher theher kar padhiye."],
     ["Sanichar mubarak 🌼", "Nabi ﷺ hafte ke din Masjid Quba jaya karte the (Bukhari 1193). Aaj masjid ka ek chakkar?"],
     ["Aaj kuch naya seekhein", "Tum mein behtareen woh hai jo Quran seekhe aur sikhaye (Bukhari 5027). Ek ayat ka matlab aaj dekh lijiye."],
+    ["Ghar mein barkat", "Aaj ghar walon ke saath thodi der Quran. Bachche wahi seekhte hain jo dekhte hain."],
   ],
   // Surah Al-Mulk before sleep
   mulk: [
@@ -109,6 +128,10 @@ export const DAWAT = {
     ["Sone se pehle maafi", "Aaj jis se dil dukha, use maaf kar dijiye. Phir Surah Al-Mulk aur sukoon ki neend."],
     ["Ayat al-Kursi bhi yaad rahe", "Sote waqt padhne wale par Allah ki taraf se nigehbaan rehta hai (Bukhari 5010). Phir Al-Mulk."],
     ["Wuzu ke saath soiye 🌌", "Sone se pehle wuzu Sunnat hai (Bukhari 247). Taaza chehra, Surah Al-Mulk, aur araam."],
+    ["Takiye ke paas ek roshni", "4 safhe, dheemi awaaz aur dil ko itminaan. Surah Al-Mulk."],
+    ["Aaj ka din Allah ke hawaale", "Jo ho gaya, ho gaya. Kal bhi Allah ka hai. Al-Mulk padh kar araam se soiye."],
+    ["Teenon Qul bhi padh lijiye", "Nabi ﷺ sote waqt teenon Qul padh kar haathon par phoonkte the (Bukhari 5017). Phir Al-Mulk."],
+    ["Baadshahi kis ki hai?", "Barkat wala hai woh jis ke haath mein baadshahi hai (Al-Mulk 67:1). Is yaqeen ke saath soiye."],
   ],
   tasbeeh: [
     ["Tasbeeh-e-Fatima", "33, 33, 34. Yeh khaadim se behtar tohfa Nabi ﷺ ne apni beti ko diya (Bukhari 3705). Aaj aap ke liye."],
@@ -119,6 +142,10 @@ export const DAWAT = {
     ["Ungliyon par noor", "Din bhar phone chhua, ab ek minute tasbeeh. Moti aap ke intezaar mein hain."],
     ["Suraj ke neeche sab se pyaara", "SubhanAllah, Alhamdulillah, La ilaha illallah, Allahu Akbar kehna duniya ki har cheez se pyaara hai (Muslim 2695)."],
     ["Istighfar ka ek pal", "Astaghfirullah. Ek lafz, aur kitne darwaze khul jaate hain. Aaj thoda sa kijiye."],
+    ["Bas 33 baar SubhanAllah", "Aadha minute. Phir dil khud kahega, thoda aur."],
+    ["La hawla wala quwwata illa billah", "Yeh Jannat ke khazanon mein se ek khazana hai (Bukhari 6384). Aaj ise zubaan par rakhiye."],
+    ["Durood ki ek tasbeeh 🌹", "Allah aur us ke farishte Nabi ﷺ par durood bhejte hain (Al-Ahzab 33:56). Aaiye, hum bhi."],
+    ["Kaam karte karte zikr", "Khana banate hue ya safar mein, zubaan to azaad hai. Alhamdulillah kehte rahiye."],
   ],
   waqiah: [
     ["Shaam ka sukoon 🌅", "Maghrib ke baad chand minute Surah Al-Waqiah ke naam. Aap ka safha mehfooz hai."],
@@ -129,6 +156,10 @@ export const DAWAT = {
     ["Thodi der, bas aap aur Quran", "Din khatam, bhaag daud khatam. Surah Al-Waqiah, dheere dheere."],
     ["Al-Waqiah ka safha khula hai", "Kal ka safha wahin rakha hai. Aaj ek safha aur, araam se."],
     ["Shaam ko khaas banaiye ✨", "6 safhe, chand minute, aur dil mein Jannat ka zikr. Surah Al-Waqiah."],
+    ["Shaam ki chai aur Al-Waqiah ☕", "Pehle do safhe, phir chai. Ya chai ke baad, jaise aap ko pasand ho."],
+    ["Daayein haath wale", "Al-Waqiah mein khush-naseebon ka zikr hai (56:27). Allah hum sab ko un mein likh de."],
+    ["Aag kis ne di?", "Woh aag jo tum jalate ho, us ka darakht kis ne ugaya? (56:71-72) Chulha jale to shukr bhi jaage."],
+    ["Suraj gaya, noor baaki hai", "Quran ka noor shaam ko bhi nahi dhalta. Al-Waqiah, aap ke safhe se."],
   ],
   // Friday, Surah Al-Kahf
   friday: [
@@ -138,12 +169,16 @@ export const DAWAT = {
     ["Jumu'ah ka noor 🌟", "Ek baar mein nahi? Koi baat nahi, Al-Kahf thodi abhi, thodi Asr ke baad."],
     ["Sab se behtar din", "Suraj jin dinon par nikla un mein sab se behtar din aaj hai (Muslim 854). Al-Kahf se ise sajaiye."],
     ["Jumu'ah ki daawat", "Aaj ghar walon ko bhi Al-Kahf ki daawat dijiye. Sunane ka bhi sawab, sunne ka bhi."],
+    ["Al-Kahf, do hisson mein", "Aadhi subah, aadhi shaam. Jaise aasaan ho, bas aaj ho jaye."],
+    ["Jumu'ah ki mithaas baantiye", "Ek durood, ek dua, ek achhi baat. Aaj sab ko baantiye."],
   ],
   fridayHour: [
     ["Qubooliyat ki ghadi 🤲", "Jumu'ah ki aakhri ghadi hai. Jo dil mein hai maang lijiye, Allah sunta hai (Abu Dawud 1048)."],
     ["Haath utha lijiye", "Is din ek ghadi aisi hai jis mein maangi dua qubool hoti hai (Bukhari 935). Shayad yahi ho."],
     ["Sirf ek dua, dil se", "Maa-baap, bachche, sehat, rizq, ummah. Maghrib se pehle ke yeh pal keemti hain."],
     ["Jumu'ah jaate jaate 🌇", "Suraj dhalne wala hai. Ek lambi, sachchi dua ke saath is Jumu'ah ko rukhsat kijiye."],
+    ["Dua ki list nikaliye", "Jo dua kab se dil mein hai, aaj is ghadi mein maang lijiye."],
+    ["Kisi aur ke liye bhi", "Chupke se bhai ke liye dua karo to farishta kehta hai: tumhe bhi yahi mile (Muslim 2732)."],
   ],
   quran: [
     ["Quran aap ka intezaar kar raha hai 📖", "Aap ka safha wahin hai: {where}. Ek ayat bhi kaafi hai, aaiye."],
@@ -152,12 +187,18 @@ export const DAWAT = {
     ["Aap ka dost, Quran", "Quran qayamat mein apne saathiyon ki sifarish karega (Muslim 804). Aaj thodi der saath baithein?"],
     ["Bas ek safha", "Shuru karna hi mushkil hota hai, aur woh aap kar chuke hain. {where}."],
     ["Dil ne yaad kiya?", "Kabhi kabhi dil bina wajah bhaari hota hai. Do minute Quran, dekhiye kaisa lagta hai. {where}."],
+    ["Ek ayat, ek sukoon", "Quran mominon ke liye shifa aur rehmat hai (Al-Isra 17:82). {where}."],
+    ["Atak kar padhte hain? Mubarak ho", "Jise mushkil ho aur phir bhi padhe, us ke liye dohra sawab (Muslim 798). {where}."],
+    ["Agla safha intezaar mein hai", "Jahan chhoda tha wahin se, bina kisi jaldi ke. {where}."],
+    ["5 minute, sirf aap ke", "Na jaldi, na bojh. Bas aap aur Quran. {where}."],
   ],
   week: [
     ["Aap ka hafta, MashaAllah 🌟", "Quran, namaz aur tasbeeh, sab ek tasveer mein. Dekhiye kitna khoobsurat guzra."],
     ["Saat din, kitni nekiyan", "Jo hua us par Alhamdulillah. Jo reh gaya us ke liye naya hafta. Report taiyaar hai."],
     ["Ek nazar peeche, ek qadam aage", "Pichhle hafte ki har choti neki ginti mein hai. Aaiye dekhte hain."],
     ["Naya hafta, nayi niyat", "Report dekhiye, muskuraiye, aur is hafte ek choti si aadat jod lijiye."],
+    ["Is hafte ke moti gin lijiye 📿", "Har tasbeeh, har safha, har namaz. Report mein sab sambhal kar rakha hai."],
+    ["Kam ho ya zyada, Alhamdulillah", "Allah dil dekhta hai (Muslim 2564). Report dekhiye aur Bismillah keh kar naya hafta."],
   ],
   nudge: [
     ["Din abhi baaki hai 🌙", "Do minute ka Quran, aur aaj ka din roshan. Aaiye."],
@@ -167,6 +208,9 @@ export const DAWAT = {
     ["Aap yaad aaye", "Aaj ki tilawat ka waqt abhi bhi hai. Jitna aasaan ho, utna hi."],
     ["{n} din se saath, MashaAllah 🔥", "Kitna khoobsurat silsila hai. Aaj bhi chand minute, InshaAllah chalta rahe."],
     ["{n} din ki pyaari aadat", "Yeh aadat aap ne banayi hai. Aaj ka moti bhi piro dijiye."],
+    ["Sone se pehle ek nazar", "Roshni dheemi, dil khamosh. Bas do ayatein."],
+    ["Aaj din bhaari tha?", "Quran ki do line dil ka bojh halka kar deti hain. Aaiye."],
+    ["Abhi bhi der nahi hui", "Allah ka darwaza raat ko bhi khula hai. Ek choti si tilawat?"],
   ],
   // Ramadan
   sehri: [
@@ -180,6 +224,8 @@ export const DAWAT = {
     ["Rayyan ka darwaza · {m} min", "Jannat mein ek darwaza sirf rozedaron ke liye hai (Bukhari 1896). Aaj ke roze ki taiyaari kar lijiye."],
     ["Sehri · dil se niyat · {m} min", "Niyat dil ka iraada hai. Aaj ka roza sirf Allah ke liye, kitna pyaara ehsaas."],
     ["Taaron bhari sehri ✨ {m} min", "Jab sab so rahe hain, aap Allah ke liye jaage hain. Sehri mubarak."],
+    ["Doodh, khajoor, dua · {m} min", "Halki sehri, lambi dua. Allah aaj ka din aap ke liye aasaan kare."],
+    ["Sehri banane wale ko dua · {m} min", "Jis ne pyaar se sehri banayi, us ke liye bhi ek dua. Roza {day} mubarak."],
   ],
   iftar: [
     ["Iftar mubarak 🌇 Roza {day}", "Allah aap ka roza qubool kare. Khajoor uthaiye aur yeh dua:"],
@@ -192,6 +238,8 @@ export const DAWAT = {
     ["Kisi ko iftar karaya?", "Rozedar ko iftar karane wale ko us ke barabar sawab (Tirmidhi 807). Kal ek plate padosi ko bhi."],
     ["Pyaas gayi, ajar raha", "Yahi to iftar ki dua kehti hai. Padhiye aur muskuraiye:"],
     ["Iftar mubarak, ghar bhar ko", "Saath baithna bhi nemat hai. Pehle dua, phir pakode 😊"],
+    ["Dua ka waqt 🤲 Roza {day}", "Rozedar ki dua radd nahi hoti (Tirmidhi 3598). Dil ki baat maangiye, phir khajoor:"],
+    ["Azaan ho gayi 🌇", "Ek aur din ka sabr mukammal. Bismillah, aur yeh dua:"],
   ],
   ramadanDay: [
     ["Roza {day} · Ramadan mubarak", "Yeh Quran ka mahina hai (Al-Baqarah 2:185). Aaj ka para khula hai, thoda sa padhein?"],
@@ -201,6 +249,9 @@ export const DAWAT = {
     ["Aaj ka sadqa kya hoga?", "Nabi ﷺ Ramadan mein sab se zyada sakhi hote the (Bukhari 6). Ek muskaan, ek plate, ek dua."],
     ["Quran aur Ramadan", "Jibreel Ramadan ki har raat Nabi ﷺ ke saath Quran dohrate the (Bukhari 6). Aap ka para intezaar mein hai."],
     ["Roza {day} · thoda aur qareeb", "Main qareeb hoon, pukarne wale ki sunta hoon (Al-Baqarah 2:186). Aaj dil khol kar maangiye."],
+    ["Jism ka roza, rooh ki daawat", "Roza {day}. Aaj ek safha Quran, dekhiye rooh kitni khush hoti hai."],
+    ["Aaj gussa chhutti par 😊", "Koi jhagde to kahiye: main roze se hoon (Bukhari 1904)."],
+    ["Roza sirf Allah ke liye", "Allah farmata hai: roza mere liye hai, aur main hi us ka badla dunga (Bukhari 1904)."],
   ],
   ramadanNight: [
     ["Taraweeh ke baad 📿", "Jo Ramadan ki raaton mein imaan ke saath khada ho, us ke gunah maaf (Bukhari 37). Ek tasbeeh aur?"],
@@ -208,6 +259,8 @@ export const DAWAT = {
     ["Zikr ki mithaas", "Pakwaan khoob hue, ab rooh ki mithaas: SubhanAllah, Alhamdulillah, Allahu Akbar."],
     ["Aaj ka roza, aaj ka shukr", "Alhamdulillah jis ne aaj ka roza poora karwaya. Tasbeeh-e-Fatima, 33, 33, 34."],
     ["Mahina guzar raha hai", "Dheere dheere yeh mehmaan jaa raha hai. Aaj ki raat us ke saath thoda baith lijiye."],
+    ["Aaj ki raat kitni pyaari hai 🌙", "Taraweeh ki thakan, phir tasbeeh ki thandak. SubhanAllah."],
+    ["Kal ki sehri se pehle", "Ek tasbeeh, ek istighfar, aur alarm. Shab bakhair."],
   ],
   // The last ten nights
   qadr: [
@@ -216,11 +269,19 @@ export const DAWAT = {
     ["Laylatul Qadr ki talaash", "Ise aakhri das ki taaq raaton mein dhoondho (Bukhari 2017). Do rakaat, ek lambi dua."],
     ["Aaj raat maafi maang lein", "Jo Laylatul Qadr mein imaan se khada ho, us ke gunah maaf (Bukhari 1901). Allah maaf karna pasand karta hai."],
     ["Farishton ki raat", "Is raat farishte utarte hain aur Fajr tak salaamti hai (Al-Qadr 97:4-5). Aap bhi is noor mein shaamil hon."],
+    ["Ek raat, 83 saal se behtar", "Aur agar woh raat aaj hi hui to? (Al-Qadr 97:3) Do rakaat, dil se."],
+    ["Aaj raat ummah ke liye", "Apni dua mein un ko bhi rakhiye jin ke paas aaj kuch nahi."],
   ],
   // Days of the Hijri year. Those before a fast come the evening before.
   ramadanEve: [["Ramadan aa gaya 🌙", "Khush aamdeed, aye rahmaton ke mahine! InshaAllah kal pehla roza. Taraweeh aur sehri ki niyat kar lijiye."]],
-  eidFitr: [["Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. Aap ke roze, aap ki duaein, sab qubool. Aaj muskurahatein baantiye."]],
-  eidAdha: [["Eid al-Adha Mubarak 🕋", "Allah tak gosht nahi, tumhara taqwa pahunchta hai (Al-Hajj 22:37). Khushiyan padosiyon tak bhi pahunchaiye."]],
+  eidFitr: [
+    ["Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. Aap ke roze, aap ki duaein, sab qubool. Aaj muskurahatein baantiye."],
+    ["Eid ki khushiyan mubarak 🎉", "Kal tak roze, aaj inaam. Takbeer kehte hue Eid ki namaz ki taraf chaliye."],
+  ],
+  eidAdha: [
+    ["Eid al-Adha Mubarak 🕋", "Allah tak gosht nahi, tumhara taqwa pahunchta hai (Al-Hajj 22:37). Khushiyan padosiyon tak bhi pahunchaiye."],
+    ["Allahu Akbar, Eid aa gayi 🐑", "Ibrahim (AS) ki yaad ka din. Qurbani ka ek hissa zaruratmandon tak bhi."],
+  ],
   dhulHijjah: [["Saal ke sab se pyaare das din", "Zul Hijjah ke pehle das din ke nek amal Allah ko sab se zyada pyaare hain (Bukhari 969). Aaj se shuru kijiye."]],
   arafahEve: [["Kal Yaum-e-Arafah hai 🤲", "Is din ka roza do saal ke gunah mitata hai (Muslim 1162). Ho sake to niyat kar lijiye."]],
   ashuraEve: [["Kal Ashura hai", "Is roze se pichhle saal ke gunah maaf hone ki ummeed hai (Muslim 1162). Ek din pehle ya baad ka bhi mila lijiye."]],
@@ -229,4 +290,3 @@ export const DAWAT = {
     ["Poora chaand, pyaari Sunnat", "Har mahine teen roze, saal bhar ke rozon jaisa sawab (Bukhari 1979). Kal pehla din hai."],
   ],
 };
-export const HINGLISH_COUNTRIES = ["IN", "PK", "BD"];
