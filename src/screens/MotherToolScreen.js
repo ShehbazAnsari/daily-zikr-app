@@ -108,7 +108,8 @@ function Practices({ m }) {
 
 // ---- Strength for labour ---------------------------------------------
 
-function Calm({ m }) {
+function Calm({ m, night }) {
+  const onRose = night ? "#3A1A22" : "#FFFFFF"; // the rose is pale at night
   const { state } = useApp();
   const ts = state.textScale;
   const [i, setI] = useState(0);
@@ -116,6 +117,15 @@ function Calm({ m }) {
   const go = (d) => setI((x) => (x + d + AFFIRMATIONS.length) % AFFIRMATIONS.length);
   return (
     <>
+      {/* From left to right, like the numbers: 1 is on the left, Next is on the right. */}
+      <View style={styles.nums}>
+        {AFFIRMATIONS.map((x, k) => (
+          <PressableScale key={k} onPress={() => setI(k)} accessibilityLabel={t("{n} of {m}", { n: k + 1, m: AFFIRMATIONS.length })} accessibilityState={{ selected: k === i }} hitSlop={4}
+            style={[styles.num, { borderColor: k === i ? m.rose : m.border, backgroundColor: k === i ? m.rose : m.card }]}>
+            <Text style={[styles.numText, { color: k === i ? onRose : m.sub }]}>{k + 1}</Text>
+          </PressableScale>
+        ))}
+      </View>
       <Animated.View key={i} entering={appear()} exiting={FadeOut.duration(160)} style={[styles.card, styles.calm, { backgroundColor: m.card, borderColor: m.rose + "88" }]}>
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
@@ -123,16 +133,13 @@ function Calm({ m }) {
         <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
       </Animated.View>
       <View style={styles.calmNav}>
-        <PressableScale onPress={() => go(1)} accessibilityLabel={t("Next")} style={[styles.calmBtn, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>{t("‹ Next")}</Text>
-        </PressableScale>
-        <View style={styles.dots}>
-          {AFFIRMATIONS.map((_, k) => (
-            <View key={k} style={[styles.dot, { backgroundColor: k === i ? m.rose : m.border }]} />
-          ))}
-        </View>
         <PressableScale onPress={() => go(-1)} accessibilityLabel={t("Previous")} style={[styles.calmBtn, { borderColor: m.rose }]}>
-          <Text style={[styles.outlineText, { color: m.ink }]}>{t("Back ›")}</Text>
+          <Text style={[styles.outlineText, { color: m.ink }]}>‹</Text>
+          <Text style={[styles.outlineText, { color: m.ink }]}>{t("Previous")}</Text>
+        </PressableScale>
+        <PressableScale onPress={() => go(1)} accessibilityLabel={t("Next")} style={[styles.calmBtn, { borderColor: m.rose, backgroundColor: m.rose }]}>
+          <Text style={[styles.outlineText, { color: onRose }]}>{t("Next")}</Text>
+          <Text style={[styles.outlineText, { color: onRose }]}>›</Text>
         </PressableScale>
       </View>
       <Note m={m}>{t("Read one, breathe slowly, and repeat it in your heart. Between contractions, short dhikr like “Ya Latif” or “Hasbiyallah” is easy to keep saying.")}</Note>
@@ -349,9 +356,10 @@ const styles = StyleSheet.create({
   calmAr: { fontFamily: fonts.quran, fontSize: 26, lineHeight: 65, textAlign: "center", writingDirection: "rtl" },
   calmText: { fontFamily: fonts.display, fontSize: 20, lineHeight: 27, textAlign: "center" },
   calmNav: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
-  calmBtn: { height: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  dots: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 5, flex: 1, justifyContent: "center" },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  calmBtn: { flex: 1, flexDirection: "row", gap: 7, height: 48, paddingHorizontal: 16, borderRadius: 24, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  nums: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center", alignSelf: "center", maxWidth: 296 },
+  num: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.2, alignItems: "center", justifyContent: "center" },
+  numText: { fontFamily: fonts.bodyBold, fontSize: 13 },
   letterInput: { minHeight: 140, borderRadius: 14, borderWidth: 1, padding: 12, fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
   saveSmall: { height: 42, paddingHorizontal: 22 },
   outlineText: { fontFamily: fonts.bodySemi, fontSize: 14 },
