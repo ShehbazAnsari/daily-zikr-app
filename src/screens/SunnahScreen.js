@@ -34,7 +34,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
   const duas = ADHKAR[topic.set];
   const counts = state.adhkar.counts;
   const scroll = useRef(null);
-  const shown = useShown(8, undefined, 3, SUNNAH_TOPICS.length);
+  const shown = useShown(10, undefined, 3, SUNNAH_TOPICS.length);
   const onFav = useCallback((s, d) => update((st) => toggleFavDua(st, s, d.id)), [update]);
   const onCount = useCallback((s, d) => update((st) => countDua(st, s, d.id, d.count)), [update]);
 

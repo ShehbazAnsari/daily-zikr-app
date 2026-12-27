@@ -1932,4 +1932,6 @@ export default [
   /* 1928 */ "Ramadhani Yako",
   /* 1929 */ "Saumu {n}",
   /* 1930 */ "Yote yamefanywa",
+  /* 1931 */ "Kwa wanaume",
+  /* 1932 */ "Kwa wanawake",
 ];

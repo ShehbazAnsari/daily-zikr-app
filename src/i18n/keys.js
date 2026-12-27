@@ -1933,4 +1933,6 @@ export default [
   /* 1928 */ "Your Ramadan",
   /* 1929 */ "{n} fasts",
   /* 1930 */ "All done",
+  /* 1931 */ "For men",
+  /* 1932 */ "For women",
 ];

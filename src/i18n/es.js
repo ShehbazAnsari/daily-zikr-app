@@ -1932,4 +1932,6 @@ export default [
   /* 1928 */ "Tu Ramadán",
   /* 1929 */ "{n} ayunos",
   /* 1930 */ "Todo hecho",
+  /* 1931 */ "Para hombres",
+  /* 1932 */ "Para mujeres",
 ];

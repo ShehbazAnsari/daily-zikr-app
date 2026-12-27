@@ -1932,4 +1932,6 @@ export default [
   /* 1928 */ "Ramazanınız",
   /* 1929 */ "{n} oruç",
   /* 1930 */ "Hepsi tamam",
+  /* 1931 */ "Erkekler için",
+  /* 1932 */ "Kadınlar için",
 ];

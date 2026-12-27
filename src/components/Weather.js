@@ -20,6 +20,7 @@ const ART = {
   snowFar: require("../../assets/weather/snow_far.webp"),
   snowNear: require("../../assets/weather/snow_near.webp"),
 };
+export const CLOUDS = { day: ART.fair, night: ART.night };
 export const PLACES = {
   fall: { day: require("../../assets/weather/wf_day.jpg"), night: require("../../assets/weather/wf_night.jpg") },
   snow: { day: require("../../assets/weather/sn_day.jpg"), night: require("../../assets/weather/sn_night.jpg") },
@@ -93,7 +94,7 @@ export const WaterFilms = memo(function WaterFilms({ width, height, night }) {
 
 const CLOUD = 305 / 760;
 // One bank of clouds, drifting slowly round and round.
-function Bank({ src, y, w, secs, amount, most, clock, width, flip }) {
+export function Bank({ src, y, w, secs, amount, most, clock, width, flip }) {
   const n = Math.ceil(width / w) + 1;
   const style = useAnimatedStyle(() => {
     const o = amount.value * most;

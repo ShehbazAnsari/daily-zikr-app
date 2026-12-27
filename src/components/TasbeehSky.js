@@ -5,7 +5,7 @@ import { SvgXml } from "react-native-svg";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { SCENE_ART } from "../data/sceneArt";
-import { Birds, ShootingStar } from "./SkyVisitors";
+import { Birds, OpenSky, ShootingStar } from "./SkyVisitors";
 import { PLACES, WaterFilms, WeatherSky } from "./Weather";
 import { openSky } from "../weather";
 import { useClockLoop } from "../loops";
@@ -228,6 +228,8 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather, 
       ) : (
         <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
       )}
+      {/* the sky of a real scene: clouds, birds far off, sparkling stars */}
+      {still || !scene.photo || scene.indoor || (weather && weather.sky !== "clear") ? null : <OpenSky key={scene.night ? "night" : "day"} width={width} height={height} night={!!scene.night} clock={clock} />}
       {/* Passing now and then: a shooting star by night, birds by day. The drawn scenes
           have their own, except the fireflies' night. Not when the phone asks for less motion. */}
       {still || scene.indoor || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />

@@ -75,6 +75,7 @@ export const initialState = (today = localDate()) => ({
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favQuran: [], // paras and surahs marked with a star, "p3" or "s36", newest first
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
+  guideFor: "m", // How to pray: pictures of a man ("m") or a woman ("w")
   placeAsked: false, // the card of the first launch about the city has been answered
   prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
@@ -286,6 +287,7 @@ export function sanitize(raw, today = localDate()) {
   out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
   out.feel = cleanFeel(raw.feel);
 
+  out.guideFor = raw.guideFor === "w" ? "w" : "m";
   out.placeAsked = bool(raw.placeAsked, false);
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
