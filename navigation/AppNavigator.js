@@ -22,6 +22,7 @@ import ZakatScreen from "../src/screens/ZakatScreen";
 import SunnahScreen from "../src/screens/SunnahScreen";
 import NamazGuideScreen from "../src/screens/NamazGuideScreen";
 import QiblaScreen from "../src/screens/QiblaScreen";
+import DeedsScreen from "../src/screens/DeedsScreen";
 import withSwipeBack from "../src/components/SwipeBack";
 import { navRef, watchWidgetTaps } from "../src/widgetOpen";
 
@@ -33,6 +34,7 @@ const Names = withSwipeBack(NamesScreen);
 const Prayer = withSwipeBack(PrayerScreen);
 const MotherTool = withSwipeBack(MotherToolScreen, "Mothers");
 const Ramadan = withSwipeBack(RamadanScreen);
+const Deeds = withSwipeBack(DeedsScreen, "Home");
 const Zakat = withSwipeBack(ZakatScreen);
 const Sunnah = withSwipeBack(SunnahScreen);
 const NamazGuide = withSwipeBack(NamazGuideScreen);
@@ -120,6 +122,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Prayer" component={Prayer} />
         <Stack.Screen name="MotherTool" component={MotherTool} />
         <Stack.Screen name="Ramadan" component={Ramadan} />
+        <Stack.Screen name="Deeds" component={Deeds} />
         <Stack.Screen name="Zakat" component={Zakat} />
         <Stack.Screen name="Sunnah" component={Sunnah} />
         <Stack.Screen name="NamazGuide" component={NamazGuide} />

@@ -121,7 +121,7 @@ describe("round 22: tap hint whole, no header overlap, prayer-rug namaz, half-ph
   it("Quran and Duas cards carry a half picture", () => {
     expect(read("src/components/QuranContinue.js")).toContain("<CardPhoto");
     expect(read("src/screens/QuranScreen.js")).toContain("<CardPhoto");
-    expect((read("src/screens/DuasScreen.js").match(/<CardPhoto/g) || []).length).toBe(3);
+    expect((read("src/screens/DuasScreen.js").match(/<CardPhoto/g) || []).length).toBe(4);
   });
 });
 

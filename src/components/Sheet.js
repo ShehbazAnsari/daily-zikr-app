@@ -18,6 +18,8 @@ const TONES = {
   mushaf: { bg: ["#5A1420", "#3A0B14", "#22060B"], sub: "#E8D6B0", border: "#C9A24D" },
   tasbeeh: { bg: ["#232C5E", "#161D44", "#0D122E"], sub: "#C3C0E0", border: "#C9A24D" },
   duas: { bg: ["#43275E", "#2E1B45", "#1D1031"], sub: "#CDBEDC", border: "#C9A24D" },
+  restDay: { bg: ["#FFF9F6", "#FDEBE8", "#F8D9D8"], sub: "#6B434A", border: "#E3B98C", ink: "#4E2A31", handle: "#D9A9A6", rule: "#EFCFCE" },
+  restNight: { bg: ["#5E2A3A", "#3A1824", "#2A1019"], sub: "#E9CACC", border: "#C9A24D", ink: "#FFF3EC" },
   mothers: { bg: ["#6A3D4B", "#4A2935", "#311A23"], sub: "#EBC9CF", border: "#E0B3BB" },
 };
 
@@ -29,7 +31,7 @@ const CLOSE = { duration: 190, easing: Easing.bezier(0.4, 0, 1, 1) };
 // A bottom sheet that slides up, and closes when you pull it down (from
 // anywhere on it), tap outside it, or press back. Lists inside are SheetScroll
 // or SheetList.
-export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran" }) {
+export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran", icon }) {
   const tn = TONES[tone] || TONES.quran;
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -73,15 +75,15 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
   if (!mounted) return null;
   const head = (
     <View style={styles.head} accessibilityHint={t("Drag down to close")}>
-      <View style={styles.handle} />
+      <View style={[styles.handle, tn.handle && { backgroundColor: tn.handle, opacity: 1 }]} />
       <View style={styles.titleRow}>
-        <StarMark size={26} color={gold.bright} />
+        {icon || <StarMark size={26} color={gold.bright} />}
         <View style={styles.flex}>
-          <Text style={styles.title}>{title}</Text>
+          <Text style={[styles.title, tn.ink && { color: tn.ink }]}>{title}</Text>
           {subtitle ? <Text style={[styles.subtitle, { color: tn.sub }]}>{subtitle}</Text> : null}
         </View>
       </View>
-      <View style={styles.rule} />
+      <View style={[styles.rule, tn.rule && { backgroundColor: tn.rule }]} />
     </View>
   );
   return (

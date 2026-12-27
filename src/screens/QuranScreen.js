@@ -18,7 +18,7 @@ import PressableScale from "../components/PressableScale";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
-import { READ_GOALS, countKhatam, readingWeek, setReadGoal, toggleFavQuran } from "../state/logic";
+import { PAGE_GOALS, READ_GOALS, countKhatam, readingWeek, setPageGoal, setReadGoal, toggleFavQuran } from "../state/logic";
 import { getLang, t } from "../i18n";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
@@ -94,11 +94,15 @@ export default function QuranScreen({ navigation }) {
 
   const today = state.habit.date === state.today.date;
   const mins = today ? Math.floor(state.habit.seconds / 60) : 0;
-  const goal = state.readGoal;
+  const byPage = state.goalKind === "page";
+  const goal = byPage ? state.pageGoal : state.readGoal;
+  const got = byPage ? (today ? state.habit.pages.length : 0) : mins;
   const week = readingWeek(state);
   const metDays = week.filter((d) => d.met).length;
-  const goalPct = Math.min(1, mins / goal);
+  const goalPct = Math.min(1, got / goal);
   const [goalSheet, setGoalSheet] = useState(false);
+  const [kind, setKind] = useState(state.goalKind);
+  const goalLabel = !byPage ? t("Goal: {n} min", { n: goal }) : goal === 1 ? t("Goal: 1 page") : t("Goal: {n} pages", { n: goal });
   const [progress, setProgress] = useState(false);
 
   const row = (id, i) => {
@@ -199,29 +203,29 @@ export default function QuranScreen({ navigation }) {
           <View
             style={[styles.goalCard, { backgroundColor: colors.card, borderColor: goalPct >= 1 ? gold.base : colors.cardBorder }]}
             accessible
-            accessibilityLabel={t("Today {n} of {goal} minutes read. Goal met on {d} of the last 7 days.", { n: mins, goal, d: metDays })}
+            accessibilityLabel={byPage ? `${t("Today's reading")}: ${got} ${goal === 1 ? t("of 1 page") : t("of {goal} pages", { goal })}. ${metDays}/7 ${t("days met")}` : t("Today {n} of {goal} minutes read. Goal met on {d} of the last 7 days.", { n: mins, goal, d: metDays })}
           >
             <CardPhoto photo={tilePhoto("qgoal", night)} color={colors.card} radius={22} />
             <View style={styles.goalTop}>
               <View style={styles.flex}>
                 <Text style={[styles.group, { color: colors.goldText }]}>{t("Today's reading")}</Text>
                 <Text style={[styles.goalBig, { color: colors.ink }]}>
-                  {mins}<Text style={[styles.goalOf, { color: colors.sub }]}> {t("of {goal} min", { goal })}</Text>
+                  {got}<Text style={[styles.goalOf, { color: colors.sub }]}> {!byPage ? t("of {goal} min", { goal }) : goal === 1 ? t("of 1 page") : t("of {goal} pages", { goal })}</Text>
                 </Text>
               </View>
-              <PressableScale onPress={() => setGoalSheet(true)} accessibilityLabel={`${t("Daily goal: {n} min", { n: goal })}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
-                <Text style={[styles.goalBtnText, { color: colors.ink }]}>{t("Goal: {n} min", { n: goal })}</Text>
+              <PressableScale onPress={() => { setKind(state.goalKind); setGoalSheet(true); }} accessibilityLabel={`${goalLabel}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
+                <Text style={[styles.goalBtnText, { color: colors.ink }]}>{goalLabel}</Text>
               </PressableScale>
             </View>
             <View style={[styles.goalTrack, { backgroundColor: colors.track }]}>
               <View style={[styles.goalFill, { width: `${Math.round(goalPct * 100)}%` }]} />
             </View>
             <Text style={[styles.meta, { color: colors.sub }]}>
-              {goalPct >= 1 ? t("Goal done for today, MashaAllah.") : t("{n} more min to reach today's goal.", { n: goal - mins })} {t("Time counts while a surah is open.")}
+              {goalPct >= 1 ? t("Goal done for today, MashaAllah.") : !byPage ? t("{n} more min to reach today's goal.", { n: goal - got }) : goal - got === 1 ? t("1 more page to reach today's goal.") : t("{n} more pages to reach today's goal.", { n: goal - got })} {byPage ? t("Pages count by themselves as you read.") : t("Time counts while a surah is open.")}
             </Text>
             <View style={styles.week}>
               {week.map((d) => {
-                const h = Math.max(4, Math.min(1, d.minutes / goal) * 34);
+                const h = Math.max(4, Math.min(1, (byPage ? d.pages : d.minutes) / goal) * 34);
                 const dayName = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(`${d.date}T12:00:00`).getDay()];
                 const label = getLang() === "en" ? dayName[0] : t(dayName);
                 return (
@@ -294,30 +298,50 @@ export default function QuranScreen({ navigation }) {
         )}
       />
       <ProgressSheet visible={progress} onClose={() => setProgress(false)} read={read} update={update} onOpen={openPage} start={hereJuz} />
-      <Sheet tone="mushaf" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How many minutes of Quran a day?")}>
+      <Sheet tone="mushaf" visible={goalSheet} onClose={() => setGoalSheet(false)} title={t("Daily reading goal")} subtitle={t("How much Quran a day?")}>
+        <View style={styles.kinds}>
+          {[["min", t("Minutes")], ["page", t("Pages")]].map(([k, label]) => (
+            <PressableScale key={k} accessibilityRole="tab" accessibilityState={{ selected: kind === k }} accessibilityLabel={label} onPress={() => setKind(k)} style={[styles.kind, kind === k && { backgroundColor: "#F4DFA6" }]}>
+              <FitText style={[styles.kindText, kind === k && { color: "#3A0E17" }]} numberOfLines={1}>{label}</FitText>
+            </PressableScale>
+          ))}
+        </View>
         <View style={styles.goalGrid}>
-          {READ_GOALS.map((m) => (
+          {kind === "page" ? PAGE_GOALS.map((n) => {
+            const on = byPage && goal === n;
+            const unit = n === 1 ? t("page") : n === 14 ? t("half para") : n === 28 ? t("1 para") : t("pages");
+            return (
+              <PressableScale key={`p${n}`} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${n} ${unit}`} onPress={() => { update((st) => setPageGoal(st, n)); setGoalSheet(false); }} style={[styles.goalChip, on && styles.goalChipOn]}>
+                <Text style={[styles.goalChipNum, on && { color: "#0B2230" }]}>{n}</Text>
+                <FitText style={[styles.goalChipUnit, on && { color: "#0B2230" }]} numberOfLines={1} minimumFontScale={0.6}>{unit}</FitText>
+              </PressableScale>
+            );
+          }) : READ_GOALS.map((m) => (
             <PressableScale
               key={m}
               accessibilityRole="radio"
-              accessibilityState={{ checked: goal === m }}
+              accessibilityState={{ checked: !byPage && goal === m }}
               accessibilityLabel={t("{m} min", { m })}
               onPress={() => {
                 update((st) => setReadGoal(st, m));
                 setGoalSheet(false);
               }}
-              style={[styles.goalChip, goal === m && styles.goalChipOn]}
+              style={[styles.goalChip, !byPage && goal === m && styles.goalChipOn]}
             >
-              <Text style={[styles.goalChipNum, goal === m && { color: "#0B2230" }]}>{m}</Text>
-              <Text style={[styles.goalChipUnit, goal === m && { color: "#0B2230" }]}>{t("min")}</Text>
+              <Text style={[styles.goalChipNum, !byPage && goal === m && { color: "#0B2230" }]}>{m}</Text>
+              <Text style={[styles.goalChipUnit, !byPage && goal === m && { color: "#0B2230" }]}>{t("min")}</Text>
             </PressableScale>
           ))}
         </View>
+        {kind === "page" ? <Text style={[styles.sheetText, { marginBottom: 8 }]}>{t("Pages count by themselves as you read.")} {pace(byPage ? goal : 4)}</Text> : null}
         <Text style={styles.sheetText}>{t("Start small and keep it every day. “The most beloved deeds to Allah are the most consistent, even if small.” (Bukhari 6464)")}</Text>
       </Sheet>
     </View>
   );
 }
+
+// Where a number of pages a day leads: 28 pages to a para, 847 in the whole Quran.
+const pace = (n) => (n >= 28 ? t("One para a day, the whole Quran in about {b} days.", { b: Math.ceil(847 / n) }) : t("{n} a day: one para in about {a} days, the whole Quran in about {b} days.", { n, a: Math.ceil(28 / n), b: Math.ceil(847 / n) }));
 
 // The name of a part of the list, and a line on what it holds.
 function Group({ title, sub, colors, top }) {
@@ -403,6 +427,9 @@ const styles = StyleSheet.create({
   weekBar: { width: 14, borderRadius: 4 },
   weekLabel: { fontFamily: fonts.body, fontSize: 10.5 },
   weekSum: { alignItems: "center", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 },
+  kinds: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 18, backgroundColor: "rgba(0,0,0,0.28)", marginBottom: 14 },
+  kind: { flex: 1, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  kindText: { fontFamily: fonts.bodyBold, fontSize: 14, color: "#EBD9C4" },
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center", marginBottom: 14 },
   goalChip: { width: 92, height: 74, borderRadius: 18, borderWidth: 1, borderColor: "rgba(201,162,77,0.5)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.06)" },
   goalChipOn: { backgroundColor: "#E9C877", borderColor: "#E9C877" },

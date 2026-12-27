@@ -95,10 +95,13 @@ describe("Prayer times: How to pray leads the page", () => {
     expect(src).toContain("guideTone(colors.hero)");
     expect(src).not.toContain("#1F6150");
   });
-  it("shares the top row with the Qibla, and the next-prayer card below is more compact", () => {
-    expect(src.match(/height=\{150\}/g)).toHaveLength(2);
-    expect(src.indexOf('"NamazGuide"')).toBeLessThan(src.indexOf('navigate("Qibla")'));
-    expect(src).toMatch(/nextName: \{ fontFamily: fonts\.display, fontSize: 26,/);
+  it("the Qibla leads the page, then the next prayer and How to pray side by side; today and the month are one tab", () => {
+    const at = (k) => { const i = src.indexOf(k); expect([k, i > 0]).toEqual([k, true]); return i; };
+    expect(at("<QiblaTile")).toBeLessThan(at("<NextTile"));
+    expect(at("<NextTile")).toBeLessThan(at('"NamazGuide"'));
+    expect(at('"NamazGuide"')).toBeLessThan(at("<Tabs tabs"));
+    expect(at("<RestChip")).toBeLessThan(at("<PrayerMonth"));
+    expect(src).not.toContain('key: "tracker"');
   });
 });
 

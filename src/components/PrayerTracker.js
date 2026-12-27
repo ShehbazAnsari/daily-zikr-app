@@ -20,6 +20,7 @@ import { ShareSheet } from "./ShareCards";
 import { ShareIcon } from "./Icons";
 import { toHijri } from "../hijri";
 import FitText from "./FitText";
+import { Drop } from "./RestDays";
 
 const FIVE = PRAYERS.filter((p) => !p.notPrayer);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -181,11 +182,16 @@ export function PrayerMonth({ colors, night, width }) {
         {Array.from({ length: m.lead }).map((_, i) => <View key={`e${i}`} style={{ width: cell, height: cell }} />)}
         {m.days.map((d) => (
           <PressableScale key={d.date} disabled={d.future} onPress={() => setOpen(d.date)}
-            accessibilityLabel={`${fmtDay(d.date)}: ${t("{n}/5 prayed", { n: d.count })}`}
+            accessibilityLabel={`${fmtDay(d.date)}: ${d.rest && !d.count ? t("Rest Days") : t("{n}/5 prayed", { n: d.count })}`}
             style={[s.day, { width: cell, height: cell, opacity: d.future ? 0.35 : 1 }, d.isToday && { backgroundColor: night ? "rgba(233,200,119,0.14)" : "rgba(201,162,77,0.14)", borderRadius: 14 }]}>
             <View style={{ width: ring, height: ring, alignItems: "center", justifyContent: "center" }}>
-              <DayRing size={ring} mask={d.mask} full={d.count === 5} track={track} color={gold.base} />
-              <Text style={[s.dayNum, { color: d.count === 5 ? "#1D1031" : colors.ink }, d.isToday && s.today]}>{d.day}</Text>
+              {/* a Rest Day shows its drop, unless prayers were ticked on it or today is a day of prayer again */}
+              {d.rest && !d.count && !(d.isToday && !state.rest.since) ? <Drop size={ring * 0.8} soft={!d.isToday} /> : (
+                <>
+                  <DayRing size={ring} mask={d.mask} full={d.count === 5} track={track} color={gold.base} />
+                  <Text style={[s.dayNum, { color: d.count === 5 ? "#1D1031" : colors.ink }, d.isToday && s.today]}>{d.day}</Text>
+                </>
+              )}
             </View>
           </PressableScale>
         ))}

@@ -163,7 +163,7 @@ export async function syncReminders(state) {
 
   // In Ramadan the iftar alert (with its dua) takes the place of Maghrib.
   const ram = ramadanAlerts(state);
-  const prayers = prayerAlerts(state).filter((a) => !(a.key === "maghrib" && ramadanOn(state) && isRamadanDate(a.at, state.hijriOffset)));
+  const prayers = (state.rest.since && state.rest.quiet ? [] : prayerAlerts(state)).filter((a) => !(a.key === "maghrib" && ramadanOn(state) && isRamadanDate(a.at, state.hijriOffset)));
   for (const a of [...ram, ...prayers]) {
     await Notifications.scheduleNotificationAsync({
       content: { title: a.title, body: a.body, sound: "default" },

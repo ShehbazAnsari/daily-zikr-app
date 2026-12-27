@@ -1,6 +1,6 @@
 // The weekly report's numbers: one Sunday-to-Saturday week read from what the
 // phone already keeps. Pure logic, no React, easy to test.
-import { countOf, localDate, prayedMask } from "./state/logic";
+import { countOf, goalMet, isKeptRest, localDate, prayedMask } from "./state/logic";
 
 const p2 = (n) => String(n).padStart(2, "0");
 export const addDays = (iso, n) => {
@@ -35,7 +35,7 @@ function daysOf(state, start, today) {
     const tb = (!future && (state.tasbeehDays || {})[date]) || { n: 0, r: 0 };
     return {
       date, i, future, isToday: date === today, counted: !future && date >= since,
-      secs, minutes: Math.floor(secs / 60), met: secs > 0 && secs >= state.readGoal * 60,
+      secs, minutes: Math.floor(secs / 60), met: !future && goalMet(state, secs, (state.pageLog || {})[date] || 0), rest: !future && isKeptRest(state, date),
       pages: future ? 0 : (state.pageLog || {})[date] || 0,
       mask, prayers: countOf(mask), taps: tb.n, rounds: tb.r,
     };
@@ -66,7 +66,7 @@ export function weekReport(state, back = 1, today = localDate()) {
   const best = active.length > 1 ? active.reduce((a, b) => (score(b) > score(a) ? b : a)) : null;
 
   // The prayer that slipped most, over whole days only (today is not over).
-  const whole = counted.filter((d) => !d.isToday);
+  const whole = counted.filter((d) => !d.isToday && !d.rest);
   const per = PRAYERS.map((_, p) => whole.filter((d) => d.mask & (1 << p)).length);
   const low = Math.min(...per);
   const allFive = whole.length >= 3 && low === whole.length;
@@ -77,7 +77,7 @@ export function weekReport(state, back = 1, today = localDate()) {
   return {
     back, start, end: addDays(start, 6), days, empty: active.length === 0,
     secs, minutes: Math.floor(secs / 60), pages: sum(days, "pages"), readDays: days.filter((d) => d.secs > 0).length,
-    prayed, possible: counted.length * 5, fullDays: days.filter((d) => d.prayers === 5).length,
+    prayed, possible: counted.reduce((n, d) => n + (d.rest ? d.prayers : 5), 0), fullDays: days.filter((d) => d.prayers === 5).length,
     taps, rounds: sum(days, "rounds"),
     best, hardest, allFive, more: more > 0 ? more : 0,
   };

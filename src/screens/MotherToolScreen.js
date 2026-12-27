@@ -15,6 +15,7 @@ import { motherHeader } from "../data/photos";
 import { CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
 import FitText from "../components/FitText";
+import { RestAfterBirth } from "../components/RestDays";
 
 export const TOOLS = {
   practices: { title: "Daily practices", arabic: "اَعْمَالٌ يَوْمِيَّةٌ", sub: "Duas and good deeds, ticked off each day" },
@@ -42,7 +43,7 @@ export default function MotherToolScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t(tk.title)} sub={t(tk.sub)} arabic={tk.arabic} onBack={() => navigation.goBack()} color={motherNight ? "#3E2029" : "#6E3445"} bg={m.bg} photo={motherHeader(motherNight)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <Body m={m} navigation={navigation} />
+          <Body m={m} navigation={navigation} night={motherNight} />
         </View>
       </ScrollView>
     </View>
@@ -305,9 +306,10 @@ function Bag({ m }) {
 
 // ---- After birth -------------------------------------------------------
 
-function AfterBirth({ m }) {
+function AfterBirth({ m, navigation, night }) {
   return (
     <>
+      <RestAfterBirth night={night} navigation={navigation} />
       {AFTER_BIRTH.map((a, i) => (
         <Card key={a.title} m={m} style={{ flexDirection: "row", gap: 12 }}>
           <View style={[styles.stepNum, { backgroundColor: m.badge, borderColor: m.rose }]}>

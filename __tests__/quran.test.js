@@ -146,8 +146,8 @@ describe("daily reading goal", () => {
     s = addReading(s, 60, null, 0, "2026-12-03");
     const w = readingWeek(s, "2026-12-03");
     expect(w).toHaveLength(7);
-    expect(w[6]).toEqual({ date: "2026-12-03", minutes: 1, met: false });
-    expect(w[4]).toEqual({ date: "2026-12-01", minutes: 6, met: true });
+    expect(w[6]).toEqual({ date: "2026-12-03", minutes: 1, pages: 0, met: false });
+    expect(w[4]).toEqual({ date: "2026-12-01", minutes: 6, pages: 0, met: true });
     for (let i = 0; i < 60; i++) s = addReading(s, 60, null, 0, `2027-0${1 + Math.floor(i / 28)}-${String(1 + (i % 28)).padStart(2, "0")}`);
     expect(Object.keys(s.readLog)).toHaveLength(42);
     expect(sanitize({ ...s, readGoal: 3, readLog: { bad: 5, "2099-01-01": 9 } }, "2026-12-23")).toMatchObject({ readGoal: 10, readLog: {} });

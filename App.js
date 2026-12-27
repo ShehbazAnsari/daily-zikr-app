@@ -45,7 +45,7 @@ function ReminderSync() {
     syncReminders(state).catch(() => {});
     // Only re-run when something that changes the schedule changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon]);
+  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon, state.rest.since, state.rest.quiet]);
 
   // Home screen widget: next prayer, today's rounds and the streak.
   useEffect(() => {
