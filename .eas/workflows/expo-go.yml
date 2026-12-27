@@ -1,0 +1,9 @@
+name: Expo Go preview
+jobs:
+  update:
+    name: Send the app to Expo Go
+    type: update
+    params:
+      channel: expo-go
+      platform: ios
+      message: Zahra preview for Expo Go

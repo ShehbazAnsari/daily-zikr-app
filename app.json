@@ -181,6 +181,12 @@
         "projectId": "1d7075bd-bd76-4e03-b7ad-29b37c06ae9d"
       }
     },
-    "owner": "barakah-apps-team"
+    "owner": "barakah-apps-team",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/1d7075bd-bd76-4e03-b7ad-29b37c06ae9d"
+    }
   }
 }
