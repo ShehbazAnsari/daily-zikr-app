@@ -26,23 +26,16 @@ const SWAP_MS = 420; // one sheet is gone before the next one comes (an iPhone s
 const GREEN = "#0F3329";
 const PURPLE = "#2E1B45";
 
-// Colour on the left, the picture on the right, melting into each other.
-function Art({ photo, color, height, veil }) {
+// The four things in a box of their own: colour on the left, the picture on the right,
+// melting into each other. The heading above it stays on the plain colour.
+function Inside({ photo, color, busy, msg, onLocate, onCity }) {
   const pic = useHeld(photo);
   return (
-    <View pointerEvents="none" style={[styles.art, { height }]}>
-      <Image source={pic} style={styles.artPic} contentFit="cover" contentPosition="right" transition={0} />
-      <LinearGradient colors={[color, color, color + "8C", color + "00"]} locations={[0, 0.3, 0.52, 0.8]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
-      {/* The heading lies on the top of the picture: a veil there keeps it easy to read. */}
-      <LinearGradient colors={[color + "E6", color + "C8", color + "00", color + "00", color]} locations={[0, veil, veil + 0.16, 0.66, 1]} style={StyleSheet.absoluteFill} />
-    </View>
-  );
-}
-
-function Inside({ busy, msg, onLocate, onCity }) {
-  return (
     <>
-      <View style={styles.list}>
+      <View style={[styles.box, { backgroundColor: color }]}>
+        <Image source={pic} style={styles.pic} contentFit="cover" contentPosition="right" transition={0} />
+        <LinearGradient colors={[color, color, color + "8C", color + "00"]} locations={[0, 0.3, 0.52, 0.8]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+        <View pointerEvents="none" style={styles.frame} />
         {[t("Exact Namaz times"), t("Azan on time"), t("Qibla direction"), t("Sehri and iftar")].map((x) => (
           <View key={x} style={[styles.line, isRTL() && styles.lineBack]}><View style={styles.gem} /><FitText style={styles.lineText} numberOfLines={1} minimumFontScale={0.7}>{x}</FitText></View>
         ))}
@@ -65,12 +58,11 @@ const Note = () => <Text style={styles.note}>{t("Your location never leaves your
 
 export function PlaceTile({ night, ...rest }) {
   return (
-    <View style={[styles.tile, { backgroundColor: PURPLE }]}>
-      <Art photo={prayerHeader(night)} color={PURPLE} height={236} veil={0.16} />
-      <View pointerEvents="none" style={styles.frame} />
+    <View style={styles.tile}>
+      <LinearGradient colors={["#4A2C68", "#341E4E", "#1D1031"]} style={StyleSheet.absoluteFill} />
       <Text style={styles.title}>{t("Namaz & Azan Times")}</Text>
       <Text style={styles.sub}>{t("Set your city once for exact times every day")}</Text>
-      <Inside {...rest} />
+      <Inside photo={prayerHeader(night)} color={PURPLE} {...rest} />
       <Note />
     </View>
   );
@@ -107,9 +99,8 @@ export default function FirstPlace() {
   };
   return (
     <>
-      <Sheet tone="quran" visible={show === "card"} onClose={done} title={t("Namaz & Azan Times")} subtitle={t("Set your city once for exact times every day")}
-        art={<Art photo={greenHeader(night)} color={GREEN} height={292} veil={0.27} />}>
-        <Inside busy={busy} msg={msg} onLocate={locate} onCity={toCities} />
+      <Sheet tone="quran" visible={show === "card"} onClose={done} title={t("Namaz & Azan Times")} subtitle={t("Set your city once for exact times every day")}>
+        <Inside photo={greenHeader(night)} color={GREEN} busy={busy} msg={msg} onLocate={locate} onCity={toCities} />
         <PressableScale onPress={done} accessibilityLabel={t("Later")} style={styles.later}>
           <Text style={styles.laterText}>{t("Later")}</Text>
         </PressableScale>
@@ -121,14 +112,13 @@ export default function FirstPlace() {
 }
 
 const styles = StyleSheet.create({
-  art: { position: "absolute", top: 0, left: 0, right: 0 },
-  artPic: { position: "absolute", right: 0, top: 0, bottom: 0, width: "78%" },
+  box: { borderRadius: 20, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.75)", overflow: "hidden", gap: 10, paddingVertical: 18, paddingHorizontal: 18, marginTop: 14, marginBottom: 16 },
+  pic: { position: "absolute", right: 0, top: 0, bottom: 0, width: "74%" },
   tile: { borderRadius: 24, borderWidth: 1.2, borderColor: "rgba(233,200,119,0.75)", padding: 18, overflow: "hidden" },
-  frame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 19, borderWidth: 1, borderColor: "rgba(233,200,119,0.36)" },
+  frame: { position: "absolute", top: 5, left: 5, right: 5, bottom: 5, borderRadius: 15, borderWidth: 1, borderColor: "rgba(233,200,119,0.36)" },
   title: { fontFamily: fonts.display, fontSize: 25, color: "#FBF4E4", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
-  sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: "#F0E8F6", marginTop: 2, width: "64%" },
-  list: { gap: 9, marginTop: 14, marginBottom: 20, width: "60%" },
-  line: { flexDirection: "row", alignItems: "center", gap: 10 },
+  sub: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: "#F0E8F6", marginTop: 2 },
+  line: { maxWidth: "62%", flexDirection: "row", alignItems: "center", gap: 10 },
   lineBack: { flexDirection: "row-reverse", alignSelf: "flex-start" },
   gem: { width: 8, height: 8, backgroundColor: gold.bright, transform: [{ rotate: "45deg" }] },
   lineText: { flexShrink: 1, fontFamily: fonts.bodySemi, fontSize: 15, color: "#FBF4E4" },

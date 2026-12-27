@@ -31,7 +31,7 @@ const CLOSE = { duration: 190, easing: Easing.bezier(0.4, 0, 1, 1) };
 // A bottom sheet that slides up, and closes when you pull it down (from
 // anywhere on it), tap outside it, or press back. Lists inside are SheetScroll
 // or SheetList.
-export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran", icon, art }) {
+export default function Sheet({ visible, onClose, title, subtitle, children, maxHeight = 0.86, tone = "quran", icon }) {
   const tn = TONES[tone] || TONES.quran;
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -96,7 +96,6 @@ export default function Sheet({ visible, onClose, title, subtitle, children, max
           <View style={styles.bottom} pointerEvents="box-none">
             <PullDown y={y} onClose={onClose} style={[styles.sheet, { maxHeight: height * maxHeight, paddingBottom: insets.bottom + 14, borderColor: tn.border }, sheetStyle]}>
               <LinearGradient colors={tn.bg} style={StyleSheet.absoluteFill} />
-              {art || null}
               {Platform.OS === "web" ? <GestureDetector gesture={drag}>{head}</GestureDetector> : head}
               <Animated.View style={[styles.content, contentStyle]}>{children}</Animated.View>
             </PullDown>
