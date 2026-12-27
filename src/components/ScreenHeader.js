@@ -6,7 +6,7 @@ import PressableScale from "./PressableScale";
 import { BackIcon } from "./Icons";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { t } from "../i18n";
+import { isRTL, t } from "../i18n";
 import FitText from "./FitText";
 
 // Emerald header band with a title, its Arabic, and an optional back button.
@@ -27,8 +27,8 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
           </PressableScale>
         ) : null}
         <View style={styles.flex}>
-          <FitText style={[styles.title, title.length > 12 && { fontSize: tight ? (title.length > 15 ? 18 : 20) : title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={title.length > 12 ? 2 : 1} minimumFontScale={0.6}>{title}</FitText>
-          {sub ? <FitText style={[styles.sub, tight && { fontSize: 11 }]} numberOfLines={tight ? 2 : 3} minimumFontScale={0.62}>{sub}</FitText> : null}
+          <FitText style={[styles.title, isRTL() && styles.right, title.length > 12 && { fontSize: tight ? (title.length > 15 ? 18 : 20) : title.length > 15 ? 21 : 24 }]} accessibilityRole="header" numberOfLines={title.length > 12 ? 2 : 1} minimumFontScale={0.6}>{title}</FitText>
+          {sub ? <FitText style={[styles.sub, isRTL() && styles.right, tight && { fontSize: 11 }]} numberOfLines={tight ? 2 : 3} minimumFontScale={0.62}>{sub}</FitText> : null}
         </View>
         {arabic ? <FitText style={[styles.arabic, (small || tight) && { fontSize: 18, lineHeight: 45, maxWidth: small ? "34%" : "36%" }]} numberOfLines={1} minimumFontScale={0.6}>{arabic}</FitText> : null}
       </View>
@@ -41,6 +41,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 20 },
   back: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: "rgba(201,162,77,0.55)", alignItems: "center", justifyContent: "center" },
   title: { fontFamily: fonts.display, fontSize: 30, color: "#F7F3E8" },
+  right: { textAlign: "right" }, // "Mumbai" too, under an Urdu name
   sub: { fontFamily: fonts.body, fontSize: 12.5, color: "#CFE0D8", marginTop: 1 },
   arabic: { fontFamily: fonts.quran, fontSize: 22, lineHeight: 55, color: "#F6DE9A", maxWidth: "45%", textShadowColor: "rgba(0,0,0,0.75)", textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
 });
