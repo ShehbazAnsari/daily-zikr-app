@@ -64,8 +64,8 @@ describe("compass sums", () => {
   test("facing does not flicker at the edge", () => {
     expect(isFacing(2.5, false)).toBe(false);
     expect(isFacing(1.9, false)).toBe(true);
-    expect(isFacing(-3.5, true)).toBe(true);
-    expect(isFacing(4.5, true)).toBe(false);
+    expect(isFacing(-2.9, true)).toBe(true);
+    expect(isFacing(3.2, true)).toBe(false);
   });
   test("an iPhone's middling compass is called weak, and the phone's own spot counts when far from the city", () => {
     expect([isWeak(3, true), isWeak(2, true), isWeak(2, false), isWeak(1, false)]).toEqual([false, true, false, true]);

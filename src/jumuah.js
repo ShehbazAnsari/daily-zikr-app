@@ -2,6 +2,7 @@
 // Maghrib. Pure, so it can be tested.
 import { placeTime, prayerDay } from "./prayer";
 import { t } from "./i18n";
+import { inHinglish, invite } from "./invites";
 
 export const HOUR_BEFORE = 60; // minutes before Maghrib
 export const FALLBACK = { weekday: 6, hour: 17, minute: 30 }; // Friday 5:30 PM when no city is set (weekday: Sunday = 1)
@@ -20,12 +21,12 @@ export function fridayHourAlert(state, from = new Date()) {
     const maghrib = day && day.find((x) => x.key === "maghrib");
     if (!maghrib) continue;
     const at = new Date(maghrib.time.getTime() - HOUR_BEFORE * 60000);
-    if (at > from) return { at, ...fridayHourText() };
+    if (at > from) return { at, ...fridayHourText(date) };
   }
   return null;
 }
 
-export const fridayHourText = () => ({
+export const fridayHourText = (date = new Date()) => (inHinglish() ? invite("fridayHour", date) : {
   title: t("The hour of acceptance"),
   body: t("The last hour of Friday is here. Make dua: Allah gives whatever a Muslim asks in it."),
 });

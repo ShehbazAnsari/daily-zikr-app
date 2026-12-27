@@ -1,4 +1,5 @@
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Platform } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
@@ -106,7 +107,10 @@ export default function AppNavigator() {
         screenOptions={{
           headerShown: false,
           freezeOnBlur: false,
-          animation: "slide_from_right",
+          // iPhone: "slide_from_right" there means Apple's own slide, which ignores the time below,
+          // takes longer and lets no tap through until it ends. This one keeps to it.
+          animation: Platform.OS === "ios" ? "simple_push" : "slide_from_right",
+          animationMatchesGesture: true, // so a swipe back still follows the finger
           animationDuration: 220,
           gestureEnabled: true,
           fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
@@ -114,7 +118,7 @@ export default function AppNavigator() {
         }}
       >
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", animationMatchesGesture: false, fullScreenGestureEnabled: false }} />
         <Stack.Screen name="Mushaf" component={MushafScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false, gestureEnabled: false }} />
         <Stack.Screen name="Settings" component={Settings} />
         <Stack.Screen name="Adhkar" component={Adhkar} />

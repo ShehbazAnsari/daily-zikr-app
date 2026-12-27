@@ -1,8 +1,8 @@
 // Namaz tracker: a month of prayers at a glance, and in Ramadan a special
 // 30-night view with prayers, fasts, taraweeh and juz. Tap any day (today or
 // earlier) to fill it in.
-import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { memo, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -15,12 +15,11 @@ import { getLang, t } from "../i18n";
 import PressableScale from "./PressableScale";
 import Sheet from "./Sheet";
 import { CheckIcon, ChevronIcon, FlameIcon } from "./Icons";
-import { DayRing } from "./Rings";
+import { MonthRings } from "./Rings";
 import { ShareSheet } from "./ShareCards";
 import { ShareIcon } from "./Icons";
 import { toHijri } from "../hijri";
 import FitText from "./FitText";
-import { Drop } from "./RestDays";
 
 const FIVE = PRAYERS.filter((p) => !p.notPrayer);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -118,7 +117,18 @@ export function DaySheet({ date, ramadan, onClose }) {
   );
 }
 
-export function PrayerMonth({ colors, night, width }) {
+// One day of the month: the number and where it is tapped. Its ring is in MonthRings.
+const DayCell = memo(function DayCell({ date, day, count, rest, drop, future, isToday, cell, night, ink, onOpen }) {
+  return (
+    <Pressable disabled={future} onPress={() => onOpen(date)} accessibilityRole="button"
+      accessibilityLabel={`${fmtDay(date)}: ${rest && !count ? t("Rest Days") : t("{n}/5 prayed", { n: count })}`}
+      style={({ pressed }) => [s.day, { width: cell, height: cell, opacity: future ? 0.4 : pressed ? 0.5 : 1 }, isToday && { backgroundColor: night ? "rgba(233,200,119,0.14)" : "rgba(201,162,77,0.14)", borderRadius: 14 }]}>
+      {drop ? null : <Text style={[s.dayNum, { color: count === 5 ? "#1D1031" : ink }, isToday && s.today]}>{day}</Text>}
+    </Pressable>
+  );
+});
+
+export const PrayerMonth = memo(function PrayerMonth({ colors, night, width }) {
   const { state, now } = useApp();
   const today = localDate(now);
   const [y0, m0] = today.split("-").map(Number);
@@ -133,6 +143,20 @@ export function PrayerMonth({ colors, night, width }) {
   const cell = Math.floor((width - 36 - 32 - 6 * 6) / 7);
   const ring = Math.min(cell - 4, 40);
   const track = night ? "rgba(255,255,255,0.12)" : "rgba(58,33,82,0.12)";
+  // Drawn again only when a day changes, not on every tick of the clock or a tap elsewhere.
+  const resting = !!state.rest.since;
+  const print = m.days.map((d) => `${d.date}${d.mask}${d.rest ? "r" : ""}${d.future ? "f" : ""}${d.isToday ? "t" : ""}`).join() + resting;
+  // a Rest Day shows its drop, unless prayers were ticked on it or today is a day of prayer again
+  const days = useMemo(() => m.days.map((d) => ({ ...d, drop: d.rest && !d.count && !(d.isToday && !resting) ? (d.isToday ? "full" : "soft") : "" })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [print]);
+  const lang = getLang();
+  const cells = useMemo(() => [
+    ...Array.from({ length: m.lead }).map((_, i) => <View key={`e${i}`} style={{ width: cell, height: cell }} />),
+    ...days.map((d) => <DayCell key={d.date} date={d.date} day={d.day} count={d.count} rest={!!d.rest} drop={!!d.drop} future={!!d.future} isToday={!!d.isToday} cell={cell} night={night} ink={colors.ink} lang={lang} onOpen={setOpen} />),
+  ],
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [days, cell, night, lang]);
 
   return (
     <View style={[s.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -179,29 +203,15 @@ export function PrayerMonth({ colors, night, width }) {
         ))}
       </View>
       <View style={s.grid}>
-        {Array.from({ length: m.lead }).map((_, i) => <View key={`e${i}`} style={{ width: cell, height: cell }} />)}
-        {m.days.map((d) => (
-          <PressableScale key={d.date} disabled={d.future} onPress={() => setOpen(d.date)}
-            accessibilityLabel={`${fmtDay(d.date)}: ${d.rest && !d.count ? t("Rest Days") : t("{n}/5 prayed", { n: d.count })}`}
-            style={[s.day, { width: cell, height: cell, opacity: d.future ? 0.35 : 1 }, d.isToday && { backgroundColor: night ? "rgba(233,200,119,0.14)" : "rgba(201,162,77,0.14)", borderRadius: 14 }]}>
-            <View style={{ width: ring, height: ring, alignItems: "center", justifyContent: "center" }}>
-              {/* a Rest Day shows its drop, unless prayers were ticked on it or today is a day of prayer again */}
-              {d.rest && !d.count && !(d.isToday && !state.rest.since) ? <Drop size={ring * 0.8} soft={!d.isToday} /> : (
-                <>
-                  <DayRing size={ring} mask={d.mask} full={d.count === 5} track={track} color={gold.base} />
-                  <Text style={[s.dayNum, { color: d.count === 5 ? "#1D1031" : colors.ink }, d.isToday && s.today]}>{d.day}</Text>
-                </>
-              )}
-            </View>
-          </PressableScale>
-        ))}
+        <MonthRings days={days} lead={m.lead} cell={cell} gap={6} ring={ring} track={track} color={gold.base} />
+        {cells}
       </View>
       <Text style={[s.sub, { color: colors.sub, textAlign: "center" }]}>{t("Tap a day to fill it in. Each ring has five parts, one for each prayer.")}</Text>
       <DaySheet date={open} onClose={() => setOpen(null)} />
       <ShareSheet visible={sharing} onClose={() => setSharing(false)} kind="month" data={{ m }} />
     </View>
   );
-}
+});
 
 // Ramadan: thirty nights in a lantern-dark card.
 export function RamadanTracker({ year, width }) {
@@ -236,12 +246,12 @@ export function RamadanTracker({ year, width }) {
         ))}
       </View>
       <View style={s.grid}>
+        <MonthRings days={r.days} lead={0} cell={cell} gap={6} ring={ring} track="rgba(255,255,255,0.14)" color={gold.bright} cols={6} high={cell + 6} mid={cell / 2 - 3.5} />
         {r.days.map((d) => (
-          <PressableScale key={d.day} disabled={d.future} onPress={() => setOpen(d)}
+          <Pressable key={d.day} disabled={d.future} onPress={() => setOpen(d)} accessibilityRole="button"
             accessibilityLabel={`${t("Ramadan")} ${d.day}: ${t("{n}/5 prayed", { n: d.count })}${d.fast === "f" ? `, ${t("Fasted")}` : ""}${d.taraweeh ? `, ${t("Taraweeh")}` : ""}`}
             style={[s.rDay, { width: cell, height: cell + 6, opacity: d.future ? 0.4 : 1 }, d.isToday && s.rToday]}>
             <View style={{ width: ring, height: ring, alignItems: "center", justifyContent: "center" }}>
-              <DayRing size={ring} mask={d.mask} full={d.count === 5} track="rgba(255,255,255,0.14)" color={gold.bright} />
               <Text style={[s.rNum, d.count === 5 && { color: "#1D1031" }]}>{d.day}</Text>
             </View>
             <View style={s.marks}>
@@ -249,7 +259,7 @@ export function RamadanTracker({ year, width }) {
               <View style={[s.dot, d.taraweeh && s.dotOn]} />
               <View style={[s.dia, d.juz && s.dotOn]} />
             </View>
-          </PressableScale>
+          </Pressable>
         ))}
       </View>
       <View style={s.legend}>

@@ -3,6 +3,7 @@
 import { moonVersion, toHijri } from "./hijri";
 import { placeTime, prayerDay } from "./prayer";
 import { t } from "./i18n";
+import { inHinglish, invite } from "./invites";
 
 // Show the "get ready" line this many days before 1 Ramadan.
 export const PRE_DAYS = 14;
@@ -133,10 +134,15 @@ export function ramadanAlerts(state, from = new Date(), days = 7) {
     const maghrib = day.find((t) => t.key === "maghrib");
     const sehriAt = fajr && new Date(fajr.time.getTime() - SEHRI_MINUTES * 60000);
     if (sehriAt && sehriAt > from) {
-      out.push({ at: sehriAt, kind: "sehri", title: `${t("Sehri")} · ${t("{m} min left", { m: SEHRI_MINUTES })}`, body: t("Ramadan {n}: there is barakah in sehri (Bukhari 1923). Eat, drink and make your intention before Fajr.", { n: h.day }) });
+      const m = SEHRI_MINUTES;
+      const w = invite("sehri", date, { m, day: h.day });
+      out.push({ at: sehriAt, kind: "sehri", title: inHinglish() ? w.title : `${t("Sehri")} · ${t("{m} min left", { m })}`,
+        body: inHinglish() || h.day % 3 !== 1 ? w.body : t("Ramadan {n}: there is barakah in sehri (Bukhari 1923). Eat, drink and make your intention before Fajr.", { n: h.day }) });
     }
     if (maghrib && maghrib.time > from) {
-      out.push({ at: maghrib.time, kind: "iftar", title: `${t("Iftar")} · ${t("Ramadan")} ${h.day}`, body: `${RAMADAN_DUAS.iftar.arabic}\n${t(RAMADAN_DUAS.iftar.meaning)}` });
+      const w = invite("iftar", date, { day: h.day });
+      const dua = `${RAMADAN_DUAS.iftar.arabic}${inHinglish() ? `\n${RAMADAN_DUAS.iftar.translit}` : `\n${t(RAMADAN_DUAS.iftar.meaning)}`}`;
+      out.push({ at: maghrib.time, kind: "iftar", title: inHinglish() ? w.title : `${t("Iftar")} · ${t("Ramadan")} ${h.day}`, body: `${w.body}\n${dua}` });
     }
   }
   return out;

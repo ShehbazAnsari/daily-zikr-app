@@ -92,14 +92,14 @@ describe("Tasbeeh ring stays inside the arch", () => {
 describe("Prayer times: How to pray leads the page", () => {
   const src = read("src/screens/PrayerScreen.js");
   it("wears the screen's own colour, not a fixed green", () => {
-    expect(src).toContain("guideTone(colors.hero)");
+    expect(src).toContain("guideTone(hero)");
     expect(src).not.toContain("#1F6150");
   });
   it("the Qibla leads the page, then the next prayer and How to pray side by side; today and the month are one tab", () => {
     const at = (k) => { const i = src.indexOf(k); expect([k, i > 0]).toEqual([k, true]); return i; };
     expect(at("<QiblaTile")).toBeLessThan(at("<NextTile"));
-    expect(at("<NextTile")).toBeLessThan(at('"NamazGuide"'));
-    expect(at('"NamazGuide"')).toBeLessThan(at("<Tabs tabs"));
+    expect(at("<NextTile")).toBeLessThan(at("<GuideTile"));
+    expect(at("<GuideTile")).toBeLessThan(at("<Tabs tabs"));
     expect(at("<RestChip")).toBeLessThan(at("<PrayerMonth"));
     expect(src).not.toContain('key: "tracker"');
   });

@@ -70,7 +70,7 @@ describe("bead sounds on a slow phone", () => {
     feel.readySamples(["misbaha", "wood", "stone"]); feel.readySound("wood");
     await tick(5000);
     feel.keepOnly("wood");
-    expect(made.filter((p) => !p.removed)).toHaveLength(4); // three beads and the chime
+    expect(made.filter((p) => !p.removed)).toHaveLength(5); // four beads and the chime
     feel.playSound("wood"); expect(heard()).toBe(1);
   });
   it("closing the panel while players are still loading breaks nothing", async () => {

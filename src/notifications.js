@@ -8,7 +8,7 @@ import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramada
 import { t } from "./i18n";
 import { FALLBACK, fridayHourAlert, fridayHourText } from "./jumuah";
 import { WAQIAH_FALLBACK, waqiahAlerts } from "./waqiah";
-import { daysSince, invite, quranInviteAt } from "./invites";
+import { daysSince, invite, quranInviteAt, speakFor, wordsFor } from "./invites";
 import { MUSHAF_TOTAL, pageNo } from "./data/mushaf";
 import { pageTitle } from "./quranWords";
 import { SURAHS } from "./data/surahs";
@@ -99,55 +99,49 @@ export function watchWeekTap(onWeek) {
   return () => sub.remove();
 }
 
-// Rebuild the whole schedule from the current settings. Cheap and always correct.
-export async function syncReminders(state) {
-  if (Platform.OS === "web") return;
-  configure();
-  if (!(await hasPermission())) return;
-  await ensureChannel();
-  await Notifications.cancelAllScheduledNotificationsAsync();
+// An iPhone keeps at most 64 waiting notifications, and drops the rest without a word.
+export const MOST = 62;
+const T = Notifications.SchedulableTriggerInputTypes || {};
+const on = (at, channelId = CHANNEL) => ({ type: T.DATE, date: at, channelId });
 
-  // Each reminder's words take turns day by day (see invites.js); the
-  // schedule is rebuilt whenever the app opens, so the turn moves on.
-  const now = new Date();
+// Everything that should be waiting, from the current settings. Nothing is scheduled here,
+// so it can be tested.
+export function planReminders(state, now = new Date()) {
+  speakFor(state.prayer);
+  const plan = [];
+  // The three daily ones: one for each day of the week, each with its own words, so they
+  // differ even if the app is not opened, and never run out. A special day (Ramadan, Eid,
+  // the eve of Arafah) is set for that date only.
   for (const r of REMINDERS) {
     if (!state.reminders[r.key]) continue;
-    await Notifications.scheduleNotificationAsync({
-      content: invite(r.key, now),
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL },
-    });
+    for (let d = 0; d < 7; d++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, r.hour, r.minute);
+      if (at <= now) at.setDate(at.getDate() + 7);
+      const { title, body, once } = wordsFor(r.key, at, state.hijriOffset);
+      plan.push({ key: r.key, at, content: { title, body }, trigger: once ? on(at)
+        : { type: T.WEEKLY, weekday: at.getDay() + 1, hour: r.hour, minute: r.minute, channelId: CHANNEL } });
+    }
   }
 
   if (state.reminders.waqiah) {
-    const times = waqiahAlerts(state);
-    const content = invite("waqiah", now);
-    if (times.length) {
-      for (const at of times) {
-        await Notifications.scheduleNotificationAsync({ content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL } });
-      }
-    } else {
-      await Notifications.scheduleNotificationAsync({
-        content,
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: WAQIAH_FALLBACK.hour, minute: WAQIAH_FALLBACK.minute, channelId: CHANNEL },
-      });
+    const times = waqiahAlerts(state, now);
+    times.forEach((at) => plan.push({ key: "waqiah", at, content: invite("waqiah", at), trigger: on(at) }));
+    if (!times.length) {
+      plan.push({ key: "waqiah", at: now, content: invite("waqiah", now), trigger: { type: T.DAILY, hour: WAQIAH_FALLBACK.hour, minute: WAQIAH_FALLBACK.minute, channelId: CHANNEL } });
     }
   }
 
   if (state.reminders.friday) {
-    await Notifications.scheduleNotificationAsync({
-      content: invite("friday", now),
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FRIDAY.weekday, hour: FRIDAY.hour, minute: FRIDAY.minute, channelId: CHANNEL },
-    });
+    const fri = new Date(now);
+    fri.setDate(now.getDate() + ((5 - now.getDay() + 7) % 7));
+    plan.push({ key: "friday", at: fri, content: invite("friday", fri),
+      trigger: { type: T.WEEKLY, weekday: FRIDAY.weekday, hour: FRIDAY.hour, minute: FRIDAY.minute, channelId: CHANNEL } });
     // The hour of acceptance: an hour before this city's Maghrib, or 5:30 PM
     // every Friday when no city is set.
-    const hour = fridayHourAlert(state);
-    const text = fridayHourText();
-    await Notifications.scheduleNotificationAsync({
-      content: { title: text.title, body: text.body },
-      trigger: hour
-        ? { type: Notifications.SchedulableTriggerInputTypes.DATE, date: hour.at, channelId: CHANNEL }
-        : { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: FALLBACK.weekday, hour: FALLBACK.hour, minute: FALLBACK.minute, channelId: CHANNEL },
-    });
+    const hour = fridayHourAlert(state, now);
+    const text = fridayHourText(hour ? hour.at : fri);
+    plan.push({ key: "fridayHour", at: hour ? hour.at : fri, content: { title: text.title, body: text.body },
+      trigger: hour ? on(hour.at) : { type: T.WEEKLY, weekday: FALLBACK.weekday, hour: FALLBACK.hour, minute: FALLBACK.minute, channelId: CHANNEL } });
   }
 
   // Sunday morning: the week that ended last night. A tap opens the report.
@@ -155,40 +149,53 @@ export async function syncReminders(state) {
   if (state.reminders.weekly) {
     const sunday = new Date(now);
     sunday.setDate(now.getDate() + ((7 - now.getDay()) % 7));
-    await Notifications.scheduleNotificationAsync({
-      content: { ...invite("week", sunday), data: { open: "week" } },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: WEEKLY.weekday, hour: WEEKLY.hour, minute: WEEKLY.minute, channelId: CHANNEL },
-    });
-  }
-
-  // In Ramadan the iftar alert (with its dua) takes the place of Maghrib.
-  const ram = ramadanAlerts(state);
-  const prayers = (state.rest.since && state.rest.quiet ? [] : prayerAlerts(state)).filter((a) => !(a.key === "maghrib" && ramadanOn(state) && isRamadanDate(a.at, state.hijriOffset)));
-  for (const a of [...ram, ...prayers]) {
-    await Notifications.scheduleNotificationAsync({
-      content: { title: a.title, body: a.body, sound: "default" },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: a.at, channelId: PRAYER_CHANNEL },
-    });
+    plan.push({ key: "week", at: sunday, content: { ...invite("week", sunday), data: { open: "week" } },
+      trigger: { type: T.WEEKLY, weekday: WEEKLY.weekday, hour: WEEKLY.hour, minute: WEEKLY.minute, channelId: CHANNEL } });
   }
 
   // The nudge fires once: today at 8 PM if nothing has been read yet,
   // otherwise tomorrow at 8 PM. Opening any surah reschedules it.
   if (state.reminders.nudge) {
-    const at = new Date();
+    const at = new Date(now);
     at.setHours(NUDGE.hour, NUDGE.minute, 0, 0);
-    if (state.today.read || at <= new Date()) at.setDate(at.getDate() + 1);
-    const streak = visibleStreak(state);
-    await Notifications.scheduleNotificationAsync({
-      content: invite("nudge", at, { n: streak }),
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
-    });
+    if (state.today.read || at <= now) at.setDate(at.getDate() + 1);
+    plan.push({ key: "nudge", at, content: invite("nudge", at, { n: visibleStreak(state) }), trigger: on(at) });
   }
 
   // Come back to the Quran: once, two days after the last reading.
   if (state.reminders.quran) {
     const c = quranInvite(state, now);
-    if (c) await Notifications.scheduleNotificationAsync({ content: c.content, trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: c.at, channelId: CHANNEL } });
+    if (c) plan.push({ key: "quran", at: c.at, content: c.content, trigger: on(c.at) });
   }
+
+  // In Ramadan the iftar alert (with its dua) takes the place of Maghrib. The nearest
+  // come first: if there is no room for the whole week, the last days wait for the next opening.
+  const ram = ramadanAlerts(state, now);
+  const prayers = (state.rest.since && state.rest.quiet ? [] : prayerAlerts(state, now)).filter((a) => !(a.key === "maghrib" && ramadanOn(state) && isRamadanDate(a.at, state.hijriOffset)));
+  const dated = [...ram, ...prayers].sort((a, b) => a.at - b.at).slice(0, Math.max(0, MOST - plan.length));
+  dated.forEach((a) => plan.push({ key: a.kind || a.key, at: a.at, content: { title: a.title, body: a.body, sound: "default" }, trigger: on(a.at, PRAYER_CHANNEL) }));
+  return plan;
+}
+
+// Rebuild the whole schedule. One at a time: two at once (the app asks twice when it is
+// opened) could each add theirs, and every reminder would come double.
+let line = Promise.resolve();
+let latest = 0;
+export function syncReminders(state) {
+  if (Platform.OS === "web") return Promise.resolve();
+  const mine = ++latest;
+  line = line.catch(() => {}).then(async () => {
+    if (mine !== latest) return; // a newer one is waiting
+    configure();
+    if (!(await hasPermission())) return;
+    await ensureChannel();
+    await Notifications.cancelAllScheduledNotificationsAsync();
+    for (const { content, trigger } of planReminders(state)) {
+      if (mine !== latest) return;
+      await Notifications.scheduleNotificationAsync({ content, trigger });
+    }
+  });
+  return line;
 }
 
 // Where the person left off, in words, for the "come back" invite.
@@ -205,12 +212,16 @@ export function quranInvite(state, now = new Date()) {
   return { at, content: invite("quran", at, { n: daysSince(state.lastReadAt, at), where: lastPlace(state) }) };
 }
 
+let shown = -1;
 // "Preview a reminder" in Settings: a real notification a few seconds later.
 export async function previewReminder(state) {
   if (Platform.OS === "web") return false;
   if (!(await askPermission())) return false;
+  speakFor(state.prayer);
+  const now = new Date();
+  shown += 1; // another one each time
   await Notifications.scheduleNotificationAsync({
-    content: invite("mulk", new Date()),
+    content: invite(["mulk", "tasbeeh", "waqiah"][shown % 3], now, {}, shown),
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL },
   });
   return true;
