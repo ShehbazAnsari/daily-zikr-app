@@ -26,7 +26,7 @@ import WeekReport from "./src/components/WeekReport";
 import { syncWidget } from "./src/widgetSync";
 import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
 import { FLOWERS, GLOW, hold } from "./src/held";
-import { beadById, sceneById } from "./src/data/beads";
+import { BEAD_STYLES, beadById, sceneById } from "./src/data/beads";
 import { heldHeaders, heldTiles } from "./src/data/photos";
 import { homePictures } from "./src/homePictures";
 
@@ -110,7 +110,8 @@ function Root() {
     if (!loaded || inBrowser) return;
     const { bead, scene } = getState().tasbeeh;
     const b = beadById(bead, night);
-    hold([FLOWERS, GLOW, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : [])]);
+    hold([FLOWERS, GLOW, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : []),
+      ...BEAD_STYLES.flatMap((x) => [x.bead, x.tassel])]); // last: another stone is there the moment it is chosen
   }, [loaded, night, getState]);
   const leaving = welcomeDone({ ready: ready && pictures, elapsed });
 
