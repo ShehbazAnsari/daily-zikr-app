@@ -69,8 +69,8 @@ export function duasPeriod(state, now = new Date()) {
 
 // The order of the Duas tiles for that part of the day. In Ramadan season
 // Ramadan always comes first; otherwise it rests at the end after Zakat.
-// Anxiety, debt & rizq is always second, right after the duas of the hour,
-// Sunnah & duas always third, and How to pray follows it.
+// Anxiety, Debt & Rizq is always second, right after the duas of the hour,
+// Sunnah & Duas always third, and How to pray follows it.
 const DUAS_ORDER = {
   morning: ["morning", "relief", "sunnah", "namaz", "names", "family", "kids", "evening", "sleep"],
   evening: ["evening", "relief", "sunnah", "namaz", "names", "family", "kids", "morning", "sleep"],

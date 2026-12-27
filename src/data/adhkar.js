@@ -326,7 +326,7 @@ export const ADHKAR_SETS = {
   evening: { title: "Evening adhkar", sub: "After Asr until night", arabic: "أَذْكَارُ ٱلْمَسَاءِ" },
   sleep: { title: "Before sleep", sub: "Sunnah of the Prophet ﷺ at bedtime", arabic: "أَذْكَارُ ٱلنَّوْمِ" },
   kids: { title: "Duas for kids", sub: "Short duas for every day", arabic: "أَدْعِيَةٌ لِلْأَطْفَالِ" },
-  family: { title: "Parents & family", sub: "Duas for parents, spouse and children", arabic: "أَدْعِيَةٌ لِلْأُسْرَةِ" },
+  family: { title: "Parents & Family", sub: "Duas for parents, spouse and children", arabic: "أَدْعِيَةٌ لِلْأُسْرَةِ" },
   friday: { title: "Jumu'ah", sub: "Sunnah of Friday", arabic: "يَوْمُ ٱلْجُمُعَةِ" },
 };
 
@@ -466,9 +466,9 @@ ADHKAR.relief = [
 // The duas are grouped by what the person is going through: anxiety,
 // sadness and depression, loan and debt, rizq, and fear of enemies.
 const RELIEF_GROUPS = [
-  ["Anxiety & stress", ["relief-karb", "relief-yunus", "relief-rahma", "relief-hayyu"]],
-  ["Sadness & depression", ["relief-qalb", "relief-yusr"]],
-  ["Loan & debt", ["relief-dayn", "relief-hamm"]],
+  ["Anxiety & Stress", ["relief-karb", "relief-yunus", "relief-rahma", "relief-hayyu"]],
+  ["Sadness & Depression", ["relief-qalb", "relief-yusr"]],
+  ["Loan & Debt", ["relief-dayn", "relief-hamm"]],
   ["Rizq (provision)", ["relief-rizq", "relief-faqir"]],
   ["Fear of enemies", ["relief-hasbuna", "relief-nuhur", "relief-ikfinihim"]],
 ];
@@ -476,7 +476,7 @@ const RELIEF_GROUPS = [
   const byId = Object.fromEntries(ADHKAR.relief.map((d) => [d.id, d]));
   ADHKAR.relief = RELIEF_GROUPS.flatMap(([group, ids]) => ids.map((id) => ({ ...byId[id], group })));
 }
-ADHKAR_SETS.relief = { title: "Anxiety, debt & rizq", sub: "Anxiety · Depression · Loan & debt · Rizq · Fear of enemies", arabic: "ٱلْهَمُّ وَٱلْحَزَنُ وَٱلدَّيْنُ" };
+ADHKAR_SETS.relief = { title: "Anxiety, Debt & Rizq", sub: "Anxiety · Depression · Loan & Debt · Rizq · Fear of enemies", arabic: "ٱلْهَمُّ وَٱلْحَزَنُ وَٱلدَّيْنُ" };
 
 // Friday (Jumu'ah).
 ADHKAR.friday = [

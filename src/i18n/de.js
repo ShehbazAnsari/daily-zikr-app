@@ -1838,4 +1838,6 @@ export default [
   /* 1834 */ "Lies jede davon, an jedem Tag. Nur was du abhakst, wird behalten.",
   /* 1835 */ "An 1 Tag gelesen",
   /* 1836 */ "An {n} Tagen gelesen",
+  /* 1837 */ "Suren & Tracker",
+  /* 1838 */ "Duas & Werkzeuge",
 ];

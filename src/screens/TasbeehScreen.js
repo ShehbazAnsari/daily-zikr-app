@@ -245,7 +245,7 @@ export default function TasbeehScreen() {
         {[
           ["count", t("Counter"), t("Any dua, just count")],
           ["fatima", t("Tasbeeh-e-Fatima"), "33 · 33 · 34"],
-          ["free", t("Zikr counter"), t("{n} dhikr & your own duas", { n: ZIKR_LIST.length })],
+          ["free", t("Zikr counter"), t("{n} dhikr & Your own duas", { n: ZIKR_LIST.length })],
         ].map(([m, label, sub]) => {
           const on = tb.mode === m;
           const invite = m === "free" && !on;
@@ -331,10 +331,10 @@ export default function TasbeehScreen() {
           <FitText style={[styles.zCtrlText, { fontSize: 11.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Reset")}</FitText>
         </PressableScale>
         <PressableScale onPress={() => setBeadSheet(true)} style={[styles.zBeads, glassL, { borderRadius: 20 * S, paddingLeft: 8 * S, paddingRight: 10 * S, gap: 8 * S }]}
-          accessibilityLabel={`${t("Beads & scenes")}: ${lookName}. ${t("Choose your beads and scenes")}`}>
+          accessibilityLabel={`${t("Beads & Scenes")}: ${lookName}. ${t("Choose your beads and scenes")}`}>
           <Image source={scene.next ? NEXT_ART.icons[scene.next] : bead.bead} style={{ width: 34 * S, height: 34 * S }} contentFit="contain" />
           <View style={styles.flex}>
-            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & scenes")}</FitText>
+            <FitText style={[styles.zBeadsTitle, { fontSize: 13.5 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.6}>{t("Beads & Scenes")}</FitText>
             <FitText style={[styles.zBeadsSub, { fontSize: 11 * S, color: inkL }]} numberOfLines={1} minimumFontScale={0.5}>{lookName}</FitText>
           </View>
           <View style={{ transform: [{ rotate: "-90deg" }] }}><ChevronIcon color={inkL} size={14 * S} /></View>
@@ -424,7 +424,7 @@ export default function TasbeehScreen() {
         </View>
       ) : null}
 
-      {/* Reset, Beads & scenes and Vibration, in one row at the bottom. */}
+      {/* Reset, Beads & Scenes and Vibration, in one row at the bottom. */}
       {controls}
 
       <OpenBeadSheet

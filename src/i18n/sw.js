@@ -1838,4 +1838,6 @@ export default [
   /* 1834 */ "Soma yoyote, siku yoyote. Unachoweka alama tu ndicho huhifadhiwa.",
   /* 1835 */ "Imesomwa siku 1",
   /* 1836 */ "Imesomwa siku {n}",
+  /* 1837 */ "Sura na rekodi",
+  /* 1838 */ "Dua na zana",
 ];

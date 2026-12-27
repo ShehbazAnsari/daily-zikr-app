@@ -153,7 +153,7 @@ export default function ZakatScreen({ navigation }) {
 
           <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={1} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
             <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />
-            <Field colors={colors} label={t("Bank, UPI & wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
+            <Field colors={colors} label={t("Bank, UPI & Wallets")} hint={t("Savings, current and fixed deposits")} prefix={cur} value={z.bank} onChange={(v) => set({ bank: v })} />
             <Field colors={colors} label={t("Gold")} hint={t("Total weight, jewellery too")} suffix={unit} value={z.goldWt} onChange={(v) => set({ goldWt: v })} />
             <Field colors={colors} label={t("Silver")} hint={t("Total weight")} suffix={unit} value={z.silverWt} onChange={(v) => set({ silverWt: v })} />
           </Section>
@@ -173,7 +173,7 @@ export default function ZakatScreen({ navigation }) {
           </Section>
 
           <Section title={`3 · ${t("What you owe")}`} sub={t("Only what you must pay now")} colors={colors} delay={2} total={z.debts ? `− ${money(z.debts)}` : null}>
-            <Field colors={colors} label={t("Debts & bills due")} hint={t("Loan instalments, rent and bills due now")} prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
+            <Field colors={colors} label={t("Debts & Bills due")} hint={t("Loan instalments, rent and bills due now")} prefix={cur} value={z.debts} onChange={(v) => set({ debts: v })} />
             <Text style={[styles.small, { color: colors.sub }]}>{t("Your home, car, clothes and things you use are not counted.")}</Text>
           </Section>
 
@@ -190,7 +190,7 @@ export default function ZakatScreen({ navigation }) {
 
           {more ? (
             <>
-              <Section title={t("Gold purity & nisab")} colors={colors} delay={0}>
+              <Section title={t("Gold purity & Nisab")} colors={colors} delay={0}>
                 <View style={styles.karatRow}>
                   <Text style={[styles.fieldHint, { color: colors.sub }]}>{t("Purity")}</Text>
                   {KARATS.map((k) => (
@@ -207,9 +207,9 @@ export default function ZakatScreen({ navigation }) {
                 </Text>
               </Section>
 
-              <Section title={t("Business & investments")} colors={colors} delay={0} total={r.trade ? money(r.trade) : null}>
+              <Section title={t("Business & Investments")} colors={colors} delay={0} total={r.trade ? money(r.trade) : null}>
                 <Field colors={colors} label={t("Stock for sale")} hint={t("Goods in your shop, at selling price")} prefix={cur} value={z.business} onChange={(v) => set({ business: v })} />
-                <Field colors={colors} label={t("Shares, funds & crypto")} hint={t("Today's market value")} prefix={cur} value={z.investments} onChange={(v) => set({ investments: v })} />
+                <Field colors={colors} label={t("Shares, Funds & Crypto")} hint={t("Today's market value")} prefix={cur} value={z.investments} onChange={(v) => set({ investments: v })} />
                 <Field colors={colors} label={t("Money owed to you")} hint={t("Loans you expect to get back")} prefix={cur} value={z.owed} onChange={(v) => set({ owed: v })} />
                 <Field colors={colors} label={t("Other")} hint={t("Property or plots bought to resell")} prefix={cur} value={z.other} onChange={(v) => set({ other: v })} />
               </Section>

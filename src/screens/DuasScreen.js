@@ -63,7 +63,7 @@ export default function DuasScreen({ navigation }) {
     { key: "morning", photo: "morning", art: null, tone: ["#E79A74", "#8E3F63"], title: ADHKAR_SETS.morning.title, sub: done("morning"), go: () => navigation.navigate("Adhkar", { set: "morning" }) },
     { key: "evening", photo: "evening", art: null, tone: ["#6A4488", "#22163C"], title: ADHKAR_SETS.evening.title, sub: done("evening"), go: () => navigation.navigate("Adhkar", { set: "evening" }) },
     { key: "sleep", photo: "sleep", art: null, tone: ["#24406A", "#0B1629"], title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
-    { key: "sunnah", photo: "wudu", art: null, tone: ["#1F6150", "#0B2D25"], title: "Sunnah & duas", sub: t("{n} topics · eating, sleep, travel and more", { n: SUNNAH_TOPICS.length }), go: () => navigation.navigate("Sunnah") },
+    { key: "sunnah", photo: "wudu", art: null, tone: ["#1F6150", "#0B2D25"], title: "Sunnah & Duas", sub: t("{n} topics · eating, sleep, travel and more", { n: SUNNAH_TOPICS.length }), go: () => navigation.navigate("Sunnah") },
     { key: "names", photo: "names", art: null, tone: ["#6A1E30", "#2A0A13"], title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
     { key: "kids", photo: "kids", art: null, tone: ["#2C8C8C", "#123F4A"], title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
     { key: "family", photo: "family", art: null, tone: ["#8C5A3A", "#3A2216"], title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },

@@ -142,7 +142,7 @@ export function RamadanCard({ night, place, r, h, f, reading, onOpen, onFast, on
               <FitText style={[styles.sub, styles.flex, { color: look.sub }]} numberOfLines={1} minimumFontScale={0.6} pointerEvents="none">{sub}</FitText>
             ) : (
               <PressableScale onPress={onCity} accessibilityLabel={t("Set your city for sehri and iftar times")} style={styles.flex}>
-                <FitText style={[styles.sub, { color: look.over }]} numberOfLines={1}>{t("Set city for sehri & iftar ›")}</FitText>
+                <FitText style={[styles.sub, { color: look.over }]} numberOfLines={1}>{t("Set city for sehri & Iftar ›")}</FitText>
               </PressableScale>
             )}
           </View>
