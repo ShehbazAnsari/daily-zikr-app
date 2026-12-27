@@ -2,10 +2,11 @@ import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState 
 import { PixelRatio, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { useIsFocused } from "@react-navigation/native";
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { AMOUNT, COME, DOWN, FIXED, STAGES, STAY, birdAt, goalBird, nextStage, openSky, perchWait } from "../weather";
 import { BIRDS, BIRD_CELL } from "../data/birdFrames";
 import { BEAD_GAP, STRING_Y, stringTable } from "./BeadMala";
+import { useClockLoop } from "../loops";
 
 // The living weather of the tasbeeh (see weather.js). Everything that moves, moves on the UI
 // thread or is a film the phone plays by itself; the page is drawn again only when the weather
@@ -266,12 +267,7 @@ export const WeatherFront = memo(function WeatherFront({ ref, width, height, sky
 // The clock of what falls in front (the sky has its own, in TasbeehSky).
 export function useClock(on) {
   const clock = useSharedValue(0);
-  useEffect(() => {
-    if (!on) return undefined;
-    clock.value = 0;
-    clock.value = withRepeat(withTiming(3600, { duration: 3600000, easing: Easing.linear }), -1, false);
-    return () => cancelAnimation(clock);
-  }, [on, clock]);
+  useClockLoop(clock, on, 3600, 3600000);
   return clock;
 }
 

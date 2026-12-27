@@ -1,11 +1,12 @@
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { fonts } from "../theme/fonts";
 import FitText from "./FitText";
 import { t } from "../i18n";
+import { useClockLoop } from "../loops";
 
 // A pointing hand seen from the back: index finger up, three fingers folded, thumb out to the left.
 export function Hand({ size }) {
@@ -28,13 +29,9 @@ export default function TapHint({ size }) {
   const still = useReducedMotion();
   const p = useSharedValue(0); // 0..1 one full loop
   useEffect(() => {
-    if (still) {
-      p.value = 0.5;
-      return undefined;
-    }
-    p.value = withRepeat(withSequence(withTiming(1, { duration: 2500, easing: Easing.linear }), withTiming(0, { duration: 0 })), -1, false);
-    return () => cancelAnimation(p);
-  }, [still]);
+    if (still) p.value = 0.5;
+  }, [still, p]);
+  useClockLoop(p, !still, 1, 2500);
 
   const hand = size * 0.26;
   // where the fingertip lands: just below the count, inside the inner circle

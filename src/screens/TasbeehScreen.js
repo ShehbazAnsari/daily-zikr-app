@@ -3,18 +3,7 @@ import { Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimension
 import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated, {
-  Easing,
-  FadeIn,
-  ZoomIn,
-  useReducedMotion,
-  useAnimatedProps,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { Easing, ZoomIn, useReducedMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { LinearGradient as Fill } from "expo-linear-gradient";
 import { Image } from "expo-image";
@@ -43,6 +32,7 @@ import { SCENES, beadById, sceneById } from "../data/beads";
 import { NEXT_ON } from "../next";
 import { NEXT_ART } from "../data/nextPieces";
 import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "../components/NextScenes";
+import { useBreathLoop } from "../loops";
 
 // Built-in zikr text is translated; a dua the user typed is shown as typed.
 const tz = (text, z) => (z && z.custom ? text : t(text));
@@ -232,10 +222,7 @@ export default function TasbeehScreen() {
   const todayTaps = week[6].n;
   const streak = visibleStreak(state);
   const glowV = useSharedValue(0);
-  useEffect(() => {
-    if (still) return;
-    glowV.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [still, glowV]);
+  useBreathLoop(glowV, !still, 1600);
   const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
 
   const ofText = fatima ? t("of {n}", { n: limit }) : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit");

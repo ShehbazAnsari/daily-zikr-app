@@ -3,9 +3,10 @@ import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { NEXT_ART as ART } from "../data/nextPieces";
 import { DROPS, HEART_PERCH, PUMP, RAIN, SWAY, dropAt } from "../heartPath";
+import { useBreathLoop } from "../loops";
 
 // The two scenes of the next release (see src/next.js). "Heart": under a real cloud hangs a dark
 // heart; every tap lets a drop fall on it and washes a little more of it clean, and flowers open.
@@ -21,11 +22,7 @@ export function useSceneMove(still) {
   const air = useSharedValue(0);
   const beat = useSharedValue(0);
   const sway = useSharedValue(0);
-  useEffect(() => {
-    if (still) return undefined;
-    air.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
-    return () => cancelAnimation(air);
-  }, [still, air]);
+  useBreathLoop(air, !still, 3600);
   return useMemo(() => ({
     air, beat, sway,
     tap() {
