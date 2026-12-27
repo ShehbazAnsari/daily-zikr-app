@@ -1,7 +1,7 @@
 // Pure state logic: no React, no storage. Easy to test.
 import { deedsPercent } from "../data/deeds";
 import { addRead, cleanRead, dropRead } from "../quranRead";
-import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
+import { ALL_IDS, MOTHER_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
 import { isLang } from "../i18n/langs";
@@ -386,6 +386,11 @@ export function openPage(state, surah, page, today = localDate(), at = Date.now(
     finished: p === surahPages(surah) - 1 ? { ...next.finished, [surah]: today } : next.finished,
     today: { ...next.today, read: true },
   };
+  // Read to its last page: the Mothers tracker ticks it too, for a mother who keeps one.
+  if (p === surahPages(surah) - 1 && state.finished[surah] !== today && MOTHER_IDS.includes(surah)
+    && (next.mothers.due || Object.keys(next.mothers.surahs).length) && !(next.mothers.surahs[today] || []).includes(surah)) {
+    next = toggleMotherSurah(next, surah, today);
+  }
   return markActive(next, today);
 }
 
