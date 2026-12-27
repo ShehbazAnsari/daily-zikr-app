@@ -28,7 +28,7 @@ import { darkSky, openSky } from "../weather";
 import { fatimaPart, nearGoal } from "../heartPath";
 import BeadSheet from "../components/BeadSheet";
 import TasbeehSky from "../components/TasbeehSky";
-import { SCENES, beadById, sceneById } from "../data/beads";
+import { DEFAULT_SCENE, SCENES, beadById, sceneById } from "../data/beads";
 import { NEXT_ON } from "../next";
 import { NEXT_ART } from "../data/nextPieces";
 import { HeartScene, HeartSky, RoseScene, WithHeart, WithRose, gardenBox, heartBox, useSceneMove } from "../components/NextScenes";
@@ -433,7 +433,7 @@ export default function TasbeehScreen() {
         onClose={() => setBeadSheet(false)}
         bead={tb.bead}
         scene={tb.scene}
-        onBead={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, bead: id } }))}
+        onBead={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, bead: id, scene: DEFAULT_SCENE } }))} // the stone brings its own scene; another can be chosen after
         onScene={(id) => update((s) => ({ ...s, tasbeeh: { ...s.tasbeeh, scene: id } }))}
       />
 

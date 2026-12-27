@@ -7,13 +7,13 @@
 // imam bead is IMAM_PX across.
 export const IMAM_PX = 95;
 import { FIXED } from "../weather";
-import { NEXT_ON, NEXT_SCENES } from "../next";
+import { NEXT_BEADS, NEXT_ON, NEXT_SCENES } from "../next";
 export { BEAD_IDS, SCENE_IDS, DEFAULT_BEAD, DEFAULT_SCENE } from "./beadIds";
 
 const B = (id, name, bead, tassel, w, h, ix, iy, tone) => ({ id, name, bead, tassel, size: [w, h], imam: [ix, iy], ...tone });
 
 // top / bottom: the tap button's gradient; ink: the words on it; glow: its ring of light.
-export const BEAD_STYLES = [
+const ALL_BEADS = [
   B("amber", "Amber", require("../../assets/beads/b_amber.webp"), require("../../assets/beads/t_amber.webp"), 230, 394, 114.7, 348.0,
     { top: "#E9A23B", bottom: "#8E4E0E", ink: "#FFF4DC", glow: "#F3C46B" }),
   B("aqeeq", "Aqeeq", require("../../assets/beads/b_aqeeq.webp"), require("../../assets/beads/t_aqeeq.webp"), 230, 448, 114.7, 401.3,
@@ -38,7 +38,17 @@ export const BEAD_STYLES = [
     { top: "#E4F1FA", bottom: "#7F9FBA", ink: "#1C2556", glow: "#F2FAFF" }),
   B("murano", "Murano glass", require("../../assets/beads/b_murano.webp"), require("../../assets/beads/t_murano.webp"), 253, 361, 126.7, 314.7,
     { top: "#4C78D6", bottom: "#6A237E", ink: "#F6EEFF", glow: "#B79AF0" }),
+  // the next release's (design/beads)
+  B("neelam", "Neelam", require("../../assets/beads/b_neelam.webp"), require("../../assets/beads/t_neelam.webp"), 230, 414, 114.7, 368.0,
+    { top: "#2F63C9", bottom: "#0B1F63", ink: "#EAF1FF", glow: "#8FB4FF" }),
+  B("rosegold", "Rose gold", require("../../assets/beads/b_rosegold.webp"), require("../../assets/beads/t_rosegold.webp"), 230, 414, 114.7, 368.0,
+    { top: "#F0B09A", bottom: "#A65A49", ink: "#3A1410", glow: "#FFD2C2" }),
+  B("oud", "Oud", require("../../assets/beads/b_oud.webp"), require("../../assets/beads/t_oud.webp"), 253, 361, 126.7, 314.7,
+    { top: "#6B4226", bottom: "#24120A", ink: "#FBE9CF", glow: "#D9A860" }),
 ];
+export const BEAD_STYLES = ALL_BEADS.filter((b) => NEXT_ON || !NEXT_BEADS.includes(b.id));
+// Shown in the picker as "Coming soon" until then.
+export const SOON_BEADS = NEXT_ON ? [] : ALL_BEADS.filter((b) => NEXT_BEADS.includes(b.id));
 
 // "auto" follows the day: Pearl by day, Amber by night.
 export const AUTO_BEADS = { day: "pearl", night: "amber" };
@@ -48,9 +58,9 @@ export const beadById = (id, night = false) => findBead(id === "auto" ? AUTO_BEA
 // Every stone belongs to a family of colours, and each family has a real,
 // calm scene for the day and one for the night ("Your beads" scene).
 export const BEAD_FAMILY = {
-  amber: "warm", topaz: "warm", olivewood: "warm",
+  amber: "warm", topaz: "gold", olivewood: "wood", oud: "wood",
   aqeeq: "red", ruby: "red",
-  jade: "green", feroza: "green",
+  jade: "green", feroza: "blue", neelam: "blue", rosegold: "rose",
   diamond: "white", marble: "white", pearl: "white", crystal: "white",
   murano: "violet",
 };
@@ -65,6 +75,14 @@ export const PHOTO_SCENES = {
   white_night: { photo: require("../../assets/scenes/white_night.jpg"), tile: ["#0C1636", "#1E2A44"], topDark: true },
   violet_day: { photo: require("../../assets/scenes/violet_day.jpg"), tile: ["#B9AEE6", "#3E3570"], topDark: false },
   violet_night: { photo: require("../../assets/scenes/violet_night.jpg"), tile: ["#1A1650", "#1A1D3C"], topDark: true },
+  blue_day: { photo: require("../../assets/scenes/blue_day.jpg"), tile: ["#A9CBEE", "#3D8792"], topDark: false },
+  blue_night: { photo: require("../../assets/scenes/blue_night.jpg"), tile: ["#0A1A40", "#0B1C33"], topDark: true },
+  rose_day: { photo: require("../../assets/scenes/rose_day.jpg"), tile: ["#F3D3DC", "#B98A97"], topDark: false },
+  rose_night: { photo: require("../../assets/scenes/rose_night.jpg"), tile: ["#3A2350", "#2A1626"], topDark: true },
+  wood_day: { photo: require("../../assets/scenes/wood_day.jpg"), tile: ["#3A2012", "#5A2E17"], topDark: true },
+  wood_night: { photo: require("../../assets/scenes/wood_night.jpg"), tile: ["#160C07", "#2B170C"], topDark: true },
+  gold_day: { photo: require("../../assets/scenes/gold_day.jpg"), tile: ["#F4DDB4", "#8E8A7E"], topDark: false },
+  gold_night: { photo: require("../../assets/scenes/gold_night.jpg"), tile: ["#101B30", "#0D1A2A"], topDark: true },
 };
 // The real scene for a stone at this time of day.
 export function photoSceneId(beadId, night) {
@@ -90,12 +108,17 @@ const ALL_SCENES = [
   { id: "p_green", family: "green", name: "Green courtyard", sub: "Day & night", tile: ["#D7EBE2", "#0B2A2E"] },
   { id: "p_red", family: "red", name: "Red courtyard", sub: "Day & night", tile: ["#F0C9C0", "#1E0F22"] },
   { id: "p_warm", family: "warm", name: "Sand dunes", sub: "Day & night", tile: ["#F2D3A2", "#141836"] },
+  { id: "p_blue", family: "blue", name: "Blue domes", sub: "Day & night", tile: ["#A9CBEE", "#0A1A40"] },
+  { id: "p_rose", family: "rose", name: "Blossom garden", sub: "Day & night", tile: ["#F3D3DC", "#3A2350"] },
+  { id: "p_wood", family: "wood", name: "Wooden hall", sub: "Day & night", tile: ["#5A2E17", "#160C07"] },
+  { id: "p_gold", family: "gold", name: "Golden lake", sub: "Day & night", tile: ["#F4DDB4", "#101B30"] },
+  // Dhuhr, Asr and Isha looked too much like the others: kept for whoever chose one, no longer offered.
   { id: "auto", hidden: true, name: "Auto", sub: "By time", tile: ["#1F2350", "#C2557A", "#F3C47C"] },
   { id: "fajr", name: "Fajr", sub: "Dawn", tile: ["#4A4986", "#EFB6A4"], topDark: true, lowDark: false },
-  { id: "dhuhr", name: "Dhuhr", sub: "Noon", tile: ["#76B4E0", "#FFF8EA"], topDark: false, lowDark: false },
-  { id: "asr", name: "Asr", sub: "Afternoon", tile: ["#E7A257", "#FDEFD2"], topDark: false, lowDark: false },
+  { id: "dhuhr", hidden: true, name: "Dhuhr", sub: "Noon", tile: ["#76B4E0", "#FFF8EA"], topDark: false, lowDark: false },
+  { id: "asr", hidden: true, name: "Asr", sub: "Afternoon", tile: ["#E7A257", "#FDEFD2"], topDark: false, lowDark: false },
   { id: "maghrib", name: "Maghrib", sub: "Sunset", tile: ["#673266", "#F08A5D"], topDark: true, lowDark: true },
-  { id: "isha", name: "Isha", sub: "Night", tile: ["#0A1131", "#22306A"], topDark: true, lowDark: true },
+  { id: "isha", hidden: true, name: "Isha", sub: "Night", tile: ["#0A1131", "#22306A"], topDark: true, lowDark: true },
   { id: "garden", name: "Garden", sub: "Fountain", tile: ["#A9D9D2", "#FFF6E2"], topDark: false, lowDark: false },
   { id: "rain", name: "Rain", sub: "Gentle", tile: ["#9FB1C3", "#DCE3E8"], topDark: false, lowDark: false },
   { id: "desert", name: "Desert", sub: "Caravan", tile: ["#F1B774", "#FBE6C0"], topDark: false, lowDark: false },
@@ -125,7 +148,7 @@ export const sceneById = (id, date, look) => {
   if (own || id === "weather" || id === "auto" || !id || FIXED[id]) {
     const night = !!(look && look.night);
     const pid = own ? `${own.family}_${night ? "night" : "day"}` : photoSceneId(look && look.bead, night);
-    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, weather: own ? "beads" : FIXED[id] ? id : NEXT_ON ? "auto" : "beads" };
+    return { id: pid, name: "Your beads", sub: "Day & night", photo: PHOTO_SCENES[pid].photo, tile: PHOTO_SCENES[pid].tile, topDark: PHOTO_SCENES[pid].topDark, lowDark: true, night, indoor: pid.startsWith("wood"), weather: own ? "beads" : FIXED[id] ? id : NEXT_ON ? "auto" : "beads" };
   }
   const next = SCENES.find((s) => s.id === id && s.next);
   if (next) {

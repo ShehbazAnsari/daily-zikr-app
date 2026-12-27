@@ -108,6 +108,10 @@ export function tilePhoto(key, night = false) {
   return (night ? t.night || t.day : t.day || t.night) || null;
 }
 
+// What a phone keeps ready (src/held.js): the headers of the tabs and the tiles of Duas and Mothers.
+export const heldHeaders = (night) => [quranHeader(night), duasHeader(night), motherHeader(night), prayerHeader(night)];
+export const heldTiles = (night) => ["morning", "evening", "sleep", "wudu", "names", "kids", "family", "relief", "namaz", "ramadan", "zakat", "quran", "m_dua", "m_week", "m_practices", "m_names", "m_letters", "m_calm", "m_bag", "m_after"].map((k) => tilePhoto(k, night));
+
 // Every picture of the app for one time of day, headers first: the list the web
 // preview fetches ahead (src/warm.js), so a tab never opens before its photos.
 export function photosFor(night = false) {

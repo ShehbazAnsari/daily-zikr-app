@@ -63,6 +63,7 @@ export const initialState = (today = localDate()) => ({
   tasbeehTotal: 0, // every tap on the Tasbeeh tab, all three counters together
   tasbeehDays: {}, // "YYYY-MM-DD": { n: taps, r: rounds }, the last LOG_DAYS days, for the week of light and the weekly report
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
+  favQuran: [], // paras and surahs marked with a star, "p3" or "s36", newest first
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
   prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
@@ -266,6 +267,7 @@ export function sanitize(raw, today = localDate()) {
   }
   out.adhkar = { date: today, counts };
   out.favDuas = cleanFavDuas(raw.favDuas);
+  out.favQuran = cleanFavQuran(raw.favQuran);
   out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
   out.feel = cleanFeel(raw.feel);
 
@@ -1011,6 +1013,12 @@ export function toggleFavDua(state, set, id) {
   const favDuas = has ? state.favDuas.filter((k) => k !== key) : [key, ...state.favDuas].slice(0, MAX_FAV_DUAS);
   return { ...state, favDuas };
 }
+// Favourite paras ("p1" to "p30") and surahs ("s1" to "s114") of the Quran tab.
+export const isQuranKey = (k) => typeof k === "string" && ((/^p[1-9]\d?$/.test(k) && +k.slice(1) <= 30) || (/^s[1-9]\d{0,2}$/.test(k) && +k.slice(1) <= 114));
+export const cleanFavQuran = (raw) => (Array.isArray(raw) ? [...new Set(raw.filter(isQuranKey))] : []);
+export const toggleFavQuran = (state, key) => (isQuranKey(key)
+  ? { ...state, favQuran: state.favQuran.includes(key) ? state.favQuran.filter((k) => k !== key) : [key, ...state.favQuran] }
+  : state);
 // The saved duas in order, each with the set it came from. The same dua kept
 // from two sets (Ayat al-Kursi is in several) shows once.
 export function favDuaItems(state) {

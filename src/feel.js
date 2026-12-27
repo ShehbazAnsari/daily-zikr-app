@@ -1,5 +1,6 @@
 // Tasbeeh feedback: vibration and bead sounds, as chosen in the Tasbeeh tab.
-// Sounds follow the phone's silent switch and mix with other audio.
+// Sounds are off until chosen, so once chosen they are heard, with the iPhone's silent switch on
+// too. They mix with other audio.
 import { Platform, Vibration } from "react-native";
 import * as Haptics from "expo-haptics";
 import { loadWebSound, playWebSound } from "./webSound";
@@ -41,7 +42,7 @@ function load() {
   if (audio !== undefined) return audio;
   try {
     audio = require("expo-audio");
-    audio.setAudioModeAsync({ playsInSilentMode: false, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => {});
+    audio.setAudioModeAsync({ playsInSilentMode: true, interruptionMode: "mixWithOthers", shouldPlayInBackground: false }).catch(() => {});
   } catch {
     audio = null;
   }

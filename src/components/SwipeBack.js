@@ -14,6 +14,9 @@ export default function withSwipeBack(Screen, tone = "Duas") {
     const { width } = useWindowDimensions();
     const x = useSharedValue(0);
     const [ready, setReady] = useState(false);
+    // iPhone: its own swipe leaves a whole page. A page that has one inside it (a topic of
+    // Sunnah & duas) holds that back and asks for this one meanwhile.
+    const [inner, setInner] = useState(false);
     useEffect(() => startTransition(() => setReady(true)), []);
     // A screen can keep the user inside it (Sunnah & duas goes back from a
     // topic to its grid); then the page slides back into place.
@@ -25,7 +28,7 @@ export default function withSwipeBack(Screen, tone = "Duas") {
       requestAnimationFrame(settle);
     };
     const pan = Gesture.Pan()
-      .enabled(Platform.OS !== "ios")
+      .enabled(Platform.OS !== "ios" || inner)
       .activeOffsetX(18)
       .failOffsetX(-18)
       .failOffsetY([-14, 14])
@@ -46,7 +49,7 @@ export default function withSwipeBack(Screen, tone = "Duas") {
     return (
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.fill, style]}>
-          {ready ? <Screen {...props} /> : <TabShell name={tone} />}
+          {ready ? <Screen {...props} onInner={setInner} /> : <TabShell name={tone} />}
         </Animated.View>
       </GestureDetector>
     );

@@ -4,4 +4,5 @@
 // and nobody can choose them. To let them in,
 // build with EXPO_PUBLIC_NEXT=1; nothing else has to change.
 export const NEXT_ON = process.env.EXPO_PUBLIC_NEXT === "1";
+export const NEXT_BEADS = ["neelam", "rosegold", "oud"];
 export const NEXT_SCENES = ["weather", "falls", "rainfall", "snowfall", "heart", "rose"];
