@@ -1,0 +1,17 @@
+E={
+'C0':"Your prayers. Your Quran. Your duas. What if one app remembered it all for you?",
+'C1':"This is Home. It changes with your day. Soorah Yaaseen in the morning, Sura Waaqiah after Maghrib, and Soorah Mulk at night.",
+'C2':"Your streak grows every day, and every Sunday, you see your whole week.",
+'C3':"The full Quran, in colored Tajweed. It opens on the exact page you left.",
+'C4':"Set a goal in minutes, or in pages. Star your favorites. And your last five readings are saved.",
+'C5':"Prayer beads that feel real. Twelve kinds of beads, each with its own scene.",
+'C6':"Pick from eight sounds, and count any zikr you love.",
+'C7':"Duas for every moment, each with its source, and its meaning.",
+'C8':"Morning and evening, before sleep, duas for kids, and the ninety nine names.",
+'C9':"An ayah for every day, good deeds to tick, and a Zakat calculator.",
+'C10':"Set your city once. Prayer times, the Qibla, and missed prayers, all in one place.",
+'C11':"New to prayer? Follow every step, with pictures.",
+'C15':"Now, Settings. Choose from fifteen languages, and make the text as big as you like.",
+'C16':"Day and night themes change by themselves. And you choose which reminders you want.",
+'C17':"Every morning at seven, an ayah comes to your lock screen.",
+'C18':"Correct the Islamic date, back up your progress, and all your data stays on your phone."}
