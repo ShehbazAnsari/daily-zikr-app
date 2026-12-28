@@ -88,3 +88,10 @@ describe("the tasbeeh sky lets the phone rest", () => {
     expect(show.match(/clock=\{calm\}/g).length).toBeGreaterThanOrEqual(3);
   });
 });
+
+it("a picture is never made faint itself, only the plain box around it", () => {
+  const fs = require("fs");
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".js") ? [`${d}/${e.name}`] : []));
+  const bad = walk(`${__dirname}/../src`).filter((f) => /<(Image|Tinted)\b[^>]*opacity/.test(fs.readFileSync(f, "utf8")));
+  expect(bad).toEqual([]);
+});

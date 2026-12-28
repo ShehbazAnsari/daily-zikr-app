@@ -53,7 +53,7 @@ export default function PrayerScreen({ navigation }) {
   const [rest, setRest] = useState(false);
   const resting = !!state.rest.since;
   const second = useShown(0, 0) > 0; // the top of the page is up first, today's list right behind it
-  const below = useShown(0) > 0; // the month, below the fold, is added once the page has arrived
+  const below = useShown(0, 90) > 0; // the month is worked out while the page slides in, and is there when it has arrived
   // The other two tabs are made ready in the quiet after that, and a tab that has been
   // made stays, so changing tabs only shows what is already there.
   const rested = useShown(0, 700) > 0;
@@ -270,8 +270,8 @@ const QiblaTile = memo(function QiblaTile({ bearing, line, km, night, width, onP
   return (
     <PressableScale onPress={onPress} accessibilityLabel={`${t("Qibla")}. ${line}`} style={styles.qibla}>
       <LinearGradient colors={night ? ["#160D22", "#271642", "#3A2360"] : ["#2A1740", "#43265F", "#5B3A7C"]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
-      <Image source={flowers} style={styles.qiblaFlowers} contentFit="cover" transition={0} />
-      <Tinted source={glow} tintColor={gold.bright} style={styles.qiblaGlow} contentFit="fill" transition={0} />
+      <View style={styles.qiblaFlowers}><Image source={flowers} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /></View>
+      <View style={styles.qiblaGlow}><Tinted source={glow} tintColor={gold.bright} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} /></View>
       <View style={{ position: "absolute", right: -d * 0.1, top: (126 - d) / 2 }} pointerEvents="none"><QiblaStill size={d} bearing={bearing ?? 0} /></View>
       <View pointerEvents="none" style={styles.goldFrame} />
       <View style={styles.qiblaWords}>
