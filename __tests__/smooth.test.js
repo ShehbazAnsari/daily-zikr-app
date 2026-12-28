@@ -74,6 +74,6 @@ describe("pages open and close at once", () => {
 test("a coloured picture never goes through the browser's filter: only Tinted may colour one", () => {
   const f = require("fs"); const p = require("path");
   const walk = (d) => f.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(p.join(d, e.name)) : [p.join(d, e.name)]));
-  const bad = walk(p.join(__dirname, "../src")).filter((x) => x.endsWith(".js") && /<Image\b[^>]*tintColor/.test(f.readFileSync(x, "utf8")));
+  const bad = walk(p.join(__dirname, "../src")).filter((x) => x.endsWith(".js") && !x.endsWith("Tinted.js") && /<Image\b[^>]*tintColor/.test(f.readFileSync(x, "utf8")));
   expect(bad).toEqual([]);
 });
