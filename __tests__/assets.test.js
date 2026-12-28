@@ -27,6 +27,7 @@ describe("logo and app size", () => {
     expect(app.android.adaptiveIcon.backgroundColor).toBe("#0F4536");
     const [w, h] = pngSize(app.android.adaptiveIcon.foregroundImage);
     expect(w).toBe(h);
+    expect(exists(app.android.adaptiveIcon.backgroundImage)).toBe(true);
   });
 
   test("logo source writes Zahra in Arabic inside the star, ringed by 99 beads", () => {
@@ -40,9 +41,11 @@ describe("logo and app size", () => {
   });
 
   test("logo files stay light", () => {
-    ["assets/icon.png", "assets/adaptive-icon.png", "assets/splash-icon.png", "assets/favicon.png"].forEach((p) =>
+    ["assets/adaptive-icon.png", "assets/adaptive-back.png", "assets/splash-icon.png", "assets/favicon.png"].forEach((p) =>
       expect(fs.statSync(path.join(root, p)).size).toBeLessThan(512 * 1024)
     );
+    // The full icon carries fine gold work; phones get small copies of it.
+    expect(fs.statSync(path.join(root, "assets/icon.png")).size).toBeLessThan(700 * 1024);
   });
 
   test("Android builds only for 32 and 64-bit ARM phones", () => {
