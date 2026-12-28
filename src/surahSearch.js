@@ -2,6 +2,7 @@
 // Rahman; muzammil or Muzzammil; with or without "surah"; or in Arabic letters.
 import { SURAH_LIST } from "./data/quran";
 import { t } from "./i18n";
+import { surahLabel } from "./i18n/names";
 
 export const fold = (s) => s.toLowerCase()
   .replace(/^\s*(surah|surat|sura|soorah)\s+/, "")
@@ -11,6 +12,8 @@ export const fold = (s) => s.toLowerCase()
 // Arabic without its vowel marks, and Urdu's letters as Arabic's.
 export const plainArabic = (s) => s.replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\s]/g, "")
   .replace(/[آأإٱ]/g, "ا").replace(/[یى]/g, "ي").replace(/ک/g, "ك").replace(/[ہھۃة]/g, "ه");
+
+const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u093c\u09bc\s'-]/g, "").replace(/^(सूरह|सूरा|সূরা|சூரா|ஸூரா|сура)/, "");
 
 const INDEX = SURAH_LIST.map((x) => ({ x, name: fold(x.name), arabic: plainArabic(x.arabic) }));
 
@@ -22,6 +25,12 @@ export function findSurahs(query) {
     const a = plainArabic(q.replace(/^\s*(سورۃ|سورة|سورت|سورہ)\s*/, ""));
     const hit = INDEX.filter((i) => i.arabic.includes(a)).map((i) => i.x);
     if (hit.length || !a) return hit;
+  }
+  // In the letters of the chosen language: "बक़रा", with or without its dots and "सूरह".
+  const own = plain(q);
+  if (own && !/[a-z]/.test(own)) {
+    const hit = SURAH_LIST.filter((x) => plain(surahLabel(x.n)).includes(own));
+    if (hit.length) return hit;
   }
   const f = fold(q);
   const low = q.toLowerCase();

@@ -1,13 +1,16 @@
 import React, { useId } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Defs, LinearGradient as SvgGrad, Stop } from "react-native-svg";
 import PressableScale from "./PressableScale";
+import PressableStill from "./PressableStill";
 import { CheckIcon } from "./Icons";
 import { FavStar } from "../screens/AdhkarScreen";
 import FitText from "./FitText";
 import { fonts } from "../theme/fonts";
-import { t } from "../i18n";
+import { isRTL, t } from "../i18n";
+import { paraLabel, surahLabel } from "../i18n/names";
 
 // The Para and Surah lists of the full Quran, in the mushaf's own colours:
 // warm parchment by day, deep oxblood at night, gold throughout.
@@ -58,11 +61,11 @@ function Keep({ id, on, onFav, name, tone }) {
 
 function Card({ tone, here, children, onPress, label }) {
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.card, { borderColor: here ? tone.here : tone.border, borderWidth: here ? 1.6 : 1 }]}>
+    <PressableStill onPress={onPress} accessibilityLabel={label} style={[styles.card, { borderColor: here ? tone.here : tone.border, borderWidth: here ? 1.6 : 1 }]}>
       <LinearGradient colors={tone.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={[styles.inner, { borderColor: tone.gold + "33" }]} />
       {children}
-    </PressableScale>
+    </PressableStill>
   );
 }
 
@@ -88,14 +91,14 @@ function ReadLine({ done, of, here, tone }) {
 export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, here, done, tone, page, onOpen, fav, onFav }) {
   return (
     <Card tone={tone} here={here} onPress={() => onOpen(page)}
-      label={`${t("Para {n}", { n: j.n })}, ${j.name}. ${from}. ${done ? t("{n} of {m} pages read", { n: done, m: pages }) : t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
+      label={`${t("Para {n}", { n: j.n })}, ${paraLabel(j.n)}. ${from}. ${done ? t("{n} of {m} pages read", { n: done, m: pages }) : t("{n} pages", { n: pages })}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={j.n} tone={tone} list="p" />
       <View style={styles.mid}>
-        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={2} minimumFontScale={0.7}>{j.name}</FitText>
+        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={2} minimumFontScale={0.7}>{paraLabel(j.n)}</FitText>
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{`${from} · ${t("{n} pages", { n: pages })}`}</FitText>
         <ReadLine done={done} of={pages} here={here} tone={tone} />
       </View>
-      <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{arabic}</FitText>
+      {isRTL() ? null : <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{arabic}</FitText>}
       <Keep id={`p${j.n}`} on={fav} onFav={onFav} name={t("Para {n}", { n: j.n })} tone={tone} />
     </Card>
   );
@@ -105,15 +108,15 @@ export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, her
 export const SurahRow = React.memo(function SurahRow({ x, here, done, of, tone, page, onOpen, fav, onFav }) {
   const meta = `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })} · ${t(x.place)}`;
   return (
-    <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${x.name}, ${meta}${done ? `. ${t("{n} of {m} pages read", { n: done, m: of })}` : ""}${here ? `. ${t("Reading now")}` : ""}`}>
+    <Card tone={tone} here={here} onPress={() => onOpen(page)} label={`${x.n}. ${surahLabel(x.n)}, ${meta}${done ? `. ${t("{n} of {m} pages read", { n: done, m: of })}` : ""}${here ? `. ${t("Reading now")}` : ""}`}>
       <StarBadge n={x.n} tone={tone} list="s" />
       <View style={styles.mid}>
-        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.6}>{x.name}</FitText>
+        <FitText style={[styles.name, { color: tone.ink }]} numberOfLines={1} minimumFontScale={0.6}>{surahLabel(x.n)}</FitText>
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{meta}</FitText>
         <ReadLine done={done} of={of} here={here} tone={tone} />
       </View>
-      <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>
-      <Keep id={`s${x.n}`} on={fav} onFav={onFav} name={x.name} tone={tone} />
+      {isRTL() ? null : <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>}
+      <Keep id={`s${x.n}`} on={fav} onFav={onFav} name={surahLabel(x.n)} tone={tone} />
     </Card>
   );
 });

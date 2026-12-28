@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
@@ -27,6 +28,7 @@ import { gold } from "../theme/colors";
 import { READ_PAGES, countRead } from "../quranRead";
 import { HeaderBand, Ornament } from "../components/Pattern";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { BookIcon, GearIcon, ChevronIcon, FlameIcon, MoonIcon, SunIcon } from "../components/Icons";
 import FitText from "../components/FitText";
 import { DUA_DAY, DUA_NIGHT } from "../homePictures";
@@ -197,13 +199,13 @@ export default function HomeScreen({ navigation }) {
               <Flourish f={f} flip />
             </View>
             {R.phase === "pre" ? (
-              <PressableScale onPress={() => navigation.navigate("Ramadan")} accessibilityLabel={t("Ramadan in {n} days. Get ready", { n: R.days })} style={[styles.prePill, { marginTop: 4 * f }]}>
+              <PressableStill onPress={() => navigation.navigate("Ramadan")} accessibilityLabel={t("Ramadan in {n} days. Get ready", { n: R.days })} style={[styles.prePill, { marginTop: 4 * f }]}>
                 <FitText style={styles.prePillText} numberOfLines={1}>{`🌙  ${R.days === 1 ? t("Ramadan in 1 day") : t("Ramadan in {n} days", { n: R.days })} · ${t("Get ready")} ›`}</FitText>
-              </PressableScale>
+              </PressableStill>
             ) : R.phase === "none" && now.getDay() === 5 ? (
-              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")} style={[styles.prePill, { marginTop: 4 * f }]}>
+              <PressableStill onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")} style={[styles.prePill, { marginTop: 4 * f }]}>
                 <FitText style={styles.prePillText} numberOfLines={1}>{`${t("Jumu'ah Mubarak")} · ${t("Kahf, salawat, dua")} ›`}</FitText>
-              </PressableScale>
+              </PressableStill>
             ) : (
               <View style={styles.dateRow} accessibilityLabel={greeting}>
                 <View><MoonIcon color={gold.base} size={13} /></View>
@@ -232,7 +234,7 @@ export default function HomeScreen({ navigation }) {
             ) : R.phase === "eid" ? (
               <EidCard night={night} e={R} h={L.cardH} f={f} fasted={fastsDone} reading={reading} onOpen={() => navigation.navigate("Ramadan")} />
             ) : (
-            <PressableScale
+            <PressableStill
               onPress={reading.onPress}
               accessibilityLabel={continueA11y}
               style={[styles.continue, { height: L.cardH, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}
@@ -254,7 +256,7 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.goBtn, { borderColor: night ? "rgba(201,162,77,0.5)" : "#E2C98E", backgroundColor: night ? "rgba(14,38,33,0.82)" : "#FFF9EA" }]}>
                 <ChevronIcon color={colors.goldText} />
               </View>
-            </PressableScale>
+            </PressableStill>
             )}
           </View>
 
@@ -264,12 +266,12 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.rule, { backgroundColor: colors.rule }]} />
               <View style={[styles.diamond, { backgroundColor: gold.base }]} />
             </View>
-            <PressableScale onPress={() => (hasReport ? openWeek() : reading.onPress())}
+            <PressableStill onPress={() => (hasReport ? openWeek() : reading.onPress())}
               accessibilityLabel={streak > 0 ? `${t("{n}-day streak", { n: streak })}. ${t("See your week")}` : t("Start a streak today")}
               style={[styles.streak, { borderColor: night ? "rgba(201,162,77,0.45)" : "#E6D3A3", backgroundColor: night ? "rgba(201,162,77,0.1)" : "#FFF8E6" }]}>
               <FlameIcon color={gold.base} />
               <FitText style={[styles.streakText, { color: colors.goldText }]} minimumFontScale={0.65}>{streak > 0 ? t("{n}-day streak", { n: streak }) : t("Start a streak today")}</FitText>
-            </PressableScale>
+            </PressableStill>
           </View>
 
           <View style={styles.grid}>
@@ -327,7 +329,7 @@ function Tile({ c, top, art, title, sub, onPress, label, w, h, f, keepTop, oneLi
   const nice = (x) => (typeof x === "string" ? x.replace(/-(?=\S)/g, "-\u2060").replace(/(\d+) /g, "$1\u00A0") : x);
   return (
     <View style={styles.tileWrap}>
-      <PressableScale onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, (!top || (short && !keepTop)) && { justifyContent: "flex-end" }]}>
+      <PressableStill onPress={onPress} accessibilityLabel={label} style={[styles.tile, { height: h, padding: 14 * f, backgroundColor: c.bg, borderColor: c.border }, (!top || (short && !keepTop)) && { justifyContent: "flex-end" }]}>
         {/* Half colour, half picture (see PhotoTileArt), and a fine gold frame just inside the edge. */}
         <View style={StyleSheet.absoluteFill} pointerEvents="none">{art({ w, h, short })}</View>
         <View style={[styles.tileFrame, { borderColor: "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
@@ -336,7 +338,7 @@ function Tile({ c, top, art, title, sub, onPress, label, w, h, f, keepTop, oneLi
           <FitText style={[styles.tileTitle, styles.tileShadow, { color: c.title, fontSize: 20 * f }]} numberOfLines={oneLine ? 1 : 2} minimumFontScale={oneLine ? 0.55 : 0.72}>{nice(title)}</FitText>
           <FitText style={[styles.tileSub, styles.tileShadow, { color: c.sub, fontSize: 12 * Math.max(0.92, f) }]} numberOfLines={f < 0.9 || short ? 1 : 2} minimumFontScale={0.6}>{nice(sub)}</FitText>
         </View>
-      </PressableScale>
+      </PressableStill>
       {/* A second button lying on the tile (the compass), beside it and not inside, so screen readers find both. */}
     </View>
   );

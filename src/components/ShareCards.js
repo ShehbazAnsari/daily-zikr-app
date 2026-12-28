@@ -1,7 +1,8 @@
 // Share cards: a picture of your streak, your namaz month or your Ramadan,
 // made on the phone and shared as an image (text on the web preview).
 import React, { useRef } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { fonts } from "../theme/fonts";

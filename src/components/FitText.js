@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, Text } from "react-native";
+import { Platform, StyleSheet } from "react-native";
+import Text from "./Text";
 import { fitScale } from "../fit";
 
 // Text that shrinks a little instead of being cut with "…". Phones do this

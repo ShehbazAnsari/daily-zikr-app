@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useShown } from "../later";
@@ -13,6 +14,7 @@ import { surahColors } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { HeartIcon } from "../components/Icons";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet, { SheetScroll } from "../components/Sheet";
@@ -20,6 +22,7 @@ import { TOOLS } from "./MotherToolScreen";
 import { MONTH_WEEKS, dayOn, dueFromPeriod, isoDate, monthOfWeek, pregnancyInfo, pregnancyStart } from "../pregnancy";
 import { localDate, motherDays, setDue, toggleMotherSurah } from "../state/logic";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import CardPhoto from "../components/CardPhoto";
@@ -82,7 +85,7 @@ export default function MothersScreen({ navigation }) {
         {/* Two parts, as short as each can be. Both stay ready, one is hidden, so a change is instant. */}
         <Parts value={part} onChange={setPart} night={motherNight} w={w} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 10, marginTop: 12, display: part === "read" ? "flex" : "none" }}>
-          <PressableScale
+          <PressableStill
             onPress={() => setEditing(true)}
             accessibilityLabel={preg ? `${t("Week {n}", { n: preg.week })}, ${t(preg.trimester.name)}, ${preg.left} ${t("days to go")}. ${t("Tap to change the due date")}` : t("Add your due date")}
             style={[styles.preg, { backgroundColor: G.base, borderColor: G.edge }]}
@@ -113,10 +116,10 @@ export default function MothersScreen({ navigation }) {
                 <Text style={[styles.sub, styles.pregNote, { color: G.sub }]}>{t("See your week and trimester, with a gentle note for each stage. Saved only on this phone.")}</Text>
               </>
             )}
-          </PressableScale>
+          </PressableStill>
 
           {/* Today's surahs at a glance, and the week behind them. */}
-          <PressableScale onPress={() => setMonthOpen(true)} style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
+          <PressableStill onPress={() => setMonthOpen(true)} style={[styles.tracker, { backgroundColor: m.card, borderColor: m.rose + "55" }]}
             accessibilityLabel={`${t("Today")}: ${todayText}. ${preg ? t("See all nine months") : t("See the month")}`}>
             <Lux from={motherNight ? shade(m.card, 0.06) : "#FFFFFF"} to={motherNight ? shade(m.card, -0.2) : "#FBEDEB"} frame={m.rose + "33"} radius={20} />
             <View style={styles.trackTop}>
@@ -154,14 +157,14 @@ export default function MothersScreen({ navigation }) {
               })}
             </View>
             <Text style={[styles.seeMonth, { color: m.rose }]}>{preg ? t("See all nine months") : t("See the month")} ›</Text>
-          </PressableScale>
+          </PressableStill>
           {MOTHER_IDS.slice(0, shown).map((id, i) => {
             const s = SURAHS[id];
             const sc = surahColors[id][motherNight ? "night" : "day"];
             const saved = state.pages[id];
             return (
               <View key={id}>
-                <PressableScale
+                <PressableStill
                   onPress={() => navigation.navigate("Reader", { surah: id })}
                   accessibilityLabel={`${t(s.name)}. ${t(s.note)}. ${t("{n} pages", { n: s.pages.length })}`}
                   style={[styles.card, { backgroundColor: m.card, borderColor: sc.accent + (motherNight ? "88" : "55") }]}
@@ -183,7 +186,7 @@ export default function MothersScreen({ navigation }) {
                     style={[styles.tick, readToday.includes(id) ? { backgroundColor: sc.accent, borderColor: sc.accent } : { borderColor: sc.accent + "88" }]}>
                     {readToday.includes(id) ? <Text style={styles.tickMark}>✓</Text> : null}
                   </PressableScale>
-                </PressableScale>
+                </PressableStill>
               </View>
             );
           })}
@@ -199,7 +202,7 @@ export default function MothersScreen({ navigation }) {
             <View style={styles.duaHeart}><HeartIcon color={G.accent} size={22} inner /></View>
             <Text style={[styles.dua, { color: G.dua }]}>{MOTHERS_DUA.arabic}</Text>
             </View>
-            <Text style={[styles.duaMeaning, { color: G.sub }]}>{t(MOTHERS_DUA.meaning)} ({MOTHERS_DUA.ref})</Text>
+            <Text style={[styles.duaMeaning, { color: G.sub }]}>{t(MOTHERS_DUA.meaning)} ({refLabel(MOTHERS_DUA.ref)})</Text>
           </View>
           <Text style={[styles.over, { color: m.rose, marginTop: 8 }]}>{t("Tools")}</Text>
           <View style={styles.tools}>

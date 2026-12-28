@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";
@@ -16,6 +17,7 @@ import { fonts } from "../theme/fonts";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import Sheet from "../components/Sheet";
 import FitText from "../components/FitText";
 import { CheckIcon, ChevronIcon } from "../components/Icons";
@@ -71,10 +73,10 @@ export default function DeedsScreen({ navigation }) {
                       style={[styles.tick, d.done ? { backgroundColor: "#1F6150", borderColor: night ? "#7FC7AE" : "#1F6150" } : { borderColor: c.sub }]}>
                       {d.done ? <CheckIcon size={14} color="#FFFFFF" /> : null}
                     </PressableScale>
-                    <PressableScale onPress={d.go ? () => (d.go[0] === "Main" ? navigation.popTo(...d.go) : navigation.navigate(...d.go)) : flip} accessibilityLabel={d.go ? `${name}. ${t(d.sub)}` : name} style={styles.words}>
+                    <PressableStill onPress={d.go ? () => (d.go[0] === "Main" ? navigation.popTo(...d.go) : navigation.navigate(...d.go)) : flip} accessibilityLabel={d.go ? `${name}. ${t(d.sub)}` : name} style={styles.words}>
                       <Text style={[styles.name, { color: d.done ? green : c.ink }]}>{name}</Text>
                       <Text style={[styles.sub, { color: c.sub }]}>{d.own ? t("Your own") : t(d.sub)}</Text>
-                    </PressableScale>
+                    </PressableStill>
                     {d.own ? (
                       <PressableScale onPress={() => update((s) => removeDeed(s, d.id))} accessibilityLabel={t("Remove {name}", { name })} hitSlop={10} style={styles.x}><Text style={[styles.xText, { color: c.sub }]}>×</Text></PressableScale>
                     ) : d.self ? (

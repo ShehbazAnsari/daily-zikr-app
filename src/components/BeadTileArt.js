@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { Image } from "expo-image";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { PhotoTileArt } from "./CardPhoto";

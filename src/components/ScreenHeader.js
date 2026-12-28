@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderBand } from "./Pattern";
 import PressableScale from "./PressableScale";

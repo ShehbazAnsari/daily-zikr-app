@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useShown } from "../later";
@@ -12,12 +13,14 @@ import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { BedIcon, ChevronIcon } from "../components/Icons";
 import Lux, { shade } from "../components/Lux";
 import ArtTile from "../components/ArtTile";
 import { tilePhoto, duasHeader } from "../data/photos";
 import { DuaCard } from "./AdhkarScreen";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 
 // Sunnah & Duas opens on a grid of every topic (eating, travel, sleep…), each a
 // big picture tile with its Arabic name and how many duas and sunnahs it holds,
@@ -104,11 +107,11 @@ export default function SunnahScreen({ route, navigation }) {
             />
           ))}
           {topic.key === "sleep" ? (
-            <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "sleep" })} accessibilityRole="button" style={[styles.link, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+            <PressableStill onPress={() => navigation.navigate("Adhkar", { set: "sleep" })} accessibilityRole="button" style={[styles.link, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
               <BedIcon color={gold.base} size={22} />
               <Text style={[styles.linkText, { color: colors.ink }]}>{t("Full bedtime adhkar")}</Text>
               <ChevronIcon color={gold.base} size={18} />
-            </PressableScale>
+            </PressableStill>
           ) : null}
 
           <SectionLabel text={t("Sunnahs")} colors={colors} />
@@ -119,19 +122,19 @@ export default function SunnahScreen({ route, navigation }) {
                 <View style={styles.diamond} />
                 <View style={styles.flex}>
                   <Text style={[styles.rowText, { color: colors.ink, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(s.text)}</Text>
-                  <Text style={[styles.rowSource, { color: colors.goldText }]}>{s.source}</Text>
+                  <Text style={[styles.rowSource, { color: colors.goldText }]}>{refLabel(s.source)}</Text>
                 </View>
               </View>
             ))}
           </View>
 
-          <PressableScale onPress={() => choose(next.key)} accessibilityRole="button" accessibilityLabel={`${t("Next topic")}: ${t(next.title)}`} style={[styles.link, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <PressableStill onPress={() => choose(next.key)} accessibilityRole="button" accessibilityLabel={`${t("Next topic")}: ${t(next.title)}`} style={[styles.link, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.flex}>
               <Text style={[styles.nextOver, { color: colors.goldText }]}>{t("Next topic")}</Text>
               <Text style={[styles.linkText, { color: colors.ink }]}>{t(next.title)}</Text>
             </View>
             <ChevronIcon color={gold.base} size={18} />
-          </PressableScale>
+          </PressableStill>
           <PressableScale onPress={toGrid} accessibilityRole="button" style={[styles.allBtn, { borderColor: gold.base }]}>
             <Text style={[styles.allText, { color: colors.ink }]}>{t("All topics")}</Text>
           </PressableScale>

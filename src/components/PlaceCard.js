@@ -1,7 +1,8 @@
 // What a city is for, and the two ways to set it: a card once, on the first launch, in
 // Home's green; and a tile at the top of the Namaz page, in its purple, until there is one.
 import React, { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";

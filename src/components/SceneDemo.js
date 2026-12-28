@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Modal, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";

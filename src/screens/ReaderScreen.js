@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOADER_MIN_MS } from "../welcome";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { GestureDetector } from "react-native-gesture-handler";
@@ -18,6 +19,7 @@ import PressableScale from "../components/PressableScale";
 import { BackIcon } from "../components/Icons";
 import CurlPage from "../components/CurlPage";
 import { t } from "../i18n";
+import { onceGone } from "../later";
 
 const PAGE_RATIO = 1400 / 1873; // width / height of the mushaf scans
 
@@ -63,7 +65,8 @@ export default function ReaderScreen({ route, navigation }) {
   }, [cur, surahId, update]);
   // Gone back at once after the last swipe: that page is kept too.
   useEffect(() => () => {
-    if (saved.current !== curRef.current) update((s) => openPage(s, surahId, curRef.current));
+    const p = curRef.current;
+    if (saved.current !== p) onceGone(() => update((s) => openPage(s, surahId, p)));
   }, [surahId, update]);
 
   // Reading time, counted while the app is open on this screen.
@@ -85,7 +88,7 @@ export default function ReaderScreen({ route, navigation }) {
     return () => {
       clearInterval(tickId);
       sub.remove();
-      if (pending > 0) update((s) => addReading(s, pending));
+      if (pending > 0) onceGone(() => update((s) => addReading(s, pending)));
     };
   }, [update]);
 
@@ -159,7 +162,7 @@ export default function ReaderScreen({ route, navigation }) {
             {total === 1 ? t("Pinch with two fingers to zoom") : t("Swipe right for the next page.")}
           </Text>
           <Text style={[styles.count, { color: sc.accent }]}>
-            {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>of {total}</Text>
+            {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>/ {total}</Text>
           </Text>
         </View>
         <Segments total={total} cur={cur} accent={sc.accent} goTo={goTo} />
