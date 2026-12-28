@@ -173,7 +173,7 @@ import { readProgress } from "../src/quranRead";
 describe("round 9: Quran progress and recently read", () => {
   it("recently read puts the para on top and the surah under it, and the word khatam is gone", () => {
     const s = read("src/components/QuranContinue.js");
-    expect(s).toMatch(/hTitle[^\n]*t\("Para \{n\}"[^\n]*JUZ\[/);
+    expect(s).toMatch(/hTitle[^\n]*t\("Para \{n\}"[^\n]*paraLabel\(/);
     expect(s).not.toContain("Khatam progress");
     expect(s).not.toContain('t("{n} khatam"');
     expect(s).toContain("<ProgressCard read={q.read}");

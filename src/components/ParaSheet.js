@@ -1,13 +1,15 @@
 // The Quran in Ramadan, para by para. Read at your own pace: tap "+" for
 // each para you finish today, or tick any para in the grid.
 import React from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { useApp } from "../state/AppState";
 import { paraStats, readNextPara, togglePara, undoPara } from "../state/logic";
 import { JUZ } from "../data/quran";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
+import { paraLabel } from "../i18n/names";
 import PressableScale from "./PressableScale";
 import Sheet, { SheetScroll } from "./Sheet";
 import { useNavigation } from "@react-navigation/native";
@@ -27,7 +29,7 @@ export default function ParaSheet({ visible, onClose, year, day }) {
   const { height } = useWindowDimensions();
   const arr = state.khatam[year] || [];
   const ps = paraStats(state, year, day);
-  const nextName = ps.next ? JUZ[ps.next - 1].name : "";
+  const nextName = ps.next ? paraLabel(ps.next) : "";
   const pace = !day
     ? t("Tick each para as you read it.")
     : ps.done === 30
@@ -77,7 +79,7 @@ export default function ParaSheet({ visible, onClose, year, day }) {
           const on = !!v;
           return (
             <PressableScale key={j.n} onPress={() => update((s) => togglePara(s, year, j.n, day))} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-              accessibilityLabel={`${t("Para {n}", { n: j.n })}, ${j.name}`} style={[st.cell, on && st.cellOn, j.n === ps.next && st.cellNext]}>
+              accessibilityLabel={`${t("Para {n}", { n: j.n })}, ${paraLabel(j.n)}`} style={[st.cell, on && st.cellOn, j.n === ps.next && st.cellNext]}>
               <Text style={[st.cellN, on && { color: "#0B2230" }]}>{j.n}</Text>
               {on && Number.isInteger(v) ? <Text style={st.cellDay}>{t("Day {n}", { n: v })}</Text> : null}
             </PressableScale>

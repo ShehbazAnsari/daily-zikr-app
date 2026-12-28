@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import React, { memo, useCallback } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Path } from "react-native-svg";
@@ -18,6 +19,7 @@ import { duasHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
 import { CheckIcon } from "../components/Icons";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 import Lux, { shade } from "../components/Lux";
 
 const SETS = [...Object.keys(ADHKAR), "favs"];
@@ -135,7 +137,7 @@ export const DuaCard = memo(function DuaCard({ set, d, i, n, colors, night, onCo
           </View>
           <View style={styles.titles}>
             <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
-            <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
+            <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{refLabel(d.source)}</Text>
           </View>
           <PressableScale onPress={() => onFav(set, d)} accessibilityRole="button" accessibilityState={{ selected: fav }}
             accessibilityLabel={fav ? t("Remove {name} from My duas", { name: t(d.title) }) : t("Save {name} to My duas", { name: t(d.title) })}

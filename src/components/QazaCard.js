@@ -1,7 +1,8 @@
 // Qaza namaz: how many past prayers are still owed, ticked off one at a time.
 // Lives under the namaz tracker (Duas → Prayer times).
 import React, { useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import * as Haptics from "expo-haptics";

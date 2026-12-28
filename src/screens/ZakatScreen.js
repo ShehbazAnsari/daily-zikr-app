@@ -2,7 +2,8 @@
 // The total at the top updates as you type, and a bar at the bottom keeps it
 // in sight while you fill in the rest.
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { LinearGradient } from "expo-linear-gradient";

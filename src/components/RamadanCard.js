@@ -3,7 +3,8 @@
 // "Your sections" and the streak: the time to iftar or sehri, a tick for
 // today's fast and today's juz, the dua of the moment, and Continue reading.
 import React, { useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { Image } from "expo-image";
 import { CARD_PHOTO } from "../data/photos";
 import { fonts } from "../theme/fonts";
@@ -12,9 +13,11 @@ import { fmtAt, fmtLeft } from "../prayer";
 import { RAMADAN_DUAS } from "../ramadan";
 import { shareCard } from "../share";
 import PressableScale from "./PressableScale";
+import PressableStill from "./PressableStill";
 import Sheet from "./Sheet";
 import { BookIcon, CheckIcon, ChevronIcon, ShareIcon } from "./Icons";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 import FitText from "./FitText";
 
 const INK = "#F7F3E8"; // on the duas sheet
@@ -52,7 +55,7 @@ function Pill({ c, on, label, onPress, a11y, h, grow = 1 }) {
 // showing how far the surah is read.
 function Reading({ c, reading, h }) {
   return (
-    <PressableScale onPress={reading.onPress} accessibilityLabel={reading.a11y} style={[styles.reading, { height: h, borderColor: c.line, backgroundColor: c.glass }]}>
+    <PressableStill onPress={reading.onPress} accessibilityLabel={reading.a11y} style={[styles.reading, { height: h, borderColor: c.line, backgroundColor: c.glass }]}>
       <View style={[styles.readIcon, { width: h - 14, height: h - 14, borderRadius: (h - 14) / 2, backgroundColor: c.icon }]}>
         <BookIcon color={c.iconInk} size={Math.round(h * 0.4)} width={1.6} />
       </View>
@@ -64,7 +67,7 @@ function Reading({ c, reading, h }) {
       <View style={[styles.readTrack, { backgroundColor: c.track }]} pointerEvents="none">
         <View style={[styles.readFill, { width: `${Math.max(4, Math.round(reading.pct * 100))}%` }]} />
       </View>
-    </PressableScale>
+    </PressableStill>
   );
 }
 
@@ -99,7 +102,7 @@ export function DuaSheet({ visible, onClose, first }) {
           <Text style={styles.sheetArabic}>{d.arabic}</Text>
           <Text style={styles.sheetTranslit}>{d.translit}</Text>
           <Text style={styles.sheetMeaning}>{t(d.meaning)}</Text>
-          <Text style={styles.sheetRef}>{d.ref}</Text>
+          <Text style={styles.sheetRef}>{refLabel(d.ref)}</Text>
         </View>
       ))}
     </Sheet>

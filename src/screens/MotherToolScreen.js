@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useShown } from "../later";
@@ -13,6 +14,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { motherHeader } from "../data/photos";
 import { CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 import FitText from "../components/FitText";
 import { RestAfterBirth } from "../components/RestDays";
 
@@ -97,7 +99,7 @@ function Practices({ m }) {
           <View style={styles.flex}>
             <Text style={[styles.itemTitle, { color: m.ink }]}>{t(p.title)}</Text>
             {p.arabic ? <Text style={[styles.arabic, { color: m.arabic, fontSize: 19 * ts, lineHeight: 48 * ts }]}>{p.arabic}</Text> : null}
-            <Text style={[styles.small, { color: m.sub }]}>{t(p.meaning)}{p.ref ? ` (${p.ref})` : ""}</Text>
+            <Text style={[styles.small, { color: m.sub }]}>{t(p.meaning)}{p.ref ? ` (${refLabel(p.ref)})` : ""}</Text>
           </View>
         </PressableScale>
       ))}
@@ -130,7 +132,7 @@ function Calm({ m, night }) {
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
         <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
-        <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
+        <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{refLabel(a.ref)}</Text>
       </View>
       <View style={styles.calmNav}>
         <PressableScale onPress={() => go(-1)} accessibilityLabel={t("Previous")} style={[styles.calmBtn, { borderColor: m.rose }]}>
@@ -330,7 +332,7 @@ function AfterBirth({ m, navigation, night }) {
             <Text style={[styles.body, { color: m.sub }]}>{t(a.body)}</Text>
             {a.arabic ? <Text style={[styles.arabic, { color: m.arabic }]}>{a.arabic}</Text> : null}
             {a.meaning ? <Text style={[styles.small, { color: m.sub, fontStyle: "italic" }]}>{t(a.meaning)}</Text> : null}
-            <Text style={[styles.ref, { color: m.rose }]}>{a.ref}</Text>
+            <Text style={[styles.ref, { color: m.rose }]}>{refLabel(a.ref)}</Text>
           </View>
         </Card>
       ))}

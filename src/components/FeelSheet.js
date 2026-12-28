@@ -1,7 +1,8 @@
 // How a tasbeeh tap feels: the vibration, drawn as the wave it makes, and the
 // sound, each with a picture of what makes it. Picking one plays it once.
 import React, { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";

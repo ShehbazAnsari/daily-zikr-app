@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";
 import { PinIcon } from "./Icons";

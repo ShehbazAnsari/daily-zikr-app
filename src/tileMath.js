@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 // Plain numbers behind the Home tile pictures (kept apart from the drawing
 // so they can be tested).
 
@@ -10,10 +12,13 @@ export const dayFrac = (d) => {
 // Usual prayer hours, used on the arc until the person sets a city.
 const USUAL = [5.2, 12.6, 16.2, 18.6, 20.1].map((x) => (x - 4) / 18);
 
+// The first letter of a word in any script; a dot that belongs to it (फ़) stays.
+export const firstLetter = (w) => (/^.[\u093c\u09bc]?/u.exec(w.trim()) || [""])[0].toUpperCase();
+
 // The five prayers for the Namaz tile: letter, place on the arc, prayed or
 // not, and which one comes next. `status` is prayerStatus(), or null.
 export function prayerMarks(status, prayed, friday) {
-  const letters = ["F", friday ? "J" : "D", "A", "M", "I"];
+  const letters = ["Fajr", friday ? "Jumu'ah" : "Dhuhr", "Asr", "Maghrib", "Isha"].map((p) => firstLetter(t(p)));
   const todays = status ? status.today.filter((p) => !p.notPrayer) : null;
   const nextI = todays ? todays.findIndex((p) => p.time.getTime() === status.next.time.getTime()) : -1;
   return letters.map((letter, i) => ({

@@ -159,12 +159,14 @@ describe("daily content", () => {
     expect(dailyItem(eve, 1)).toBe(DAILY_RAMADAN[0]);
     expect(DAILY).toContain(dailyItem(first, -1));
   });
-  it("Hinglish in India and Pakistan, elsewhere the chosen language", () => {
+  it("Hinglish in India and Pakistan while the app is in English; a chosen language in its own letters", () => {
     const d = DAILY[0];
     const T = (s) => `t:${s}`;
     const at = (country) => ({ lat: 1, lon: 1, country });
     expect(dailyWords(d, at("IN"), "en", T)).toBe(d.hinglish);
-    expect(dailyWords(d, at("PK"), "ur", T)).toBe(d.hinglish);
+    expect(dailyWords(d, at("PK"), "en", T)).toBe(d.hinglish);
+    expect(dailyWords(d, at("PK"), "ur", T)).toBe(`t:${d.meaning}`);
+    expect(dailyWords(d, at("IN"), "hi", T)).toBe(`t:${d.meaning}`);
     expect(dailyWords(d, at("IN"), "ta", T)).toBe(`t:${d.meaning}`);
     expect(dailyWords(d, at("GB"), "en", T)).toBe(`t:${d.meaning}`);
     LANG_CODES.filter((l) => l !== "en").forEach((l) => { setLang(l); [...DAILY, ...DAILY_RAMADAN].forEach((x) => expect(t(x.meaning)).not.toBe(x.meaning)); });

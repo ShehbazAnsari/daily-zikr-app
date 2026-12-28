@@ -1,9 +1,9 @@
 // Words about the full Quran, kept apart from the screens so the reminders
 // and tests can use them too.
 import { isGuidePage, surahsOn } from "./data/mushaf";
-import { SURAH_LIST } from "./data/quran";
 import { fmtTime } from "./prayer";
 import { t } from "./i18n";
+import { surahLabel } from "./i18n/names";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -21,4 +21,4 @@ export function whenRead(at, now = new Date()) {
 }
 
 // What a page holds, in words: "Al-Baqarah · Para 2".
-export const pageTitle = (p) => (isGuidePage(p) ? t("Tajweed colour guide") : surahsOn(p).map((n) => SURAH_LIST[n - 1].name).join(" · "));
+export const pageTitle = (p) => (isGuidePage(p) ? t("Tajweed colour guide") : surahsOn(p).map((n) => surahLabel(n)).join(" · "));

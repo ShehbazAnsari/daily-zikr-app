@@ -2,7 +2,8 @@
 // notification. One Sunday-to-Saturday week on one page: Quran, namaz and
 // tasbeeh, the days side by side, and a picture of it to share.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Modal, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
