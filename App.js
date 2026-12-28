@@ -23,7 +23,7 @@ import { AppStateProvider, useApp, useLook } from "./src/state/AppState";
 import { askPermission, syncReminders, watchWeekTap } from "./src/notifications";
 import { onOpenWeek, openWeek } from "./src/weekOpen";
 import WeekReport from "./src/components/WeekReport";
-import { syncWidget } from "./src/widgetSync";
+import { AFTER_OPENING_MS, syncWidget } from "./src/widgetSync";
 import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
 import { FLOWERS, GLOW, hold } from "./src/held";
 import { DIAL_PICS } from "./src/components/QiblaArt";
@@ -38,23 +38,31 @@ try {
 } catch {}
 
 const ASK_AFTER_MS = 900; // the card has gone down by then
+// Reminders and widgets are for later: opening the app comes first. Working them out and
+// handing them to the phone took its time from the very first taps.
 
 // Keeps phone reminders in step with the settings and with today's reading.
 function ReminderSync() {
   const { state, getState, loaded, moon } = useApp();
   const { reminders, today, streak, prayer } = state;
+  const [opened, setOpened] = useState(false);
   useEffect(() => {
-    if (!loaded) return;
-    syncReminders(state).catch(() => {});
+    if (!loaded) return undefined;
+    const id = setTimeout(() => setOpened(true), AFTER_OPENING_MS);
+    return () => clearTimeout(id);
+  }, [loaded]);
+  useEffect(() => {
+    if (!opened) return;
+    syncReminders(getState()).catch(() => {});
     // Only re-run when something that changes the schedule changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon, state.rest.since, state.rest.quiet]);
+  }, [opened, reminders, today.read, today.date, streak.lastDate, prayer, state.hijriOffset, state.lang, moon, state.rest.since, state.rest.quiet]);
 
   // Home screen widget: next prayer, today's rounds and the streak.
   useEffect(() => {
-    if (loaded) syncWidget(state);
+    if (opened) syncWidget(getState());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, prayer, today.rounds, today.date, streak.lastDate, streak.count, moon]);
+  }, [opened, prayer, today.rounds, today.date, streak.lastDate, streak.count, moon]);
 
   // First launch: ask once whether reminders may be shown, after the card about the city
   // has been answered, so that two questions never come together.
@@ -113,11 +121,13 @@ function Root() {
   // On a phone: what every page wears, and the chosen beads with their scene, while the welcome
   // is up; then the headers, and on an iPhone the tiles too (an older Android has less memory).
   useEffect(() => {
-    if (!loaded || inBrowser) return;
+    if (!loaded || inBrowser) return undefined;
     const { bead, scene } = getState().tasbeeh;
     const b = beadById(bead, night);
-    hold([FLOWERS, GLOW, ...DIAL_PICS, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : []),
-      ...BEAD_STYLES.flatMap((x) => [x.bead, x.tassel])]); // last: another stone is there the moment it is chosen
+    hold([FLOWERS, GLOW, ...DIAL_PICS, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : [])]);
+    // The other stones, for when one is chosen: once the app has long been open.
+    const id = setTimeout(() => hold(BEAD_STYLES.flatMap((x) => [x.bead, x.tassel])), AFTER_OPENING_MS + 2000);
+    return () => clearTimeout(id);
   }, [loaded, night, getState]);
   const leaving = welcomeDone({ ready: ready && pictures, elapsed });
 

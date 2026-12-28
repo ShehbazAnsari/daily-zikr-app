@@ -150,7 +150,9 @@ export default function TasbeehScreen() {
   useEffect(() => {
     progress.value = withTiming(frac, { duration: 320 });
   }, [frac, progress]);
-  const arcProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
+  // A point at a time: Android paints this drawing anew, by hand, whenever its number changes,
+  // and most frames moved it by less than an eye can see.
+  const arcProps = useAnimatedProps(() => ({ strokeDashoffset: Math.round(C * (1 - progress.value)) }));
 
 
   const move = useSceneMove(still || !scene.next);
@@ -221,7 +223,7 @@ export default function TasbeehScreen() {
   const streak = visibleStreak(state);
   const glowV = useSharedValue(0);
   useBreathLoop(glowV, !still, 1600);
-  const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
+  const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * (Math.round(glowV.value * 24) / 24) })); // in small steps: see CALM in loops.js
 
   const ofText = fatima ? t("of {n}", { n: limit }) : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit");
   const infoLine = fatima

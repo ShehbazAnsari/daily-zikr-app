@@ -4,7 +4,7 @@
 // again for it.
 import { useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
-import { Easing, cancelAnimation, runOnUI, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { Easing, cancelAnimation, runOnUI, useDerivedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 
 function useWhileInFront(run, start, stop) {
   const nav = useNavigation();
@@ -31,6 +31,15 @@ export function useClockLoop(v, run, to, ms) {
       withRepeat(withSequence(withTiming(0, { duration: 0 }), withTiming(to, { duration: ms, easing: Easing.linear })), -1, false),
     );
   })(), () => cancelAnimation(v));
+}
+
+// The same clock, moving on 24 times a second, like a film. What drifts slowly (light, clouds, far
+// birds, stars) looks the same with it, and all of it moves in the same frames: on Android
+// every frame in which anything moves costs a pass over the whole page and a new drawing of
+// the screen. Moving sixty times a second, a sky of 27 such things never let the phone rest.
+export const CALM = 24;
+export function useCalm(clock) {
+  return useDerivedValue(() => Math.floor(clock.value * CALM) / CALM);
 }
 
 // Up to 1 and back to 0, like breathing.

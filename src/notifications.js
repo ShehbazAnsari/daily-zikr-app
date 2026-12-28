@@ -181,6 +181,8 @@ export function planReminders(state, now = new Date()) {
 // opened) could each add theirs, and every reminder would come double.
 let line = Promise.resolve();
 let latest = 0;
+let waiting = ""; // what the phone was last given since the app was opened
+const signOf = (plan) => JSON.stringify(plan.map(({ content, trigger }) => [content, trigger]));
 export function syncReminders(state) {
   if (Platform.OS === "web") return Promise.resolve();
   const mine = ++latest;
@@ -188,12 +190,19 @@ export function syncReminders(state) {
     if (mine !== latest) return; // a newer one is waiting
     configure();
     if (!(await hasPermission())) return;
+    // The same as it already has: nothing to do. Opening the app asked twice, and each time
+    // some sixty reminders were taken back and given to the phone again, one by one.
+    const plan = planReminders(state);
+    const sign = signOf(plan);
+    if (sign === waiting) return;
     await ensureChannel();
+    waiting = ""; // until the last one is in
     await Notifications.cancelAllScheduledNotificationsAsync();
-    for (const { content, trigger } of planReminders(state)) {
+    for (const { content, trigger } of plan) {
       if (mine !== latest) return;
       await Notifications.scheduleNotificationAsync({ content, trigger });
     }
+    waiting = sign;
   });
   return line;
 }

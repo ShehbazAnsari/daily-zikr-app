@@ -71,9 +71,16 @@ function Lattice({ color, opacity, size }) {
 const see = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
 
 // A soft round shade or light: its middle and its reach, as parts of the band.
+// How faint it is is said on a plain box around the picture, never on the picture itself:
+// Android then paints it straight onto the page. On the picture it is first painted aside, in
+// full, with every frame.
 function Soft({ w, h, x, y, rx, ry, color, opacity }) {
   const pic = useHeld(GLOW);
-  return <Tinted source={pic} tintColor={color} contentFit="fill" transition={0} cachePolicy="memory-disk" style={{ position: "absolute", left: (x - rx) * w, top: (y - ry) * h, width: 2 * rx * w, height: 2 * ry * h, opacity }} />;
+  return (
+    <View style={{ position: "absolute", left: (x - rx) * w, top: (y - ry) * h, width: 2 * rx * w, height: 2 * ry * h, opacity }}>
+      <Tinted source={pic} tintColor={color} contentFit="fill" transition={0} cachePolicy="memory-disk" style={StyleSheet.absoluteFill} />
+    </View>
+  );
 }
 
 // Curved header band with a gold edge, on every screen. The picture is a plain
