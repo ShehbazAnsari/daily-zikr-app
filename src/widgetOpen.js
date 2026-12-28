@@ -6,6 +6,7 @@ import { StackActions, createNavigationContainerRef } from "@react-navigation/na
 export const navRef = createNavigationContainerRef();
 
 const PLACES = {
+  home: [["Main", { screen: "Home" }]], // the ayah of the day, from its notification
   prayer: [["Prayer"]],
   quran: [["Main", { screen: "Quran" }], ["Mushaf", {}]], // no page given: where the reading stands
   mothers: [["Main", { screen: "Mothers" }]],

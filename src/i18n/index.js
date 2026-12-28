@@ -47,6 +47,9 @@ export const setLang = (lang) => {
 export const getLang = () => current;
 export const isRTL = () => RTL_LANGS.includes(current);
 
+// The same, in a language that may not be the app's own.
+export const tIn = (lang, s) => (dict(lang) || {})[s] || s;
+
 export function t(s, vars) {
   const table = current === "en" ? null : dict(current);
   let out = (table && table[s]) || s;

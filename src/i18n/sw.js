@@ -2033,4 +2033,5 @@ export default [
   /* 2029 */ "Tuliiteremsha katika usiku uliobarikiwa.",
   /* 2030 */ "Kimbilieni msamaha wa Mola wenu na Pepo yenye upana wa mbingu na ardhi.",
   /* 2031 */ "Timizeni idadi, mtukuzeni Allah kwa kuwaongoza, na mshukuru.",
+  /* 2032 */ "Kila siku · saa 1:00 asubuhi",
 ];

@@ -7,7 +7,7 @@ import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setLanguage, setTextScale, makeBacku
 import Sheet from "../components/Sheet";
 import { formatHijri, toHijri } from "../hijri";
 import { PRAYERS, fmtAt, prayerStatus } from "../prayer";
-import { askPermission, hasPermission, previewReminder, FRIDAY, NUDGE, QURAN, RAMADAN, REMINDERS, WAQIAH, WEEKLY } from "../notifications";
+import { askPermission, hasPermission, previewReminder, AYAH, FRIDAY, NUDGE, QURAN, RAMADAN, REMINDERS, WAQIAH, WEEKLY } from "../notifications";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { Ornament } from "../components/Pattern";
@@ -31,6 +31,7 @@ import { PRIVACY_URL, SUPPORT_EMAIL, mailtoLink } from "../contact";
 // Each reminder has one plain icon, all in the same gold on emerald, so the
 // list reads at a glance.
 const REMINDER_ICON = {
+  ayah: SunIcon,
   yaseen: SunriseIcon,
   mulk: MoonStarIcon,
   waqiah: SunsetIcon,
@@ -124,7 +125,7 @@ export default function SettingsScreen({ navigation }) {
   };
   const times = prayerStatus(state.prayer, now);
 
-  const rows = [REMINDERS[0], REMINDERS[1], WAQIAH, REMINDERS[2], FRIDAY, RAMADAN, QURAN, WEEKLY, NUDGE];
+  const rows = [AYAH, REMINDERS[0], REMINDERS[1], WAQIAH, REMINDERS[2], FRIDAY, RAMADAN, QURAN, WEEKLY, NUDGE];
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
