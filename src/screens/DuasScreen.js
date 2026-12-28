@@ -16,7 +16,7 @@ import PressableScale from "../components/PressableScale";
 import { ChevronIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
 import { duasOrder, duasPeriod } from "../homeTiles";
-import { dailyItem } from "../data/daily";
+import { dailyItem, dailyWords } from "../data/daily";
 import { fmtMoney, zakatCalc } from "../zakat";
 import { shareCard } from "../share";
 import { toHijri } from "../hijri";
@@ -40,7 +40,8 @@ export default function DuasScreen({ navigation }) {
   const w = Math.min(width, 560);
   const name = nameOfTheDay(now);
 
-  const daily = dailyItem(now);
+  const daily = dailyItem(now, state.hijriOffset);
+  const words = dailyWords(daily, state.prayer, state.lang, t);
   const cardRef = useRef(null);
   const [ayahOpen, setAyahOpen] = useState(false);
   const friday = now.getDay() === 5;
@@ -111,14 +112,14 @@ export default function DuasScreen({ navigation }) {
           ) : null}
 
           <View>
-            <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
+            <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${words}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
               <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} words={0.5} />
               <View><StarMark size={22} color={gold.bright} /></View>
               <View style={[styles.flex, { paddingRight: "14%" }]}>
                 <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
-                <Text style={styles.ayahLine}>{t(daily.meaning)}</Text>
+                <Text style={[styles.ayahLine, state.lang === "ar" && { fontFamily: fonts.quran, lineHeight: 36 }]}>{words}</Text>
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
@@ -181,15 +182,14 @@ export default function DuasScreen({ navigation }) {
               <StarMark size={20} color={gold.bright} />
               <Text style={styles.dailyOverLight}>{t("Ayah of the day")}</Text>
             </View>
-            <Text style={[styles.dailyAr, { fontSize: 25 * state.textScale, lineHeight: 63 * state.textScale }]}>{daily.arabic}</Text>
-            <Text style={[styles.dailyMeaning, { color: colors.heroSub, fontSize: 14.5 * state.textScale, lineHeight: 21 * state.textScale }]}>{t(daily.meaning)}</Text>
+            <Text style={[styles.dailyMeaning, { fontSize: 21 * state.textScale, lineHeight: (state.lang === "ar" ? 46 : state.lang === "ur" || state.lang === "ta" ? 38 : 31) * state.textScale }, state.lang === "ar" && { fontFamily: fonts.quran }]}>{words}</Text>
             <View style={styles.dailyFoot}>
               <Text style={styles.dailyRef}>{daily.ref}</Text>
               <Text style={styles.brand}>{t("Zahra")}</Text>
             </View>
           </View>
           <PressableScale
-            onPress={() => shareCard(cardRef, `${daily.arabic}\n\n${t(daily.meaning)}\n— ${daily.ref}\n\n${t("Shared from Zahra")}`)}
+            onPress={() => shareCard(cardRef, `${words}\n— ${daily.ref}\n\n${t("Shared from Zahra")}`)}
             accessibilityLabel={t("Share the ayah of the day")}
             style={[styles.shareBtn, { backgroundColor: colors.card }]}
           >
@@ -243,8 +243,7 @@ const styles = StyleSheet.create({
   dailyTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   dailyOver: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase" },
   dailyOverLight: { fontFamily: fonts.bodySemi, fontSize: 11, letterSpacing: 0.9, textTransform: "uppercase", color: gold.soft },
-  dailyAr: { fontFamily: fonts.quran, color: gold.bright, textAlign: "center", writingDirection: "rtl", marginTop: 4 },
-  dailyMeaning: { fontFamily: fonts.display, textAlign: "center" },
+  dailyMeaning: { fontFamily: fonts.display, textAlign: "center", color: "#F7F3E8", marginVertical: 14 },
   dailyFoot: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 },
   dailyRef: { fontFamily: fonts.bodySemi, fontSize: 12, color: gold.soft },
   brand: { fontFamily: fonts.display, fontSize: 15, color: "rgba(247,243,232,0.6)" },

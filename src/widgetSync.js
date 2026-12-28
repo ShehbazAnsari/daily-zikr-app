@@ -15,8 +15,21 @@ function send(name, props) {
   widgets[name].updateSnapshot(props);
 }
 
-export function syncWidget(state, now = new Date()) {
+// Opening the app comes first: the widgets' 45 days of prayer times are worked out a few
+// seconds later, once. `atOnce`: the app is going away, so now or never.
+export const AFTER_OPENING_MS = 4000;
+let from = Date.now() + AFTER_OPENING_MS;
+let later = null; // the newest state that waits
+export function syncWidget(state, now = new Date(), atOnce = false) {
   if (Platform.OS === "web" || widgets === null) return;
+  const left = from - Date.now();
+  if (left > 0 && !atOnce) {
+    if (!later) setTimeout(() => { const s = later; later = null; if (s) syncWidget(s); }, left);
+    later = state;
+    return;
+  }
+  from = 0;
+  later = null;
   try {
     if (widgets === undefined) {
       const Constants = require("expo-constants").default;

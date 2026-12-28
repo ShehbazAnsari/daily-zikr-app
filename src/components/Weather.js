@@ -364,7 +364,7 @@ export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open: may, 
     <Animated.View testID="perch-bird" pointerEvents="none" style={[styles.cell, { width: cw, height: ch }, place]}>
       <Animated.View style={[{ width: cw * 7, height: ch * b.rows }, cell]}>
         <Image source={b.src} onLoad={() => setReady(true)} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} style={StyleSheet.absoluteFill} />
-        {night ? <Tinted source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={[StyleSheet.absoluteFill, { opacity: 0.26 }]} /> : null}
+        {night ? <View style={[StyleSheet.absoluteFill, { opacity: 0.26 }]}><Tinted source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={StyleSheet.absoluteFill} /></View> : null}
       </Animated.View>
     </Animated.View>
   );

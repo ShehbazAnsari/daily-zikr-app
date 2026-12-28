@@ -7,5 +7,8 @@ test("a swipe back uncovers the page it came from, never an empty screen", () =>
   const swiped = [...nav.matchAll(/const (\w+) = withSwipeBack\(/g)].map((m) => m[1]);
   expect(swiped.length).toBeGreaterThan(9);
   for (const n of swiped) expect(nav).toMatch(new RegExp(`name="${n}" component=\\{${n}\\} options=\\{(below|\\{ \\.\\.\\.below)`));
-  expect(read("src/components/SwipeBack.js")).toMatch(/runOnJS\(peek\)\(true\)/);
+  const swipe = read("src/components/SwipeBack.js");
+  expect(swipe).toMatch(/onStart\(\(\) => \{ peeking\.value = 1; runOnJS\(peek\)\(true\)/); // there before the page has moved
+  expect(swipe.match(/peeking\.value = 0/g)).toHaveLength(3); // let go, gone back, taken away
+  expect(read("src/components/Under.js")).toContain("out && peeking.value === 0 ? 0 : 1"); // else not drawn at all
 });

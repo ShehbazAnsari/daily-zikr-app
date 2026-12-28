@@ -94,7 +94,7 @@ export function AppStateProvider({ children }) {
       if (st === "active") tick();
       if (st === "background" && loadedRef.current && canSave.current) {
         AsyncStorage.setItem(KEY, JSON.stringify(stateRef.current)).catch(() => {});
-        syncWidget(stateRef.current);
+        syncWidget(stateRef.current, new Date(), true);
       }
     });
     return () => {

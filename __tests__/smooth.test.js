@@ -77,3 +77,21 @@ test("a coloured picture never goes through the browser's filter: only Tinted ma
   const bad = walk(p.join(__dirname, "../src")).filter((x) => x.endsWith(".js") && !x.endsWith("Tinted.js") && /<Image\b[^>]*tintColor/.test(f.readFileSync(x, "utf8")));
   expect(bad).toEqual([]);
 });
+
+describe("the tasbeeh sky lets the phone rest", () => {
+  const src = (f) => require("fs").readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("what drifts slowly moves on in the same few frames; only birds passing by use every frame", () => {
+    expect(Number(src("src/loops.js").match(/CALM = (\d+)/)[1])).toBeLessThanOrEqual(30);
+    const sky = src("src/components/TasbeehSky.js");
+    const show = sky.slice(sky.indexOf("export default memo(function TasbeehSky"), sky.indexOf("// The place the weather belongs to"));
+    expect(show.match(/clock=\{clock\}/g)).toHaveLength(3); // rain and snow, the drawn scenes, the birds
+    expect(show.match(/clock=\{calm\}/g).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+it("a picture is never made faint itself, only the plain box around it", () => {
+  const fs = require("fs");
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".js") ? [`${d}/${e.name}`] : []));
+  const bad = walk(`${__dirname}/../src`).filter((f) => /<(Image|Tinted)\b[^>]*opacity/.test(fs.readFileSync(f, "utf8")));
+  expect(bad).toEqual([]);
+});

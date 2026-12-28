@@ -1,6 +1,6 @@
 import React, { memo, useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, cancelAnimation, runOnUI, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useIsFocused } from "@react-navigation/native";
 import Svg, { Ellipse, Path } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
@@ -72,19 +72,20 @@ export const ShootingStar = memo(function ShootingStar({ width, height }) {
 // One bird, as seen from afar: both wings as one curved shape that folds up and down
 // about the body, which is drawn apart so that it never folds.
 const WING = "M0 1.4C3.6 -0.6 8 1 11.4 6.2C12.6 8 14.4 8 15.6 6.2C18.4 1.6 21.8 0 25.6 1.8C21.8 2.4 18.6 5 16.4 9.2C15 11.2 12.4 11.2 10.8 9.2C8 5 4.6 2.6 0 1.4Z";
-const Bird = memo(function Bird({ i, flock, f, clock, width, height, color }) {
+const Bird = memo(function Bird({ i, flock, clock, width, height, color }) {
   const place = useAnimatedStyle(() => {
     const k = flock.value;
     const b = k.on ? k.birds[i] : null;
-    if (!b || !b.on || f.value <= 0 || f.value >= 1) return { opacity: 0 };
-    const t = clock.value;
+    const t = k.on ? clock.value - k.from : 0; // seconds since they set off
+    const f = k.on ? (t * 1000) / k.ms : 0;
+    if (!b || !b.on || f <= 0 || f >= 1) return { opacity: 0 };
     const span = width + 200;
-    const lead = k.dir === 1 ? -100 + span * f.value : width + 100 - span * f.value;
+    const lead = k.dir === 1 ? -100 + span * f : width + 100 - span * f;
     return {
       opacity: 0.86,
       transform: [
         { translateX: lead - k.dir * b.back * k.size },
-        { translateY: height * (k.y + k.rise * f.value) + b.side * k.size + 5 * Math.sin(t * 0.9 + b.from * 6.283) - 1.6 * wingAt(t, b) },
+        { translateY: height * (k.y + k.rise * f) + b.side * k.size + 5 * Math.sin(t * 0.9 + b.from * 6.283) - 1.6 * wingAt(t, b) },
         { scale: k.size * b.size },
         { scaleX: k.dir },
         { rotate: "-5deg" },
@@ -94,7 +95,7 @@ const Bird = memo(function Bird({ i, flock, f, clock, width, height, color }) {
   const wings = useAnimatedStyle(() => {
     const k = flock.value;
     if (!k.on || !k.birds[i].on) return {};
-    const w = wingAt(clock.value, k.birds[i]);
+    const w = wingAt(clock.value - k.from, k.birds[i]);
     return { transform: [{ scaleY: w >= 0 ? 0.2 + 0.95 * w : 0.2 + 0.85 * w }] };
   });
   return (
@@ -114,30 +115,28 @@ const LINE = Array.from({ length: FLOCK }, (_, i) => i);
 export const Birds = memo(function Birds({ width, height, clock, color = "#4B3838" }) {
   const seen = useIsFocused();
   const flock = useSharedValue(HIDDEN);
-  const f = useSharedValue(0);
   useEffect(() => {
     if (!seen) return undefined;
     let timer;
     const wait = (first) => {
       timer = setTimeout(() => {
         const k = nextFlock(clockNow().getHours());
-        f.value = 0;
-        flock.value = { ...k, on: 1 };
-        f.value = withTiming(1, { duration: k.ms, easing: Easing.linear });
+        runOnUI(() => {
+          "worklet";
+          flock.value = { ...k, on: 1, from: clock.value };
+        })();
         timer = setTimeout(() => wait(false), k.ms);
       }, birdWait(first, clockNow().getHours()) * 1000);
     };
     wait(true);
     return () => {
       clearTimeout(timer);
-      cancelAnimation(f);
-      f.value = 0;
       flock.value = HIDDEN;
     };
-  }, [seen, f, flock]);
+  }, [seen, clock, flock]);
   return (
     <View testID="birds" pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {LINE.map((i) => <Bird key={i} i={i} flock={flock} f={f} clock={clock} width={width} height={height} color={color} />)}
+      {LINE.map((i) => <Bird key={i} i={i} flock={flock} clock={clock} width={width} height={height} color={color} />)}
     </View>
   );
 });
