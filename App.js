@@ -121,11 +121,13 @@ function Root() {
   // On a phone: what every page wears, and the chosen beads with their scene, while the welcome
   // is up; then the headers, and on an iPhone the tiles too (an older Android has less memory).
   useEffect(() => {
-    if (!loaded || inBrowser) return;
+    if (!loaded || inBrowser) return undefined;
     const { bead, scene } = getState().tasbeeh;
     const b = beadById(bead, night);
-    hold([FLOWERS, GLOW, ...DIAL_PICS, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : []),
-      ...BEAD_STYLES.flatMap((x) => [x.bead, x.tassel])]); // last: another stone is there the moment it is chosen
+    hold([FLOWERS, GLOW, ...DIAL_PICS, b.bead, b.tassel, sceneById(scene, undefined, { bead: b.id, night }).photo, ...heldHeaders(night), ...(Platform.OS === "ios" ? heldTiles(night) : [])]);
+    // The other stones, for when one is chosen: once the app has long been open.
+    const id = setTimeout(() => hold(BEAD_STYLES.flatMap((x) => [x.bead, x.tassel])), AFTER_OPENING_MS + 2000);
+    return () => clearTimeout(id);
   }, [loaded, night, getState]);
   const leaving = welcomeDone({ ready: ready && pictures, elapsed });
 
