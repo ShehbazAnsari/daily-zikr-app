@@ -98,7 +98,7 @@ export const ParaRow = React.memo(function ParaRow({ j, arabic, from, pages, her
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{`${from} · ${t("{n} pages", { n: pages })}`}</FitText>
         <ReadLine done={done} of={pages} here={here} tone={tone} />
       </View>
-      {isRTL() ? null : <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{arabic}</FitText>}
+      {isRTL() ? null : <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1} minimumFontScale={0.5}>{arabic}</FitText>}
       <Keep id={`p${j.n}`} on={fav} onFav={onFav} name={t("Para {n}", { n: j.n })} tone={tone} />
     </Card>
   );
@@ -115,7 +115,7 @@ export const SurahRow = React.memo(function SurahRow({ x, here, done, of, tone, 
         <FitText style={[styles.meta, { color: tone.sub }]} numberOfLines={2} minimumFontScale={0.8}>{meta}</FitText>
         <ReadLine done={done} of={of} here={here} tone={tone} />
       </View>
-      {isRTL() ? null : <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1}>{x.arabic}</FitText>}
+      {isRTL() ? null : <FitText style={[styles.ar, { color: tone.ar }]} numberOfLines={1} minimumFontScale={0.5}>{x.arabic}</FitText>}
       <Keep id={`s${x.n}`} on={fav} onFav={onFav} name={surahLabel(x.n)} tone={tone} />
     </Card>
   );
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   keep: { width: 30, height: 40, alignItems: "center", justifyContent: "center", marginLeft: -4 },
   name: { fontFamily: fonts.display, fontSize: 19, lineHeight: 23 },
   meta: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, marginTop: 1 },
-  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "28%", textAlign: "right" },
+  ar: { fontFamily: fonts.quran, fontSize: 20, lineHeight: 50, maxWidth: "33%", textAlign: "right" },
   hereRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 },
   track: { flex: 1, height: 5, borderRadius: 3, overflow: "hidden", flexDirection: "row-reverse" },
   fill: { height: 5, borderRadius: 3 },

@@ -207,7 +207,7 @@ export default function DuasScreen({ navigation }) {
         <Popup visible={soon} onClose={() => setSoon(false)} arabic="رَمَضَان" over={t("Ramadan {year}", { year: until.year })}
           big={until.days} bigSub={until.days === 1 ? t("day to go") : t("days to go")}
           body={t("The Ramadan tracker opens 14 days before, so you can get ready. Until then, make up any missed fasts.")}
-          button={t("InshaAllah")}
+          button={t("Insha Allah")}
           link={t("Fasts to make up (qaza)")} onLink={() => { setSoon(false); navigation.navigate("Ramadan", { tab: "qaza" }); }} />
       ) : null}
     </View>
