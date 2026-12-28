@@ -2033,4 +2033,5 @@ export default [
   /* 2029 */ "Biz onu mübarek bir gecede indirdik.",
   /* 2030 */ "Rabbinizden bir bağışlanmaya ve gökler ile yer kadar geniş bir cennete koşun.",
   /* 2031 */ "Sayıyı tamamlayın, sizi doğru yola ilettiği için Allah'ı yüceltin ve şükredin.",
+  /* 2032 */ "Her gün · 07:00",
 ];

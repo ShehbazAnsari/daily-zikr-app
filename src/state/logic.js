@@ -67,7 +67,7 @@ export const initialState = (today = localDate()) => ({
   tasbeeh: { mode: "count", phase: 0, count: 0, zikr: ZIKRS[0].id, freeCount: 0, target: FREE_TARGET, plain: 0, plainTarget: 0, plainTotal: 0, bead: DEFAULT_BEAD, scene: DEFAULT_SCENE, wx: 1 }, // plain*: the simple counter for any dua; bead and scene: the look
   today: { date: today, rounds: 0, read: false },
   streak: { count: 0, lastDate: null, freezeMonth: null, freezesUsed: 0 },
-  reminders: { yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true, weekly: true },
+  reminders: { ayah: true, yaseen: true, mulk: true, waqiah: true, tasbeeh: true, nudge: true, friday: true, ramadan: true, quran: true, weekly: true },
   customZikrs: [], // the user's own duas: { id, title, label, arabic, meaning }
   totals: {}, // all-time count per zikr id
   tasbeehTotal: 0, // every tap on the Tasbeeh tab, all three counters together
@@ -306,6 +306,7 @@ export function sanitize(raw, today = localDate()) {
 
   const r = raw.reminders || {};
   out.reminders = {
+    ayah: bool(r.ayah, true),
     yaseen: bool(r.yaseen, true),
     mulk: bool(r.mulk, true),
     waqiah: bool(r.waqiah, true),

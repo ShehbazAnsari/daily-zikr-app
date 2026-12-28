@@ -2033,4 +2033,5 @@ export default [
   /* 2029 */ "Nous l'avons fait descendre en une nuit bénie.",
   /* 2030 */ "Hâtez-vous vers le pardon de votre Seigneur et vers un Jardin large comme les cieux et la terre.",
   /* 2031 */ "Complétez le nombre de jours, proclamez la grandeur d'Allah qui vous a guidés, et soyez reconnaissants.",
+  /* 2032 */ "Chaque jour · 7 h 00",
 ];

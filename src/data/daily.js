@@ -5,6 +5,7 @@
 import { countryOf } from "./cities";
 import { SURAH_LIST } from "./quran";
 import { ramadanPhase } from "../ramadan";
+import { tIn } from "../i18n";
 
 // surah, ayah, the meaning in English, and in Hinglish for India and Pakistan
 const LIST = [
@@ -236,4 +237,10 @@ export function dailyItem(date = new Date(), hijriOffset = 0) {
 export function dailyWords(item, prayer, lang, t) {
   const c = countryOf(prayer);
   return (c === "IN" || c === "PK") && ["en", "hi", "ur"].includes(lang) ? item.hinglish : t(item.meaning);
+}
+
+// The same ayah as a notification, in the voice of the reminders (Hinglish in India and Pakistan).
+export function dailyText(item, voice) {
+  const name = tIn(voice, SURAH_LIST[item.surah - 1].name);
+  return { title: tIn(voice, "Ayah of the day"), body: `${voice === "hinglish" ? item.hinglish : tIn(voice, item.meaning)}\n${name} ${item.surah}:${item.ayah}` };
 }

@@ -1,6 +1,6 @@
-# Zahra: Daily Zikr & Quran
+# Zahra: Quran, Tasbeeh, Namaz
 
-Store title: **Zahra: Daily Zikr & Quran**. Name on the phone: **Zahra**.
+Store title: **Zahra: Quran, Tasbeeh, Namaz**. Name on the phone: **Zahra**.
 
 A calm, offline app for daily Quran reading and zikr:
 
