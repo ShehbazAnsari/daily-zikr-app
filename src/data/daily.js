@@ -24,7 +24,7 @@ const isAyah = (a) => /\d+:\d+/.test(a.ref); // surah:ayah
 
 export const DAILY = [
   ...MORE,
-  ...AFFIRMATIONS,
+  ...AFFIRMATIONS.filter((a) => !a.ref.startsWith("Name")),
   ...ADHKAR.family.map((d) => ({ arabic: d.arabic, meaning: d.meaning, ref: d.source })),
 ].filter(isAyah);
 
