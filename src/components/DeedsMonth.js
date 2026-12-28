@@ -1,7 +1,8 @@
 // Good Deeds in Ramadan: the day at a glance, and the whole month below it, one circle a
 // day that fills as that day's list is done.
 import React, { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import Svg, { Circle, Path } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import CardPhoto from "./CardPhoto";

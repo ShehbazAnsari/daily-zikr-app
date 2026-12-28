@@ -2,7 +2,8 @@
 // the right. A petal fills with gold from its heart outwards as its para is read;
 // when all thirty are full the flower is in bloom. The percent sits in its heart.
 import React, { memo, useId } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Stop } from "react-native-svg";
 import { fonts } from "../theme/fonts";
 

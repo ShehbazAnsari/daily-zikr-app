@@ -1,16 +1,18 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { LinearGradient } from "expo-linear-gradient";
-import PressableScale from "./PressableScale";
+import PressableStill from "./PressableStill";
 import FitText from "./FitText";
 import CardPhoto from "./CardPhoto";
 import { tilePhoto } from "../data/photos";
-import { FIRST_READ_PAGE, MUSHAF_TOTAL, juzAt, pageNo, surahsOn } from "../data/mushaf";
-import { JUZ, SURAH_LIST } from "../data/quran";
+import { FIRST_READ_PAGE, isGuidePage, MUSHAF_TOTAL, juzAt, pageNo, surahsOn } from "../data/mushaf";
+import { SURAH_LIST } from "../data/quran";
 import { ProgressCard } from "./QuranProgress";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { t } from "../i18n";
+import { isRTL, t } from "../i18n";
+import { paraLabel } from "../i18n/names";
 
 export { whenRead, pageTitle } from "../quranWords";
 import { whenRead, pageTitle } from "../quranWords";
@@ -26,7 +28,7 @@ export default function QuranContinue({ state, onOpen, night, onManage, onAgain 
 
   return (
     <View style={styles.wrap}>
-      <PressableScale onPress={() => onOpen(p)} accessibilityLabel={`${started ? t("Continue reading") : t("Start reading")}. ${pageTitle(p)}, ${t("Para {n}", { n: juzAt(p) })}, ${t("Page {n}", { n: pageNo(p) })}`}>
+      <PressableStill onPress={() => onOpen(p)} accessibilityLabel={`${started ? t("Continue reading") : t("Start reading")}. ${pageTitle(p)}, ${t("Para {n}", { n: juzAt(p) })}, ${t("Page {n}", { n: pageNo(p) })}`}>
         <LinearGradient colors={night ? ["#3A0E16", "#250A0E"] : ["#5A1420", "#3A0B14"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           {/* Half picture, half the card's own deep red: the open mushaf on its stand. */}
           <CardPhoto photo={tilePhoto("qcont", night)} color={night ? "#2C0B11" : "#44101A"} radius={24} />
@@ -35,9 +37,9 @@ export default function QuranContinue({ state, onOpen, night, onManage, onAgain 
             <Text style={styles.over}>{started ? t("Quran Majeed · Continue reading") : t("Quran Majeed")}</Text>
             <Text style={styles.khatams}>{q.khatams > 0 ? t("Completed {n}×", { n: q.khatams }) : ""}</Text>
           </View>
-          <FitText style={styles.ar} numberOfLines={1}>{arabic}</FitText>
+          {isRTL() && !isGuidePage(p) ? null : <FitText style={styles.ar} numberOfLines={1}>{arabic}</FitText>}
           <FitText style={styles.title} numberOfLines={1}>{pageTitle(p)}</FitText>
-          <Text style={styles.meta}>{started ? `${t("Para {n}", { n: juzAt(p) })} · ${JUZ[juzAt(p) - 1].name}` : `${t("Para {n}", { n: juzAt(p) })} · ${t("Page {n}", { n: pageNo(p) })}`}</Text>
+          <Text style={styles.meta}>{started ? `${t("Para {n}", { n: juzAt(p) })} · ${paraLabel(juzAt(p))}` : `${t("Para {n}", { n: juzAt(p) })} · ${t("Page {n}", { n: pageNo(p) })}`}</Text>
           <View style={styles.bottomRow}>
             <Text style={styles.small}>{started ? t("Page {n} of {m}", { n: pageNo(p), m: pageNo(MUSHAF_TOTAL - 1) }) : ""}</Text>
             <View style={styles.cta}>
@@ -45,7 +47,7 @@ export default function QuranContinue({ state, onOpen, night, onManage, onAgain 
             </View>
           </View>
         </LinearGradient>
-      </PressableScale>
+      </PressableStill>
 
       <ProgressCard read={q.read} here={started ? juzAt(p) : 0} night={night} onManage={onManage} onAgain={onAgain} />
 
@@ -53,19 +55,19 @@ export default function QuranContinue({ state, onOpen, night, onManage, onAgain 
         <View style={[styles.recent, { backgroundColor: night ? "#221012" : "#FFFBF0", borderColor: night ? "#4D3320" : "#E2C98E" }]}>
           <Text style={[styles.recentHead, { color: night ? "#E2C26F" : "#8A6A2B" }]}>{t("Recently read")}</Text>
           {history.map((h, i) => (
-            <PressableScale key={h.at} onPress={() => onOpen(h.to)}
+            <PressableStill key={h.at} onPress={() => onOpen(h.to)}
               accessibilityLabel={`${pageTitle(h.to)}, ${t("Para {n}", { n: juzAt(h.to) })}, ${t("Page {n}", { n: pageNo(h.to) })}. ${whenRead(h.at)}`}
               style={[styles.hRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: night ? "#4D3320" : "#E8D6AE" }]}>
               <View style={[styles.dot, { borderColor: gold.base, backgroundColor: i === 0 ? gold.base : "transparent" }]} />
               <View style={styles.flex}>
-                <FitText style={[styles.hTitle, { color: night ? "#F4E9D3" : "#3E0D16" }]} numberOfLines={1}>{`${t("Para {n}", { n: juzAt(h.to) })} · ${JUZ[juzAt(h.to) - 1].name}`}</FitText>
+                <FitText style={[styles.hTitle, { color: night ? "#F4E9D3" : "#3E0D16" }]} numberOfLines={1}>{`${t("Para {n}", { n: juzAt(h.to) })} · ${paraLabel(juzAt(h.to))}`}</FitText>
                 <FitText style={[styles.hMeta, { color: night ? "#BFA98A" : "#6E5A3E" }]} numberOfLines={1}>
                   {`${pageTitle(h.to)} · ${h.from === h.to ? t("Page {n}", { n: pageNo(h.to) }) : t("Pages {a}–{b}", { a: pageNo(Math.min(h.from, h.to)), b: pageNo(Math.max(h.from, h.to)) })}`}
                 </FitText>
                 <FitText style={[styles.hWhen, { color: night ? "#E2C26F" : "#8A6A2B" }]} numberOfLines={1}>{whenRead(h.at)}</FitText>
               </View>
               <Text style={[styles.go, { color: gold.base }]}>›</Text>
-            </PressableScale>
+            </PressableStill>
           ))}
         </View>
       ) : null}

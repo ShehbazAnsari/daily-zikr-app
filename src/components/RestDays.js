@@ -2,7 +2,8 @@
 // the sheet that starts and ends them, and the card in "After the birth". Shown
 // nowhere else: not on Home, a widget, a notification or a shared picture.
 import React, { useEffect, useId, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Defs, LinearGradient as Grad, Path, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";

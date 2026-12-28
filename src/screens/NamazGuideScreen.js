@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useShown } from "../later";
@@ -17,6 +18,7 @@ import { ChevronIcon } from "../components/Icons";
 import FitText from "../components/FitText";
 import Tabs from "../components/Tabs";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 
 // How to pray, step by step: the position (with a small drawing), what to
 // do, the Arabic, how to say it, what it means and where it comes from.
@@ -94,7 +96,7 @@ export default function NamazGuideScreen({ navigation }) {
               {s.note ? <Text style={[styles.note, { color: colors.sub }]}>{t(s.note)}</Text> : null}
               <View style={styles.foot}>
                 <View style={[styles.src, { borderColor: colors.cardBorder }]}>
-                  <Text style={[styles.srcText, { color: colors.goldText }]}>{s.source}</Text>
+                  <Text style={[styles.srcText, { color: colors.goldText }]}>{refLabel(s.source)}</Text>
                 </View>
                 {s.count ? <Text style={[styles.count, { color: colors.goldText }]}>× {s.count}</Text> : null}
               </View>

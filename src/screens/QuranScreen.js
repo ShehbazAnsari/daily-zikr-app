@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { FlatList, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,11 +15,13 @@ import { HeaderBand, Ornament } from "../components/Pattern";
 import { quranHeader, tilePhoto } from "../data/photos";
 import CardPhoto from "../components/CardPhoto";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { PAGE_GOALS, READ_GOALS, countKhatam, readingWeek, setPageGoal, setReadGoal, toggleFavQuran } from "../state/logic";
 import { getLang, t } from "../i18n";
+import { placeLabel } from "../i18n/names";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import { countRead, paraPages, surahPages } from "../quranRead";
@@ -114,7 +117,7 @@ export default function QuranScreen({ navigation }) {
     const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
       <View key={id}>
-        <PressableScale
+        <PressableStill
           onPress={() => navigation.navigate("Reader", { surah: id })}
           accessibilityLabel={`${t(s.name)}. ${meta}`}
           style={[styles.row, { backgroundColor: colors.card, borderColor: sc.accent + (night ? "88" : "66") }]}
@@ -134,7 +137,7 @@ export default function QuranScreen({ navigation }) {
             </View>
           </View>
           <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
-        </PressableScale>
+        </PressableStill>
       </View>
     );
   };
@@ -156,7 +159,7 @@ export default function QuranScreen({ navigation }) {
     return (
       <ParaRow j={j} arabic={j.arabic} tone={tone} here={here} pages={b - a + 1}
         done={countRead(read, a, b)}
-        from={t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
+        from={t("From {name}", { name: placeLabel(j.surah, j.ayah) })}
         page={here ? qPage : JUZ_START[j.n - 1]} onOpen={openPage} fav={favs.includes(`p${j.n}`)} onFav={onFav} />
     );
   };
@@ -214,9 +217,9 @@ export default function QuranScreen({ navigation }) {
                   {ofFirst ? null : got}<Text style={[styles.goalOf, { color: colors.sub }]}>{ofFirst ? `${ofGoal} ` : ` ${ofGoal}`}</Text>{ofFirst ? got : null}
                 </Text>
               </View>
-              <PressableScale onPress={() => { setKind(state.goalKind); setGoalSheet(true); }} accessibilityLabel={`${goalLabel}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
+              <PressableStill onPress={() => { setKind(state.goalKind); setGoalSheet(true); }} accessibilityLabel={`${goalLabel}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{goalLabel}</Text>
-              </PressableScale>
+              </PressableStill>
             </View>
             <View style={[styles.goalTrack, { backgroundColor: colors.track }]}>
               <View style={[styles.goalFill, { width: `${Math.round(goalPct * 100)}%` }]} />

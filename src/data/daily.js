@@ -232,11 +232,11 @@ export function dailyItem(date = new Date(), hijriOffset = 0) {
   return DAILY[((day % DAILY.length) + DAILY.length) % DAILY.length];
 }
 
-// Hinglish in India and Pakistan, for anyone who has not chosen another language than these
-// three; everywhere else the app's own language.
+// Hinglish in India and Pakistan while the app is in English; whoever chose Hindi, Urdu or any
+// other language reads it in that language and its own letters.
 export function dailyWords(item, prayer, lang, t) {
   const c = countryOf(prayer);
-  return (c === "IN" || c === "PK") && ["en", "hi", "ur"].includes(lang) ? item.hinglish : t(item.meaning);
+  return (c === "IN" || c === "PK") && lang === "en" ? item.hinglish : t(item.meaning);
 }
 
 // The same ayah as a notification, in the voice of the reminders (Hinglish in India and Pakistan).

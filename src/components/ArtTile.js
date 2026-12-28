@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import PressableScale from "./PressableScale";
+import PressableStill from "./PressableStill";
 import FitText from "./FitText";
 import { PhotoTileArt } from "./CardPhoto";
 import { deep, shade } from "./Lux";
@@ -14,10 +14,11 @@ import { fonts } from "../theme/fonts";
 export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPress, label, height = 128, dim, big, titleLines = 3 }) {
   const [size, setSize] = useState(null);
   const measure = art ? (e) => setSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) }) : undefined;
-  // Kept as one finished picture by the phone (its photo, two shades, frame and words), so a
-  // page of these slides aside without being put together again for every frame.
+  // Android keeps each as one finished picture, so a page of these slides aside at once. Not on
+  // an iPhone: it throws such pictures away a tenth of a second after they were last seen, and
+  // making all of them again was the little stop on the way back to Duas and Mothers.
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={label} shouldRasterizeIOS renderToHardwareTextureAndroid
+    <PressableStill onPress={onPress} accessibilityLabel={label} down={dim ? 0.5 : undefined} renderToHardwareTextureAndroid
       onLayout={measure}
       style={[styles.tile, { minHeight: height, borderColor: tone.border }, dim && { opacity: 0.62 }]}>
       {photo ? <PhotoTileArt photo={photo} color={tone.light ? tone.bg[0] : deep(tone.bg[0])} light={tone.light} />
@@ -32,7 +33,7 @@ export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPr
         <FitText style={[styles.title, big && styles.titleBig, { color: tone.ink }, !tone.light && styles.shadow]} numberOfLines={titleLines} minimumFontScale={0.66}>{title}</FitText>
         {sub ? <FitText style={[styles.sub, big && styles.subBig, { color: tone.sub }, !tone.light && styles.shadow]} numberOfLines={4} minimumFontScale={0.85}>{sub}</FitText> : null}
       </View>
-    </PressableScale>
+    </PressableStill>
   );
 }
 

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
@@ -13,6 +14,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import CardPhoto from "../components/CardPhoto";
 import { duasHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { ChevronIcon, ShareIcon, StarMark } from "../components/Icons";
 import ArtTile from "../components/ArtTile";
 import { duasOrder, duasPeriod } from "../homeTiles";
@@ -24,6 +26,7 @@ import { ramadanPhase, untilRamadan } from "../ramadan";
 import Popup from "../components/Popup";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import { t } from "../i18n";
+import { allahLabel, placeLabel } from "../i18n/names";
 import Lux, { shade } from "../components/Lux";
 import { favDuaItems } from "../state/logic";
 import { deedsToday } from "../data/deeds";
@@ -42,6 +45,7 @@ export default function DuasScreen({ navigation }) {
 
   const daily = dailyItem(now, state.hijriOffset);
   const words = dailyWords(daily, state.prayer, state.lang, t);
+  const dailyRef = placeLabel(daily.surah, daily.ayah);
   const cardRef = useRef(null);
   const [ayahOpen, setAyahOpen] = useState(false);
   const friday = now.getDay() === 5;
@@ -65,7 +69,7 @@ export default function DuasScreen({ navigation }) {
     { key: "evening", photo: "evening", art: null, tone: ["#6A4488", "#22163C"], title: ADHKAR_SETS.evening.title, sub: done("evening"), go: () => navigation.navigate("Adhkar", { set: "evening" }) },
     { key: "sleep", photo: "sleep", art: null, tone: ["#24406A", "#0B1629"], title: ADHKAR_SETS.sleep.title, sub: "Ayat al-Kursi, 3 Quls, Mulk and more", go: () => navigation.navigate("Adhkar", { set: "sleep" }) },
     { key: "sunnah", photo: "wudu", art: null, tone: ["#1F6150", "#0B2D25"], title: "Sunnah & Duas", sub: t("{n} topics · eating, sleep, travel and more", { n: SUNNAH_TOPICS.length }), go: () => navigation.navigate("Sunnah") },
-    { key: "names", photo: "names", art: null, tone: ["#6A1E30", "#2A0A13"], title: "99 Names of Allah", sub: `${t("Today")}: ${name.name}`, go: () => navigation.navigate("Names") },
+    { key: "names", photo: "names", art: null, tone: ["#6A1E30", "#2A0A13"], title: "99 Names of Allah", sub: `${t("Today")}: ${allahLabel(name.n)}`, go: () => navigation.navigate("Names") },
     { key: "kids", photo: "kids", art: null, tone: ["#2C8C8C", "#123F4A"], title: ADHKAR_SETS.kids.title, sub: t("{n} short duas", { n: ADHKAR.kids.length }), go: () => navigation.navigate("Adhkar", { set: "kids" }) },
     { key: "family", photo: "family", art: null, tone: ["#8C5A3A", "#3A2216"], title: ADHKAR_SETS.family.title, sub: "For parents, spouse and children", go: () => navigation.navigate("Adhkar", { set: "family" }) },
     { key: "relief", photo: "relief", art: null, tone: ["#3E5C8A", "#141F3A"], title: ADHKAR_SETS.relief.title, sub: "Anxiety · Depression · Debt · Rizq · Enemies", go: () => navigation.navigate("Adhkar", { set: "relief" }) },
@@ -97,7 +101,7 @@ export default function DuasScreen({ navigation }) {
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
           {friday ? (
             <View>
-              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
+              <PressableStill onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
                 style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFDF6"} to={night ? shade(colors.card, -0.2) : "#F8EED6"} frame="rgba(201,162,77,0.4)" radius={22} />
                 <CardPhoto photo={tilePhoto("kahf", night)} color={night ? shade(colors.card, -0.1) : "#FBF3E1"} radius={22} />
@@ -107,27 +111,27 @@ export default function DuasScreen({ navigation }) {
                   <Text style={[styles.cardSub, { color: colors.sub }]}>{t("Surah Al-Kahf, salawat on the Prophet ﷺ and the hour of acceptance")}</Text>
                 </View>
                 <Text style={[styles.fridayAr, { color: colors.arabic }]}>جُمُعَة</Text>
-              </PressableScale>
+              </PressableStill>
             </View>
           ) : null}
 
           <View>
-            <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${words}`}
+            <PressableStill onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${words}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
               <CardPhoto photo={tilePhoto("quran", night)} color={shade(colors.hero, -0.2)} radius={20} words={0.5} />
               <View><StarMark size={22} color={gold.bright} /></View>
               <View style={[styles.flex, { paddingRight: "14%" }]}>
-                <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {daily.ref}</Text>
+                <Text style={styles.dailyOverLight}>{t("Ayah of the day")} · {dailyRef}</Text>
                 <Text style={[styles.ayahLine, state.lang === "ar" && { fontFamily: fonts.quran, lineHeight: 36 }]}>{words}</Text>
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
-            </PressableScale>
+            </PressableStill>
           </View>
 
           {saved ? (
             <View>
-              <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "favs" })} accessibilityLabel={`${t("My duas")}. ${saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}`}
+              <PressableStill onPress={() => navigation.navigate("Adhkar", { set: "favs" })} accessibilityLabel={`${t("My duas")}. ${saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}`}
                 style={[styles.favRow, { backgroundColor: colors.card, borderColor: gold.base + "AA" }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F6ECF9"} frame="rgba(201,162,77,0.32)" radius={22} />
                 <View style={[styles.favIcon, { backgroundColor: colors.hero }]}><FavStar on size={20} color={gold.bright} /></View>
@@ -137,12 +141,12 @@ export default function DuasScreen({ navigation }) {
                 </View>
                 <Text style={[styles.favAr, { color: colors.arabic }]}>أَدْعِيَتِي</Text>
                 <View><ChevronIcon color={colors.goldText} size={18} /></View>
-              </PressableScale>
+              </PressableStill>
             </View>
           ) : null}
 
           <View>
-            <PressableScale onPress={() => navigation.navigate("Deeds")} accessibilityLabel={`${t("Good Deeds")}. ${t("{n} of {m} done today", { n: deedsDone, m: deeds.length })}`} style={[styles.deeds, { backgroundColor: night ? "#123A2F" : "#1F5A47" }]}>
+            <PressableStill onPress={() => navigation.navigate("Deeds")} accessibilityLabel={`${t("Good Deeds")}. ${t("{n} of {m} done today", { n: deedsDone, m: deeds.length })}`} style={[styles.deeds, { backgroundColor: night ? "#123A2F" : "#1F5A47" }]}>
               <CardPhoto photo={tilePhoto("namaz_rug", night)} color={night ? "#123A2F" : "#1F5A47"} radius={22} strength={0.8} words={0.4} />
               <View pointerEvents="none" style={styles.deedsFrame} />
               <View style={styles.flex}>
@@ -150,7 +154,7 @@ export default function DuasScreen({ navigation }) {
                 <Text style={styles.deedsSub}>{t("{n} of {m} done today", { n: deedsDone, m: deeds.length })}</Text>
               </View>
               <DeedsRing n={deedsDone} of={deeds.length} />
-            </PressableScale>
+            </PressableStill>
           </View>
 
           <View style={styles.grid}>
@@ -174,7 +178,7 @@ export default function DuasScreen({ navigation }) {
           </View>
         </View>
       </ScrollView>
-      <Sheet tone="duas" visible={ayahOpen} onClose={() => setAyahOpen(false)} title={t("Ayah of the day")} subtitle={daily.ref}>
+      <Sheet tone="duas" visible={ayahOpen} onClose={() => setAyahOpen(false)} title={t("Ayah of the day")} subtitle={dailyRef}>
         <View style={[styles.dailyWrap, { borderColor: gold.base + "99" }]}>
             <View ref={cardRef} collapsable={false} style={[styles.daily, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={22} />
@@ -184,12 +188,12 @@ export default function DuasScreen({ navigation }) {
             </View>
             <Text style={[styles.dailyMeaning, { fontSize: 21 * state.textScale, lineHeight: (state.lang === "ar" ? 46 : state.lang === "ur" || state.lang === "ta" ? 38 : 31) * state.textScale }, state.lang === "ar" && { fontFamily: fonts.quran }]}>{words}</Text>
             <View style={styles.dailyFoot}>
-              <Text style={styles.dailyRef}>{daily.ref}</Text>
+              <Text style={styles.dailyRef}>{dailyRef}</Text>
               <Text style={styles.brand}>{t("Zahra")}</Text>
             </View>
           </View>
           <PressableScale
-            onPress={() => shareCard(cardRef, `${words}\n— ${daily.ref}\n\n${t("Shared from Zahra")}`)}
+            onPress={() => shareCard(cardRef, `${words}\n— ${dailyRef}\n\n${t("Shared from Zahra")}`)}
             accessibilityLabel={t("Share the ayah of the day")}
             style={[styles.shareBtn, { backgroundColor: colors.card }]}
           >
