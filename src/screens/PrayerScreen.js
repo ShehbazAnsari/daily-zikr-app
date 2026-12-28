@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import { Pressable, ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import Tinted from "../components/Tinted";
 import { HoldWhileAway, useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, setRest as setRestLook, visiblePrayStreak } from "../state/logic";
 import { CITIES, regionDefaults, whereIs } from "../data/cities";
@@ -270,7 +271,7 @@ const QiblaTile = memo(function QiblaTile({ bearing, line, km, night, width, onP
     <PressableScale onPress={onPress} accessibilityLabel={`${t("Qibla")}. ${line}`} style={styles.qibla}>
       <LinearGradient colors={night ? ["#160D22", "#271642", "#3A2360"] : ["#2A1740", "#43265F", "#5B3A7C"]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
       <Image source={flowers} style={styles.qiblaFlowers} contentFit="cover" transition={0} />
-      <Image source={glow} tintColor={gold.bright} style={styles.qiblaGlow} contentFit="fill" transition={0} />
+      <Tinted source={glow} tintColor={gold.bright} style={styles.qiblaGlow} contentFit="fill" transition={0} />
       <View style={{ position: "absolute", right: -d * 0.1, top: (126 - d) / 2 }} pointerEvents="none"><QiblaStill size={d} bearing={bearing ?? 0} /></View>
       <View pointerEvents="none" style={styles.goldFrame} />
       <View style={styles.qiblaWords}>

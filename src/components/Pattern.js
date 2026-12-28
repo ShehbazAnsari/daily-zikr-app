@@ -3,6 +3,7 @@ import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, Path, Pattern as SvgPattern, Rect } from "react-native-svg";
+import Tinted from "./Tinted";
 import { FLOWERS, GLOW, useHeld } from "../held";
 
 // The app's quiet background: a lattice of four-petalled flowers in fine
@@ -43,7 +44,7 @@ function Flowers({ width, height, color, opacity }) {
   return (
     <View style={[StyleSheet.absoluteFill, { overflow: "hidden", opacity }]} pointerEvents="none">
       {Array.from({ length: cols * rows }, (_, i) => (
-        <Image key={i} source={pic} tintColor={color} allowDownscaling={false} transition={0} cachePolicy="memory-disk" priority="high" contentFit="fill"
+        <Tinted key={i} source={pic} tintColor={color} allowDownscaling={false} transition={0} cachePolicy="memory-disk" priority="high" contentFit="fill"
           style={{ position: "absolute", left: (i % cols) * TILE_W, top: Math.floor(i / cols) * TILE_H, width: TILE_W, height: TILE_H }} />
       ))}
     </View>
@@ -72,7 +73,7 @@ const see = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.sl
 // A soft round shade or light: its middle and its reach, as parts of the band.
 function Soft({ w, h, x, y, rx, ry, color, opacity }) {
   const pic = useHeld(GLOW);
-  return <Image source={pic} tintColor={color} contentFit="fill" transition={0} cachePolicy="memory-disk" style={{ position: "absolute", left: (x - rx) * w, top: (y - ry) * h, width: 2 * rx * w, height: 2 * ry * h, opacity }} />;
+  return <Tinted source={pic} tintColor={color} contentFit="fill" transition={0} cachePolicy="memory-disk" style={{ position: "absolute", left: (x - rx) * w, top: (y - ry) * h, width: 2 * rx * w, height: 2 * ry * h, opacity }} />;
 }
 
 // Curved header band with a gold edge, on every screen. The picture is a plain
