@@ -96,7 +96,9 @@ describe("hijri date", () => {
 });
 
 import { addOwedFasts, makeUpFast, setFast, setTextScale, toggleJuz } from "../src/state/logic";
-import { DAILY, dailyItem } from "../src/data/daily";
+import { DAILY, dailyItem, dailyWords } from "../src/data/daily";
+import { LANG_CODES } from "../src/i18n/langs";
+import { setLang, t } from "../src/i18n";
 import { ADHKAR, ADHKAR_SETS } from "../src/data/adhkar";
 
 describe("Ramadan", () => {
@@ -122,9 +124,24 @@ describe("Ramadan", () => {
 });
 
 describe("daily content", () => {
-  it("the ayah of the day is always from the Quran, never a hadith", () => {
-    expect(DAILY).toHaveLength(29);
-    DAILY.forEach((d) => expect(d.ref).toMatch(/^[A-Z][A-Za-z' -]+ \d+:\d+(–\d+)?$/));
+  it("the ayah of the day is always from the Quran, never a hadith, and none comes twice", () => {
+    expect(DAILY).toHaveLength(72);
+    DAILY.forEach((d) => {
+      expect(d.ayah).toBeLessThanOrEqual(SURAH_LIST[d.surah - 1].ayahs);
+      expect(d.ref).toMatch(/^[A-Z][A-Za-z' -]+ \d+:\d+$/);
+    });
+    expect(new Set(DAILY.map((d) => d.meaning)).size).toBe(72);
+  });
+  it("Hinglish in India and Pakistan, elsewhere the chosen language", () => {
+    const d = DAILY[0];
+    const T = (s) => `t:${s}`;
+    const at = (country) => ({ lat: 1, lon: 1, country });
+    expect(dailyWords(d, at("IN"), "en", T)).toBe(d.hinglish);
+    expect(dailyWords(d, at("PK"), "ur", T)).toBe(d.hinglish);
+    expect(dailyWords(d, at("IN"), "ta", T)).toBe(`t:${d.meaning}`);
+    expect(dailyWords(d, at("GB"), "en", T)).toBe(`t:${d.meaning}`);
+    LANG_CODES.filter((l) => l !== "en").forEach((l) => { setLang(l); DAILY.forEach((x) => expect(t(x.meaning)).not.toBe(x.meaning)); });
+    setLang("en");
   });
   it("rotates an ayah each day and has the new sets", () => {
     expect(DAILY.length).toBeGreaterThan(25);
