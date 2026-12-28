@@ -1,4 +1,4 @@
 {
   "platforms": ["android"],
-  "android": { "modules": ["expo.modules.beadsound.BeadSoundModule"] }
+  "android": { "modules": ["expo.modules.beadsound.BeadSoundModule", "expo.modules.beadsound.TabStageModule"] }
 }
