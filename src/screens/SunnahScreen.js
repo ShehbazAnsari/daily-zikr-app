@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated from "react-native-reanimated";
-import { rise, appear } from "../motion";
+import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { countDua, isFavDua, toggleFavDua } from "../state/logic";
 import { ADHKAR } from "../data/adhkar";
@@ -35,6 +34,9 @@ export default function SunnahScreen({ route, navigation, onInner }) {
   const duas = ADHKAR[topic.set];
   const counts = state.adhkar.counts;
   const scroll = useRef(null);
+  const shown = useShown(10, undefined, 3, SUNNAH_TOPICS.length);
+  const onFav = useCallback((s, d) => update((st) => toggleFavDua(st, s, d.id)), [update]);
+  const onCount = useCallback((s, d) => update((st) => countDua(st, s, d.id, d.count)), [update]);
 
   const choose = (key) => {
     setPicked(key);
@@ -75,31 +77,31 @@ export default function SunnahScreen({ route, navigation, onInner }) {
           <View style={{ width: w, paddingHorizontal: 18, marginTop: 10 }}>
             <Text style={[styles.intro, { color: colors.sub }]}>{t("Choose a part of your day to see its duas and sunnahs.")}</Text>
             <View style={styles.grid}>
-              {SUNNAH_TOPICS.map((x, i) => {
+              {SUNNAH_TOPICS.slice(0, shown).map((x, i) => {
                 const base = TOPIC_TONES[i % TOPIC_TONES.length];
                 const tone = { bg: night ? [shade(base[0], -0.18), shade(base[1], -0.1)] : base, border: "rgba(201,162,77,0.55)", frame: "rgba(233,200,119,0.28)", ink: "#FBF4E4", sub: "rgba(251,244,228,0.82)" };
                 const sub = t("{n} duas · {m} sunnahs", { n: ADHKAR[x.set].length, m: x.sunnahs.length });
                 return (
-                  <Animated.View key={x.key} entering={rise(i)} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
+                  <View key={x.key} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
                     <ArtTile tone={tone} height={124} onPress={() => choose(x.key)} label={`${t(x.title)}. ${sub}`}
                       photo={tilePhoto(TOPIC_PHOTO[x.key], night)}
                       top={<Text style={styles.tileAr}>{x.arabic}</Text>}
                       title={t(x.title)} sub={sub} />
-                  </Animated.View>
+                  </View>
                 );
               })}
             </View>
           </View>
         ) : (
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
-          <Animated.View key={topic.key} entering={appear()} style={[styles.hero, { backgroundColor: colors.hero }]}>
+          <View style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.14)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={24} />
             <Text style={styles.heroAr}>{topic.arabic}</Text>
             <Text style={styles.heroTitle}>{t(topic.title)}</Text>
             <Text style={[styles.heroSub, { color: colors.heroSub }]}>{t(topic.sub)}</Text>
             <View style={styles.heroRule} />
             <Text style={styles.heroCount}>{t("{n} duas · {m} sunnahs", { n: duas.length, m: topic.sunnahs.length })}</Text>
-          </Animated.View>
+          </View>
 
           <SectionLabel text={t("Duas")} colors={colors} />
           {duas.map((d, i) => (
@@ -109,11 +111,13 @@ export default function SunnahScreen({ route, navigation, onInner }) {
               i={i}
               n={counts[`${topic.set}:${d.id}`] || 0}
               fav={isFavDua(state, topic.set, d.id)}
-              onFav={() => update((st) => toggleFavDua(st, topic.set, d.id))}
+              set={topic.set}
+              onFav={onFav}
               colors={colors}
               night={night}
               ts={state.textScale}
-              onCount={() => update((st) => countDua(st, topic.set, d.id, d.count))}
+              onCount={onCount}
+              lang={state.lang}
               onOpen={null}
             />
           ))}
@@ -126,7 +130,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
           ) : null}
 
           <SectionLabel text={t("Sunnahs")} colors={colors} />
-          <Animated.View key={`${topic.key}-s`} entering={rise()} style={[styles.list, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
+          <View style={[styles.list, { backgroundColor: colors.card, borderColor: night ? colors.cardBorder : "#E6D3A3" }]}>
             <Lux from={night ? shade(colors.card, 0.05) : "#FFFFFF"} to={night ? shade(colors.card, -0.18) : "#F7F0F9"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
             {topic.sunnahs.map((s, i) => (
               <View key={i} style={[styles.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.cardBorder }]}>
@@ -137,7 +141,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
                 </View>
               </View>
             ))}
-          </Animated.View>
+          </View>
 
           <PressableScale onPress={() => choose(next.key)} accessibilityRole="button" accessibilityLabel={`${t("Next topic")}: ${t(next.title)}`} style={[styles.link, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={styles.flex}>

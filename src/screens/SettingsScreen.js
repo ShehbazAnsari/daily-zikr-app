@@ -22,7 +22,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { WORDMARK } from "../data/wordmark";
 import { THEME_PHOTO, homeHeader, tilePhoto } from "../data/photos";
-import { LANGS, t } from "../i18n";
+import { LANGS, isRTL, t } from "../i18n";
 import Lux, { shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import useQuickPick from "../components/useQuickPick";
@@ -80,7 +80,7 @@ const PhotoCard = ({ photo, color, children }) => (
   </View>
 );
 
-const fmt = (h) => `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`;
+const fmt = (h) => { const x = `${((h + 11) % 12) + 1} ${h < 12 ? "AM" : "PM"}`; return isRTL() ? `\u200E${x}\u200E` : x; };
 
 export default function SettingsScreen({ navigation }) {
   const { state, update, colors, night, now } = useApp();

@@ -1,7 +1,7 @@
 // Pure state logic: no React, no storage. Easy to test.
 import { deedsPercent } from "../data/deeds";
 import { addRead, cleanRead, dropRead } from "../quranRead";
-import { ALL_IDS, SURAHS, isSurahId } from "../data/surahs";
+import { ALL_IDS, MOTHER_IDS, SURAHS, isSurahId } from "../data/surahs";
 import { ZAKAT_DEFAULT, cleanZakat } from "../zakat";
 import { clockNow } from "../clock";
 import { isLang } from "../i18n/langs";
@@ -75,6 +75,7 @@ export const initialState = (today = localDate()) => ({
   adhkar: { date: today, counts: {} }, // today's count per "set:dua" key
   favQuran: [], // paras and surahs marked with a star, "p3" or "s36", newest first
   favDuas: [], // the user's saved duas, as "set:dua" keys, newest first
+  guideFor: "m", // How to pray: pictures of a man ("m") or a woman ("w")
   placeAsked: false, // the card of the first launch about the city has been answered
   prayer: { lat: null, lon: null, place: "", country: "", tz: "", method: "Karachi", asr: "Hanafi", auto: true, notify: [true, true, true, true, true] },
 });
@@ -286,6 +287,7 @@ export function sanitize(raw, today = localDate()) {
   out.qazaSalah = cleanQazaSalah(raw.qazaSalah);
   out.feel = cleanFeel(raw.feel);
 
+  out.guideFor = raw.guideFor === "w" ? "w" : "m";
   out.placeAsked = bool(raw.placeAsked, false);
   const pr = raw.prayer || {};
   const lat = typeof pr.lat === "number" && pr.lat >= -90 && pr.lat <= 90 ? pr.lat : null;
@@ -384,6 +386,11 @@ export function openPage(state, surah, page, today = localDate(), at = Date.now(
     finished: p === surahPages(surah) - 1 ? { ...next.finished, [surah]: today } : next.finished,
     today: { ...next.today, read: true },
   };
+  // Read to its last page: the Mothers tracker ticks it too, for a mother who keeps one.
+  if (p === surahPages(surah) - 1 && state.finished[surah] !== today && MOTHER_IDS.includes(surah)
+    && (next.mothers.due || Object.keys(next.mothers.surahs).length) && !(next.mothers.surahs[today] || []).includes(surah)) {
+    next = toggleMotherSurah(next, surah, today);
+  }
   return markActive(next, today);
 }
 

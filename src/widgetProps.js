@@ -1,11 +1,11 @@
 // What the home screen widget shows. Pure, so it can be tested.
 // Props are flat strings and numbers: the widget runs outside the app.
-import { fmtTime, placeTime, prayerDay, prayerStatus } from "./prayer";
+import { clock12, placeTime, prayerDay, prayerStatus } from "./prayer";
 import { DAY_FROM, NIGHT_FROM, fullDaysStreak, isNight, localDate, visibleStreak } from "./state/logic";
 import { formatHijri, toHijri } from "./hijri";
 import { t } from "./i18n";
 
-const short = (d) => fmtTime(d).replace(/ (AM|PM)$/, "");
+const short = (d) => clock12(d).replace(/ (AM|PM)$/, "");
 const ampm = (d) => (d.getHours() < 12 ? "AM" : "PM");
 
 export function widgetProps(state, now = new Date()) {

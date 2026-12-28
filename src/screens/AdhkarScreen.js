@@ -1,11 +1,10 @@
 import { LinearGradient } from "expo-linear-gradient";
-import React from "react";
+import React, { memo, useCallback } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Path } from "react-native-svg";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
-import { rise } from "../motion";
 import { useShown } from "../later";
 import { countPulse } from "../feel";
 import { useApp } from "../state/AppState";
@@ -27,7 +26,6 @@ const FAVS_INFO = { title: "My duas", sub: "The duas you saved", arabic: "أَد
 export default function AdhkarScreen({ route, navigation }) {
   const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
-  const shown = useShown(3);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const set = SETS.includes(route.params?.set) ? route.params.set : "morning";
@@ -37,6 +35,16 @@ export default function AdhkarScreen({ route, navigation }) {
   const list = favs ? favDuaItems(state) : ADHKAR[set].map((d) => ({ set, d }));
   const items = list.map((x) => x.d);
   const counts = state.adhkar.counts;
+  const shown = useShown(3, undefined, 2, list.length);
+  // The same three for as long as the page is open, so a tap draws one card again, not all.
+  const onFav = useCallback((s, d) => update((st) => toggleFavDua(st, s, d.id)), [update]);
+  const onCount = useCallback((s, d) => update((st) => countDua(st, s, d.id, d.count)), [update]);
+  const onOpen = useCallback((s, d) => {
+    if (d.open.surah) return navigation.navigate("Reader", { surah: d.open.surah });
+    // Salawat on Friday: open the counter on that zikr (keeping the count if it is already there).
+    if (d.open.zikr) update((st) => (st.tasbeeh.mode === "free" && st.tasbeeh.zikr === d.open.zikr ? st : { ...st, tasbeeh: { ...st.tasbeeh, mode: "free", zikr: d.open.zikr, freeCount: 0 } }));
+    return navigation.popTo("Main", { screen: d.open.tab });
+  }, [navigation, update]);
   const doneCount = list.filter(({ set: s, d }) => (counts[`${s}:${d.id}`] || 0) >= d.count).length;
 
   const switchSet = (s) => navigation.setParams({ set: s });
@@ -85,28 +93,8 @@ export default function AdhkarScreen({ route, navigation }) {
           {list.slice(0, shown).map(({ set: s, d }, i) => (
             <React.Fragment key={`${s}-${d.id}`}>
             {!favs && d.group && d.group !== list[i - 1]?.d.group ? <GroupHeader text={t(d.group)} colors={colors} first={i === 0} /> : null}
-            <DuaCard
-              key={`${s}-${d.id}`}
-              d={d}
-              i={i}
-              n={counts[`${s}:${d.id}`] || 0}
-              fav={isFavDua(state, s, d.id)}
-              onFav={() => update((st) => toggleFavDua(st, s, d.id))}
-              colors={colors}
-              night={night}
-              ts={state.textScale}
-              onCount={() => update((st) => countDua(st, s, d.id, d.count))}
-              onOpen={
-                d.open
-                  ? () => {
-                      if (d.open.surah) return navigation.navigate("Reader", { surah: d.open.surah });
-                      // Salawat on Friday: open the counter on that zikr (keeping the count if it is already there).
-                      if (d.open.zikr) update((st) => (st.tasbeeh.mode === "free" && st.tasbeeh.zikr === d.open.zikr ? st : { ...st, tasbeeh: { ...st.tasbeeh, mode: "free", zikr: d.open.zikr, freeCount: 0 } }));
-                      return navigation.popTo("Main", { screen: d.open.tab });
-                    }
-                  : null
-              }
-            />
+            <DuaCard set={s} d={d} i={i} n={counts[`${s}:${d.id}`] || 0} fav={isFavDua(state, s, d.id)} colors={colors} night={night} ts={state.textScale} lang={state.lang}
+              onFav={onFav} onCount={onCount} onOpen={d.open ? onOpen : null} />
             </React.Fragment>
           ))}
         </View>
@@ -126,7 +114,7 @@ function GroupHeader({ text, colors, first }) {
   );
 }
 
-export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, ts = 1 }) {
+export const DuaCard = memo(function DuaCard({ set, d, i, n, colors, night, onCount, onOpen, fav, onFav, ts = 1 }) {
   const done = n >= d.count;
   const pop = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -134,10 +122,9 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
     if (done) return;
     countPulse(n + 1 === d.count);
     pop.value = withSequence(withTiming(1.12, { duration: 80 }), withTiming(1, { duration: 160 }));
-    onCount();
+    onCount(set, d);
   };
   return (
-    <Animated.View entering={rise(i)}>
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: done ? gold.base : night ? colors.cardBorder : "#E6D3A3" }, done && styles.cardDone]}>
         <Lux from={night ? shade(colors.card, 0.05) : "#FFFFFF"} to={night ? shade(colors.card, -0.18) : done ? "#FBF3DF" : "#F7F0F9"} frame={night ? "rgba(201,162,77,0.18)" : "rgba(201,162,77,0.28)"} radius={22} />
         {/* A gold ribbon along the top and a numbered medallion give each dua card a finished look. */}
@@ -146,9 +133,11 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
           <View style={[styles.medal, { borderColor: gold.base, backgroundColor: done ? gold.base : night ? "rgba(201,162,77,0.12)" : "#FFF7E4" }]}>
             <Text style={[styles.medalText, { color: done ? "#2A0A14" : colors.goldText }]}>{i + 1}</Text>
           </View>
-          <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
-          <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
-          <PressableScale onPress={onFav} accessibilityRole="button" accessibilityState={{ selected: fav }}
+          <View style={styles.titles}>
+            <Text style={[styles.title, { color: colors.ink }]}>{t(d.title)}</Text>
+            <Text style={[styles.source, { color: colors.goldText, borderColor: colors.cardBorder }]}>{d.source}</Text>
+          </View>
+          <PressableScale onPress={() => onFav(set, d)} accessibilityRole="button" accessibilityState={{ selected: fav }}
             accessibilityLabel={fav ? t("Remove {name} from My duas", { name: t(d.title) }) : t("Save {name} to My duas", { name: t(d.title) })}
             style={[styles.favBtn, { borderColor: fav ? gold.base : colors.cardBorder, backgroundColor: fav ? "rgba(201,162,77,0.14)" : "transparent" }]}>
             <FavStar on={fav} color={fav ? gold.base : colors.sub} />
@@ -167,7 +156,7 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
         {d.note ? <Text style={[styles.note, { color: colors.sub }]}>{t(d.note)}</Text> : null}
         <View style={styles.actions}>
           {onOpen ? (
-            <PressableScale onPress={onOpen} style={[styles.openBtn, { borderColor: gold.base }]}>
+            <PressableScale onPress={() => onOpen(set, d)} style={[styles.openBtn, { borderColor: gold.base }]}>
               <Text style={[styles.openText, { color: colors.ink }]}>{d.open.surah === "kahf" ? t("Open Surah Al-Kahf") : d.open.surah ? t("Open Surah Mulk") : t("Open Tasbeeh")}</Text>
             </PressableScale>
           ) : (
@@ -188,9 +177,8 @@ export function DuaCard({ d, i, n, colors, night, onCount, onOpen, fav, onFav, t
           </Animated.View>
         </View>
       </View>
-    </Animated.View>
   );
-}
+});
 
 // Five-point star: outline, or filled gold once saved.
 export function FavStar({ on, size = 18, color }) {
@@ -226,8 +214,9 @@ const styles = StyleSheet.create({
   divLine: { flex: 1, height: 1 },
   divGem: { width: 7, height: 7, borderWidth: 1.2, transform: [{ rotate: "45deg" }] },
   cardTop: { flexDirection: "row", alignItems: "flex-start", gap: 10, justifyContent: "space-between" },
-  title: { fontFamily: fonts.display, fontSize: 20, flex: 1, minWidth: 0 },
-  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "42%", flexShrink: 0 },
+  title: { fontFamily: fonts.display, fontSize: 20 },
+  titles: { flex: 1, minWidth: 0, gap: 5, alignItems: "flex-start" }, // the name has the whole line, its source under it
+  source: { fontFamily: fonts.bodySemi, fontSize: 10.5, borderWidth: 1, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden", maxWidth: "100%" },
   arabic: { fontFamily: fonts.quran, fontSize: 24, lineHeight: 60, textAlign: "right", writingDirection: "rtl" },
   translit: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 19, fontStyle: "italic" },
   meaning: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 20 },

@@ -5,8 +5,6 @@ import React, { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated from "react-native-reanimated";
-import { rise } from "../motion";
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { setZakat } from "../state/logic";
@@ -75,7 +73,7 @@ function Field({ label, hint, value, onChange, prefix, suffix, colors }) {
 
 function Section({ title, sub, children, colors, delay = 0, total }) {
   return (
-    <Animated.View entering={rise(delay)} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
       <View style={styles.cardHead}>
         <View style={styles.flex}>
           <Text style={[styles.h, { color: colors.ink }]}>{title}</Text>
@@ -84,7 +82,7 @@ function Section({ title, sub, children, colors, delay = 0, total }) {
         {total ? <Text style={[styles.cardTotal, { color: colors.goldText }]}>{total}</Text> : null}
       </View>
       {children}
-    </Animated.View>
+    </View>
   );
 }
 
@@ -125,7 +123,7 @@ export default function ZakatScreen({ navigation }) {
       >
         <ScreenHeader title={t("Zakat")} sub={t("2.5% of savings held for a year")} arabic="زَكَاة" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="zakat" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
-          <Animated.View entering={rise()} style={styles.heroWrap}>
+          <View style={styles.heroWrap}>
             <LinearGradient colors={["#4A2A66", "#2E1A44", "#1B1030"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <LinearGradient colors={["rgba(233,200,119,0.22)", "rgba(233,200,119,0)"]} start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 0.6 }} style={StyleSheet.absoluteFill} />
             <View style={styles.heroTop}>
@@ -149,7 +147,7 @@ export default function ZakatScreen({ navigation }) {
               </View>
             ) : null}
             {r.missingPrice ? <Text style={styles.heroWarn}>{t("Add the gold or silver price below so your metal is counted.")}</Text> : null}
-          </Animated.View>
+          </View>
 
           <Section title={`1 · ${t("What you have")}`} sub={t("Fill in only what you have; leave the rest empty.")} colors={colors} delay={1} total={r.cash + r.goldValue + r.silverValue ? money(r.cash + r.goldValue + r.silverValue) : null}>
             <Field colors={colors} label={t("Cash at home")} prefix={cur} value={z.cash} onChange={(v) => set({ cash: v })} />

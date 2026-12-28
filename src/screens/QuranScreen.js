@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { FlatList, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { rise } from "../motion";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -102,6 +101,8 @@ export default function QuranScreen({ navigation }) {
   const goalPct = Math.min(1, got / goal);
   const [goalSheet, setGoalSheet] = useState(false);
   const [kind, setKind] = useState(state.goalKind);
+  const ofGoal = !byPage ? t("of {goal} min", { goal }) : goal === 1 ? t("of 1 page") : t("of {goal} pages", { goal });
+  const ofFirst = /^\d/.test(ofGoal); // Urdu, Hindi and others say "out of 10 minutes, 7": never "7 10 minutes"
   const goalLabel = !byPage ? t("Goal: {n} min", { n: goal }) : goal === 1 ? t("Goal: 1 page") : t("Goal: {n} pages", { n: goal });
   const [progress, setProgress] = useState(false);
 
@@ -112,7 +113,7 @@ export default function QuranScreen({ navigation }) {
     const total = s.pages.length;
     const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
-      <Animated.View key={id} entering={rise(i)}>
+      <View key={id}>
         <PressableScale
           onPress={() => navigation.navigate("Reader", { surah: id })}
           accessibilityLabel={`${t(s.name)}. ${meta}`}
@@ -134,7 +135,7 @@ export default function QuranScreen({ navigation }) {
           </View>
           <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
         </PressableScale>
-      </Animated.View>
+      </View>
     );
   };
 
@@ -210,7 +211,7 @@ export default function QuranScreen({ navigation }) {
               <View style={styles.flex}>
                 <Text style={[styles.group, { color: colors.goldText }]}>{t("Today's reading")}</Text>
                 <Text style={[styles.goalBig, { color: colors.ink }]}>
-                  {got}<Text style={[styles.goalOf, { color: colors.sub }]}> {!byPage ? t("of {goal} min", { goal }) : goal === 1 ? t("of 1 page") : t("of {goal} pages", { goal })}</Text>
+                  {ofFirst ? null : got}<Text style={[styles.goalOf, { color: colors.sub }]}>{ofFirst ? `${ofGoal} ` : ` ${ofGoal}`}</Text>{ofFirst ? got : null}
                 </Text>
               </View>
               <PressableScale onPress={() => { setKind(state.goalKind); setGoalSheet(true); }} accessibilityLabel={`${goalLabel}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>

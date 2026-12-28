@@ -59,3 +59,14 @@ describe("bead sounds in the browser", () => {
     expect(playWebSound("not loaded yet", 1)).toBe(false); // the usual player takes this tap
   });
 });
+
+describe("pages open and close at once", () => {
+  const all = ["Adhkar", "Sunnah", "Names", "NamazGuide", "Zakat", "MotherTool", "Duas", "Mothers", "Home", "Quran", "Prayer", "Deeds", "Settings", "Ramadan"];
+  it("nothing on a page fades in: the page itself slides, and what is on it is simply there", () => {
+    all.forEach((f) => expect([f, /entering=/.test(read(`src/screens/${f}Screen.js`))]).toEqual([f, false]));
+  });
+  it("a press acts first, the phone's knock comes after", () => {
+    const s = read("src/components/PressableScale.js");
+    expect(s.indexOf("onPress(e)")).toBeLessThan(s.indexOf("Haptics.selectionAsync()"));
+  });
+});

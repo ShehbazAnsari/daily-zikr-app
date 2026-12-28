@@ -1932,4 +1932,6 @@ export default [
   /* 1928 */ "Ramadan Anda",
   /* 1929 */ "{n} puasa",
   /* 1930 */ "Semua selesai",
+  /* 1931 */ "Untuk pria",
+  /* 1932 */ "Untuk wanita",
 ];

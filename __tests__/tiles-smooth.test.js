@@ -112,7 +112,7 @@ describe("surah reader stays smooth", () => {
 
   it("the saved page waits until the turn has settled", () => {
     const s = read("src/screens/ReaderScreen.js");
-    expect(s).toMatch(/setTimeout\(\(\) => update\(\(s\) => openPage\(s, surahId, cur\)\), 300\)/);
+    expect(s).toMatch(/setTimeout\(\(\) => \{\s+saved\.current = cur;\s+update\(\(s\) => openPage\(s, surahId, cur\)\);\s+\}, 300\)/);
     expect(s).toContain("const Segments = React.memo(");
   });
 

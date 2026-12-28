@@ -53,10 +53,18 @@ export default function ReaderScreen({ route, navigation }) {
   }, [cur]);
   // Save the page whenever it changes (also counts as reading today).
   // It waits a moment so the save never lands in the middle of a page turn.
+  const saved = useRef(-1);
   useEffect(() => {
-    const id = setTimeout(() => update((s) => openPage(s, surahId, cur)), 300);
+    const id = setTimeout(() => {
+      saved.current = cur;
+      update((s) => openPage(s, surahId, cur));
+    }, 300);
     return () => clearTimeout(id);
   }, [cur, surahId, update]);
+  // Gone back at once after the last swipe: that page is kept too.
+  useEffect(() => () => {
+    if (saved.current !== curRef.current) update((s) => openPage(s, surahId, curRef.current));
+  }, [surahId, update]);
 
   // Reading time, counted while the app is open on this screen.
   useEffect(() => {

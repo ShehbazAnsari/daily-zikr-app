@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import Animated from "react-native-reanimated";
-import { rise } from "../motion";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { FARD_RAKAHS, NAMAZ_STEPS } from "../data/namaz";
@@ -13,7 +11,7 @@ import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { prayerHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
-import PrayerPose from "../components/PrayerPose";
+import PrayerPicture from "../components/PrayerPicture";
 import Lux, { shade } from "../components/Lux";
 import { ChevronIcon } from "../components/Icons";
 import FitText from "../components/FitText";
@@ -27,13 +25,15 @@ const AFTER = NAMAZ_STEPS.findIndex((s) => s.section);
 const PARTS = { how: NAMAZ_STEPS.slice(0, AFTER), after: NAMAZ_STEPS.slice(AFTER) };
 
 export default function NamazGuideScreen({ navigation }) {
-  const { state, duas: colors, night } = useApp();
+  const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
-  const shown = useShown(4);
+  const shown = useShown(2, undefined, 2, NAMAZ_STEPS.length);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 640);
   const ts = state.textScale || 1;
   const [tab, setTab] = useState("how");
+  const who = state.guideFor;
+  const deep = night ? "#160D2C" : "#2A1740"; // the pictures melt into this on the left
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -43,8 +43,16 @@ export default function NamazGuideScreen({ navigation }) {
         <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="guide" photo={prayerHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 18, gap: 12, marginTop: 14 }}>
           <Tabs dark={night} value={tab} onChange={setTab} tabs={[{ key: "how", label: t("How to pray") }, { key: "after", label: t("After namaz") }]} />
+          <View style={styles.who} accessibilityRole="radiogroup">
+            {[["m", t("For men")], ["w", t("For women")]].map(([k, label]) => (
+              <PressableScale key={k} onPress={() => update((s) => ({ ...s, guideFor: k }))} accessibilityRole="radio" accessibilityState={{ checked: who === k }} accessibilityLabel={label}
+                style={[styles.whoBtn, { borderColor: who === k ? gold.base : colors.cardBorder, backgroundColor: who === k ? (night ? "rgba(233,200,119,0.18)" : "#FBF0D2") : colors.card }]}>
+                <FitText style={[styles.whoText, { color: who === k ? colors.goldText : colors.sub }]} numberOfLines={1} minimumFontScale={0.7}>{label}</FitText>
+              </PressableScale>
+            ))}
+          </View>
           {tab === "how" ? (
-          <Animated.View entering={rise()} style={[styles.hero, { backgroundColor: colors.hero }]}>
+          <View style={[styles.hero, { backgroundColor: colors.hero }]}>
             <Lux from={shade(colors.hero, 0.12)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.3)" radius={22} />
             <Text style={styles.heroOver}>{t("Fard rak'ahs")}</Text>
             <View style={styles.rakahs}>
@@ -56,7 +64,7 @@ export default function NamazGuideScreen({ navigation }) {
               ))}
             </View>
             <Text style={styles.heroNote}>{t("One rak'ah is: standing with Al-Fatihah, one ruku and two sajdahs. Below is a 2 rak'ah prayer, like the fard of Fajr.")}</Text>
-          </Animated.View>
+          </View>
           ) : null}
 
           {PARTS[tab].slice(0, shown).map((s, i) => (
@@ -68,19 +76,16 @@ export default function NamazGuideScreen({ navigation }) {
                 <View style={[styles.sectionLine, { backgroundColor: gold.base }]} />
               </View>
             ) : null}
-            <Animated.View entering={i < 4 ? rise(i) : undefined} style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-              <View style={styles.top}>
-                <View style={[styles.poseBox, { borderColor: colors.cardBorder }]}>
-                  <PrayerPose pose={s.pose} color={colors.goldText} size={44} />
-                  <View style={[styles.num, { backgroundColor: colors.accent }]}>
-                    <Text style={styles.numText}>{i + 1}</Text>
-                  </View>
-                </View>
-                <View style={styles.flex}>
-                  <Text style={[styles.title, { color: colors.ink }]} accessibilityRole="header">{t(s.title)}</Text>
-                  <Text style={[styles.how, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{t(s.how)}</Text>
+            <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <View style={styles.pic}>
+                <PrayerPicture pose={s.pose} who={who} night={night} width={w - 38} color={deep} />
+                <View style={styles.picWords}>
+                  <View style={styles.num}><Text style={styles.numText}>{i + 1}</Text></View>
+                  <Text style={styles.title} accessibilityRole="header">{t(s.title)}</Text>
                 </View>
               </View>
+              <View style={styles.words}>
+              <Text style={[styles.how, { color: colors.sub, fontSize: 13.5 * ts, lineHeight: 20 * ts }]}>{t(s.how)}</Text>
               {s.arabic ? (
                 <Text style={[styles.arabic, { color: colors.goldText, fontSize: 24 * ts, lineHeight: 62 * ts }]}>{s.arabic}</Text>
               ) : null}
@@ -99,11 +104,12 @@ export default function NamazGuideScreen({ navigation }) {
                   <ChevronIcon color="#F2E3B8" size={16} />
                 </PressableScale>
               ) : null}
-            </Animated.View>
+              </View>
+            </View>
             </React.Fragment>
           ))}
 
-          <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <View style={[styles.card, { padding: 16, backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.note, { color: colors.sub, marginTop: 0 }]}>{t("Small details, like where the hands rest or raising them, differ between the schools. Follow what your local Alim teaches.")}</Text>
           </View>
         </View>
@@ -125,12 +131,16 @@ const styles = StyleSheet.create({
   rakahNum: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: gold.bright },
   rakahName: { fontFamily: fonts.bodySemi, fontSize: 11.5, color: "#F3ECD9" },
   heroNote: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: "#E7DCC2" },
-  card: { borderRadius: 20, borderWidth: 1, padding: 16 },
-  top: { flexDirection: "row", gap: 12, alignItems: "flex-start" },
-  poseBox: { width: 62, height: 70, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  num: { position: "absolute", top: -6, left: -6, minWidth: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 5 },
-  numText: { fontFamily: fonts.bodySemi, fontSize: 12, color: "#F2E3B8" },
-  title: { fontFamily: fonts.display, fontSize: 21, lineHeight: 26 },
+  card: { borderRadius: 22, borderWidth: 1, overflow: "hidden" },
+  who: { flexDirection: "row", gap: 10 },
+  whoBtn: { flex: 1, height: 42, borderRadius: 21, borderWidth: 1.2, alignItems: "center", justifyContent: "center", paddingHorizontal: 10 },
+  whoText: { fontFamily: fonts.bodySemi, fontSize: 13.5 },
+  pic: { borderBottomWidth: 1.2, borderBottomColor: "rgba(233,200,119,0.6)" },
+  picWords: { position: "absolute", left: 16, top: 0, bottom: 0, width: "41%", justifyContent: "center", alignItems: "flex-start", gap: 8 },
+  words: { padding: 16, paddingTop: 12 },
+  num: { minWidth: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, backgroundColor: gold.bright },
+  numText: { fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#2A1740" },
+  title: { fontFamily: fonts.display, fontSize: 21, lineHeight: 25, color: "#FBF4E4", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   how: { fontFamily: fonts.body, marginTop: 4 },
   arabic: { fontFamily: fonts.quran, textAlign: "center", writingDirection: "rtl", marginTop: 4 },
   translit: { fontFamily: fonts.body, fontStyle: "italic", textAlign: "center", marginTop: 2 },

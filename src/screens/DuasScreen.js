@@ -1,8 +1,6 @@
 import React, { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated from "react-native-reanimated";
-import { rise } from "../motion";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { ADHKAR, ADHKAR_SETS } from "../data/adhkar";
@@ -37,7 +35,7 @@ import FitText from "../components/FitText";
 export default function DuasScreen({ navigation }) {
   const { state, duas: colors, night, now } = useApp();
   const insets = useSafeAreaInsets();
-  const shown = useShown(6);
+  const shown = useShown(6, undefined, 2, 14);
   const { width } = useWindowDimensions();
   const w = Math.min(width, 560);
   const name = nameOfTheDay(now);
@@ -97,7 +95,7 @@ export default function DuasScreen({ navigation }) {
         <ScreenHeader title={t("Duas")} sub={t("Adhkar, duas and the 99 Names")} arabic="أَدْعِيَة" color={colors.band} bg={colors.bg} id="duas" photo={duasHeader(night)} />
         <View style={{ width: w, paddingHorizontal: 20, gap: 12, marginTop: 14 }}>
           {friday ? (
-            <Animated.View entering={rise(1)}>
+            <View>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "friday" })} accessibilityLabel={t("Jumu'ah Mubarak. Surah Al-Kahf, salawat and the hour of acceptance")}
                 style={[styles.friday, { backgroundColor: colors.card, borderColor: gold.base }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFDF6"} to={night ? shade(colors.card, -0.2) : "#F8EED6"} frame="rgba(201,162,77,0.4)" radius={22} />
@@ -109,10 +107,10 @@ export default function DuasScreen({ navigation }) {
                 </View>
                 <Text style={[styles.fridayAr, { color: colors.arabic }]}>جُمُعَة</Text>
               </PressableScale>
-            </Animated.View>
+            </View>
           ) : null}
 
-          <Animated.View entering={rise(1)}>
+          <View>
             <PressableScale onPress={() => setAyahOpen(true)} accessibilityLabel={`${t("Ayah of the day")}. ${t(daily.meaning)}`}
               style={[styles.ayahRow, { backgroundColor: colors.hero }]}>
               <Lux from={shade(colors.hero, 0.1)} to={shade(colors.hero, -0.35)} frame="rgba(233,200,119,0.25)" radius={20} />
@@ -124,10 +122,10 @@ export default function DuasScreen({ navigation }) {
               </View>
               <View><ChevronIcon color={gold.soft} size={18} /></View>
             </PressableScale>
-          </Animated.View>
+          </View>
 
           {saved ? (
-            <Animated.View entering={rise(2)}>
+            <View>
               <PressableScale onPress={() => navigation.navigate("Adhkar", { set: "favs" })} accessibilityLabel={`${t("My duas")}. ${saved === 1 ? t("1 saved") : t("{n} saved", { n: saved })}`}
                 style={[styles.favRow, { backgroundColor: colors.card, borderColor: gold.base + "AA" }]}>
                 <Lux from={night ? shade(colors.card, 0.06) : "#FFFFFF"} to={night ? shade(colors.card, -0.2) : "#F6ECF9"} frame="rgba(201,162,77,0.32)" radius={22} />
@@ -139,10 +137,10 @@ export default function DuasScreen({ navigation }) {
                 <Text style={[styles.favAr, { color: colors.arabic }]}>أَدْعِيَتِي</Text>
                 <View><ChevronIcon color={colors.goldText} size={18} /></View>
               </PressableScale>
-            </Animated.View>
+            </View>
           ) : null}
 
-          <Animated.View entering={rise(2)}>
+          <View>
             <PressableScale onPress={() => navigation.navigate("Deeds")} accessibilityLabel={`${t("Good Deeds")}. ${t("{n} of {m} done today", { n: deedsDone, m: deeds.length })}`} style={[styles.deeds, { backgroundColor: night ? "#123A2F" : "#1F5A47" }]}>
               <CardPhoto photo={tilePhoto("namaz_rug", night)} color={night ? "#123A2F" : "#1F5A47"} radius={22} strength={0.8} words={0.4} />
               <View pointerEvents="none" style={styles.deedsFrame} />
@@ -152,7 +150,7 @@ export default function DuasScreen({ navigation }) {
               </View>
               <DeedsRing n={deedsDone} of={deeds.length} />
             </PressableScale>
-          </Animated.View>
+          </View>
 
           <View style={styles.grid}>
             {tiles.slice(0, shown).map((s, i) => {
@@ -164,12 +162,12 @@ export default function DuasScreen({ navigation }) {
                 sub: "rgba(251,244,228,0.8)",
               };
               return (
-                <Animated.View key={s.key} entering={rise(i + 1)} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
+                <View key={s.key} style={[styles.cell, i === tiles.length - 1 && tiles.length % 2 === 1 && styles.cellWide]}>
                   <ArtTile tone={tone} onPress={s.go} label={`${t(s.title)}. ${t(s.sub)}`} dim={s.rest}
                     photo={tilePhoto(s.photo, night)}
                     top={s.rest ? <View style={[styles.soonBadge, { borderColor: gold.soft }]}><Text style={[styles.soonText, { color: gold.soft }]}>{t("Soon")}</Text></View> : null}
                     title={t(s.title)} sub={t(s.sub)} />
-                </Animated.View>
+                </View>
               );
             })}
           </View>
