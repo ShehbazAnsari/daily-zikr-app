@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { PixelRatio, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
+import Tinted from "./Tinted";
 import { useIsFocused } from "@react-navigation/native";
 import Animated, { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { AMOUNT, COME, DOWN, FIXED, STAGES, STAY, birdAt, goalBird, nextStage, openSky, perchWait } from "../weather";
@@ -357,7 +358,7 @@ export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLan
     <Animated.View testID="perch-bird" pointerEvents="none" style={[styles.cell, { width: cw, height: ch }, place]}>
       <Animated.View style={[{ width: cw * 7, height: ch * b.rows }, cell]}>
         <Image source={b.src} onLoad={() => setReady(true)} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} style={StyleSheet.absoluteFill} />
-        {night ? <Image source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={[StyleSheet.absoluteFill, { opacity: 0.26 }]} /> : null}
+        {night ? <Tinted source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={[StyleSheet.absoluteFill, { opacity: 0.26 }]} /> : null}
       </Animated.View>
     </Animated.View>
   );

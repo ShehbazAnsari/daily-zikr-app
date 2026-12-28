@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
+import Tinted from "./Tinted";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
@@ -170,7 +171,7 @@ export function HeartScene({ ref, cx, cy, r, cloudTop, cloudW, night, p, still, 
       <Animated.View style={[styles.abs, { left: cx - cloudW / 2, top: cloudTop, width: cloudW, height: cloudH }, drift]}>
         <Image source={ART.cloud.pic} style={styles.fill} contentFit="fill" transition={0} />
         <Animated.View style={[StyleSheet.absoluteFill, shade]}>
-          <Image source={ART.cloud.pic} style={styles.fill} contentFit="fill" transition={0} tintColor={night ? "#1B1E3C" : "#4A5566"} />
+          <Tinted source={ART.cloud.pic} style={styles.fill} contentFit="fill" transition={0} tintColor={night ? "#1B1E3C" : "#4A5566"} />
         </Animated.View>
       </Animated.View>
     </View>
