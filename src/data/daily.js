@@ -4,6 +4,7 @@
 // No Arabic here, by the owner's wish: only the meaning, the surah and the ayah.
 import { countryOf } from "./cities";
 import { SURAH_LIST } from "./quran";
+import { ramadanPhase } from "../ramadan";
 
 // surah, ayah, the meaning in English, and in Hinglish for India and Pakistan
 const LIST = [
@@ -153,9 +154,78 @@ const LIST = [
     "Duniya ki zindagi bas dhoke ka thoda sa faayda hai."],
 ];
 
-export const DAILY = LIST.map(([surah, ayah, meaning, hinglish]) => ({ surah, ayah, meaning, hinglish, ref: `${SURAH_LIST[surah - 1].name} ${surah}:${ayah}` }));
+// Ramadan has its own thirty, one for each day of the month: fasting, the Quran, charity and
+// dua, and from the 21st the last ten nights. They never show at any other time.
+const RAMADAN = [
+  [2, 183, "Fasting is prescribed for you, as it was for those before you, so that you may gain taqwa.",
+    "Tum par roze farz kiye gaye, jaise tumse pehle walon par kiye gaye the, taaki tum mein taqwa aaye."],
+  [2, 185, "Ramadan is the month in which the Quran was sent down as guidance for people.",
+    "Ramadan woh maheena hai jisme Quran utara gaya, logon ki hidayat ke liye."],
+  [2, 184, "To fast is better for you, if only you knew.",
+    "Roza rakhna tumhare liye behtar hai, agar tum jaano."],
+  [2, 185, "Allah wants ease for you. He does not want hardship for you.",
+    "Allah tumhare liye aasaani chahta hai, mushkil nahi chahta."],
+  [2, 186, "When My servants ask you about Me: I am near. I answer the prayer of the one who calls on Me.",
+    "Jab mere bande tumse mere baare mein poochein, toh main qareeb hoon. Pukarne wala jab mujhe pukarta hai, main uski dua sunta hoon."],
+  [73, 4, "Recite the Quran slowly and clearly.",
+    "Quran ko thehar-thehar kar, saaf-saaf padho."],
+  [2, 187, "Eat and drink until the white thread of dawn is clear to you from the black thread. Then complete the fast until the night.",
+    "Khao aur piyo, jab tak fajr ki safed dhaari kaali dhaari se alag na dikhne lage. Phir raat tak roza poora karo."],
+  [17, 9, "This Quran guides to what is most upright.",
+    "Yeh Quran woh raasta dikhata hai jo sabse seedha hai."],
+  [38, 29, "A blessed Book We have sent down to you, so that they may reflect on its verses.",
+    "Yeh ek barkat wali kitaab hai jo humne tumhari taraf utari, taaki log iski aayaton par ghaur karein."],
+  [2, 261, "Those who spend in the way of Allah are like a grain that grows seven ears, with a hundred grains in each ear.",
+    "Jo Allah ki raah mein kharch karte hain, unki misaal us daane jaisi hai jisse saat baaliyan ugein, aur har baali mein sau daane hon."],
+  [3, 92, "You will never reach true goodness until you give from what you love.",
+    "Tum asli neki tab tak nahi paoge jab tak apni pasand ki cheez mein se na do."],
+  [2, 274, "Those who give by night and by day, secretly and openly, have their reward with their Lord.",
+    "Jo raat aur din, chhupa kar aur khul kar dete hain, unka ajr unke Rab ke paas hai."],
+  [76, 8, "They give food, though they love it, to the poor, the orphan and the captive.",
+    "Woh khaane se mohabbat ke bawajood use gareeb, yateem aur qaidi ko khila dete hain."],
+  [34, 39, "Whatever you give, He will replace it. He is the best of providers.",
+    "Tum jo bhi kharch karoge, Allah uski jagah aur dega. Woh sabse behtar rizq dene wala hai."],
+  [40, 60, "Call on Me; I will answer you.",
+    "Mujhe pukaro, main tumhari dua qubool karunga."],
+  [17, 82, "We send down in the Quran what is a healing and a mercy for the believers.",
+    "Hum Quran mein woh utarte hain jo imaan walon ke liye shifa aur rehmat hai."],
+  [39, 53, "Do not despair of the mercy of Allah. Allah forgives all sins.",
+    "Allah ki rehmat se maayoos na ho. Allah saare gunah maaf kar deta hai."],
+  [7, 204, "When the Quran is recited, listen to it and be silent, so that you may receive mercy.",
+    "Jab Quran padha jaye, toh dhyaan se suno aur khamosh raho, taaki tum par rehmat ho."],
+  [2, 153, "Seek help through patience and prayer: Allah is with the patient.",
+    "Sabr aur namaz se madad lo. Allah sabr karne walon ke saath hai."],
+  [11, 114, "Good deeds wipe out bad deeds.",
+    "Nekiyan buraiyon ko mita deti hain."],
+  [97, 1, "We sent it down on the Night of Qadr.",
+    "Humne ise Shab-e-Qadr mein utara."],
+  [17, 79, "In part of the night, rise and pray tahajjud, as an extra prayer for you.",
+    "Raat ke kuch hisse mein uth kar tahajjud padho, yeh tumhare liye zyada namaz hai."],
+  [97, 3, "The Night of Qadr is better than a thousand months.",
+    "Shab-e-Qadr hazaar maheenon se behtar hai."],
+  [51, 18, "And in the hours before dawn they asked for forgiveness.",
+    "Aur woh sehri ke waqt maghfirat maangte the."],
+  [97, 4, "On it the angels and the Spirit come down, by their Lord's permission, with every matter.",
+    "Us raat farishte aur Rooh apne Rab ki ijaazat se har kaam ke liye utarte hain."],
+  [25, 64, "They spend the night in sajdah and standing before their Lord.",
+    "Woh apne Rab ke saamne sajde aur qiyaam mein raat guzaarte hain."],
+  [97, 5, "It is peace until the break of dawn.",
+    "Woh raat fajr nikalne tak salaamati hai."],
+  [44, 3, "We sent it down on a blessed night.",
+    "Humne ise ek barkat wali raat mein utara."],
+  [3, 133, "Hurry to forgiveness from your Lord, and to a Garden as wide as the heavens and the earth.",
+    "Apne Rab ki maghfirat ki taraf daudo, aur us Jannat ki taraf jo aasmaanon aur zameen jitni chaudi hai."],
+  [2, 185, "Complete the days, praise the greatness of Allah for guiding you, and be grateful.",
+    "Ginti poori karo, Allah ne jo hidayat di us par uski badai bayaan karo, aur shukr karo."],
+];
 
-export function dailyItem(date = new Date()) {
+const item = ([surah, ayah, meaning, hinglish]) => ({ surah, ayah, meaning, hinglish, ref: `${SURAH_LIST[surah - 1].name} ${surah}:${ayah}` });
+export const DAILY = LIST.map(item);
+export const DAILY_RAMADAN = RAMADAN.map(item);
+
+export function dailyItem(date = new Date(), hijriOffset = 0) {
+  const r = ramadanPhase(date, hijriOffset);
+  if (r.phase === "ramadan") return DAILY_RAMADAN[Math.min(r.day, 30) - 1];
   const start = Date.UTC(2026, 0, 1);
   const day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86_400_000);
   return DAILY[((day % DAILY.length) + DAILY.length) % DAILY.length];

@@ -96,7 +96,8 @@ describe("hijri date", () => {
 });
 
 import { addOwedFasts, makeUpFast, setFast, setTextScale, toggleJuz } from "../src/state/logic";
-import { DAILY, dailyItem, dailyWords } from "../src/data/daily";
+import { DAILY, DAILY_RAMADAN, dailyItem, dailyWords } from "../src/data/daily";
+import { setMoonCountry } from "../src/hijri";
 import { LANG_CODES } from "../src/i18n/langs";
 import { setLang, t } from "../src/i18n";
 import { ADHKAR, ADHKAR_SETS } from "../src/data/adhkar";
@@ -132,6 +133,32 @@ describe("daily content", () => {
     });
     expect(new Set(DAILY.map((d) => d.meaning)).size).toBe(72);
   });
+  it("Ramadan has its own thirty, one a day, in its days only", () => {
+    expect(DAILY_RAMADAN).toHaveLength(30);
+    expect(new Set([...DAILY, ...DAILY_RAMADAN].map((d) => d.meaning)).size).toBe(102);
+    DAILY_RAMADAN.forEach((d) => expect(d.ayah).toBeLessThanOrEqual(SURAH_LIST[d.surah - 1].ayahs));
+    const lengths = new Set();
+    for (const country of ["IN", "SA"]) {
+      setMoonCountry(country);
+      let run = 0;
+      for (let i = 0; i < 366 * 10; i++) { // ten years, day by day
+        const at = new Date(2026, 6, 1 + i, 23, 59, 59);
+        const h = toHijri(at);
+        const d = dailyItem(at);
+        expect(dailyItem(new Date(2026, 6, 1 + i, 0, 0, 1))).toBe(d); // one a day, from midnight to midnight
+        if (h.month === 9) { run += 1; expect(d).toBe(DAILY_RAMADAN[h.day - 1]); expect(run).toBe(h.day); }
+        else { if (run) lengths.add(run); run = 0; expect(DAILY).toContain(d); }
+      }
+    }
+    setMoonCountry(undefined);
+    expect([...lengths].sort()).toEqual([29, 30]); // short and long months both came
+    // Moved by hand in Settings, it moves along.
+    const first = Array.from({ length: 366 }, (_, i) => new Date(2027, 0, 1 + i, 12)).find((x) => toHijri(x).month === 9);
+    const eve = new Date(first.getFullYear(), first.getMonth(), first.getDate() - 1, 12);
+    expect(DAILY).toContain(dailyItem(eve));
+    expect(dailyItem(eve, 1)).toBe(DAILY_RAMADAN[0]);
+    expect(DAILY).toContain(dailyItem(first, -1));
+  });
   it("Hinglish in India and Pakistan, elsewhere the chosen language", () => {
     const d = DAILY[0];
     const T = (s) => `t:${s}`;
@@ -140,7 +167,7 @@ describe("daily content", () => {
     expect(dailyWords(d, at("PK"), "ur", T)).toBe(d.hinglish);
     expect(dailyWords(d, at("IN"), "ta", T)).toBe(`t:${d.meaning}`);
     expect(dailyWords(d, at("GB"), "en", T)).toBe(`t:${d.meaning}`);
-    LANG_CODES.filter((l) => l !== "en").forEach((l) => { setLang(l); DAILY.forEach((x) => expect(t(x.meaning)).not.toBe(x.meaning)); });
+    LANG_CODES.filter((l) => l !== "en").forEach((l) => { setLang(l); [...DAILY, ...DAILY_RAMADAN].forEach((x) => expect(t(x.meaning)).not.toBe(x.meaning)); });
     setLang("en");
   });
   it("rotates an ayah each day and has the new sets", () => {

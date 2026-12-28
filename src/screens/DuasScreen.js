@@ -40,7 +40,7 @@ export default function DuasScreen({ navigation }) {
   const w = Math.min(width, 560);
   const name = nameOfTheDay(now);
 
-  const daily = dailyItem(now);
+  const daily = dailyItem(now, state.hijriOffset);
   const words = dailyWords(daily, state.prayer, state.lang, t);
   const cardRef = useRef(null);
   const [ayahOpen, setAyahOpen] = useState(false);
