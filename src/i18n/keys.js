@@ -2034,4 +2034,5 @@ export default [
   /* 2029 */ "We sent it down on a blessed night.",
   /* 2030 */ "Hurry to forgiveness from your Lord, and to a Garden as wide as the heavens and the earth.",
   /* 2031 */ "Complete the days, praise the greatness of Allah for guiding you, and be grateful.",
+  /* 2032 */ "Every day · 7:00 AM",
 ];

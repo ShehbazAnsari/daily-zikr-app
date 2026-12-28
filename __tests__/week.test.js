@@ -107,7 +107,7 @@ describe("weekly report", () => {
     expect(n).toMatch(/key: "weekly"[^\n]*weekday: 1, hour: 10, minute: 0/);
     expect(n).toMatch(/if \(state\.reminders\.weekly\)/);
     expect(n).toMatch(/data: \{ open: "week" \}/);
-    expect(read("App.js")).toMatch(/watchWeekTap\(openWeek\)/);
+    expect(read("App.js")).toMatch(/watchTaps\(\{ week: openWeek/);
     expect(wordsIn("en").week.length).toBeGreaterThanOrEqual(3);
     expect(initialState(TODAY).reminders.weekly).toBe(true);
     expect(sanitize({ ...initialState(TODAY), reminders: { weekly: false } }, TODAY).reminders.weekly).toBe(false);

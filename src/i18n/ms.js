@@ -2033,4 +2033,5 @@ export default [
   /* 2029 */ "Kami menurunkannya pada malam yang diberkati.",
   /* 2030 */ "Bersegeralah kepada keampunan Tuhan kamu dan syurga seluas langit dan bumi.",
   /* 2031 */ "Sempurnakan bilangannya, agungkan Allah atas petunjuk-Nya kepada kamu, dan bersyukurlah.",
+  /* 2032 */ "Setiap hari · 7:00 pagi",
 ];

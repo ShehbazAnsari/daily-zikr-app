@@ -2033,4 +2033,5 @@ export default [
   /* 2029 */ "Wir haben ihn in einer gesegneten Nacht herabgesandt.",
   /* 2030 */ "Eilt zur Vergebung eures Herrn und zu einem Garten, so weit wie die Himmel und die Erde.",
   /* 2031 */ "Vollendet die Zahl der Tage, preist die Größe Allahs, der euch geleitet hat, und seid dankbar.",
+  /* 2032 */ "Täglich · 07:00",
 ];

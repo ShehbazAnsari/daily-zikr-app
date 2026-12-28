@@ -8,10 +8,11 @@ import { isRamadanDate, ramadanAlerts, ramadanOn, SEHRI_MINUTES } from "./ramada
 import { t } from "./i18n";
 import { FALLBACK, fridayHourAlert, fridayHourText } from "./jumuah";
 import { WAQIAH_FALLBACK, waqiahAlerts } from "./waqiah";
-import { daysSince, invite, quranInviteAt, speakFor, wordsFor } from "./invites";
+import { daysSince, invite, quranInviteAt, speakFor, voiceNow, wordsFor } from "./invites";
 import { MUSHAF_TOTAL, pageNo } from "./data/mushaf";
 import { pageTitle } from "./quranWords";
 import { SURAHS } from "./data/surahs";
+import { dailyItem, dailyText } from "./data/daily";
 
 const CHANNEL = "reminders";
 const PRAYER_CHANNEL = "prayers";
@@ -23,6 +24,7 @@ export const REMINDERS = [
   { key: "tasbeeh", title: "Tasbeeh-e-Fatima", when: "After Isha · 9:30 PM", hour: 21, minute: 30,
     body: "SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 34." },
 ];
+export const AYAH = { key: "ayah", title: "Ayah of the day", when: "Every day · 7:00 AM", hour: 7, minute: 0 };
 export const WAQIAH = { key: "waqiah", title: "Surah Al-Waqiah after Maghrib", when: "Every evening · after Maghrib",
   body: "Surah Al-Waqiah after Maghrib: 6 pages. Your page is saved where you left it." };
 export const FRIDAY = { key: "friday", title: "Jumu'ah: Surah Al-Kahf", when: "Fridays · 9:00 AM, and an hour before Maghrib", weekday: 6, hour: 9, minute: 0,
@@ -81,16 +83,17 @@ export async function askPermission() {
   return status === "granted";
 }
 
-// Calls onWeek when the weekly notification is tapped, also when that tap is
-// what started the app.
-export function watchWeekTap(onWeek) {
+// Where a tapped notification leads: the weekly report, or Home for the ayah of the day. Also
+// when that tap is what started the app. The others open the app where it was.
+export function watchTaps(places) {
   if (Platform.OS === "web") return () => {};
   const open = (r) => {
-    if (r?.notification?.request?.content?.data?.open !== "week") return;
+    const place = r?.notification?.request?.content?.data?.open;
+    if (!Object.prototype.hasOwnProperty.call(places, place)) return;
     try {
       Notifications.clearLastNotificationResponse(); // or it would open again next time
     } catch {}
-    onWeek();
+    places[place]();
   };
   try {
     open(Notifications.getLastNotificationResponse());
@@ -100,9 +103,14 @@ export function watchWeekTap(onWeek) {
 }
 
 // An iPhone keeps at most 64 waiting notifications, and drops the rest without a word.
-export const MOST = 62;
+// There the next days' ayahs are few, so that the prayers keep their week.
+const IPHONE = Platform.OS === "ios";
+export const MOST = IPHONE ? 62 : 110;
+export const AYAH_DAYS = IPHONE ? 3 : 14;
 const T = Notifications.SchedulableTriggerInputTypes || {};
 const on = (at, channelId = CHANNEL) => ({ type: T.DATE, date: at, channelId });
+
+const ayahContent = (state, at) => ({ ...dailyText(dailyItem(at, state.hijriOffset), voiceNow()), data: { open: "home" } });
 
 // Everything that should be waiting, from the current settings. Nothing is scheduled here,
 // so it can be tested.
@@ -120,6 +128,15 @@ export function planReminders(state, now = new Date()) {
       const { title, body, once } = wordsFor(r.key, at, state.hijriOffset);
       plan.push({ key: r.key, at, content: { title, body }, trigger: once ? on(at)
         : { type: T.WEEKLY, weekday: at.getDay() + 1, hour: r.hour, minute: r.minute, channelId: CHANNEL } });
+    }
+  }
+
+  // The ayah of the day: another each morning, the one on the card in Duas. A tap opens Home.
+  if (state.reminders.ayah) {
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), AYAH.hour, AYAH.minute) > now ? 0 : 1;
+    for (let d = from; d < from + AYAH_DAYS; d++) {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, AYAH.hour, AYAH.minute);
+      plan.push({ key: "ayah", at, content: ayahContent(state, at), trigger: on(at) });
     }
   }
 
@@ -230,7 +247,7 @@ export async function previewReminder(state) {
   const now = new Date();
   shown += 1; // another one each time
   await Notifications.scheduleNotificationAsync({
-    content: invite(["mulk", "tasbeeh", "waqiah"][shown % 3], now, {}, shown),
+    content: shown % 4 === 0 ? ayahContent(state, now) : invite(["mulk", "tasbeeh", "waqiah"][(shown % 4) - 1], now, {}, shown),
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3, channelId: CHANNEL },
   });
   return true;

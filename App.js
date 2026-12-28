@@ -20,8 +20,9 @@ import Welcome from "./src/components/Welcome";
 import { WELCOME, welcomeColors, welcomeDone } from "./src/welcome";
 import PreviewBar from "./src/components/PreviewBar";
 import { AppStateProvider, useApp, useLook } from "./src/state/AppState";
-import { askPermission, syncReminders, watchWeekTap } from "./src/notifications";
+import { askPermission, syncReminders, watchTaps } from "./src/notifications";
 import { onOpenWeek, openWeek } from "./src/weekOpen";
+import { openPlace } from "./src/widgetOpen";
 import WeekReport from "./src/components/WeekReport";
 import { AFTER_OPENING_MS, syncWidget } from "./src/widgetSync";
 import { HOME_WAIT_MS, inBrowser, warmHome, warmPictures } from "./src/warm";
@@ -80,7 +81,7 @@ function ReminderSync() {
 function WeekHost() {
   const [open, setOpen] = useState(false);
   useEffect(() => onOpenWeek(() => setOpen(true)), []);
-  useEffect(() => watchWeekTap(openWeek), []);
+  useEffect(() => watchTaps({ week: openWeek, home: () => openPlace("home") }), []);
   return <WeekReport visible={open} onClose={() => setOpen(false)} />;
 }
 
