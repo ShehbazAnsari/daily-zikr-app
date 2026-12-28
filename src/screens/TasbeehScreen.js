@@ -150,7 +150,9 @@ export default function TasbeehScreen() {
   useEffect(() => {
     progress.value = withTiming(frac, { duration: 320 });
   }, [frac, progress]);
-  const arcProps = useAnimatedProps(() => ({ strokeDashoffset: C * (1 - progress.value) }));
+  // A point at a time: Android paints this drawing anew, by hand, whenever its number changes,
+  // and most frames moved it by less than an eye can see.
+  const arcProps = useAnimatedProps(() => ({ strokeDashoffset: Math.round(C * (1 - progress.value)) }));
 
 
   const move = useSceneMove(still || !scene.next);
