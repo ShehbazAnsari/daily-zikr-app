@@ -4,6 +4,8 @@ Each sound is a small struck object: a few resonant tones that die away at
 their own speed, plus the tiny noise of the contact. Real beads never land
 twice the same way, so every sound has three takes that take turns.
 Run: python3 design/sounds.py
+Then each file is brought to 48000 Hz (ffmpeg -ar 48000), the rate of nearly every phone's
+speaker: Android plays a short sound without delay only when it need not convert it.
 """
 import wave
 import numpy as np

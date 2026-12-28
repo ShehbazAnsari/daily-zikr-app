@@ -124,8 +124,7 @@ describe("Friend feedback: relief groups, namaz additions, Sunnah back", () => {
   });
   it("back from a Sunnah topic returns to the topic grid, and All topics is centred", () => {
     const src = read("src/screens/SunnahScreen.js");
-    expect(src).toMatch(/addListener\("beforeRemove"/);
-    expect(src).toMatch(/e\.preventDefault\(\);\s*choose\(null\)/);
+    expect(src).toMatch(/navigation\.push\("Sunnah", \{ topic: x\.key \}\)/); // a page over the grid: going back shows the grid
     expect(src).toMatch(/allText: \{[^}]*textAlign: "center"/);
     expect(read("src/components/SwipeBack.js")).toMatch(/requestAnimationFrame\(settle\)/);
   });

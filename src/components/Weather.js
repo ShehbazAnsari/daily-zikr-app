@@ -1,7 +1,8 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { PixelRatio, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
-import { useIsFocused } from "@react-navigation/native";
+import Tinted from "./Tinted";
+import { useIsFocused, useNavigation } from "@react-navigation/native";
 import Animated, { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { AMOUNT, COME, DOWN, FIXED, STAGES, STAY, birdAt, goalBird, nextStage, openSky, perchWait } from "../weather";
 import { BIRDS, BIRD_CELL } from "../data/birdFrames";
@@ -38,14 +39,19 @@ const FILMS = {
 // weather. When the phone asks for less motion the place is shown under a still, clear sky;
 // while another tab is open it waits.
 export function useWeather(kind, still) {
-  const seen = useIsFocused();
+  const nav = useNavigation();
   const [i, setI] = useState(0);
   const auto = kind === "auto";
   useEffect(() => {
-    if (!auto || still || !seen) return undefined;
-    const timer = setTimeout(() => setI(nextStage), STAGES[i].secs * 1000);
-    return () => clearTimeout(timer);
-  }, [auto, still, seen, i]);
+    if (!auto || still) return undefined;
+    let timer;
+    const go = () => { clearTimeout(timer); timer = setTimeout(() => setI(nextStage), STAGES[i].secs * 1000); };
+    const rest = () => clearTimeout(timer);
+    const a = nav.addListener("focus", go);
+    const b = nav.addListener("blur", rest);
+    if (nav.isFocused()) go();
+    return () => { a(); b(); rest(); };
+  }, [auto, still, nav, i]);
   if (!kind) return null;
   const now = auto ? STAGES[still ? 0 : i] : FIXED[kind];
   return still ? { ...now, sky: "clear" } : now;
@@ -278,7 +284,8 @@ const NOWHERE = { mode: 0, flip: 1 };
 // open: it may come now; x, y: the tassel's top; onLand: the tassel gives a little.
 // goal: it comes at once and stays as long as it is open (the heart and the rose, near the goal);
 // by night it is the white one, in a little moonlight.
-export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLand, goal, night }) {
+export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open: may, onLand, goal, night }) {
+  const open = useIsFocused() && may; // asked here, so that a change of tab does not draw the whole page again
   const [kind, setKind] = useState(null); // only the bird on show keeps its sheet in memory
   const [ready, setReady] = useState(false);
   const turn = useRef(Math.floor(Math.random() * BIRDS.length));
@@ -357,7 +364,7 @@ export const PerchBird = memo(function PerchBird({ ref, x, y, scale, open, onLan
     <Animated.View testID="perch-bird" pointerEvents="none" style={[styles.cell, { width: cw, height: ch }, place]}>
       <Animated.View style={[{ width: cw * 7, height: ch * b.rows }, cell]}>
         <Image source={b.src} onLoad={() => setReady(true)} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} style={StyleSheet.absoluteFill} />
-        {night ? <Image source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={[StyleSheet.absoluteFill, { opacity: 0.26 }]} /> : null}
+        {night ? <Tinted source={b.src} allowDownscaling={false} cachePolicy="memory" contentFit="fill" transition={0} tintColor="#7F95E0" style={[StyleSheet.absoluteFill, { opacity: 0.26 }]} /> : null}
       </Animated.View>
     </Animated.View>
   );
