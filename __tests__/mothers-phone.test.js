@@ -13,6 +13,7 @@ const made = [];
 const mockLoad = { ms: 300 };
 const mockMade = made;
 jest.mock("react-native", () => ({ Platform: { OS: "android" }, Vibration: { vibrate: jest.fn() } }), { virtual: false });
+jest.mock("expo", () => ({ requireOptionalNativeModule: () => null })); // as in Expo Go: the usual players
 jest.mock("expo-haptics", () => ({}));
 jest.mock("../src/webSound", () => ({ loadWebSound: () => {}, playWebSound: () => false }));
 jest.mock("expo-audio", () => ({

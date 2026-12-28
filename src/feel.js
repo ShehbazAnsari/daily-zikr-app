@@ -1,7 +1,7 @@
 // Tasbeeh feedback: vibration and bead sounds, as chosen in the Tasbeeh tab.
 // Sounds are off until chosen, so once chosen they are heard, with the iPhone's silent switch on
 // too. They mix with other audio.
-import { Platform, Vibration } from "react-native";
+import { Image, Platform, Vibration } from "react-native";
 import * as Haptics from "expo-haptics";
 import { loadWebSound, playWebSound } from "./webSound";
 import { uriOf } from "./uri";
@@ -38,6 +38,35 @@ export const RINGS = { bead: 60, soft: 70, chime: 900, misbaha: 170, wood: 150, 
 const QUICK = 100; // taps can come this close together, two fingers or more
 const REST_MS = 120; // after its sound a player goes back to the start; this long after, it surely has
 export const poolOf = (kind) => (kind === "chime" ? 1 : Math.max(3, Math.ceil((RINGS[kind] + REST_MS) / QUICK) + 1));
+
+// Android: our own small player (modules/bead-sound), see there why. Where it is missing
+// (Expo Go) or does not know a file, the usual player below does it.
+const pool = Platform.OS === "android" ? require("expo").requireOptionalNativeModule("BeadSound") : null;
+const nameOf = (file) => Image.resolveAssetSource(file)?.uri || "";
+const poolNext = {}; // kind -> which take came last
+const inPool = {}; // kind -> does it know all its files?
+function loadPool(kind) {
+  if (!pool) return false;
+  if (inPool[kind] === undefined) {
+    try {
+      inPool[kind] = takes(kind).map((f) => pool.load(nameOf(f))).every(Boolean);
+    } catch {
+      inPool[kind] = false;
+    }
+  }
+  return inPool[kind];
+}
+function playPool(kind) {
+  if (!loadPool(kind)) return false;
+  const all = takes(kind);
+  const i = (poolNext[kind] = ((poolNext[kind] ?? -1) + 1) % all.length);
+  try {
+    pool.play(nameOf(all[i]), volumeOf(kind));
+  } catch {
+    // a sound is a nicety: never let it break counting
+  }
+  return true;
+}
 
 let audio; // the expo-audio module, loaded on first use
 const players = {}; // kind -> [{ p, ready }]
@@ -144,10 +173,7 @@ export function readySound(kind) {
   if (!FILES[kind]) return;
   try {
     if (web) [...takes(kind), FILES.chime].forEach((f) => loadWebSound(uriOf(f)));
-    else {
-      makePlayers(kind);
-      makePlayers("chime");
-    }
+    else [kind, "chime"].forEach((k) => loadPool(k) || makePlayers(k));
   } catch {}
 }
 
@@ -156,7 +182,7 @@ export function readySound(kind) {
 export function readySamples(kinds) {
   try {
     if (web) kinds.forEach((k) => takes(k).forEach((f) => loadWebSound(uriOf(f))));
-    else kinds.forEach((k) => makePlayers(k, 1, "sample"));
+    else kinds.forEach((k) => loadPool(k) || makePlayers(k, 1, "sample"));
   } catch {}
 }
 
@@ -182,6 +208,7 @@ export function playSound(kind) {
     const i = (webNext[kind] = ((webNext[kind] ?? -1) + 1) % all.length);
     if (playWebSound(uriOf(all[i]), volumeOf(kind))) return;
   }
+  if (playPool(kind)) return;
   if (!makePlayers(kind)) return;
   // Only players that are ready take a turn, so no tap lands on a silent one.
   const ready = players[kind].filter((e) => e.ready);

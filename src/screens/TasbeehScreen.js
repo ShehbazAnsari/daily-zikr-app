@@ -1,6 +1,5 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import Animated, { Easing, ZoomIn, useReducedMotion, useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -82,7 +81,6 @@ export default function TasbeehScreen() {
   const bird = useRef(null);
   const front = useRef(null);
   const scenePart = useRef(null); // the heart or the rose, when that is the scene
-  const focused = useIsFocused();
   const feel = state.feel;
   const lang = state.lang;
   useEffect(() => readySound(feel.sound), [feel.sound]);
@@ -400,10 +398,10 @@ export default function TasbeehScreen() {
       </View>}
       {/* The weather in front of the beads, and by day a bird that comes to sit on the tassel. */}
       {wx && !still ? <WeatherFront ref={front} width={sw} height={sh} sky={wx.sky} clock={rainClock} scale={S} stringTop={botY} perch={perchY - 6 * S} /> : null}
-      {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky) && focused} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
+      {wx && !still && !night ? <PerchBird ref={bird} x={sw / 2} y={perchY} scale={S} open={openSky(wx.sky)} onLand={(dir) => mala.current?.nudge(dir)} /> : null}
 
       {/* Near the goal a bird comes to sit on the heart or the rose, and flies off when it starts again. */}
-      {scene.next && !still ? <OnIt cx={X(195)} cy={ringY} r={garden ? garden.r : R} move={move}><PerchBird key={`${scene.next}${night}`} goal night={night} x={goalPerch[0]} y={goalPerch[1]} scale={1.5 * S} open={nearly && focused} /></OnIt> : null}
+      {scene.next && !still ? <OnIt cx={X(195)} cy={ringY} r={garden ? garden.r : R} move={move}><PerchBird key={`${scene.next}${night}`} goal night={night} x={goalPerch[0]} y={goalPerch[1]} scale={1.5 * S} open={nearly} /></OnIt> : null}
 
       {/* The tap button: a soft glowing gem in the stone's colours, with the gold goal ring around it. */}
       {goalRing}

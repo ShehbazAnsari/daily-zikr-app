@@ -58,6 +58,13 @@ describe("Tasbeeh and tabs", () => {
     expect(s).toMatch(/Platform\.OS === "android" \? \{ elevation: 0 \} : \{ zIndex: 0 \}/);
     expect(s).not.toContain('from "react-native-screens"');
   });
+  it("tabs tapped quickly change at once, and on Android the page is never faded", () => {
+    const s = read("src/components/TabPages.js");
+    expect(Number(s.match(/QUICK_MS = (\d+)/)[1])).toBeGreaterThanOrEqual(400);
+    expect(s).toMatch(/if \(quick\) \{[^}]*now\.scale\.setValue\(1\);\s*now\.opacity\.setValue\(1\);/);
+    expect(s).toContain("now.opacity.setValue(solid ? 1 : 0)");
+    expect(read("src/screens/TasbeehScreen.js")).not.toContain("useIsFocused"); // it would draw the whole page again on every change
+  });
   it("endless animations rest while another tab is in front", () => {
     const walk = (d) => fs.readdirSync(`${__dirname}/../${d}`, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`]));
     const loops = walk("src").filter((f) => f.endsWith(".js") && read(f).includes("withRepeat("));
