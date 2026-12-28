@@ -84,7 +84,7 @@ describe("the tasbeeh sky lets the phone rest", () => {
     expect(Number(src("src/loops.js").match(/CALM = (\d+)/)[1])).toBeLessThanOrEqual(30);
     const sky = src("src/components/TasbeehSky.js");
     const show = sky.slice(sky.indexOf("export default memo(function TasbeehSky"), sky.indexOf("// The place the weather belongs to"));
-    expect(show.match(/clock=\{clock\}/g)).toHaveLength(2); // the drawn scenes and the birds
+    expect(show.match(/clock=\{clock\}/g)).toHaveLength(3); // rain and snow, the drawn scenes, the birds
     expect(show.match(/clock=\{calm\}/g).length).toBeGreaterThanOrEqual(3);
   });
 });
