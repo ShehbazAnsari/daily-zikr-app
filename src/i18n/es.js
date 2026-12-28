@@ -2033,4 +2033,5 @@ export default [
   /* 2029 */ "Lo hicimos descender en una noche bendita.",
   /* 2030 */ "Apresúrense hacia el perdón de su Señor y hacia un Jardín tan ancho como los cielos y la tierra.",
   /* 2031 */ "Completen los días, proclamen la grandeza de Allah por haberlos guiado y sean agradecidos.",
+  /* 2032 */ "Cada día · 7:00",
 ];

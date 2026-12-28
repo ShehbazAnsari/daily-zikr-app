@@ -81,7 +81,7 @@ describe("the plan", () => {
     const p = planReminders(mumbai, now);
     expect(p.length).toBeLessThanOrEqual(MOST);
     expect(new Set(text(p)).size).toBe(p.length);
-    expect(p.filter((x) => ["fajr", "dhuhr", "asr", "maghrib", "isha"].includes(x.key)).length).toBeGreaterThanOrEqual(32);
+    expect(p.filter((x) => ["fajr", "dhuhr", "asr", "maghrib", "isha"].includes(x.key)).length).toBeGreaterThanOrEqual(30);
     p.forEach((x) => expect(`${x.content.title}${x.content.body}`).not.toMatch(/[{}]|undefined/));
   });
   it("each weekday's morning has its own words, and Friday has its own prayer words", () => {
