@@ -77,3 +77,14 @@ test("a coloured picture never goes through the browser's filter: only Tinted ma
   const bad = walk(p.join(__dirname, "../src")).filter((x) => x.endsWith(".js") && !x.endsWith("Tinted.js") && /<Image\b[^>]*tintColor/.test(f.readFileSync(x, "utf8")));
   expect(bad).toEqual([]);
 });
+
+describe("the tasbeeh sky lets the phone rest", () => {
+  const src = (f) => require("fs").readFileSync(`${__dirname}/../${f}`, "utf8");
+  it("what drifts slowly moves on in the same few frames; only birds passing by use every frame", () => {
+    expect(Number(src("src/loops.js").match(/CALM = (\d+)/)[1])).toBeLessThanOrEqual(30);
+    const sky = src("src/components/TasbeehSky.js");
+    const show = sky.slice(sky.indexOf("export default memo(function TasbeehSky"), sky.indexOf("// The place the weather belongs to"));
+    expect(show.match(/clock=\{clock\}/g)).toHaveLength(2); // the drawn scenes and the birds
+    expect(show.match(/clock=\{calm\}/g).length).toBeGreaterThanOrEqual(3);
+  });
+});

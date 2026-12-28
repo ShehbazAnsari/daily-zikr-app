@@ -8,7 +8,7 @@ import { SCENE_ART } from "../data/sceneArt";
 import { Birds, OpenSky, ShootingStar } from "./SkyVisitors";
 import { PLACES, WaterFilms, WeatherSky } from "./Weather";
 import { openSky } from "../weather";
-import { useClockLoop } from "../loops";
+import { useCalm, useClockLoop } from "../loops";
 import { useHeld } from "../held";
 
 // The Tasbeeh background: one of ten scenes we drew ourselves (dawn, noon,
@@ -214,22 +214,23 @@ export default memo(function TasbeehSky({ width, height, scene, still, weather, 
     clock.value = still ? STILL_AT : 0;
   }, [still, clock]);
   useClockLoop(clock, !still, LOOP, LOOP * 1000);
+  const calm = useCalm(clock);
   // the heart and the rose bring their own background
   if (children) return <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">{children}</View>;
   return (
     <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
       {weather ? (
         <>
-          <Places width={width} height={height} scene={scene} place={weather.place} sky={weather.sky} clock={clock} />
+          <Places width={width} height={height} scene={scene} place={weather.place} sky={weather.sky} clock={calm} />
           <WeatherSky width={width} height={height} sky={weather.sky} night={!!scene.night} clock={clock} />
         </>
       ) : scene.photo ? (
-        <PhotoScene key={scene.id} scene={scene} width={width} height={height} clock={clock} />
+        <PhotoScene key={scene.id} scene={scene} width={width} height={height} clock={calm} />
       ) : (
         <Scene key={scene.id} id={scene.id} width={width} height={height} clock={clock} />
       )}
       {/* the sky of a real scene: clouds, birds far off, sparkling stars */}
-      {still || !scene.photo || scene.indoor || (weather && weather.sky !== "clear") ? null : <OpenSky key={scene.night ? "night" : "day"} width={width} height={height} night={!!scene.night} clock={clock} />}
+      {still || !scene.photo || scene.indoor || (weather && weather.sky !== "clear") ? null : <OpenSky key={scene.night ? "night" : "day"} width={width} height={height} night={!!scene.night} clock={calm} />}
       {/* Passing now and then: a shooting star by night, birds by day. The drawn scenes
           have their own, except the fireflies' night. Not when the phone asks for less motion. */}
       {still || scene.indoor || (weather && !openSky(weather.sky)) ? null : (scene.photo ? scene.night : scene.id === "fireflies") ? <ShootingStar width={width} height={height} />
@@ -287,7 +288,7 @@ function Mote({ m, width, height, clock, night }) {
 function PhotoScene({ scene, width, height, clock, fade = 700, dry = true, children }) {
   const pic = useHeld(scene.photo);
   const style = useAnimatedStyle(() => {
-    const u = swingOf(Math.floor(clock.value * 12) / 12, 30, 0, false); // so slow that twelve times a second is plenty
+    const u = swingOf(clock.value, 30, 0, false);
     return { transform: [{ scale: 1.04 + 0.05 * u }, { translateX: -8 + 16 * u }, { translateY: 6 - 12 * u }] };
   });
   const night = !!scene.night;

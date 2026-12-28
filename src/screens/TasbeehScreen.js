@@ -221,7 +221,7 @@ export default function TasbeehScreen() {
   const streak = visibleStreak(state);
   const glowV = useSharedValue(0);
   useBreathLoop(glowV, !still, 1600);
-  const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * glowV.value }));
+  const inviteGlow = useAnimatedStyle(() => ({ opacity: 0.25 + 0.65 * (Math.round(glowV.value * 24) / 24) })); // in small steps: see CALM in loops.js
 
   const ofText = fatima ? t("of {n}", { n: limit }) : target > 0 ? t("of {n}", { n: target.toLocaleString() }) : t("no limit");
   const infoLine = fatima
