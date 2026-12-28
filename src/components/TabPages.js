@@ -15,6 +15,12 @@ export const BLOOM = { duration: 230, easing: Easing.bezier(0.22, 1, 0.36, 1) };
 const FROM = 0.955;
 const UNDER = 1.03;
 const native = Platform.OS !== "web";
+// Fading a whole page makes an Android phone paint it aside first, on every frame, and here it
+// was two pages at once. There the new page is solid from the start and only opens out.
+const solid = Platform.OS === "android";
+// Tabs tapped quickly one after the other change at once: a page still opening while the next
+// one starts is what piled up and made the phone fall behind.
+export const QUICK_MS = 450;
 const lifted = Platform.OS === "android" ? { elevation: 1 } : { zIndex: 1 };
 const lowered = Platform.OS === "android" ? { elevation: 0 } : { zIndex: 0 };
 
@@ -50,6 +56,7 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
   // Browser only: a page at rest is also hidden from the keyboard and from a search in the page.
   const [moving, setMoving] = useState(null);
   const last = useRef(chosen);
+  const at = useRef(0); // when a tab was last changed
   useLayoutEffect(() => {
     const from = last.current;
     if (from === chosen) return undefined;
@@ -62,12 +69,23 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
     });
     const now = looks[chosen];
     const old = looks[from];
-    now.opacity.setValue(0);
+    const time = Date.now();
+    const quick = time - at.current < QUICK_MS;
+    at.current = time;
+    if (quick) {
+      now.scale.setValue(1);
+      now.opacity.setValue(1);
+      old.opacity.setValue(0);
+      old.scale.setValue(1);
+      if (!native) setMoving(null);
+      return undefined;
+    }
+    now.opacity.setValue(solid ? 1 : 0);
     now.scale.setValue(FROM);
     old.opacity.setValue(1);
     old.scale.setValue(1);
     const to = (v, toValue) => Animated.timing(v, { ...BLOOM, toValue, useNativeDriver: native });
-    Animated.parallel([to(now.opacity, 1), to(now.scale, 1), to(old.scale, UNDER)]).start(({ finished }) => {
+    Animated.parallel(solid ? [to(now.scale, 1)] : [to(now.opacity, 1), to(now.scale, 1), to(old.scale, UNDER)]).start(({ finished }) => {
       if (!finished || last.current !== chosen) return;
       old.opacity.setValue(0); // gone only once the new page is solid
       old.scale.setValue(1);
