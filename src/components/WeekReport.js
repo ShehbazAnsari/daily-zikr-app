@@ -1,7 +1,7 @@
 // The weekly report: opened from the streak on Home or by the Sunday
 // notification. One Sunday-to-Saturday week on one page: Quran, namaz and
 // tasbeeh, the days side by side, and a picture of it to share.
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { Modal, StyleSheet, View, useWindowDimensions } from "react-native";
 import Text from "./Text";
 import { StatusBar } from "expo-status-bar";
@@ -10,6 +10,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { rise } from "../motion";
+import { afterSettle } from "../afterSettle";
 import PullDown, { SheetScroll } from "./PullDown";
 import Svg, { Circle, ClipPath, Defs, Image as SvgImage, LinearGradient as SvgGrad, Path, RadialGradient, Stop } from "react-native-svg";
 import { useApp } from "../state/AppState";
@@ -129,6 +130,13 @@ function Report({ onClose }) {
   const today = localDate();
   const [back, setBack] = useState(() => openingWeek(state, today));
   const r = useMemo(() => weekReport(state, back, today), [state, back, today]);
+  // The page comes up at once with its picture and its three numbers; the days, with all
+  // their stars and gems, are drawn the moment after, as they rise in.
+  const [days, setDays] = useState(false);
+  useEffect(() => {
+    const one = afterSettle(() => startTransition(() => setDays(true)), 0);
+    return () => one.cancel();
+  }, []);
   const older = back < WEEKS_BACK && hasWeek(state, back + 1, today);
   const newer = back > 0;
   const streak = visibleStreak(state);
@@ -234,7 +242,8 @@ function Report({ onClose }) {
                 ))}
               </Animated.View>
 
-              <Animated.View entering={rise(4)} style={[styles.panel, { backgroundColor: c.panel, borderColor: c.line }]}>
+              {days ? (<>
+              <Animated.View entering={rise(2)} style={[styles.panel, { backgroundColor: c.panel, borderColor: c.line }]}>
                 <FitText style={[styles.panelTitle, { color: c.ink }]} numberOfLines={1}>{r.best ? t("{name} was your best day", { name: t(DAY_NAMES[r.best.i]) }) : t("Day by day")}</FitText>
                 <View style={styles.grid}>
                   <View style={{ width: labelW }}>
@@ -278,6 +287,7 @@ function Report({ onClose }) {
                 <Text style={[styles.source, { color: c.soft }]}>{t("Sahih al-Bukhari {n}", { n: 6464 })}</Text>
                 <Text style={[styles.brand, { color: c.head }]}>Zahra</Text>
               </View>
+              </>) : null}
             </View>
           </View>
         </SheetScroll>

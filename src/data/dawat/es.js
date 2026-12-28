@@ -55,7 +55,7 @@ export default {
     ["La calma de la noche, Isha", "El ruido cesó. Ahora el corazón oye con claridad."],
     ["Isha · la ocasión de completar las cinco", "La quinta oración de hoy. La alegría de un día completo es única."],
     ["Isha · Allah te escucha", "Lo que no pudiste contar a nadie, cuéntaselo a Él. Es la hora de Isha."],
-    ["Isha · mañana empieza esta noche", "Reza Isha y duerme, el Fajr será más fácil, InshaAllah."],
+    ["Isha · mañana empieza esta noche", "Reza Isha y duerme, el Fajr será más fácil, Insha Allah."],
     ["Ha entrado Isha ✨", "Una noche de estrellas y una llamada: ven a la oración."],
     ["Isha · mira tu día con ternura", "Gracias por lo bueno, istighfar por lo que faltó. Luego Isha."],
     ["Salió la luna, Isha 🌙", "Una noche en silencio, una postración sincera. El final más dulce de hoy."],
@@ -198,7 +198,7 @@ export default {
     ["Una aleya para hoy", "No mucho, solo una. Mañana te lo agradecerás."],
     ["Un momento para ti", "Atendiste a todos, ahora un momento para tu alma. Al-Mulk está abierta."],
     ["Pensamos en ti", "Aún hay tiempo para la lectura de hoy. Lo que te sea fácil."],
-    ["{n} días juntos, MashaAllah 🔥", "Qué hermosa racha. Unos minutos hoy, y que siga, InshaAllah."],
+    ["{n} días juntos, MashaAllah 🔥", "Qué hermosa racha. Unos minutos hoy, y que siga, Insha Allah."],
     ["Un lindo hábito de {n} días", "Este hábito lo creaste tú. Ensarta también la perla de hoy."],
     ["Una mirada antes de dormir", "Luz tenue, corazón tranquilo. Solo dos aleyas."],
     ["¿Fue un día pesado?", "Dos líneas del Corán alivian el corazón. Ven."],
@@ -263,7 +263,7 @@ export default {
     ["Por la umma esta noche", "Guarda en tu dua a quienes hoy no tienen nada."],
   ],
   ramadanEve: [
-    ["Llegó Ramadán 🌙", "¡Bienvenido, mes de la misericordia! El primer ayuno es mañana, InshaAllah. Haz la intención del Tarawih y el suhur."],
+    ["Llegó Ramadán 🌙", "¡Bienvenido, mes de la misericordia! El primer ayuno es mañana, Insha Allah. Haz la intención del Tarawih y el suhur."],
   ],
   eidFitr: [
     ["¡Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. Que tus ayunos y duas sean aceptados. Reparte sonrisas hoy."],

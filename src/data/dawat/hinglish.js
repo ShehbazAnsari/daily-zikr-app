@@ -59,7 +59,7 @@ export default {
     ["Raat ka sukoon, Isha", "Shor tham gaya hai. Ab woh waqt hai jab dil saaf sunta hai."],
     ["Isha · paanch poori karne ka mauqa", "Aaj ki paanchvi namaz. Mukammal din ki khushi hi alag hoti hai."],
     ["Isha · Allah sunta hai", "Jo kisi se na keh sake, woh usse keh dijiye. Isha ka waqt ho gaya."],
-    ["Isha · kal ki achhi shuruaat aaj raat", "Isha padh kar soiye, Fajr InshaAllah aasaan lagegi."],
+    ["Isha · kal ki achhi shuruaat aaj raat", "Isha padh kar soiye, Fajr Insha Allah aasaan lagegi."],
     ["Isha ho gayi ✨", "Taaron bhari raat aur ek pukaar: aaiye namaz ki taraf."],
     ["Isha · din ka hisaab, narmi se", "Jo accha hua us par shukr, jo reh gaya us par istighfar. Phir Isha."],
     ["Chaand nikal aaya, Isha 🌙", "Ek khamosh raat, ek sachcha sajda. Aaj ke din ka sab se pyaara ant."],
@@ -206,7 +206,7 @@ export default {
     ["Aaj ke naam ek ayat", "Zyada nahi, sirf ek ayat. Kal aap khud ko shukriya kahenge."],
     ["Ek pal apne liye", "Sab ke kaam kar diye, ab ek pal apni rooh ke liye bhi. Surah Al-Mulk khuli hai."],
     ["Aap yaad aaye", "Aaj ki tilawat ka waqt abhi bhi hai. Jitna aasaan ho, utna hi."],
-    ["{n} din se saath, MashaAllah 🔥", "Kitna khoobsurat silsila hai. Aaj bhi chand minute, InshaAllah chalta rahe."],
+    ["{n} din se saath, MashaAllah 🔥", "Kitna khoobsurat silsila hai. Aaj bhi chand minute, Insha Allah chalta rahe."],
     ["{n} din ki pyaari aadat", "Yeh aadat aap ne banayi hai. Aaj ka moti bhi piro dijiye."],
     ["Sone se pehle ek nazar", "Roshni dheemi, dil khamosh. Bas do ayatein."],
     ["Aaj din bhaari tha?", "Quran ki do line dil ka bojh halka kar deti hain. Aaiye."],
@@ -273,7 +273,7 @@ export default {
     ["Aaj raat ummah ke liye", "Apni dua mein un ko bhi rakhiye jin ke paas aaj kuch nahi."],
   ],
   // Days of the Hijri year. Those before a fast come the evening before.
-  ramadanEve: [["Ramadan aa gaya 🌙", "Khush aamdeed, aye rahmaton ke mahine! InshaAllah kal pehla roza. Taraweeh aur sehri ki niyat kar lijiye."]],
+  ramadanEve: [["Ramadan aa gaya 🌙", "Khush aamdeed, aye rahmaton ke mahine! Insha Allah kal pehla roza. Taraweeh aur sehri ki niyat kar lijiye."]],
   eidFitr: [
     ["Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. Aap ke roze, aap ki duaein, sab qubool. Aaj muskurahatein baantiye."],
     ["Eid ki khushiyan mubarak 🎉", "Kal tak roze, aaj inaam. Takbeer kehte hue Eid ki namaz ki taraf chaliye."],
