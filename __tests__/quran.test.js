@@ -122,6 +122,10 @@ describe("Ramadan", () => {
 });
 
 describe("daily content", () => {
+  it("the ayah of the day is always from the Quran, never a hadith", () => {
+    expect(DAILY).toHaveLength(29);
+    DAILY.forEach((d) => expect(d.ref).toMatch(/^[A-Z][A-Za-z' -]+ \d+:\d+(–\d+)?$/));
+  });
   it("rotates an ayah each day and has the new sets", () => {
     expect(DAILY.length).toBeGreaterThan(25);
     expect(dailyItem(new Date(2026, 11, 6))).not.toEqual(dailyItem(new Date(2026, 11, 7)));

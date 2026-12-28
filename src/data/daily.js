@@ -1,4 +1,5 @@
-// "Ayah of the day": short ayahs and duas, one a day, the same for everyone on a date.
+// "Ayah of the day": short ayahs, one a day, the same for everyone on a date. Only from the
+// Quran: a dua from a hadith never goes under this name.
 import { ADHKAR } from "./adhkar";
 import { AFFIRMATIONS } from "./mothers";
 
@@ -19,11 +20,13 @@ const MORE = [
   { arabic: "وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ", meaning: "We are closer to him than his jugular vein.", ref: "Qaf 50:16" },
 ];
 
+const isAyah = (a) => /\d+:\d+/.test(a.ref); // surah:ayah
+
 export const DAILY = [
   ...MORE,
-  ...AFFIRMATIONS.filter((a) => !a.ref.startsWith("Name")),
+  ...AFFIRMATIONS,
   ...ADHKAR.family.map((d) => ({ arabic: d.arabic, meaning: d.meaning, ref: d.source })),
-];
+].filter(isAyah);
 
 export function dailyItem(date = new Date()) {
   const start = Date.UTC(2026, 0, 1);
