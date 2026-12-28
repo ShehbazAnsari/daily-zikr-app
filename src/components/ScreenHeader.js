@@ -16,7 +16,7 @@ export default function ScreenHeader({ title, arabic, sub, onBack, color, height
   const h = height + insets.top;
   const small = width < 350;
   // A narrow phone with a long name: a little smaller, so the words stay clear of the curve.
-  const tight = width < 380 && !!onBack && title.length > 12;
+  const tight = !!onBack && ((width < 380 && title.length > 12) || (width < 430 && title.length > 15));
   return (
     <View style={{ width, height: h }}>
       <HeaderBand width={width} height={h} color={color} photo={photo} bg={bg} />
