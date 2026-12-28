@@ -312,7 +312,8 @@ export default function HomeScreen({ navigation }) {
       {R.phase === "ramadan" ? (
         <>
           <ParaSheet visible={paraOpen} onClose={() => setParaOpen(false)} year={R.year} day={R.day} />
-          <DaySheet date={dayOpen ? today : null} ramadan={{ year: R.year, day: R.day }} onClose={() => setDayOpen(false)} />
+          <DaySheet date={dayOpen ? today : null} ramadan={{ year: R.year, day: R.day }} onClose={() => setDayOpen(false)}
+            onTimes={() => { setDayOpen(false); navigation.navigate("Prayer"); }} />
         </>
       ) : null}
     </View>

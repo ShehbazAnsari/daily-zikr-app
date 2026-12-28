@@ -1,7 +1,7 @@
 // What the three Android widgets are given. They run outside the app and wake by
 // themselves, so each gets enough to go on alone: the prayer times of the next weeks,
 // and the due date to count the week from. Pure, so it can be tested.
-import { fmtTime, placeTime, prayerDay } from "./prayer";
+import { clock12, placeTime, prayerDay } from "./prayer";
 import { localDate } from "./state/logic";
 import { FIRST_READ_PAGE, MUSHAF_TOTAL, juzAt, pageNo } from "./data/mushaf";
 import { pageTitle } from "./quranWords";
@@ -9,7 +9,7 @@ import { formatHijri, moonVersion, toHijri } from "./hijri";
 import { getLang, isRTL, t } from "./i18n";
 
 export const WIDGET_DAYS = 45;
-const short = (d) => fmtTime(d).replace(/ (AM|PM)$/, "");
+const short = (d) => clock12(d).replace(/ (AM|PM)$/, "");
 const DAY = 86_400_000;
 // A line that starts with a number must still run from the right in Arabic, Urdu and
 // Persian; their letters are also taller, so the layouts leave them more room.

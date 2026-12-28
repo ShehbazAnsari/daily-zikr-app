@@ -2,7 +2,7 @@
 // open-source `adhan` library, from the saved location and settings.
 import { invite } from "./invites";
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes } from "adhan";
-import { getLang, t } from "./i18n";
+import { getLang, isRTL, t } from "./i18n";
 import { moonVersion, toHijri } from "./hijri";
 
 export const PRAYERS = [
@@ -124,7 +124,11 @@ export function prayerStatus(prayer, now = new Date()) {
   return { today, next, current, minutesLeft: mins };
 }
 
-export const fmtTime = (d) => {
+// Among Arabic letters "5:52 AM" would turn into "AM 5:52": two marks with no width hold it
+// together, and the outer two keep the line around it running from the right.
+export const fmtTime = (d) => (isRTL() ? `\u200F\u200E${clock12(d)}\u200E\u200F` : clock12(d));
+
+export const clock12 = (d) => {
   const h = d.getHours();
   const m = String(d.getMinutes()).padStart(2, "0");
   return `${((h + 11) % 12) + 1}:${m} ${h < 12 ? "AM" : "PM"}`;
