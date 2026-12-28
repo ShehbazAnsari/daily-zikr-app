@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -23,8 +23,9 @@ import { t } from "../i18n";
 // big picture tile with its Arabic name and how many duas and sunnahs it holds,
 // so nothing hides off screen. A tap opens the topic: its duas, which count and
 // save like any adhkar, then its sunnahs, each with the hadith it comes from.
-// At the end of a topic, the next one is one tap away.
-export default function SunnahScreen({ route, navigation, onInner }) {
+// At the end of a topic, the next one is one tap away. A topic is a page of its own over the
+// grid, so going back, by button or by finger, shows the grid just as it was left.
+export default function SunnahScreen({ route, navigation }) {
   const { state, update, duas: colors, night } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -42,27 +43,8 @@ export default function SunnahScreen({ route, navigation, onInner }) {
     setPicked(key);
     scroll.current?.scrollTo({ y: 0, animated: false });
   };
-  // Back from a topic goes to the grid, unless the topic was opened directly.
-  const back = () => (picked && !route.params?.topic ? choose(null) : navigation.goBack());
-  // The phone's back button and the swipe back do the same: from an open topic
-  // they return to the topic grid, and only leave Sunnah & Duas from the grid.
-  const open = useRef(picked);
-  open.current = picked;
-  useEffect(
-    () =>
-      navigation.addListener("beforeRemove", (e) => {
-        if (!open.current || route.params?.topic) return;
-        e.preventDefault();
-        choose(null);
-      }),
-    [navigation, route.params?.topic]
-  );
-  // iPhone's own swipe back cannot be held, so it waits until the grid is showing.
-  useEffect(() => {
-    const inside = !!picked && !route.params?.topic;
-    navigation.setOptions({ gestureEnabled: !inside });
-    onInner?.(inside); // meanwhile our own swipe takes the finger back to the grid
-  }, [navigation, picked, route.params?.topic, onInner]);
+  // "All topics": the grid under this page, or, when a topic was opened from elsewhere, the grid here.
+  const toGrid = () => (navigation.getState().routes.at(-2)?.name === "Sunnah" ? navigation.goBack() : choose(null));
   const at = SUNNAH_TOPICS.findIndex((x) => x.key === topic.key);
   const next = SUNNAH_TOPICS[(at + 1) % SUNNAH_TOPICS.length];
 
@@ -71,7 +53,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
       <StatusBar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title={t("Sunnah & Duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={back} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
+        <ScreenHeader title={t("Sunnah & Duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
 
         {!picked ? (
           <View style={{ width: w, paddingHorizontal: 18, marginTop: 10 }}>
@@ -83,7 +65,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
                 const sub = t("{n} duas · {m} sunnahs", { n: ADHKAR[x.set].length, m: x.sunnahs.length });
                 return (
                   <View key={x.key} style={[styles.cell, i === SUNNAH_TOPICS.length - 1 && SUNNAH_TOPICS.length % 2 === 1 && styles.cellWide]}>
-                    <ArtTile tone={tone} height={124} onPress={() => choose(x.key)} label={`${t(x.title)}. ${sub}`}
+                    <ArtTile tone={tone} height={124} onPress={() => navigation.push("Sunnah", { topic: x.key })} label={`${t(x.title)}. ${sub}`}
                       photo={tilePhoto(TOPIC_PHOTO[x.key], night)}
                       top={<Text style={styles.tileAr}>{x.arabic}</Text>}
                       title={t(x.title)} sub={sub} />
@@ -150,7 +132,7 @@ export default function SunnahScreen({ route, navigation, onInner }) {
             </View>
             <ChevronIcon color={gold.base} size={18} />
           </PressableScale>
-          <PressableScale onPress={() => choose(null)} accessibilityRole="button" style={[styles.allBtn, { borderColor: gold.base }]}>
+          <PressableScale onPress={toGrid} accessibilityRole="button" style={[styles.allBtn, { borderColor: gold.base }]}>
             <Text style={[styles.allText, { color: colors.ink }]}>{t("All topics")}</Text>
           </PressableScale>
         </View>

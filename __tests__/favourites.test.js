@@ -35,8 +35,7 @@ test("the next stones can be seen but not chosen; the look-alike scenes are no l
 });
 
 test("an open topic of Sunnah & Duas goes back with a swipe on an iPhone too", () => {
-  expect(read("src/screens/SunnahScreen.js")).toContain("onInner?.(inside)");
-  expect(read("src/components/SwipeBack.js")).toContain('Platform.OS !== "ios" || inner');
+  expect(read("src/screens/SunnahScreen.js")).toContain('navigation.push("Sunnah", { topic: x.key })'); // a page of its own
 });
 
 test("the Mothers tab has two parts, and no name has a small letter after an &", () => {
