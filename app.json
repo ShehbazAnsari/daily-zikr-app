@@ -39,6 +39,7 @@
       "package": "com.shehbaazansari.zikrdaily",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundImage": "./assets/adaptive-back.png",
         "backgroundColor": "#0F4536"
       },
       "allowBackup": false,
