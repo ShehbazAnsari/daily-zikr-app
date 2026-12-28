@@ -151,11 +151,32 @@ function Calm({ m, night }) {
 
 // ---- Letters to baby -----------------------------------------------------
 
+// One saved letter, drawn once: typing a new one never draws the old ones again.
+const Letter = React.memo(function Letter({ l, m, sure, onAsk, update }) {
+  const date = useMemo(() => new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }), [l.at]);
+  return (
+    <Card m={m} style={{ gap: 6 }}>
+      <View style={styles.rowBetween}>
+        <Text style={[styles.over, { color: m.rose }]}>{date}</Text>
+        <PressableScale
+          onPress={() => { if (sure) { update((s) => removeLetter(s, l.at)); onAsk(null); } else onAsk(l.at); }}
+          accessibilityLabel={sure ? t("Tap again to delete") : t("Delete letter")}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={[styles.link, { color: m.rose }]}>{sure ? t("Tap again to delete") : t("Delete")}</Text>
+        </PressableScale>
+      </View>
+      <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
+    </Card>
+  );
+});
+
 function Letters({ m }) {
   const { state, update } = useApp();
   const [text, setText] = useState("");
   const [confirm, setConfirm] = useState(null);
   const letters = state.mothers.letters;
+  const shown = useShown(8, undefined, 8, 100); // the newest at once, the older ones in small parts
   return (
     <>
       <Card m={m} style={{ gap: 10 }}>
@@ -186,22 +207,8 @@ function Letters({ m }) {
           </PressableScale>
         </View>
       </Card>
-      {letters.map((l) => (
-          <Card key={l.at} m={m} style={{ gap: 6 }}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>
-              <PressableScale
-                onPress={() => (confirm === l.at ? (update((s) => removeLetter(s, l.at)), setConfirm(null)) : setConfirm(l.at))}
-                accessibilityLabel={confirm === l.at ? t("Tap again to delete") : t("Delete letter")}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Text style={[styles.link, { color: m.rose }]}>{confirm === l.at ? t("Tap again to delete") : t("Delete")}</Text>
-              </PressableScale>
-            </View>
-            <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
-          </Card>
-      ))}
-      <Note m={m}>{t("Saved only on this phone. One day you can read them to your child, in sha Allah.")}</Note>
+      {letters.slice(0, shown).map((l) => <Letter key={l.at} l={l} m={m} sure={confirm === l.at} onAsk={setConfirm} update={update} />)}
+      <Note m={m}>{t("Saved only on this phone. One day you can read them to your child, Insha Allah.")}</Note>
     </>
   );
 }

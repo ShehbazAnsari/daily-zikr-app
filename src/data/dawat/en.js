@@ -55,7 +55,7 @@ export default {
     ["The calm of night, Isha", "The noise has settled. This is when the heart hears clearly."],
     ["Isha · a chance to complete five", "The fifth prayer of today. The joy of a complete day is something else."],
     ["Isha · Allah is listening", "What you could not tell anyone, tell Him. It is time for Isha."],
-    ["Isha · tomorrow starts tonight", "Pray Isha and sleep, and Fajr will feel easier, InshaAllah."],
+    ["Isha · tomorrow starts tonight", "Pray Isha and sleep, and Fajr will feel easier, Insha Allah."],
     ["Isha has begun ✨", "A night full of stars and one call: come to prayer."],
     ["Isha · look back gently", "Thanks for what went well, istighfar for what was left. Then Isha."],
     ["The moon is up, Isha 🌙", "A silent night, one sincere sajdah. The sweetest end to today."],
@@ -198,7 +198,7 @@ export default {
     ["One ayah for today", "Not much, just one ayah. Tomorrow you will thank yourself."],
     ["A moment for yourself", "You did everyone's work, now a moment for your own soul. Surah Al-Mulk is open."],
     ["We thought of you", "There is still time for today's reading. As much as is easy."],
-    ["{n} days together, MashaAllah 🔥", "What a beautiful streak. A few minutes today, and may it go on, InshaAllah."],
+    ["{n} days together, MashaAllah 🔥", "What a beautiful streak. A few minutes today, and may it go on, Insha Allah."],
     ["A lovely {n}-day habit", "You built this habit. Thread today's pearl too."],
     ["A glance before sleep", "The light is low, the heart is quiet. Just two ayahs."],
     ["Was today heavy?", "Two lines of Quran make the heart's load lighter. Come."],
@@ -263,7 +263,7 @@ export default {
     ["For the ummah tonight", "In your dua, keep those who have nothing today."],
   ],
   ramadanEve: [
-    ["Ramadan is here 🌙", "Welcome, month of mercy! The first fast is tomorrow, InshaAllah. Make your intention for Taraweeh and sehri."],
+    ["Ramadan is here 🌙", "Welcome, month of mercy! The first fast is tomorrow, Insha Allah. Make your intention for Taraweeh and sehri."],
   ],
   eidFitr: [
     ["Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. May your fasts and duas be accepted. Share smiles today."],

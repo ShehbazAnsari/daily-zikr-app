@@ -55,7 +55,7 @@ export default {
     ["Die Ruhe der Nacht, Isha", "Der Lärm hat sich gelegt. Jetzt hört das Herz klar."],
     ["Isha · die fünf vollenden", "Das fünfte Gebet von heute. Die Freude eines vollen Tages ist einzigartig."],
     ["Isha · Allah hört dich", "Was du niemandem sagen konntest, sag es Ihm. Es ist Zeit für Isha."],
-    ["Isha · morgen beginnt heute Nacht", "Bete Isha und schlafe, dann fällt Fajr leichter, InshaAllah."],
+    ["Isha · morgen beginnt heute Nacht", "Bete Isha und schlafe, dann fällt Fajr leichter, Insha Allah."],
     ["Isha hat begonnen ✨", "Eine Nacht voller Sterne und ein Ruf: Komm zum Gebet."],
     ["Isha · blick sanft zurück", "Dank für das Gute, Istighfar für das, was fehlte. Dann Isha."],
     ["Der Mond ist da, Isha 🌙", "Eine stille Nacht, eine aufrichtige Niederwerfung. Das süßeste Ende von heute."],
@@ -198,7 +198,7 @@ export default {
     ["Eine Ayah für heute", "Nicht viel, nur eine Ayah. Morgen dankst du dir selbst."],
     ["Ein Moment für dich", "Du warst für alle da, nun ein Moment für deine Seele. Al-Mulk ist offen."],
     ["Wir haben an dich gedacht", "Noch ist Zeit für das Lesen von heute. So viel, wie leichtfällt."],
-    ["{n} Tage zusammen, MashaAllah 🔥", "Was für eine schöne Reihe. Heute ein paar Minuten, möge sie weitergehen, InshaAllah."],
+    ["{n} Tage zusammen, MashaAllah 🔥", "Was für eine schöne Reihe. Heute ein paar Minuten, möge sie weitergehen, Insha Allah."],
     ["Eine schöne Gewohnheit seit {n} Tagen", "Du hast sie aufgebaut. Fädle auch die Perle von heute auf."],
     ["Ein Blick vor dem Schlafen", "Gedämpftes Licht, ruhiges Herz. Nur zwei Ayahs."],
     ["War heute ein schwerer Tag?", "Zwei Zeilen Quran machen das Herz leichter. Komm."],
@@ -263,7 +263,7 @@ export default {
     ["Für die Umma heute Nacht", "Nimm in deine Dua auch jene, die heute nichts haben."],
   ],
   ramadanEve: [
-    ["Ramadan ist da 🌙", "Willkommen, Monat der Barmherzigkeit! Morgen ist der erste Fastentag, InshaAllah. Nimm dir Tarawih und Suhur vor."],
+    ["Ramadan ist da 🌙", "Willkommen, Monat der Barmherzigkeit! Morgen ist der erste Fastentag, Insha Allah. Nimm dir Tarawih und Suhur vor."],
   ],
   eidFitr: [
     ["Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. Mögen dein Fasten und deine Duas angenommen sein. Verschenke heute Lächeln."],

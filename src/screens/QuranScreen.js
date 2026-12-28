@@ -33,6 +33,7 @@ import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
 import { afterSettle } from "../afterSettle";
 
 const MAX_W = 560;
+const FAVS_AT_ONCE = 6;
 const NONE = [];
 const SURAHS_BY_N = Object.fromEntries(SURAH_LIST.map((x) => [x.n, x]));
 const WEB = Platform.OS === "web";
@@ -145,7 +146,10 @@ export default function QuranScreen({ navigation }) {
   const read = state.quran.read;
   const favs = state.favQuran;
   const onFav = useCallback((id) => update((st) => toggleFavQuran(st, id)), [update]);
-  const rows = part === "full" ? (list === "juz" ? JUZ : surahs) : NONE;
+  // The first favourites are part of the page; with many of them the rest are drawn
+  // like the long lists, only near the screen.
+  const favRows = useMemo(() => favs.slice(FAVS_AT_ONCE).map((k) => (k[0] === "p" ? JUZ[Number(k.slice(1)) - 1] : SURAHS_BY_N[Number(k.slice(1))])), [favs]);
+  const rows = part === "full" ? (list === "juz" ? JUZ : surahs) : built ? favRows : NONE;
   const renderRow = ({ item }) => (
     <View style={[styles.item, { width: w }]}>{item.place === undefined ? paraRow(item) : surahRow(item)}</View>
   );
@@ -186,6 +190,17 @@ export default function QuranScreen({ navigation }) {
         ListFooterComponent={part === "full" && list === "surah" && (searching || q) ? (
           <View style={{ minHeight: height }}>
             {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center", marginTop: 10 }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
+          </View>
+        ) : built ? (
+          <View style={[styles.item, { width: w }]}>
+            <Shown on={part === "selected"}>
+              <View style={styles.listGap}>
+                <Group title={t("Daily")} sub={t("Surahs many people read every day, each at its own time.")} colors={colors} />
+                {DAILY_IDS.map(row)}
+                <Group title={t("For expecting mothers")} sub={t("Surahs many mothers like to read. Read any of them, on any day.")} colors={colors} top />
+                {MOTHER_IDS.map((id, i) => row(id, i + 2))}
+              </View>
+            </Shown>
           </View>
         ) : null}
         ListHeaderComponent={(
@@ -258,14 +273,10 @@ export default function QuranScreen({ navigation }) {
             {built ? (
               <View style={styles.listGap}>
                 <Group title={t("Your favourites")} sub={favs.length ? null : t("Tap the star on any para or surah to keep it here.")} colors={colors} />
-                {favs.map((k) => {
+                {favs.slice(0, FAVS_AT_ONCE).map((k) => {
                   const n = Number(k.slice(1));
                   return <View key={k}>{k[0] === "p" ? paraRow(JUZ[n - 1]) : surahRow(SURAHS_BY_N[n])}</View>;
                 })}
-                <Group title={t("Daily")} sub={t("Surahs many people read every day, each at its own time.")} colors={colors} top />
-                {DAILY_IDS.map(row)}
-                <Group title={t("For expecting mothers")} sub={t("Surahs many mothers like to read. Read any of them, on any day.")} colors={colors} top />
-                {MOTHER_IDS.map((id, i) => row(id, i + 2))}
               </View>
             ) : null}
           </Shown>
