@@ -17,10 +17,12 @@ import { useLook } from "../state/AppState";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
+import { isQuiet } from "../quiet";
 
 const ICONS = { Home: HomeIcon, Quran: BookIcon, Tasbeeh: BeadsIcon, Duas: MoonStarIcon, Mothers: HeartIcon };
 const READY_AFTER = 1300;
-const READY_STEP = 450;
+const READY_STEP = 600;
+const READY_RETRY = 400;
 const READY_LATER = 2500;
 const ECHO_MS = 700;
 const SPRING = { damping: 16, stiffness: 220, mass: 0.7 };
@@ -63,8 +65,10 @@ export default function TabBar({ state, navigation }) {
   const readyNext = (wait) => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
+      if (!queue.current.length) return;
+      // A finger was just here, or a page is open over the tabs: look again in a moment.
+      if (!isQuiet() || !navigation.isFocused()) { readyNext(READY_RETRY); return; }
       const name = queue.current.shift();
-      if (!name) return;
       navigation.preload(name);
       readyNext(READY_STEP);
     }, wait);

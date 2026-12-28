@@ -1,5 +1,5 @@
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Platform } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
@@ -26,6 +26,7 @@ import QiblaScreen from "../src/screens/QiblaScreen";
 import DeedsScreen from "../src/screens/DeedsScreen";
 import withSwipeBack from "../src/components/SwipeBack";
 import Under from "../src/components/Under";
+import { touched } from "../src/quiet";
 import { navRef, watchWidgetTaps } from "../src/widgetOpen";
 
 // Every inner page goes back with a left-to-right swipe (the reader keeps
@@ -77,9 +78,10 @@ const Stack = createNativeStackNavigator();
 const below = Platform.OS === "ios" ? {} : { presentation: "transparentModal", contentStyle: { backgroundColor: "transparent" } };
 const Tabs = createTabPages();
 
+const seeTouch = () => { touched(); return false; }; // only looks: the touch goes on to what it was meant for
 function MainTabs() {
   return (
-    <Under><Tabs.Navigator
+    <Under><View style={StyleSheet.absoluteFill} onStartShouldSetResponderCapture={seeTouch}><Tabs.Navigator
       tabBar={(props) => <TabBar {...props} />}
       // Tabs you are not looking at stand still (HoldWhileAway), so a tasbeeh count
       // only redraws the screen in front. They are never taken off the screen or moved:
@@ -90,7 +92,7 @@ function MainTabs() {
       <Tabs.Screen name="Tasbeeh" component={TasbeehTab} />
       <Tabs.Screen name="Duas" component={DuasTab} />
       <Tabs.Screen name="Mothers" component={MothersTab} />
-    </Tabs.Navigator></Under>
+    </Tabs.Navigator></View></Under>
   );
 }
 
