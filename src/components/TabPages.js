@@ -4,10 +4,12 @@
 // zIndex. On Android that is a real change of order: pages are taken off the screen and put
 // back on every switch, more of them when going back to a tab on the left, and that is what
 // made going back slow on phones. Here the order never changes: the arriving page is lifted
-// over the others with elevation, which only changes what is drawn on top.
+// over the others with elevation, which only changes what is drawn on top (on Android only in
+// a box of our own, see tabStage.js).
 import React, { createContext, memo, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
 import { TabRouter, createNavigatorFactory, useNavigationBuilder } from "@react-navigation/native";
+import { Stage, lifts } from "./tabStage";
 
 // The new page opens from its middle like a flower over the old one, which stays solid and
 // swells a little beneath, so nothing shows through. Drawn by the phone's own drawing thread.
@@ -70,7 +72,10 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
     const now = looks[chosen];
     const old = looks[from];
     const time = Date.now();
-    const quick = time - at.current < QUICK_MS;
+    const place = (key) => state.routes.findIndex((r) => r.key === key);
+    // Where the new page cannot come in front of the old one, it would open unseen behind it.
+    const unseen = !lifts && place(chosen) < place(from);
+    const quick = unseen || time - at.current < QUICK_MS;
     at.current = time;
     if (quick) {
       now.scale.setValue(1);
@@ -92,19 +97,19 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
       if (!native) setMoving(null);
     });
     return undefined;
-  }, [chosen, looks]);
+  }, [chosen, looks]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nothing is left half open if the whole app goes away in between.
   useEffect(() => () => Object.values(looks).forEach((l) => { l.opacity.stopAnimation(); l.scale.stopAnimation(); }), [looks]);
 
   return render(
     <View style={styles.fill}>
-      <View collapsable={false} style={styles.pages}>
+      <View collapsable={false} style={styles.pages}><Stage collapsable={false} style={styles.fill}>
         {state.routes.map((r) => (seen.has(r.key) ? (
           <Page key={r.key} look={looks[r.key]} on={r.key === chosen} away={!native && r.key !== chosen && r.key !== moving && r.key !== last.current}>
             {descriptors[r.key].render()}
           </Page>
         ) : null))}
-      </View>
+      </Stage></View>
       {tabBar({ state, descriptors, navigation })}
     </View>,
   );
