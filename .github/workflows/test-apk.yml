@@ -27,5 +27,5 @@ jobs:
           (cd /tmp/w && zip -0 /tmp/u.apk assets/index.android.bundle)
           "$BT/zipalign" -f -P 16 4 /tmp/u.apk /tmp/zahra-test.apk
           "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android --ks-key-alias t --key-pass pass:android /tmp/zahra-test.apk
-          gh release delete test-apk --yes --cleanup-tag || true
-          gh release create test-apk /tmp/zahra-test.apk --prerelease --target test/repack --title "Test file, not for use" --notes "Temporary."
+          mv /tmp/zahra-test.apk /tmp/zahra-test-${{ github.run_number }}.apk; gh release delete test-apk --yes --cleanup-tag || true
+          gh release create test-apk /tmp/zahra-test-${{ github.run_number }}.apk --prerelease --target test/repack --title "Test file, not for use" --notes "Temporary."

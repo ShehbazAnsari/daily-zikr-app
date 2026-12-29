@@ -60,7 +60,6 @@ const asTab = (Screen, first = false) => {
     useEffect(() => {
       if (!first) startTransition(() => setReady(true));
     }, []);
-    console.log("PROBE tab", props.route.name, "ready", ready, "focused", focused);
     if (!ready) return <TabShell name={props.route.name} />;
     return (
       <HoldWhileAway active={focused} near={chosen}>

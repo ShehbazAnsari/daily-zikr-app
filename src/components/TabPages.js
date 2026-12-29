@@ -27,21 +27,19 @@ export const QUICK_MS = 450;
 const lifted = Platform.OS === "android" ? { elevation: 1 } : { zIndex: 1 };
 const lowered = Platform.OS === "android" ? { elevation: 0 } : { zIndex: 0 };
 
-const Page = memo(function Page({ look, on, away, children, name }) {
-  console.log("PROBE page", name, "on", on, "away", !!away, "scale", look.scale.value);
+const Page = memo(function Page({ look, on, away, children }) {
   return (
     <View collapsable={false} pointerEvents={on ? "box-none" : "none"} aria-hidden={!on}
       accessibilityElementsHidden={!on} importantForAccessibility={on ? "auto" : "no-hide-descendants"}
       style={[StyleSheet.absoluteFill, on ? lifted : lowered, away ? (solid ? styles.unseen : styles.away) : null]}>
-      <Inner.Provider value={children}>{solid ? <AndroidFace look={look}><View collapsable={false} onLayout={(e) => console.log("PROBE layout", name, JSON.stringify(e.nativeEvent.layout))} style={{ flex: 1, borderWidth: 8, borderColor: "lime", backgroundColor: "rgba(0,0,255,0.25)" }}>{SLOT}</View></AndroidFace> : <Face look={look} />}</Inner.Provider>
-      <View collapsable={false} style={{ position: "absolute", left: 100, top: 40, width: 60, height: 30, backgroundColor: "red" }} />
+      <Inner.Provider value={children}>{solid ? <AndroidFace look={look}>{SLOT}</AndroidFace> : <Face look={look} />}</Inner.Provider>
     </View>
   );
 });
 
 // Its own part, so that a change of tab never writes over what the drawing thread is moving.
 const Inner = createContext(null);
-const Slot = () => { const x = useContext(Inner); console.log("PROBE slot", x ? "has" : "EMPTY"); return x; };
+const Slot = () => useContext(Inner);
 const SLOT = <Slot />;
 const Face = memo(function Face({ look }) {
   return <Animated.View style={[styles.fill, { opacity: look.opacity, transform: [{ scale: look.scale }] }]}><Slot /></Animated.View>;
@@ -126,7 +124,7 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
     <View style={styles.fill}>
       <View collapsable={false} style={styles.pages}><Stage collapsable={false} style={styles.fill}>
         {state.routes.map((r) => (seen.has(r.key) ? (
-          <Page key={r.key} name={r.name} look={looks[r.key]} on={r.key === chosen} away={(solid || !native) && r.key !== chosen && r.key !== moving && r.key !== last.current}>
+          <Page key={r.key} look={looks[r.key]} on={r.key === chosen} away={(solid || !native) && r.key !== chosen && r.key !== moving && r.key !== last.current}>
             {descriptors[r.key].render()}
           </Page>
         ) : null))}
