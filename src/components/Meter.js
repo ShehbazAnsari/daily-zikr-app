@@ -3,10 +3,20 @@
 // the screen stood still while it opened. Store builds hold none of it.
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Text from "./Text";
 import { runOnJS, runOnUI, useFrameCallback, useSharedValue } from "react-native-reanimated";
 
 export const METER = process.env.EXPO_PUBLIC_METER === "1";
+// What went wrong is kept, and shown the next time the app is opened.
+const KEY = "zahra:last-error";
+if (METER && global.ErrorUtils) {
+  const usual = global.ErrorUtils.getGlobalHandler();
+  global.ErrorUtils.setGlobalHandler((e, fatal) => {
+    AsyncStorage.setItem(KEY, `${fatal ? "CRASH" : "error"}: ${e?.message}\n${String(e?.stack || "").split("\n").slice(0, 5).join("\n")}`.slice(0, 700)).catch(() => {});
+    setTimeout(() => usual(e, fatal), 300); // time to write it down
+  });
+}
 let lifted = 0;
 let show = null;
 export const meterLift = () => { lifted = Date.now(); };
@@ -31,9 +41,12 @@ export default function Meter() {
     };
     return () => { show = null; };
   }, [left, worst, frame]);
-  if (!rows.length) return null;
+  const [wrong, setWrong] = useState(null);
+  useEffect(() => { AsyncStorage.getItem(KEY).then((v) => { setWrong(v); if (v) AsyncStorage.removeItem(KEY); }).catch(() => {}); }, []);
+  if (!rows.length && !wrong) return null;
   return (
     <View pointerEvents="none" style={styles.box}>
+      {wrong ? <Text style={[styles.text, { color: "#FFB4A8" }]}>{wrong}</Text> : null}
       {rows.map((r, i) => (
         <Text key={rows.length - i} style={styles.text}>{`${r.name} ${r.ready ? "ready" : "NOT READY"} · tap ${r.tap} ms · stop ${r.stop ?? "…"} ms`}</Text>
       ))}
