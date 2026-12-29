@@ -10,6 +10,7 @@ import React, { createContext, memo, useContext, useEffect, useLayoutEffect, use
 import { Animated, Easing, Platform, StyleSheet, View } from "react-native";
 import { TabRouter, createNavigatorFactory, useNavigationBuilder } from "@react-navigation/native";
 import { Stage, lifts } from "./tabStage";
+import { ANDROID, AndroidFace, FROM as REST, makeLook, openLook, setLook } from "./androidFace";
 
 // The new page opens from its middle like a flower over the old one, which stays solid and
 // swells a little beneath, so nothing shows through. Drawn by the phone's own drawing thread.
@@ -19,7 +20,7 @@ const UNDER = 1.03;
 const native = Platform.OS !== "web";
 // Fading a whole page makes an Android phone paint it aside first, on every frame, and here it
 // was two pages at once. There the new page is solid from the start and only opens out.
-const solid = Platform.OS === "android";
+const solid = ANDROID;
 // Tabs tapped quickly one after the other change at once: a page still opening while the next
 // one starts is what piled up and made the phone fall behind.
 export const QUICK_MS = 450;
@@ -30,8 +31,8 @@ const Page = memo(function Page({ look, on, away, children }) {
   return (
     <View collapsable={false} pointerEvents={on ? "box-none" : "none"} aria-hidden={!on}
       accessibilityElementsHidden={!on} importantForAccessibility={on ? "auto" : "no-hide-descendants"}
-      style={[StyleSheet.absoluteFill, on ? lifted : lowered, away ? styles.away : null]}>
-      <Inner.Provider value={children}><Face look={look} /></Inner.Provider>
+      style={[StyleSheet.absoluteFill, on ? lifted : lowered, away ? (solid ? styles.unseen : styles.away) : null]}>
+      <Inner.Provider value={children}>{solid ? <AndroidFace look={look}>{SLOT}</AndroidFace> : <Face look={look} />}</Inner.Provider>
     </View>
   );
 });
@@ -39,6 +40,7 @@ const Page = memo(function Page({ look, on, away, children }) {
 // Its own part, so that a change of tab never writes over what the drawing thread is moving.
 const Inner = createContext(null);
 const Slot = () => useContext(Inner);
+const SLOT = <Slot />;
 const Face = memo(function Face({ look }) {
   return <Animated.View style={[styles.fill, { opacity: look.opacity, transform: [{ scale: look.scale }] }]}><Slot /></Animated.View>;
 });
@@ -49,20 +51,37 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
 
   const looks = useRef({}).current;
   state.routes.forEach((r) => {
-    looks[r.key] = looks[r.key] || { opacity: new Animated.Value(r.key === chosen ? 1 : 0), scale: new Animated.Value(1) };
+    looks[r.key] = looks[r.key] || (solid ? makeLook(r.key === chosen ? 1 : REST) : { opacity: new Animated.Value(r.key === chosen ? 1 : 0), scale: new Animated.Value(1) });
   });
   // Once opened or made ready, a page stays.
   const seen = useRef(new Set()).current;
   state.routes.forEach((r) => { if (r.key === chosen || state.preloadedRouteKeys?.includes(r.key)) seen.add(r.key); });
 
-  // Browser only: a page at rest is also hidden from the keyboard and from a search in the page.
+  // The page being left, for as long as it is still seen. In the browser a page at rest is also
+  // hidden from the keyboard and from a search in the page.
   const [moving, setMoving] = useState(null);
+  const [, settle] = useState(0);
   const last = useRef(chosen);
   const at = useRef(0); // when a tab was last changed
   useLayoutEffect(() => {
     const from = last.current;
     if (from === chosen) return undefined;
     last.current = chosen;
+    if (solid) {
+      const time = Date.now();
+      const place = (key) => state.routes.findIndex((r) => r.key === key);
+      const quick = (!lifts && place(chosen) < place(from)) || time - at.current < QUICK_MS;
+      at.current = time;
+      if (quick) setLook(looks[chosen], 1);
+      else openLook(looks[chosen], BLOOM.duration);
+      setMoving(quick ? null : from);
+      settle((n) => n + 1); // the page left is put out by being drawn once more
+      const id = setTimeout(() => {
+        setMoving(null);
+        Object.entries(looks).forEach(([key, l]) => { if (key !== last.current) setLook(l, REST); });
+      }, quick ? 0 : BLOOM.duration + 40);
+      return () => clearTimeout(id);
+    }
     if (!native) setMoving(from);
     Object.entries(looks).forEach(([key, l]) => {
       l.opacity.stopAnimation();
@@ -85,12 +104,12 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
       if (!native) setMoving(null);
       return undefined;
     }
-    now.opacity.setValue(solid ? 1 : 0);
+    now.opacity.setValue(0);
     now.scale.setValue(FROM);
     old.opacity.setValue(1);
     old.scale.setValue(1);
     const to = (v, toValue) => Animated.timing(v, { ...BLOOM, toValue, useNativeDriver: native });
-    Animated.parallel(solid ? [to(now.scale, 1)] : [to(now.opacity, 1), to(now.scale, 1), to(old.scale, UNDER)]).start(({ finished }) => {
+    Animated.parallel([to(now.opacity, 1), to(now.scale, 1), to(old.scale, UNDER)]).start(({ finished }) => {
       if (!finished || last.current !== chosen) return;
       old.opacity.setValue(0); // gone only once the new page is solid
       old.scale.setValue(1);
@@ -99,13 +118,13 @@ function TabPages({ initialRouteName, backBehavior, children, screenOptions, tab
     return undefined;
   }, [chosen, looks]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nothing is left half open if the whole app goes away in between.
-  useEffect(() => () => Object.values(looks).forEach((l) => { l.opacity.stopAnimation(); l.scale.stopAnimation(); }), [looks]);
+  useEffect(() => () => !solid && Object.values(looks).forEach((l) => { l.opacity.stopAnimation(); l.scale.stopAnimation(); }), [looks]);
 
   return render(
     <View style={styles.fill}>
       <View collapsable={false} style={styles.pages}><Stage collapsable={false} style={styles.fill}>
         {state.routes.map((r) => (seen.has(r.key) ? (
-          <Page key={r.key} look={looks[r.key]} on={r.key === chosen} away={!native && r.key !== chosen && r.key !== moving && r.key !== last.current}>
+          <Page key={r.key} look={looks[r.key]} on={r.key === chosen} away={(solid || !native) && r.key !== chosen && r.key !== moving && r.key !== last.current}>
             {descriptors[r.key].render()}
           </Page>
         ) : null))}
@@ -119,6 +138,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   pages: { flex: 1, overflow: "hidden" },
   away: { visibility: "hidden" },
+  unseen: { opacity: 0 },
 });
 
 export const createTabPages = createNavigatorFactory(TabPages);

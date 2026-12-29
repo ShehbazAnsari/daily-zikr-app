@@ -77,3 +77,15 @@ test("a page that is only made ready is not read, not counted and leaves the sta
   }
   expect(read("src/screens/PrayerScreen.js")).toContain("useOnOpen(() => () => update(");
 });
+
+test("on Android whether a page is seen is said by React itself, never by a movement that can be forgotten", () => {
+  for (const f of ["TabPages", "ReadyStack"]) {
+    const s = read(`src/components/${f}.js`);
+    expect(s).toContain("solid ? styles.unseen : styles.away");
+    expect(s).toContain("unseen: { opacity: 0 }");
+    expect(s).toContain("<AndroidFace look={look}>");
+  }
+  expect(read("src/components/androidFace.js")).not.toContain("useNativeDriver");
+  expect(read("src/components/PressableStill.js")).toContain("ANDROID ? OnAndroid : Still");
+  expect(read("src/components/ReadyStack.js")).toContain("<LayoutAnimationConfig skipExiting>"); // the Quran's bars fade out by themselves
+});
