@@ -37,6 +37,8 @@ const Layer = memo(function Layer({ look, z, on, away, children }) {
   );
 });
 
+const Box = METER ? ({ children }) => <View style={styles.fill} onTouchEnd={meterLift}>{children}</View> : React.Fragment;
+
 function ReadyStack({ initialRouteName, children, screenOptions }) {
   const { state, describe, descriptors, NavigationContent } = useNavigationBuilder(StackRouter, { initialRouteName, children, screenOptions });
   const root = state.routes[0].key;
@@ -82,6 +84,11 @@ function ReadyStack({ initialRouteName, children, screenOptions }) {
       });
     });
   }, [state.routes]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A page let go of before it was ever opened leaves nothing behind.
+  useEffect(() => {
+    const here = new Set([...state.routes, ...state.preloadedRoutes, ...going.current].map((r) => r.key));
+    Object.keys(drawn).forEach((k) => { if (!here.has(k)) { delete drawn[k]; delete looks[k]; } });
+  }, [state, drawn, looks]);
   useEffect(() => () => Object.values(looks).forEach((l) => { l.opacity.stopAnimation(); l.scale.stopAnimation(); }), [looks]);
 
   const waited = useRef(new Set()); // for the meter
@@ -92,7 +99,7 @@ function ReadyStack({ initialRouteName, children, screenOptions }) {
   const top = state.routes[state.index].key;
   return (
     <NavigationContent>
-      <Stage collapsable={false} style={styles.fill} onTouchEnd={METER ? meterLift : undefined}>
+      <Box><Stage collapsable={false} style={styles.fill}>
         {list.map((r) => {
           const at = state.routes.findIndex((x) => x.key === r.key);
           const leaving = at < 0 && going.current.some((g) => g.key === r.key);
@@ -104,7 +111,7 @@ function ReadyStack({ initialRouteName, children, screenOptions }) {
             </Layer>
           );
         })}
-      </Stage>
+      </Stage></Box>
       {METER ? <Meter /> : null}
     </NavigationContent>
   );
