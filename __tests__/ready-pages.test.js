@@ -20,6 +20,17 @@ test("every page behind a tile is made ready, the tab in front first", () => {
   expect(pagesFor("Home", at("2027-01-01")).some((p) => p[1]?.set === "friday")).toBe(true);
 });
 
+test("an Android phone keeps the pages of Duas or of Mothers, never both", () => {
+  const names = (l) => new Set(l.map((p) => p[0]));
+  const v = at("2026-12-29");
+  expect(names(pagesFor("Home", v, true))).toContain("Zakat");
+  expect(names(pagesFor("Home", v, true))).not.toContain("MotherTool");
+  expect(names(pagesFor("Mothers", v, true))).not.toContain("Zakat");
+  expect(names(pagesFor("Home", v, true, (n) => n === "MotherTool"))).not.toContain("Zakat"); // nothing is made over again on the way through Home
+  expect(names(pagesFor("Duas", v, true, () => true))).not.toContain("MotherTool");
+  for (const tab of ["Home", "Quran", "Tasbeeh", "Duas", "Mothers"]) expect(pagesFor(tab, v, true).length).toBeLessThanOrEqual(16);
+});
+
 test("opening and closing any page moves none of the others", () => {
   let open = [{ key: "Main" }];
   let waiting = [];

@@ -6,7 +6,7 @@
 // one at a time, never while a finger is on the screen, and kept in the window, unseen (see
 // ReadyStack.js). A tap only has to show them, and they open the way a tab does, like a flower.
 import React, { memo, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AppState as RNAppState, StyleSheet, View } from "react-native";
+import { AppState as RNAppState, Platform, StyleSheet, View } from "react-native";
 import { CommonActions, useIsFocused } from "@react-navigation/native";
 import { Ctx, LookCtx, makeStore } from "../state/AppState";
 import { Door, makeDoor } from "../door";
@@ -15,6 +15,7 @@ import { idOf, pagesFor } from "../readyList";
 import TabShell from "./TabShell";
 
 const CALLS = ["navigate", "push", "replace", "goBack", "popTo", "popToTop", "canGoBack", "isFocused", "getState", "addListener", "dispatch", "setOptions"];
+const LEAN = Platform.OS === "android" || process.env.EXPO_PUBLIC_LEAN === "1";
 const waiting = new Set(); // pages made and not opened yet
 
 export default function ready(Screen, shell) {
@@ -100,7 +101,16 @@ export function Keeper() {
       const tabs = root.routes[0].state;
       const tab = tabs ? tabs.routes[tabs.index].name : "Home";
       const there = new Set((root.preloadedRoutes || []).map((r) => r.name + idOf(r.params)));
-      const mine = pagesFor(tab, live.get());
+      const mine = pagesFor(tab, live.get(), LEAN, (n) => (root.preloadedRoutes || []).some((r) => r.name === n));
+      if (LEAN) {
+        // What this tab does not need is let go first, one page at a time.
+        const keep = new Set(mine.map(([name, params]) => name + idOf(params)));
+        const extra = root.preloadedRoutes.find((r) => !keep.has(r.name + idOf(r.params)));
+        if (extra) {
+          navRef.dispatch({ ...CommonActions.reset({ ...root, preloadedRoutes: root.preloadedRoutes.filter((r) => r !== extra) }), target: root.key });
+          return true;
+        }
+      }
       const next = mine.find(([name, params]) => !there.has(name + idOf(params)));
       if (next) {
         navRef.dispatch({ ...CommonActions.preload(next[0], next[1]), target: root.key });
