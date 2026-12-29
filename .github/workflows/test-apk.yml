@@ -18,6 +18,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          gh release view test-base >/dev/null 2>&1 || { gh release download test-apk -D /tmp/a && gh release create test-base /tmp/a/zahra-test.apk --prerelease --target test/repack --title "Test base, not for use" --notes "Temporary."; }
           gh release download test-base -D /tmp/b && mv /tmp/b/zahra-test.apk /tmp/u.apk
           keytool -genkeypair -keystore /tmp/t.jks -alias t -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
