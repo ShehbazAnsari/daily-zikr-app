@@ -18,7 +18,7 @@ export default function ArtTile({ tone, photo, art, title, sub, top, badge, onPr
   // an iPhone: it throws such pictures away a tenth of a second after they were last seen, and
   // making all of them again was the little stop on the way back to Duas and Mothers.
   return (
-    <PressableStill onPress={onPress} accessibilityLabel={label} down={dim ? 0.5 : undefined} renderToHardwareTextureAndroid
+    <PressableStill onPress={onPress} accessibilityLabel={label} renderToHardwareTextureAndroid
       onLayout={measure}
       style={[styles.tile, { minHeight: height, borderColor: tone.border }, dim && { opacity: 0.62 }]}>
       {photo ? <PhotoTileArt photo={photo} color={tone.light ? tone.bg[0] : deep(tone.bg[0])} light={tone.light} />

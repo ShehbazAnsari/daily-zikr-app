@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AppState, Linking, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Location from "expo-location";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -230,7 +230,7 @@ export default function QiblaScreen({ navigation }) {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <LinearGradient colors={on ? ["#1D1220", "#4A3320", "#1D1220"] : ["#150D1B", "#2C1938", "#150D1B"]} locations={[0, 0.48, 1]} style={StyleSheet.absoluteFill} />
       <View style={[styles.top, { paddingTop: insets.top + 12, paddingHorizontal: pad }]}>
         <PressableScale onPress={() => navigation.goBack()} accessibilityLabel={t("Back")} style={styles.back}><BackIcon color={gold.soft} /></PressableScale>
