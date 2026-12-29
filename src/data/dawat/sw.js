@@ -55,7 +55,7 @@ export default {
     ["Utulivu wa usiku, Isha", "Kelele zimetulia. Sasa moyo unasikia vizuri."],
     ["Isha · nafasi ya kukamilisha tano", "Swala ya tano ya leo. Furaha ya siku iliyokamilika ni ya pekee."],
     ["Isha · Allah anasikia", "Usiloweza kumwambia mtu, mwambie Yeye. Ni wakati wa Isha."],
-    ["Isha · kesho huanza usiku huu", "Swali Isha ulale, na Alfajiri itakuwa rahisi, InshaAllah."],
+    ["Isha · kesho huanza usiku huu", "Swali Isha ulale, na Alfajiri itakuwa rahisi, Insha Allah."],
     ["Isha imeingia ✨", "Usiku wa nyota na mwito mmoja: njoo kwenye swala."],
     ["Isha · itazame siku kwa upole", "Shukrani kwa mema, istighfar kwa yaliyobaki. Kisha Isha."],
     ["Mwezi umechomoza, Isha 🌙", "Usiku mtulivu, sijda moja ya dhati. Mwisho mtamu zaidi wa leo."],
@@ -198,7 +198,7 @@ export default {
     ["Aya moja kwa leo", "Si nyingi, aya moja tu. Kesho utajishukuru."],
     ["Muda wako mwenyewe", "Umefanya kazi za wote, sasa muda wa roho yako. Al-Mulk iko wazi."],
     ["Tumekukumbuka", "Bado kuna muda wa kusoma leo. Kadiri iwe rahisi."],
-    ["Siku {n} pamoja, MashaAllah 🔥", "Mfululizo mzuri sana. Dakika chache leo, na uendelee, InshaAllah."],
+    ["Siku {n} pamoja, MashaAllah 🔥", "Mfululizo mzuri sana. Dakika chache leo, na uendelee, Insha Allah."],
     ["Tabia nzuri ya siku {n}", "Umeijenga mwenyewe. Tunga na lulu ya leo."],
     ["Kutazama kabla ya kulala", "Mwanga hafifu, moyo mtulivu. Aya mbili tu."],
     ["Leo ilikuwa nzito?", "Mistari miwili ya Qurani hupunguza mzigo wa moyo. Karibu."],
@@ -263,7 +263,7 @@ export default {
     ["Kwa umma usiku huu", "Katika dua yako waweke wasio na kitu leo."],
   ],
   ramadanEve: [
-    ["Ramadhani imefika 🌙", "Karibu, mwezi wa rehema! Saumu ya kwanza ni kesho, InshaAllah. Weka nia ya Tarawehe na daku."],
+    ["Ramadhani imefika 🌙", "Karibu, mwezi wa rehema! Saumu ya kwanza ni kesho, Insha Allah. Weka nia ya Tarawehe na daku."],
   ],
   eidFitr: [
     ["Eid Mubarak! 🌙✨", "Taqabbalallahu minna wa minkum. Saumu na dua zako zikubaliwe. Gawa tabasamu leo."],

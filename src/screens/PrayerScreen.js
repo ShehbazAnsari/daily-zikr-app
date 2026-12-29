@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, TextInput, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, TextInput, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar, useOnOpen } from "../door";
 import Tinted from "../components/Tinted";
 import { HoldWhileAway, useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, setRest as setRestLook, visiblePrayStreak } from "../state/logic";
@@ -19,6 +20,7 @@ import { Drop, RestCard, RestChip, RestSheet } from "../components/RestDays";
 import GoldSwitch from "../components/GoldSwitch";
 import { prayerHeader, tilePhoto } from "../data/photos";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import ArtTile from "../components/ArtTile";
 import { QiblaStill } from "../components/QiblaArt";
 import { hasPlace, qiblaBearing, qiblaKm, windOf } from "../qibla";
@@ -74,7 +76,7 @@ export default function PrayerScreen({ navigation }) {
     scroller.current?.scrollTo({ y: Math.max(0, listY.current - insets.top - 10), animated: true });
   }, [insets.top]);
   // The line for sisters is there on the first visit only.
-  useEffect(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))), [update]);
+  useOnOpen(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))));
 
   const { busy, msg, locate, pick } = usePlace();
   const pickCity = useCallback((c) => {
@@ -97,7 +99,7 @@ export default function PrayerScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         {header}
@@ -268,7 +270,7 @@ const QiblaTile = memo(function QiblaTile({ bearing, line, km, night, width, onP
   const glow = useHeld(GLOW);
   const flowers = useHeld(FLOWERS);
   return (
-    <PressableScale onPress={onPress} accessibilityLabel={`${t("Qibla")}. ${line}`} style={styles.qibla}>
+    <PressableStill onPress={onPress} accessibilityLabel={`${t("Qibla")}. ${line}`} style={styles.qibla}>
       <LinearGradient colors={night ? ["#160D22", "#271642", "#3A2360"] : ["#2A1740", "#43265F", "#5B3A7C"]} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
       <View style={styles.qiblaFlowers}><Image source={flowers} style={StyleSheet.absoluteFill} contentFit="cover" transition={0} /></View>
       <View style={styles.qiblaGlow}><Tinted source={glow} tintColor={gold.bright} style={StyleSheet.absoluteFill} contentFit="fill" transition={0} /></View>
@@ -284,7 +286,7 @@ const QiblaTile = memo(function QiblaTile({ bearing, line, km, night, width, onP
           <Text style={styles.qiblaBtnText}>{t("Open compass")}</Text>
         </LinearGradient>
       </View>
-    </PressableScale>
+    </PressableStill>
   );
 });
 
@@ -296,7 +298,7 @@ function NextTile({ onPress, status, place, night, hero, done, resting, streak }
   const time = fmtAt(status.next.time, place);
   const left = t("in {time}", { time: fmtLeft(status.minutesLeft) });
   return (
-    <PressableScale onPress={onPress} style={[styles.next, { backgroundColor: c }]} accessibilityLabel={`${t("Next prayer")}: ${status.next.label}, ${time}, ${left}. ${t("{n}/5 prayed today", { n: done })}`}>
+    <PressableStill onPress={onPress} style={[styles.next, { backgroundColor: c }]} accessibilityLabel={`${t("Next prayer")}: ${status.next.label}, ${time}, ${left}. ${t("{n}/5 prayed today", { n: done })}`}>
       <Image source={pic} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" transition={0} />
       <LinearGradient colors={[c + "B0", c + "20", c + "EE"]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={styles.goldFrame} />
@@ -318,7 +320,7 @@ function NextTile({ onPress, status, place, night, hero, done, resting, streak }
           </View>
         )}
       </View>
-    </PressableScale>
+    </PressableStill>
   );
 }
 

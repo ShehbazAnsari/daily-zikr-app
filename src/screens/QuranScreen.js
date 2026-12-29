@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { FlatList, Platform, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { FlatList, Platform, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,11 +15,13 @@ import { HeaderBand, Ornament } from "../components/Pattern";
 import { quranHeader, tilePhoto } from "../data/photos";
 import CardPhoto from "../components/CardPhoto";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { TAB_BAR_SPACE } from "../components/TabBar";
 import Sheet from "../components/Sheet";
 import { JUZ, SURAH_LIST } from "../data/quran";
 import { PAGE_GOALS, READ_GOALS, countKhatam, readingWeek, setPageGoal, setReadGoal, toggleFavQuran } from "../state/logic";
 import { getLang, t } from "../i18n";
+import { placeLabel } from "../i18n/names";
 import Lux, { mix, shade } from "../components/Lux";
 import FitText from "../components/FitText";
 import { countRead, paraPages, surahPages } from "../quranRead";
@@ -30,6 +33,7 @@ import { ParaRow, SurahRow, listTones } from "../components/QuranLists";
 import { afterSettle } from "../afterSettle";
 
 const MAX_W = 560;
+const FAVS_AT_ONCE = 6;
 const NONE = [];
 const SURAHS_BY_N = Object.fromEntries(SURAH_LIST.map((x) => [x.n, x]));
 const WEB = Platform.OS === "web";
@@ -114,7 +118,7 @@ export default function QuranScreen({ navigation }) {
     const meta = `${t(s.note)} · ${total === 1 ? t("1 page") : t("{n} pages", { n: total })}`;
     return (
       <View key={id}>
-        <PressableScale
+        <PressableStill
           onPress={() => navigation.navigate("Reader", { surah: id })}
           accessibilityLabel={`${t(s.name)}. ${meta}`}
           style={[styles.row, { backgroundColor: colors.card, borderColor: sc.accent + (night ? "88" : "66") }]}
@@ -134,7 +138,7 @@ export default function QuranScreen({ navigation }) {
             </View>
           </View>
           <Text style={[styles.arabic, { color: sc.accent }]}>{s.arabic}</Text>
-        </PressableScale>
+        </PressableStill>
       </View>
     );
   };
@@ -142,7 +146,10 @@ export default function QuranScreen({ navigation }) {
   const read = state.quran.read;
   const favs = state.favQuran;
   const onFav = useCallback((id) => update((st) => toggleFavQuran(st, id)), [update]);
-  const rows = part === "full" ? (list === "juz" ? JUZ : surahs) : NONE;
+  // The first favourites are part of the page; with many of them the rest are drawn
+  // like the long lists, only near the screen.
+  const favRows = useMemo(() => favs.slice(FAVS_AT_ONCE).map((k) => (k[0] === "p" ? JUZ[Number(k.slice(1)) - 1] : SURAHS_BY_N[Number(k.slice(1))])), [favs]);
+  const rows = part === "full" ? (list === "juz" ? JUZ : surahs) : built ? favRows : NONE;
   const renderRow = ({ item }) => (
     <View style={[styles.item, { width: w }]}>{item.place === undefined ? paraRow(item) : surahRow(item)}</View>
   );
@@ -156,7 +163,7 @@ export default function QuranScreen({ navigation }) {
     return (
       <ParaRow j={j} arabic={j.arabic} tone={tone} here={here} pages={b - a + 1}
         done={countRead(read, a, b)}
-        from={t("From {name}", { name: `${SURAH_LIST[j.surah - 1].name} ${j.surah}:${j.ayah}` })}
+        from={t("From {name}", { name: placeLabel(j.surah, j.ayah) })}
         page={here ? qPage : JUZ_START[j.n - 1]} onOpen={openPage} fav={favs.includes(`p${j.n}`)} onFav={onFav} />
     );
   };
@@ -183,6 +190,17 @@ export default function QuranScreen({ navigation }) {
         ListFooterComponent={part === "full" && list === "surah" && (searching || q) ? (
           <View style={{ minHeight: height }}>
             {surahs.length === 0 ? <Text style={[styles.meta, { color: colors.sub, textAlign: "center", marginTop: 10 }]}>{t("No surah matches “{q}”.", { q: query })}</Text> : null}
+          </View>
+        ) : built ? (
+          <View style={[styles.item, { width: w }]}>
+            <Shown on={part === "selected"}>
+              <View style={styles.listGap}>
+                <Group title={t("Daily")} sub={t("Surahs many people read every day, each at its own time.")} colors={colors} />
+                {DAILY_IDS.map(row)}
+                <Group title={t("For expecting mothers")} sub={t("Surahs many mothers like to read. Read any of them, on any day.")} colors={colors} top />
+                {MOTHER_IDS.map((id, i) => row(id, i + 2))}
+              </View>
+            </Shown>
           </View>
         ) : null}
         ListHeaderComponent={(
@@ -214,9 +232,9 @@ export default function QuranScreen({ navigation }) {
                   {ofFirst ? null : got}<Text style={[styles.goalOf, { color: colors.sub }]}>{ofFirst ? `${ofGoal} ` : ` ${ofGoal}`}</Text>{ofFirst ? got : null}
                 </Text>
               </View>
-              <PressableScale onPress={() => { setKind(state.goalKind); setGoalSheet(true); }} accessibilityLabel={`${goalLabel}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
+              <PressableStill onPress={() => { setKind(state.goalKind); setGoalSheet(true); }} accessibilityLabel={`${goalLabel}. ${t("Tap to change")}`} style={[styles.goalBtn, { borderColor: gold.base, backgroundColor: colors.card + "EB" }]}>
                 <Text style={[styles.goalBtnText, { color: colors.ink }]}>{goalLabel}</Text>
-              </PressableScale>
+              </PressableStill>
             </View>
             <View style={[styles.goalTrack, { backgroundColor: colors.track }]}>
               <View style={[styles.goalFill, { width: `${Math.round(goalPct * 100)}%` }]} />
@@ -255,14 +273,10 @@ export default function QuranScreen({ navigation }) {
             {built ? (
               <View style={styles.listGap}>
                 <Group title={t("Your favourites")} sub={favs.length ? null : t("Tap the star on any para or surah to keep it here.")} colors={colors} />
-                {favs.map((k) => {
+                {favs.slice(0, FAVS_AT_ONCE).map((k) => {
                   const n = Number(k.slice(1));
                   return <View key={k}>{k[0] === "p" ? paraRow(JUZ[n - 1]) : surahRow(SURAHS_BY_N[n])}</View>;
                 })}
-                <Group title={t("Daily")} sub={t("Surahs many people read every day, each at its own time.")} colors={colors} top />
-                {DAILY_IDS.map(row)}
-                <Group title={t("For expecting mothers")} sub={t("Surahs many mothers like to read. Read any of them, on any day.")} colors={colors} top />
-                {MOTHER_IDS.map((id, i) => row(id, i + 2))}
               </View>
             ) : null}
           </Shown>

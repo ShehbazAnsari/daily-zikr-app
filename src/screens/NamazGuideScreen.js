@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { FARD_RAKAHS, NAMAZ_STEPS } from "../data/namaz";
@@ -17,6 +18,7 @@ import { ChevronIcon } from "../components/Icons";
 import FitText from "../components/FitText";
 import Tabs from "../components/Tabs";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 
 // How to pray, step by step: the position (with a small drawing), what to
 // do, the Arabic, how to say it, what it means and where it comes from.
@@ -37,7 +39,7 @@ export default function NamazGuideScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("How to pray")} sub={t("Every position, what to say and what it means")} arabic="صِفَةُ ٱلصَّلَاةِ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="guide" photo={prayerHeader(night)} />
@@ -94,7 +96,7 @@ export default function NamazGuideScreen({ navigation }) {
               {s.note ? <Text style={[styles.note, { color: colors.sub }]}>{t(s.note)}</Text> : null}
               <View style={styles.foot}>
                 <View style={[styles.src, { borderColor: colors.cardBorder }]}>
-                  <Text style={[styles.srcText, { color: colors.goldText }]}>{s.source}</Text>
+                  <Text style={[styles.srcText, { color: colors.goldText }]}>{refLabel(s.source)}</Text>
                 </View>
                 {s.count ? <Text style={[styles.count, { color: colors.goldText }]}>× {s.count}</Text> : null}
               </View>

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../state/AppState";
 import { DEED_MAX, MAX_DEEDS, addDeed, removeDeed } from "../state/logic";
@@ -16,6 +17,7 @@ import { fonts } from "../theme/fonts";
 import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import Sheet from "../components/Sheet";
 import FitText from "../components/FitText";
 import { CheckIcon, ChevronIcon } from "../components/Icons";
@@ -49,7 +51,7 @@ export default function DeedsScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={c.pattern} opacity={c.patternOpacity} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 30 }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Good Deeds")} sub={t("{n} of {m} done today", { n, m: list.length })} arabic="ٱلْحَسَنَات" onBack={() => navigation.goBack()} color={c.band} bg={c.bg} photo={day.ramadan ? homeHeader(now, night, state.hijriOffset) : greenHeader(night)} />
@@ -71,10 +73,10 @@ export default function DeedsScreen({ navigation }) {
                       style={[styles.tick, d.done ? { backgroundColor: "#1F6150", borderColor: night ? "#7FC7AE" : "#1F6150" } : { borderColor: c.sub }]}>
                       {d.done ? <CheckIcon size={14} color="#FFFFFF" /> : null}
                     </PressableScale>
-                    <PressableScale onPress={d.go ? () => (d.go[0] === "Main" ? navigation.popTo(...d.go) : navigation.navigate(...d.go)) : flip} accessibilityLabel={d.go ? `${name}. ${t(d.sub)}` : name} style={styles.words}>
+                    <PressableStill onPress={d.go ? () => (d.go[0] === "Main" ? navigation.popTo(...d.go) : navigation.navigate(...d.go)) : flip} accessibilityLabel={d.go ? `${name}. ${t(d.sub)}` : name} style={styles.words}>
                       <Text style={[styles.name, { color: d.done ? green : c.ink }]}>{name}</Text>
                       <Text style={[styles.sub, { color: c.sub }]}>{d.own ? t("Your own") : t(d.sub)}</Text>
-                    </PressableScale>
+                    </PressableStill>
                     {d.own ? (
                       <PressableScale onPress={() => update((s) => removeDeed(s, d.id))} accessibilityLabel={t("Remove {name}", { name })} hitSlop={10} style={styles.x}><Text style={[styles.xText, { color: c.sub }]}>×</Text></PressableScale>
                     ) : d.self ? (

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { useApp } from "../state/AppState";
 import { addOwedFasts, localDate, makeUpFast, paraStats, setFast, toggleTaraweeh } from "../state/logic";
 import ParaSheet from "../components/ParaSheet";
@@ -16,8 +17,10 @@ import { Ornament } from "../components/Pattern";
 import ScreenHeader from "../components/ScreenHeader";
 import { homeHeader } from "../data/photos";
 import PressableScale from "../components/PressableScale";
+import PressableStill from "../components/PressableStill";
 import { CheckIcon, ChevronIcon, CoinsIcon } from "../components/Icons";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 import { DaySheet, RamadanTracker } from "../components/PrayerTracker";
 import FitText from "../components/FitText";
 
@@ -53,7 +56,7 @@ export default function RamadanScreen({ navigation, route }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={`${t("Ramadan")} ${year}`} sub={inRamadan ? `${t("Day {n}", { n: h.day })} · ${t("Ramadan Mubarak")}` : next ? t("Begins in about {n} days", { n: next.days }) : ""} arabic="رَمَضَان" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="ramadan" photo={homeHeader(now, night, state ? state.hijriOffset : 0)} />
@@ -125,7 +128,7 @@ export default function RamadanScreen({ navigation, route }) {
                 </View>
                 <Text style={[styles.small, { color: colors.sub }]}>{t("Fasts marked missed or excused in the 30 days are added here by themselves. Add fasts from earlier years with “Owed”. Ask a scholar about fidya if you cannot fast.")}</Text>
               </View>
-              <PressableScale onPress={() => navigation.navigate("Zakat")} accessibilityLabel={t("Zakat calculator")}
+              <PressableStill onPress={() => navigation.navigate("Zakat")} accessibilityLabel={t("Zakat calculator")}
                 style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: gold.base }]}>
                 <View style={[styles.zakatIcon, { backgroundColor: colors.hero }]}><CoinsIcon color={gold.bright} size={22} /></View>
                 <View style={styles.flex}>
@@ -133,7 +136,7 @@ export default function RamadanScreen({ navigation, route }) {
                   <Text style={[styles.small, { color: colors.sub }]}>{t("Many pay their zakat in Ramadan. Work it out in a minute.")}</Text>
                 </View>
                 <ChevronIcon color={colors.goldText} size={18} />
-              </PressableScale>
+              </PressableStill>
             </>
           ) : null}
 
@@ -145,7 +148,7 @@ export default function RamadanScreen({ navigation, route }) {
                 <Text style={[styles.duaArabic, { color: colors.arabic || colors.ink }]}>{d.arabic}</Text>
                 <Text style={[styles.small, { color: colors.goldText, fontStyle: "italic" }]}>{d.translit}</Text>
                 <Text style={[styles.small, { color: colors.sub }]}>{t(d.meaning)}</Text>
-                <Text style={[styles.ref, { color: colors.goldText }]}>{d.ref}</Text>
+                <Text style={[styles.ref, { color: colors.goldText }]}>{refLabel(d.ref)}</Text>
               </View>
             ))
           ) : null}
@@ -198,13 +201,13 @@ function TodayTab({ year, day, R, colors, night, onDay, onDuas, onPara }) {
         ))}
       </View>
       <Text style={[styles.hint, { color: colors.sub }]}>{t("Tap a box to tick it. Namaz opens the day, where you can also mark a missed fast.")}</Text>
-      <PressableScale onPress={onDuas} accessibilityLabel={t(dua.title)} style={[styles.card, { backgroundColor: colors.card, borderColor: gold.base }]}>
+      <PressableStill onPress={onDuas} accessibilityLabel={t(dua.title)} style={[styles.card, { backgroundColor: colors.card, borderColor: gold.base }]}>
         <View style={[styles.innerFrame, { borderColor: night ? "rgba(201,162,77,0.2)" : "rgba(201,162,77,0.3)" }]} pointerEvents="none" />
         <Text style={[styles.over, { color: colors.goldText }]}>{t(dua.title)}</Text>
         {/* the whole dua, never cut */}
         <Text style={[styles.duaArabic, { color: colors.arabic || colors.ink }]}>{dua.arabic}</Text>
         <Text style={[styles.small, { color: colors.sub }]}>{t(dua.meaning)}</Text>
-      </PressableScale>
+      </PressableStill>
     </>
   );
 }
@@ -220,23 +223,23 @@ function ReadyTab({ left, colors, hasCity, navigation, onQaza, onPara }) {
     <>
       <Text style={[styles.section, { color: colors.ink }]}>{t("Get ready")}</Text>
       {rows.map((r) => (
-        <PressableScale key={r.key} onPress={r.go} accessibilityLabel={r.title} style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: r.done ? gold.base : colors.cardBorder }]}>
+        <PressableStill key={r.key} onPress={r.go} accessibilityLabel={r.title} style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: r.done ? gold.base : colors.cardBorder }]}>
           <View style={[styles.check, r.done ? styles.checkOn : { borderColor: colors.goldText }]}>{r.done ? <CheckIcon size={14} color="#1D1031" /> : null}</View>
           <View style={styles.flex}>
             <Text style={[styles.h, { color: colors.ink, fontSize: 19 }]}>{r.title}</Text>
             <Text style={[styles.small, { color: colors.sub }]}>{r.sub}</Text>
           </View>
           <ChevronIcon color={colors.goldText} size={18} />
-        </PressableScale>
+        </PressableStill>
       ))}
-      <PressableScale onPress={onPara} accessibilityLabel={t("Quran in Ramadan")} style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+      <PressableStill onPress={onPara} accessibilityLabel={t("Quran in Ramadan")} style={[styles.card, styles.zakatRow, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         <View style={[styles.check, { borderColor: colors.goldText }]} />
         <View style={styles.flex}>
           <Text style={[styles.h, { color: colors.ink, fontSize: 19 }]}>{t("Quran in Ramadan")}</Text>
           <Text style={[styles.small, { color: colors.sub }]}>{t("Plan to finish all 30 paras. Tick each para as you read it.")}</Text>
         </View>
         <ChevronIcon color={colors.goldText} size={18} />
-      </PressableScale>
+      </PressableStill>
     </>
   );
 }

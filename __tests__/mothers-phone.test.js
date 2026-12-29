@@ -142,7 +142,7 @@ describe("the first tap after the app opens", () => {
     expect(nav).toContain("startTransition(() => setReady(true))");
     expect(nav).toContain("if (!ready) return <TabShell name={props.route.name} />");
     expect(nav).toContain("asTab(HomeScreen, true)");
-    expect(read("src/components/SwipeBack.js")).toContain("startTransition(() => setReady(true))");
+    expect(read("src/components/Ready.js")).toContain("startTransition(() => setMade(true))");
   });
   it("one and the same touch moves the highlight and opens the tab", () => {
     const bar = read("src/components/TabBar.js");

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOADER_MIN_MS } from "../welcome";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar, useOpened } from "../door";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { pageWindow, usePageTurn } from "../components/usePageTurn";
@@ -18,6 +19,7 @@ import PressableScale from "../components/PressableScale";
 import { BackIcon } from "../components/Icons";
 import CurlPage from "../components/CurlPage";
 import { t } from "../i18n";
+import { onceGone } from "../later";
 
 const PAGE_RATIO = 1400 / 1873; // width / height of the mushaf scans
 
@@ -31,6 +33,9 @@ export default function ReaderScreen({ route, navigation }) {
   const total = surah.pages.length;
   const sc = surahColors[surahId][night ? "night" : "day"];
 
+  const opened = useOpened();
+  const openedRef = useRef(opened);
+  openedRef.current = opened;
   const [cur, setCur] = useState(() => resumePage(state, surahId));
 
   // Keep a card with facts about the surah on screen until its page has
@@ -55,19 +60,23 @@ export default function ReaderScreen({ route, navigation }) {
   // It waits a moment so the save never lands in the middle of a page turn.
   const saved = useRef(-1);
   useEffect(() => {
+    if (!opened) return undefined; // made ready, not read
     const id = setTimeout(() => {
       saved.current = cur;
       update((s) => openPage(s, surahId, cur));
     }, 300);
     return () => clearTimeout(id);
-  }, [cur, surahId, update]);
+  }, [opened, cur, surahId, update]);
   // Gone back at once after the last swipe: that page is kept too.
   useEffect(() => () => {
-    if (saved.current !== curRef.current) update((s) => openPage(s, surahId, curRef.current));
+    if (!openedRef.current) return;
+    const p = curRef.current;
+    if (saved.current !== p) onceGone(() => update((s) => openPage(s, surahId, p)));
   }, [surahId, update]);
 
   // Reading time, counted while the app is open on this screen.
   useEffect(() => {
+    if (!opened) return undefined;
     let active = RNAppState.currentState === "active";
     let pending = 0;
     const sub = RNAppState.addEventListener("change", (st) => {
@@ -85,9 +94,9 @@ export default function ReaderScreen({ route, navigation }) {
     return () => {
       clearInterval(tickId);
       sub.remove();
-      if (pending > 0) update((s) => addReading(s, pending));
+      if (pending > 0) onceGone(() => update((s) => addReading(s, pending)));
     };
-  }, [update]);
+  }, [opened, update]);
 
   // Biggest page that fits: header (64) + progress box (~96) + gaps.
   const availH = sh - insets.top - insets.bottom - 64 - 96 - 36;
@@ -95,14 +104,14 @@ export default function ReaderScreen({ route, navigation }) {
   const pageH = Math.floor(pageW / PAGE_RATIO);
 
   const { pos, goTo, gestures, zoomStyle } = usePageTurn({ total, initial: cur, setCur, pageW, pageH });
-  const window = useMemo(() => pageWindow(cur, total), [cur, total]);
+  const window = useMemo(() => (opened ? pageWindow(cur, total) : [cur]), [opened, cur, total]);
 
   const bg = sc.soft;
   const ink = night ? "#F3ECD9" : "#1F2A26";
 
   return (
     <View style={[styles.flex, { backgroundColor: bg }]}>
-      <StatusBar style={night ? "light" : "dark"} />
+      <Bar style={night ? "light" : "dark"} />
       <Ornament color={sc.accent} opacity={night ? 0.16 : 0.18} />
 
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
@@ -159,7 +168,7 @@ export default function ReaderScreen({ route, navigation }) {
             {total === 1 ? t("Pinch with two fingers to zoom") : t("Swipe right for the next page.")}
           </Text>
           <Text style={[styles.count, { color: sc.accent }]}>
-            {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>of {total}</Text>
+            {cur + 1} <Text style={[styles.countOf, { color: night ? "#A9BDB5" : "#6B6A5E" }]}>/ {total}</Text>
           </Text>
         </View>
         <Segments total={total} cur={cur} accent={sc.accent} goTo={goTo} />

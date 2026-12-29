@@ -1,7 +1,7 @@
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createReadyStack } from "../src/components/ReadyStack";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
 import TabBar from "../src/components/TabBar";
 import { createTabPages } from "../src/components/TabPages";
@@ -25,22 +25,26 @@ import NamazGuideScreen from "../src/screens/NamazGuideScreen";
 import QiblaScreen from "../src/screens/QiblaScreen";
 import DeedsScreen from "../src/screens/DeedsScreen";
 import withSwipeBack from "../src/components/SwipeBack";
+import ready, { Keeper, Quiet } from "../src/components/Ready";
+import { idOf } from "../src/readyList";
 import Under from "../src/components/Under";
 import { navRef, watchWidgetTaps } from "../src/widgetOpen";
 
 // Every inner page goes back with a left-to-right swipe (the reader keeps
-// its own swipes for turning pages).
-const Settings = withSwipeBack(SettingsScreen, "Home");
-const Adhkar = withSwipeBack(AdhkarScreen);
-const Names = withSwipeBack(NamesScreen);
-const Prayer = withSwipeBack(PrayerScreen);
-const MotherTool = withSwipeBack(MotherToolScreen, "Mothers");
-const Ramadan = withSwipeBack(RamadanScreen);
-const Deeds = withSwipeBack(DeedsScreen, "Home");
-const Zakat = withSwipeBack(ZakatScreen);
-const Sunnah = withSwipeBack(SunnahScreen);
-const NamazGuide = withSwipeBack(NamazGuideScreen);
-const Qibla = withSwipeBack(QiblaScreen, "Qibla");
+// its own swipes for turning pages). All but the Mushaf are made before they are asked for
+// (see Ready.js); one tapped sooner comes up in its own colours and its content follows.
+const Settings = ready(withSwipeBack(SettingsScreen), "Home");
+const Adhkar = ready(withSwipeBack(AdhkarScreen), "Duas");
+const Names = ready(withSwipeBack(NamesScreen), "Duas");
+const Prayer = ready(withSwipeBack(PrayerScreen), "Duas");
+const MotherTool = ready(withSwipeBack(MotherToolScreen), "Mothers");
+const Ramadan = ready(withSwipeBack(RamadanScreen), "Duas");
+const Deeds = ready(withSwipeBack(DeedsScreen), "Home");
+const Zakat = ready(withSwipeBack(ZakatScreen), "Duas");
+const Sunnah = ready(withSwipeBack(SunnahScreen), "Duas");
+const NamazGuide = ready(withSwipeBack(NamazGuideScreen), "Duas");
+const Reader = ready(ReaderScreen);
+const Qibla = ready(withSwipeBack(QiblaScreen), "Qibla");
 
 // The five tabs stay in memory; the ones not on screen stand still.
 // A tab other than Home is drawn in small pieces that give way to a finger
@@ -70,16 +74,13 @@ const TasbeehTab = asTab(TasbeehScreen);
 const DuasTab = asTab(DuasScreen);
 const MothersTab = asTab(MothersScreen);
 
-const Stack = createNativeStackNavigator();
-// Android and the browser put the page you came from away, so our swipe back uncovered an
-// empty screen. Opened like this, that page stays where it was, under the new one. An
-// iPhone's own swipe shows it already.
-const below = Platform.OS === "ios" ? {} : { presentation: "transparentModal", contentStyle: { backgroundColor: "transparent" } };
+const Stack = createReadyStack();
+const byParams = ({ params }) => idOf(params); // the page made ready for exactly this tile
 const Tabs = createTabPages();
 
 function MainTabs() {
   return (
-    <Under><Tabs.Navigator
+    <Under><Quiet><Tabs.Navigator
       tabBar={(props) => <TabBar {...props} />}
       // Tabs you are not looking at stand still (HoldWhileAway), so a tasbeeh count
       // only redraws the screen in front. They are never taken off the screen or moved:
@@ -90,7 +91,7 @@ function MainTabs() {
       <Tabs.Screen name="Tasbeeh" component={TasbeehTab} />
       <Tabs.Screen name="Duas" component={DuasTab} />
       <Tabs.Screen name="Mothers" component={MothersTab} />
-    </Tabs.Navigator></Under>
+    </Tabs.Navigator></Quiet></Under>
   );
 }
 
@@ -108,36 +109,23 @@ export default function AppNavigator() {
   useEffect(() => () => { stop.current?.(); stop.current = null; }, []);
   return (
     <NavigationContainer ref={navRef} theme={theme} onReady={listen}>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          freezeOnBlur: false,
-          // iPhone: "slide_from_right" there means Apple's own slide, which ignores the time below,
-          // takes longer and lets no tap through until it ends. This one keeps to it.
-          animation: Platform.OS === "ios" ? "simple_push" : "slide_from_right",
-          animationMatchesGesture: true, // so a swipe back still follows the finger
-          animationDuration: 220,
-          gestureEnabled: true,
-          fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
-          contentStyle: { backgroundColor: colors.bg },
-        }}
-      >
+      <Stack.Navigator>
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="Reader" component={ReaderScreen} options={{ animation: "fade_from_bottom", animationMatchesGesture: false, fullScreenGestureEnabled: false }} />
-        <Stack.Screen name="Mushaf" component={MushafScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false, gestureEnabled: false }} />
-        <Stack.Screen name="Settings" component={Settings} options={below} />
-        <Stack.Screen name="Adhkar" component={Adhkar} options={below} />
-        <Stack.Screen name="Names" component={Names} options={below} />
-        <Stack.Screen name="Prayer" component={Prayer} options={below} />
-        <Stack.Screen name="MotherTool" component={MotherTool} options={below} />
-        <Stack.Screen name="Ramadan" component={Ramadan} options={below} />
-        <Stack.Screen name="Deeds" component={Deeds} options={below} />
-        <Stack.Screen name="Zakat" component={Zakat} options={below} />
-        <Stack.Screen name="Sunnah" component={Sunnah} options={below} />
-        <Stack.Screen name="NamazGuide" component={NamazGuide} options={below} />
-        {/* the dial is turned with a finger: only the edge swipes back on iPhone */}
-        <Stack.Screen name="Qibla" component={Qibla} options={{ ...below, fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="Reader" getId={byParams} component={Reader} />
+        <Stack.Screen name="Mushaf" component={MushafScreen} />
+        <Stack.Screen name="Settings" getId={byParams} component={Settings} />
+        <Stack.Screen name="Adhkar" getId={byParams} component={Adhkar} />
+        <Stack.Screen name="Names" getId={byParams} component={Names} />
+        <Stack.Screen name="Prayer" getId={byParams} component={Prayer} />
+        <Stack.Screen name="MotherTool" getId={byParams} component={MotherTool} />
+        <Stack.Screen name="Ramadan" getId={byParams} component={Ramadan} />
+        <Stack.Screen name="Deeds" getId={byParams} component={Deeds} />
+        <Stack.Screen name="Zakat" getId={byParams} component={Zakat} />
+        <Stack.Screen name="Sunnah" getId={byParams} component={Sunnah} />
+        <Stack.Screen name="NamazGuide" getId={byParams} component={NamazGuide} />
+        <Stack.Screen name="Qibla" getId={byParams} component={Qibla} />
       </Stack.Navigator>
+      <Keeper />
     </NavigationContainer>
   );
 }

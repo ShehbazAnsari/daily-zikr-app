@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { LETTER_MAX, addLetter, removeLetter, setBag, toggleName, togglePractice } from "../state/logic";
@@ -13,6 +14,7 @@ import ScreenHeader from "../components/ScreenHeader";
 import { motherHeader } from "../data/photos";
 import { CheckIcon, HeartIcon } from "../components/Icons";
 import { t } from "../i18n";
+import { refLabel } from "../i18n/names";
 import FitText from "../components/FitText";
 import { RestAfterBirth } from "../components/RestDays";
 
@@ -37,7 +39,7 @@ export default function MotherToolScreen({ route, navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: m.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={m.rose} opacity={0.12} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t(tk.title)} sub={t(tk.sub)} arabic={tk.arabic} onBack={() => navigation.goBack()} color={motherNight ? "#3E2029" : "#6E3445"} bg={m.bg} photo={motherHeader(motherNight)} />
@@ -97,7 +99,7 @@ function Practices({ m }) {
           <View style={styles.flex}>
             <Text style={[styles.itemTitle, { color: m.ink }]}>{t(p.title)}</Text>
             {p.arabic ? <Text style={[styles.arabic, { color: m.arabic, fontSize: 19 * ts, lineHeight: 48 * ts }]}>{p.arabic}</Text> : null}
-            <Text style={[styles.small, { color: m.sub }]}>{t(p.meaning)}{p.ref ? ` (${p.ref})` : ""}</Text>
+            <Text style={[styles.small, { color: m.sub }]}>{t(p.meaning)}{p.ref ? ` (${refLabel(p.ref)})` : ""}</Text>
           </View>
         </PressableScale>
       ))}
@@ -130,7 +132,7 @@ function Calm({ m, night }) {
         <Text style={[styles.over, { color: m.rose, textAlign: "center" }]}>{t("{n} of {m}", { n: i + 1, m: AFFIRMATIONS.length })}</Text>
         <Text style={[styles.calmAr, { color: m.arabic, fontSize: 26 * ts, lineHeight: 65 * ts }]}>{a.arabic}</Text>
         <Text style={[styles.calmText, { color: m.ink, fontSize: 20 * ts, lineHeight: 27 * ts }]}>{t(a.meaning)}</Text>
-        <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{a.ref}</Text>
+        <Text style={[styles.ref, { color: m.rose, textAlign: "center" }]}>{refLabel(a.ref)}</Text>
       </View>
       <View style={styles.calmNav}>
         <PressableScale onPress={() => go(-1)} accessibilityLabel={t("Previous")} style={[styles.calmBtn, { borderColor: m.rose }]}>
@@ -149,11 +151,32 @@ function Calm({ m, night }) {
 
 // ---- Letters to baby -----------------------------------------------------
 
+// One saved letter, drawn once: typing a new one never draws the old ones again.
+const Letter = React.memo(function Letter({ l, m, sure, onAsk, update }) {
+  const date = useMemo(() => new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }), [l.at]);
+  return (
+    <Card m={m} style={{ gap: 6 }}>
+      <View style={styles.rowBetween}>
+        <Text style={[styles.over, { color: m.rose }]}>{date}</Text>
+        <PressableScale
+          onPress={() => { if (sure) { update((s) => removeLetter(s, l.at)); onAsk(null); } else onAsk(l.at); }}
+          accessibilityLabel={sure ? t("Tap again to delete") : t("Delete letter")}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Text style={[styles.link, { color: m.rose }]}>{sure ? t("Tap again to delete") : t("Delete")}</Text>
+        </PressableScale>
+      </View>
+      <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
+    </Card>
+  );
+});
+
 function Letters({ m }) {
   const { state, update } = useApp();
   const [text, setText] = useState("");
   const [confirm, setConfirm] = useState(null);
   const letters = state.mothers.letters;
+  const shown = useShown(8, undefined, 8, 100); // the newest at once, the older ones in small parts
   return (
     <>
       <Card m={m} style={{ gap: 10 }}>
@@ -184,22 +207,8 @@ function Letters({ m }) {
           </PressableScale>
         </View>
       </Card>
-      {letters.map((l) => (
-          <Card key={l.at} m={m} style={{ gap: 6 }}>
-            <View style={styles.rowBetween}>
-              <Text style={[styles.over, { color: m.rose }]}>{new Date(l.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</Text>
-              <PressableScale
-                onPress={() => (confirm === l.at ? (update((s) => removeLetter(s, l.at)), setConfirm(null)) : setConfirm(l.at))}
-                accessibilityLabel={confirm === l.at ? t("Tap again to delete") : t("Delete letter")}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Text style={[styles.link, { color: m.rose }]}>{confirm === l.at ? t("Tap again to delete") : t("Delete")}</Text>
-              </PressableScale>
-            </View>
-            <Text style={[styles.body, { color: m.ink }]}>{l.text}</Text>
-          </Card>
-      ))}
-      <Note m={m}>{t("Saved only on this phone. One day you can read them to your child, in sha Allah.")}</Note>
+      {letters.slice(0, shown).map((l) => <Letter key={l.at} l={l} m={m} sure={confirm === l.at} onAsk={setConfirm} update={update} />)}
+      <Note m={m}>{t("Saved only on this phone. One day you can read them to your child, Insha Allah.")}</Note>
     </>
   );
 }
@@ -330,7 +339,7 @@ function AfterBirth({ m, navigation, night }) {
             <Text style={[styles.body, { color: m.sub }]}>{t(a.body)}</Text>
             {a.arabic ? <Text style={[styles.arabic, { color: m.arabic }]}>{a.arabic}</Text> : null}
             {a.meaning ? <Text style={[styles.small, { color: m.sub, fontStyle: "italic" }]}>{t(a.meaning)}</Text> : null}
-            <Text style={[styles.ref, { color: m.rose }]}>{a.ref}</Text>
+            <Text style={[styles.ref, { color: m.rose }]}>{refLabel(a.ref)}</Text>
           </View>
         </Card>
       ))}

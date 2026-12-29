@@ -26,6 +26,6 @@ describe("a surah read to its end is ticked in the Mothers tracker", () => {
   });
   test("the last page is kept even when you go back at once", () => {
     const src = fs.readFileSync(path.join(__dirname, "../src/screens/ReaderScreen.js"), "utf8");
-    expect(src).toMatch(/if \(saved\.current !== curRef\.current\) update/);
+    expect(src).toMatch(/if \(saved\.current !== p\) onceGone\(\(\) => update/);
   });
 });

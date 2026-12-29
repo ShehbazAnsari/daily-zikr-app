@@ -1,7 +1,8 @@
 // How much of the Quran has been read: the card on the Quran tab, the cells in the
 // reader, and the panel where a para, a surah or all of it goes back to 0.
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "./Text";
 import Svg, { Circle } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import Lux from "./Lux";
@@ -12,6 +13,7 @@ import { JUZ, SURAH_LIST } from "../data/quran";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import { t } from "../i18n";
+import { paraLabel, surahLabel } from "../i18n/names";
 import FitText from "./FitText";
 import PressableScale from "./PressableScale";
 import Sheet, { SheetList } from "./Sheet";
@@ -121,7 +123,7 @@ export function ProgressSheet({ visible, onClose, read, update, onOpen, start = 
         renderItem={({ item: x }) => {
           const range = pagesOf(x.n);
           const p = partOf(read, x.n);
-          const name = tab === "juz" ? `${t("Para {n}", { n: x.n })} · ${x.name}` : x.name;
+          const name = tab === "juz" ? `${t("Para {n}", { n: x.n })} · ${paraLabel(x.n)}` : surahLabel(x.n);
           const full = p.done === p.of;
           return (
             <View style={styles.row}>
@@ -129,7 +131,7 @@ export function ProgressSheet({ visible, onClose, read, update, onOpen, start = 
                 accessibilityLabel={`${name}. ${t("{n} of {m} pages read", { n: p.done, m: p.of })}`}>
                 <RingBadge n={x.n} share={p.share} />
                 <View style={styles.flex}>
-                  <FitText style={styles.name} numberOfLines={1} minimumFontScale={0.65}>{x.name}</FitText>
+                  <FitText style={styles.name} numberOfLines={1} minimumFontScale={0.65}>{tab === "juz" ? paraLabel(x.n) : surahLabel(x.n)}</FitText>
                   <FitText style={styles.meta} numberOfLines={1} minimumFontScale={0.65}>{t("{n} of {m} pages read", { n: p.done, m: p.of })}</FitText>
                 </View>
               </PressableScale>

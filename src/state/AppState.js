@@ -1,4 +1,4 @@
-import React, { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AppState as RNAppState, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { initialState, isNight, localDate, rollDay, sanitize } from "./logic";
@@ -11,10 +11,29 @@ import { motherPalettes, palettes, tasbeehPalettes, duasPalettes, quranPalettes 
 import { syncWidget } from "../widgetSync";
 
 const KEY = "dailyzikr:state:v1";
-const Ctx = createContext(null);
+// The saved data goes straight to the parts that asked for it. Handed down as a plain
+// context value, every tasbeeh tap made React walk through every screen that is
+// open to find them, and the more was saved the longer that took.
+export const makeStore = (first) => {
+  let value = first;
+  const subs = new Set();
+  return {
+    get: () => value,
+    set(v) {
+      if (v === value) return;
+      value = v;
+      [...subs].forEach((f) => f(v));
+    },
+    subscribe(f) {
+      subs.add(f);
+      return () => { subs.delete(f); };
+    },
+  };
+};
+export const Ctx = createContext(null); // holds such a store, always the same one
 // The same, without the saved data: colours, clock and language. Parts that need
 // only these are not drawn again on every tasbeeh tap.
-const LookCtx = createContext(null);
+export const LookCtx = createContext(null);
 
 export function AppStateProvider({ children }) {
   const [state, setState] = useState(() => initialState());
@@ -139,10 +158,13 @@ export function AppStateProvider({ children }) {
     };
   }, [state.theme, state.lang, moonCountry, moon, loaded, update, getState, now, travel]);
   const value = useMemo(() => ({ ...look, state }), [look, state]);
+  const [store] = useState(() => makeStore(value));
+  // Before the frame is drawn, so nothing is ever seen half changed.
+  useLayoutEffect(() => store.set(value), [store, value]);
 
   return (
     <LookCtx.Provider value={look}>
-      <Ctx.Provider value={value}>{children}</Ctx.Provider>
+      <Ctx.Provider value={store}>{children}</Ctx.Provider>
     </LookCtx.Provider>
   );
 }
@@ -155,29 +177,43 @@ export function AppStateProvider({ children }) {
 // `near`: its tab is chosen but a page lies over it (the Quran reader over the
 // Quran tab). Then it catches up quietly behind, so coming back shows nothing jump.
 const BACK_MS = 240;
+const NEAR_MS = 500;
 export function HoldWhileAway({ active, near = false, children }) {
   const live = useContext(Ctx);
-  const held = useRef(live);
-  const [caught, setCaught] = useState(active);
+  const [held] = useState(() => makeStore(live.get()));
+  const open = useRef(active); // follows every change
   const covered = useRef(false); // a page lay over its tab, as opposed to another tab being open
+  const nearRef = useRef(near && !active);
+  const due = useRef(null);
+  const later = useCallback(() => {
+    clearTimeout(due.current);
+    if (open.current || !nearRef.current || held.get() === live.get()) return;
+    due.current = setTimeout(() => startTransition(() => held.set(live.get())), NEAR_MS);
+  }, [held, live]);
+  useLayoutEffect(() => {
+    const see = (v) => {
+      const h = held.get();
+      if (open.current || h.night !== v.night || h.lang !== v.lang || h.loaded !== v.loaded) held.set(v);
+      else later();
+    };
+    see(live.get());
+    return live.subscribe(see);
+  }, [held, live, later]);
   useEffect(() => {
-    if (!active) { setCaught(false); return undefined; }
-    if (!covered.current) { startTransition(() => setCaught(true)); return undefined; }
+    if (!active) { open.current = false; return undefined; }
+    const catchUp = () => { open.current = true; startTransition(() => held.set(live.get())); };
+    if (!covered.current) { catchUp(); return undefined; }
     // Coming back from a page: it has the phone to itself until it has slid away.
-    const id = setTimeout(() => startTransition(() => setCaught(true)), BACK_MS);
+    const id = setTimeout(catchUp, BACK_MS);
     return () => clearTimeout(id);
-  }, [active]);
-  useEffect(() => { if (!active) covered.current = near; }, [active, near]);
-  const [, setSeen] = useState(null);
-  const due = useRef(null); // what it may catch up to while covered
+  }, [active, held, live]);
   useEffect(() => {
-    if (active || !near || held.current === live) return undefined;
-    const id = setTimeout(() => startTransition(() => { due.current = live; setSeen(live); }), 500);
-    return () => clearTimeout(id);
-  }, [active, near, live]);
-  const h = held.current;
-  if ((active && caught) || h.night !== live.night || h.lang !== live.lang || h.loaded !== live.loaded || due.current === live) held.current = live;
-  return <Ctx.Provider value={held.current}>{children}</Ctx.Provider>;
+    if (!active) covered.current = near;
+    nearRef.current = near && !active;
+    later();
+    return () => clearTimeout(due.current);
+  }, [active, near, later]);
+  return <Ctx.Provider value={held}>{children}</Ctx.Provider>;
 }
 
 export function useLook() {
@@ -187,7 +223,12 @@ export function useLook() {
 }
 
 export function useApp() {
-  const v = useContext(Ctx);
-  if (!v) throw new Error("useApp must be used inside AppStateProvider");
+  const store = useContext(Ctx);
+  if (!store) throw new Error("useApp must be used inside AppStateProvider");
+  const [v, setV] = useState(store.get);
+  useLayoutEffect(() => {
+    setV(store.get());
+    return store.subscribe(setV);
+  }, [store]);
   return v;
 }

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Linking, Platform, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Linking, Platform, ScrollView, Share, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar, useOnOpen } from "../door";
 import { useApp } from "../state/AppState";
 import { NIGHT_FROM, DAY_FROM, TEXT_SCALES, setLanguage, setTextScale, makeBackup, readBackup, setHijriOffset, setPrayerNotify } from "../state/logic";
 import Sheet from "../components/Sheet";
@@ -102,9 +103,9 @@ export default function SettingsScreen({ navigation }) {
   const [paste, setPaste] = useState("");
   const [backupNote, setBackupNote] = useState("");
 
-  useEffect(() => {
+  useOnOpen(() => {
     hasPermission().then(setAllowed).catch(() => setAllowed(false));
-  }, []);
+  });
 
   const setTheme = (theme) => update((s) => ({ ...s, theme, mothersNight: null }));
   const toggle = async (key, value) => {
@@ -129,7 +130,7 @@ export default function SettingsScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: insets.bottom + 30 }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Settings")} arabic="ٱلْإِعْدَادَات" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="settings" photo={homeHeader(now, night, state.hijriOffset)} />

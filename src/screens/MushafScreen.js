@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState as RNAppState, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { AppState as RNAppState, StyleSheet, View, useWindowDimensions } from "react-native";
+import Text from "../components/Text";
 import { afterSettle } from "../afterSettle";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -26,7 +27,9 @@ import QuranIndex from "../components/QuranIndex";
 import { pageSource } from "../data/mushafSource";
 import { MushafLoader } from "../components/Loader";
 import { LOADER_MIN_MS } from "../welcome";
-import { t } from "../i18n";
+import { isRTL, t } from "../i18n";
+import { onceGone } from "../later";
+import { paraLabel, surahLabel } from "../i18n/names";
 
 const PAGE_RATIO = 720 / 1057; // width / height of the page scans
 export const PAGE_WAIT_MAX_MS = 6000; // the longest the loader waits for a page picture
@@ -147,7 +150,7 @@ export default function MushafScreen({ route, navigation }) {
       sub.remove();
       const end = curRef.current;
       const [at, start] = sitting.current;
-      update((s) => keepSitting(openQuranPage(pending > 0 ? addReading(s, pending) : s, end), at, start, end));
+      onceGone(() => update((s) => keepSitting(openQuranPage(pending > 0 ? addReading(s, pending) : s, end), at, start, end)));
     };
   }, [update]);
 
@@ -173,7 +176,7 @@ export default function MushafScreen({ route, navigation }) {
   const inPara = paraPart(state.quran.read, juz);
   const ink = night ? "#F4E9D3" : "#3E0D16";
   const sub = night ? "#CDB892" : "#6E5A3E";
-  const surahLine = isGuidePage(cur) ? t("Tajweed colour guide") : surahs.map((n) => SURAH_LIST[n - 1].name).join(" · ");
+  const surahLine = isGuidePage(cur) ? t("Tajweed colour guide") : surahs.map((n) => surahLabel(n)).join(" · ");
   const arabicLine = isGuidePage(cur) ? "قَوَاعِدُ ٱلتَّجْوِيد" : surahs.map((n) => SURAH_LIST[n - 1].arabic).join(" · ");
 
   return (
@@ -208,7 +211,7 @@ export default function MushafScreen({ route, navigation }) {
               <BackIcon color={gold.soft} />
             </PressableScale>
             <View style={styles.titleBox}>
-              <FitText style={styles.titleAr} numberOfLines={1}>{arabicLine}</FitText>
+              {isRTL() && !isGuidePage(cur) ? null : <FitText style={styles.titleAr} numberOfLines={1}>{arabicLine}</FitText>}
               <FitText style={styles.title} numberOfLines={1} accessibilityRole="header">{surahLine}</FitText>
             </View>
             <PressableScale onPress={() => setIndex("juz")} accessibilityLabel={`${t("Juz {n}", { n: juz })}. ${t("Choose a para")}`} style={styles.juzChip}>
@@ -265,7 +268,7 @@ function OpeningCard({ page, night }) {
   return (
     <MushafLoader night={night}
       arabic={atPara ? JUZ[j - 1].arabic : s.arabic}
-      title={atPara ? `${t("Para {n}", { n: j })} · ${JUZ[j - 1].name}` : s.name}
+      title={isRTL() ? t(atPara ? "Para {n}" : "Surah", { n: j }) : atPara ? `${t("Para {n}", { n: j })} · ${paraLabel(j)}` : surahLabel(s.n)}
       facts={[[t("Para"), String(j)], [t("Page"), String(pageNo(page))], [t("Surah"), String(n)]]} />
   );
 }

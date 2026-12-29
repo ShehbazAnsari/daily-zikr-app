@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
+import Text from "./Text";
 import Sheet, { SheetList } from "./Sheet";
 import FitText from "./FitText";
 import PressableScale from "./PressableScale";
-import { JUZ, SURAH_LIST } from "../data/quran";
+import { JUZ } from "../data/quran";
 import { JUZ_START, SURAH_START, juzAt, pageNo, surahsOn } from "../data/mushaf";
 import { findSurahs } from "../surahSearch";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
-import { t } from "../i18n";
+import { isRTL, t } from "../i18n";
+import { paraLabel, placeLabel, surahLabel } from "../i18n/names";
 
 const ROW_H = 58;
 
@@ -66,9 +68,9 @@ export default function QuranIndex({ mode, onClose, onPick, current = 0 }) {
           renderItem={({ item: x }) => {
             const page = shown === "juz" ? JUZ_START[x.n - 1] : SURAH_START[x.n - 1];
             const on = shown === "juz" ? x.n === hereJuz : here.includes(x.n);
-            const name = shown === "juz" ? x.name : x.name;
+            const name = shown === "juz" ? paraLabel(x.n) : surahLabel(x.n);
             const meta = shown === "juz"
-              ? t("From {name}", { name: `${SURAH_LIST[x.surah - 1].name} ${x.surah}:${x.ayah}` })
+              ? t("From {name}", { name: placeLabel(x.surah, x.ayah) })
               : `${t(x.meaning)} · ${t("{n} ayahs", { n: x.ayahs })}`;
             return (
               <PressableScale
@@ -84,7 +86,7 @@ export default function QuranIndex({ mode, onClose, onPick, current = 0 }) {
                   <FitText style={styles.name} numberOfLines={1}>{name}</FitText>
                   <FitText style={styles.meta} numberOfLines={1}>{meta}</FitText>
                 </View>
-                {shown === "surah" ? <Text style={styles.ar}>{x.arabic}</Text> : null}
+                {shown === "surah" && !isRTL() ? <Text style={styles.ar}>{x.arabic}</Text> : null}
                 <Text style={styles.page}>{pageNo(page)}</Text>
               </PressableScale>
             );

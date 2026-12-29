@@ -1,7 +1,8 @@
 // Tabs inside a screen: one gold pill moves to the chosen part, so a long
 // screen becomes a few short ones. Remembers nothing; the screen holds it.
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "./Text";
 import { fonts } from "../theme/fonts";
 import { gold } from "../theme/colors";
 import PressableScale from "./PressableScale";
