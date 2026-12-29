@@ -1,0 +1,8 @@
+name: Repack for testing
+jobs:
+  repack:
+    name: New code in the last APK
+    type: repack
+    params:
+      build_id: 89fcdffc-6f87-4915-b61f-54e93753dfed
+      profile: preview
