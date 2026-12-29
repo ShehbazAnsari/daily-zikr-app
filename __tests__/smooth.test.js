@@ -95,3 +95,9 @@ it("a picture is never made faint itself, only the plain box around it", () => {
   const bad = walk(`${__dirname}/../src`).filter((f) => /<(Image|Tinted)\b[^>]*opacity/.test(fs.readFileSync(f, "utf8")));
   expect(bad).toEqual([]);
 });
+
+test("a panel pulled by its top closes even when its list opened further down", () => {
+  const s = require("fs").readFileSync(require("path").join(__dirname, "../src/components/PullDown.js"), "utf8");
+  expect(s).toContain("held.value = touched.value;");
+  expect(s.match(/held\.value && scrollY\.value > 1/g)).toHaveLength(2); // only a pull that began on the list waits for it
+});

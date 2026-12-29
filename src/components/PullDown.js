@@ -4,7 +4,9 @@ import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { Easing, runOnJS, useAnimatedScrollHandler, useSharedValue, withTiming } from "react-native-reanimated";
 
 // Pull a panel down to close it, from anywhere on it, as in other apps. A list
-// inside scrolls as usual; once it is at its top, pulling down moves the panel.
+// inside scrolls as usual; once it is at its top, pulling down moves the panel. A pull that
+// starts above the list (handle, title, tabs, search) always moves the panel, wherever the
+// list stands: "Go to" opens at the surah being read, and could not be pulled shut at all.
 // Lists inside must be SheetScroll or SheetList, so the panel knows where they are.
 const web = Platform.OS === "web";
 const Pull = createContext(null);
@@ -20,7 +22,15 @@ const BACK = { duration: 220, easing: Easing.out(Easing.cubic) };
 export default function PullDown({ y, onClose, style, children }) {
   const scrollY = useSharedValue(0);
   const base = useSharedValue(-1); // where the finger was when the list reached its top
-  const list = useMemo(() => Gesture.Native(), []);
+  const touched = useSharedValue(false); // a finger is on the list
+  const held = useSharedValue(false); // this pull began on the list
+  const list = useMemo(() => Gesture.Native()
+    .onBegin(() => {
+      touched.value = true;
+    })
+    .onFinalize(() => {
+      touched.value = false;
+    }), [touched]);
   const ctx = useMemo(() => ({ scrollY, list }), [scrollY, list]);
   const close = useRef(onClose);
   close.current = onClose;
@@ -34,9 +44,10 @@ export default function PullDown({ y, onClose, style, children }) {
       .simultaneousWithExternalGesture(list)
       .onStart(() => {
         base.value = -1;
+        held.value = touched.value;
       })
       .onUpdate((e) => {
-        if (scrollY.value > 1) {
+        if (held.value && scrollY.value > 1) {
           base.value = -1;
           y.value = 0;
           return;
@@ -45,10 +56,10 @@ export default function PullDown({ y, onClose, style, children }) {
         y.value = Math.max(0, e.translationY - base.value);
       })
       .onEnd((e) => {
-        if (scrollY.value <= 1 && shouldClose(y.value, e.velocityY)) runOnJS(shut)();
+        if (!(held.value && scrollY.value > 1) && shouldClose(y.value, e.velocityY)) runOnJS(shut)();
         else y.value = withTiming(0, BACK);
       });
-  }, [list, scrollY, base, y]);
+  }, [list, scrollY, base, held, touched, y]);
 
   // In a browser the page itself takes a finger that scrolls, so the touches
   // are read directly and claimed only when the list is at its top.
