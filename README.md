@@ -25,3 +25,7 @@ Numbers: get_scheduled_post_insights(postId). Comments cannot be read there; use
 ## How the pictures are made
 - `insta/gen3.py` + `insta/posts3.py`: posts, 1080x1350 (Playwright). Paths begin with /home/claude: put this branch's folders there, and the app (branch redesign/dec-23, with npm install) at /home/claude/daily-zikr-app for the fonts and pictures.
 - `reels6/comp8.py`: reels; `aud8.py`: sound; `lines*.py` + `mk*.py`: voices. The app's moving pictures (reels6/ui) are too big for git: only a few stills of each are here. Film them again with `reels6/sp*.py`, `cap6.py`, `n3.py` on a web build of the app (`bw6.sh`).
+
+## Sharp reels (29 Dec 2026)
+He found the first reel blurry. Render with `reels6/comp9.py` (`run9.sh`), not comp8: the camera and background stand still between moves, no mixed frames, clean cut top edge, bt709, about 10 Mbit/s. Never let the picture drift all the time; Instagram blurs it.
+To change a video of a scheduled reel: upload the new file, cancel_scheduled_post with unschedule=true, prepare_scheduled_post media [], confirm the upload, schedule_post one by one (the batch reschedule refuses drafts). A reel needs a time at least 15 minutes ahead.

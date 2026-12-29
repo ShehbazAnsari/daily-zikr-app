@@ -134,7 +134,7 @@ class Reel8(BaseReel):
         if k and q<.4:a=ease(q/.4);s.bg=cv2.addWeighted(s.bg,a,s.back(k-1,t),1-a,0)
         PUNCH[0]=1+(.085*(1-ease(q/.42)) if k and q<.42 else 0)
         if k==0:
-            b,t0,d=s.pl[0];h0=max(1.5,b[3][1][0]);m=1-ease((q-h0)/.7);e=ease(q/.7);z=(1.16-.16*e)*(1+.02*q);hc=(z,195,254-70*(1-e));c=tuple(x+(y-x)*(1-m) for x,y in zip(hc,_c8(b[3],q)))
+            b,t0,d=s.pl[0];h0=max(1.5,b[3][1][0]);m=1-ease((q-h0)/.7);e=ease(q/.7);z=(1.16-.16*e);hc=(z,195,254-70*(1-e));c=tuple(x+(y-x)*(1-m) for x,y in zip(hc,_c8(b[3],q)))
             f=phone(s.bg,s.ui(tt),c);z0=min(1,max(0,(c[0]-1.06)/.12))*(1-m);f=clear(f,s.bg,z0);h=s.caps[0][0][1][0].shape[0]
             put(f,s.caps[0][0][1],440-h/2,m,(1-m)*-70);put(f,s.s0,176,ease((q-h0-.35)/.3)*(1-ease((q-d+.12)/.12)))
         else:f=super().draw(t)
