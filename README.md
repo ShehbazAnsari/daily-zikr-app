@@ -15,7 +15,7 @@ Everything for the posts and reels of the Zahra app. The app itself is on the ot
 - Do not touch the KidCodeLab account.
 
 ## What is scheduled
-29 Dec 2026 (evening) to 13 Jan 2027 (morning): 30 posts and 30 reels, on SuperProfile. `insta/days.json` has day, time, caption; `insta/reels.json` has post ids of the reels. New ones are needed from 13 January evening.
+29 Dec 2026 to 12 Jan 2027: 30 posts and 30 reels, on SuperProfile. `insta/days.json` has day, time, caption; `insta/reels.json` has post ids of the reels. New ones are needed from 13 January.
 Plan page: https://claude.ai/artifact/6jqWcWEycoL8SwRpUMBhtK (rebuild with `insta/page.py`, files in `insta/page`).
 
 ## How to schedule (SuperProfile tools)
