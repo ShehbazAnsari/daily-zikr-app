@@ -1,4 +1,4 @@
-# For testing only: puts the newest code into the last APK. Runs on this test branch alone.
+# For testing only: builds the whole app, native code too. Runs on this test branch alone.
 name: Test APK
 on:
   push:
@@ -6,35 +6,19 @@ on:
 permissions:
   contents: write
 jobs:
-  repack:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with: { distribution: temurin, java-version: 17, cache: gradle }
       - run: npm ci --no-audit --no-fund
-      - name: The last APK
-        run: curl -fL --retry 3 -o /tmp/base.apk https://expo.dev/artifacts/eas/s9wJJlkbTaIyV_c-LO3fKTDfB68vdpjWu9ZYtmAgago.apk && ls -la /tmp/base.apk
-      - name: A key for this test only
-        run: keytool -genkeypair -keystore /tmp/t.jks -alias t -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
-      - name: New code into it
-        run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
-          mkdir -p /tmp/w/assets
-          npx expo export:embed --platform android --dev false --minify false --bytecode true --entry-file index.js --bundle-output /tmp/w/assets/index.android.bundle --assets-dest /tmp/res
-          head -c 8 /tmp/w/assets/index.android.bundle | xxd
-          unzip -p /tmp/base.apk assets/index.android.bundle | head -c 8 | xxd
-          unzip -v /tmp/base.apk assets/index.android.bundle
-          cp /tmp/base.apk /tmp/u.apk
-          zip -d /tmp/u.apk 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF' || true
-          (cd /tmp/w && zip -0 /tmp/u.apk assets/index.android.bundle)
-          "$BT/zipalign" -f -P 16 4 /tmp/u.apk /tmp/zahra-test.apk
-          "$BT/apksigner" sign --ks /tmp/t.jks --ks-pass pass:android --ks-key-alias t --key-pass pass:android /tmp/zahra-test.apk
-          "$BT/apksigner" verify /tmp/zahra-test.apk && ls -la /tmp/zahra-test.apk
-          unzip -p /tmp/zahra-test.apk assets/index.android.bundle | strings -a | grep -c "zahra:last-error"
+      - run: npx expo prebuild --platform android --no-install
+      - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon -q --console=plain
+      - run: ls -la android/app/build/outputs/apk/release && cp android/app/build/outputs/apk/release/app-release.apk /tmp/zahra-test.apk
       - name: Where the test phone can fetch it (taken away after the test)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
