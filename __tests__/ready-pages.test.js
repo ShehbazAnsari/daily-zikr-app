@@ -20,6 +20,17 @@ test("every page behind a tile is made ready, the tab in front first", () => {
   expect(pagesFor("Home", at("2027-01-01")).some((p) => p[1]?.set === "friday")).toBe(true);
 });
 
+test("an Android phone keeps the pages of Duas or of Mothers, never both", () => {
+  const names = (l) => new Set(l.map((p) => p[0]));
+  const v = at("2026-12-29");
+  expect(names(pagesFor("Home", v, true))).toContain("Zakat");
+  expect(names(pagesFor("Home", v, true))).not.toContain("MotherTool");
+  expect(names(pagesFor("Mothers", v, true))).not.toContain("Zakat");
+  expect(names(pagesFor("Home", v, true, (n) => n === "MotherTool"))).not.toContain("Zakat"); // nothing is made over again on the way through Home
+  expect(names(pagesFor("Duas", v, true, () => true))).not.toContain("MotherTool");
+  for (const tab of ["Home", "Quran", "Tasbeeh", "Duas", "Mothers"]) expect(pagesFor(tab, v, true).length).toBeLessThanOrEqual(16);
+});
+
 test("opening and closing any page moves none of the others", () => {
   let open = [{ key: "Main" }];
   let waiting = [];
@@ -65,4 +76,16 @@ test("a page that is only made ready is not read, not counted and leaves the sta
     expect([f, read(`src/screens/${f}`).includes("<StatusBar")]).toEqual([f, false]);
   }
   expect(read("src/screens/PrayerScreen.js")).toContain("useOnOpen(() => () => update(");
+});
+
+test("on Android whether a page is seen is said by React itself, never by a movement that can be forgotten", () => {
+  for (const f of ["TabPages", "ReadyStack"]) {
+    const s = read(`src/components/${f}.js`);
+    expect(s).toContain("solid ? styles.unseen : styles.away");
+    expect(s).toContain("unseen: { opacity: 0 }");
+    expect(s).toContain("<AndroidFace look={look}>");
+  }
+  expect(read("src/components/androidFace.js")).not.toContain("useNativeDriver");
+  expect(read("src/components/PressableStill.js")).toContain("ANDROID ? OnAndroid : Still");
+  expect(read("src/components/ReadyStack.js")).toContain("<LayoutAnimationConfig skipExiting>"); // the Quran's bars fade out by themselves
 });
