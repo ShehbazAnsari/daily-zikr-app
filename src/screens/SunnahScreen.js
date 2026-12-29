@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { useShown } from "../later";
 import { useApp } from "../state/AppState";
 import { countDua, isFavDua, toggleFavDua } from "../state/logic";
@@ -53,7 +53,7 @@ export default function SunnahScreen({ route, navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("Sunnah & Duas")} sub={t("Duas and sunnahs for every part of the day")} arabic="سُنَنٌ وَأَدْعِيَةٌ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="sunnah" photo={duasHeader(night)} />
