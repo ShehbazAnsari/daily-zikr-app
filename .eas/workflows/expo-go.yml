@@ -5,5 +5,5 @@ jobs:
     type: update
     params:
       channel: expo-go
-      platform: ios
+      platform: all
       message: Zahra preview for Expo Go
