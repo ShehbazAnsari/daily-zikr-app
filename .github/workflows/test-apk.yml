@@ -1,0 +1,33 @@
+# For testing only: puts the newest code into the last APK. Runs on this test branch alone.
+name: Test APK
+on:
+  push:
+    branches: [test/repack]
+permissions:
+  contents: write
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci --no-audit --no-fund
+      - name: The last APK
+        run: curl -fL --retry 3 -o /tmp/base.apk https://expo.dev/artifacts/eas/s9wJJlkbTaIyV_c-LO3fKTDfB68vdpjWu9ZYtmAgago.apk && ls -la /tmp/base.apk
+      - name: A key for this test only
+        run: keytool -genkeypair -keystore /tmp/t.jks -alias t -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
+      - name: New code into it
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          npx --yes @expo/repack-app@0.11.0 --platform android --source-app /tmp/base.apk --js-bundle-only --embed-bundle-assets --ks /tmp/t.jks --ks-pass pass:android --ks-key-alias t --ks-key-pass pass:android --android-build-tools-dir "$BT" -o /tmp/zahra-test.apk -v
+          ls -la /tmp/zahra-test.apk
+          unzip -p /tmp/zahra-test.apk assets/index.android.bundle | strings -a | grep -c "zahra:last-error"
+      - name: Where the test phone can fetch it (taken away after the test)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete test-apk --yes --cleanup-tag || true
+          gh release create test-apk /tmp/zahra-test.apk --prerelease --target test/repack --title "Test file, not for use" --notes "Temporary."
