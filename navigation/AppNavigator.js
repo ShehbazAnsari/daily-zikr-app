@@ -75,10 +75,6 @@ const DuasTab = asTab(DuasScreen);
 const MothersTab = asTab(MothersScreen);
 
 const Stack = createReadyStack();
-// Android and the browser put the page you came from away, so our swipe back uncovered an
-// empty screen. Opened like this, that page stays where it was, under the new one. An
-// iPhone's own swipe shows it already.
-const below = Platform.OS === "ios" ? {} : { presentation: "transparentModal", contentStyle: { backgroundColor: "transparent" } };
 const byParams = ({ params }) => idOf(params); // the page made ready for exactly this tile
 const Tabs = createTabPages();
 
@@ -113,34 +109,21 @@ export default function AppNavigator() {
   useEffect(() => () => { stop.current?.(); stop.current = null; }, []);
   return (
     <NavigationContainer ref={navRef} theme={theme} onReady={listen}>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          freezeOnBlur: false,
-          // iPhone: the page fades in while it opens out (Ready.js), as the tabs do.
-          animation: Platform.OS === "ios" ? "fade" : "slide_from_right",
-          animationMatchesGesture: false, // a swipe back on an iPhone slides the page under the finger
-          animationDuration: 220,
-          gestureEnabled: true,
-          fullScreenGestureEnabled: true, // iPhone: swipe back from anywhere, not just the edge
-          contentStyle: { backgroundColor: colors.bg },
-        }}
-      >
+      <Stack.Navigator>
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="Reader" getId={byParams} component={Reader} options={{ animation: Platform.OS === "ios" ? "fade" : "fade_from_bottom", fullScreenGestureEnabled: false }} />
-        <Stack.Screen name="Mushaf" component={MushafScreen} options={{ animation: "fade_from_bottom", fullScreenGestureEnabled: false, gestureEnabled: false }} />
-        <Stack.Screen name="Settings" getId={byParams} component={Settings} options={below} />
-        <Stack.Screen name="Adhkar" getId={byParams} component={Adhkar} options={below} />
-        <Stack.Screen name="Names" getId={byParams} component={Names} options={below} />
-        <Stack.Screen name="Prayer" getId={byParams} component={Prayer} options={below} />
-        <Stack.Screen name="MotherTool" getId={byParams} component={MotherTool} options={below} />
-        <Stack.Screen name="Ramadan" getId={byParams} component={Ramadan} options={below} />
-        <Stack.Screen name="Deeds" getId={byParams} component={Deeds} options={below} />
-        <Stack.Screen name="Zakat" getId={byParams} component={Zakat} options={below} />
-        <Stack.Screen name="Sunnah" getId={byParams} component={Sunnah} options={below} />
-        <Stack.Screen name="NamazGuide" getId={byParams} component={NamazGuide} options={below} />
-        {/* the dial is turned with a finger: only the edge swipes back on iPhone */}
-        <Stack.Screen name="Qibla" getId={byParams} component={Qibla} options={{ ...below, fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="Reader" getId={byParams} component={Reader} />
+        <Stack.Screen name="Mushaf" component={MushafScreen} />
+        <Stack.Screen name="Settings" getId={byParams} component={Settings} />
+        <Stack.Screen name="Adhkar" getId={byParams} component={Adhkar} />
+        <Stack.Screen name="Names" getId={byParams} component={Names} />
+        <Stack.Screen name="Prayer" getId={byParams} component={Prayer} />
+        <Stack.Screen name="MotherTool" getId={byParams} component={MotherTool} />
+        <Stack.Screen name="Ramadan" getId={byParams} component={Ramadan} />
+        <Stack.Screen name="Deeds" getId={byParams} component={Deeds} />
+        <Stack.Screen name="Zakat" getId={byParams} component={Zakat} />
+        <Stack.Screen name="Sunnah" getId={byParams} component={Sunnah} />
+        <Stack.Screen name="NamazGuide" getId={byParams} component={NamazGuide} />
+        <Stack.Screen name="Qibla" getId={byParams} component={Qibla} />
       </Stack.Navigator>
       <Keeper />
     </NavigationContainer>

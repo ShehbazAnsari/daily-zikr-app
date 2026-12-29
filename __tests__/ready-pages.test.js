@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { idOf, pagesFor } from "../src/readyList";
-import { getOrder, keepOrder, openable, setOrder } from "../src/readyOrder";
+import { keepOrder } from "../src/readyOrder";
 import { ADHKAR_SETS } from "../src/data/adhkar";
 import { initialState } from "../src/state/logic";
 const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
@@ -48,10 +48,12 @@ test("opening and closing any page moves none of the others", () => {
   }
 });
 
-test("a page is only laid over one that lies before it", () => {
-  setOrder([{ key: "Main" }, { key: "a" }, { key: "b" }]);
-  expect([openable("b", "a"), openable("a", "b"), getOrder().length]).toEqual([true, false, 3]);
-  expect(keys(keepOrder(["m", "a", "b"], [{ key: "m" }, { key: "b" }, { key: "a" }], []))).toEqual(["m", "b", "a"]);
+test("a page that waits lies in the window, unseen, as a tab does: nothing is drawn after the tap", () => {
+  const st = read("src/components/ReadyStack.js");
+  expect(st).not.toMatch(/from "@react-navigation\/native-stack"|display: *"none"/);
+  expect(st).toContain("new Animated.Value(shown ? 1 : 0)");
+  expect(st).toContain("keepOrder(order.current");
+  expect(read("navigation/AppNavigator.js")).not.toContain("native-stack");
 });
 
 test("a page that is only made ready is not read, not counted and leaves the status bar alone", () => {
