@@ -2,7 +2,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import { Pressable, ScrollView, TextInput, StyleSheet, View, useWindowDimensions } from "react-native";
 import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar, useOnOpen } from "../door";
 import Tinted from "../components/Tinted";
 import { HoldWhileAway, useApp } from "../state/AppState";
 import { PRAYER_METHODS, setPrayed, setPrayerMethod, setPrayerPlace, setRest as setRestLook, visiblePrayStreak } from "../state/logic";
@@ -76,7 +76,7 @@ export default function PrayerScreen({ navigation }) {
     scroller.current?.scrollTo({ y: Math.max(0, listY.current - insets.top - 10), animated: true });
   }, [insets.top]);
   // The line for sisters is there on the first visit only.
-  useEffect(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))), [update]);
+  useOnOpen(() => () => update((st) => (st.rest.tip ? st : setRestLook(st, { tip: true }))));
 
   const { busy, msg, locate, pick } = usePlace();
   const pickCity = useCallback((c) => {
@@ -99,7 +99,7 @@ export default function PrayerScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         {header}

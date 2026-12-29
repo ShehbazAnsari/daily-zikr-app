@@ -2,7 +2,7 @@ import React, { memo, useState } from "react";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Bar } from "../door";
 import { useShown } from "../later";
 import { useLook } from "../state/AppState";
 import { NAMES, nameOfTheDay } from "../data/names";
@@ -37,7 +37,7 @@ export default function NamesScreen({ navigation }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <StatusBar style="light" />
+      <Bar style="light" />
       <Ornament color={colors.pattern} opacity={colors.patternOpacity} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30, alignItems: "center" }} showsVerticalScrollIndicator={false}>
         <ScreenHeader title={t("99 Names of Allah")} sub={t("Al-Asma ul-Husna")} arabic="ٱلْأَسْمَاءُ ٱلْحُسْنَىٰ" onBack={() => navigation.goBack()} color={colors.band} bg={colors.bg} id="names" photo={homeHeader(now, night)} />

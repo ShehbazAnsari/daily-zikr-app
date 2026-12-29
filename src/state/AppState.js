@@ -30,10 +30,10 @@ export const makeStore = (first) => {
     },
   };
 };
-const Ctx = createContext(null); // holds such a store, always the same one
+export const Ctx = createContext(null); // holds such a store, always the same one
 // The same, without the saved data: colours, clock and language. Parts that need
 // only these are not drawn again on every tasbeeh tap.
-const LookCtx = createContext(null);
+export const LookCtx = createContext(null);
 
 export function AppStateProvider({ children }) {
   const [state, setState] = useState(() => initialState());

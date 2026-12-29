@@ -90,7 +90,7 @@ describe("no letter is cut off at the top", () => {
 });
 
 describe("cards that open a page", () => {
-  it("stand still, and an iPhone keeps no pictures of them that it would have to make again", () => {
+  it("press in on the drawing thread, and an iPhone keeps no pictures of them that it would have to make again", () => {
     const fs = require("fs");
     const read = (f) => fs.readFileSync(`src/${f}`, "utf8");
     for (const f of ["components/ArtTile.js", "screens/DuasScreen.js", "screens/MothersScreen.js", "screens/HomeScreen.js", "screens/QuranScreen.js", "components/QuranLists.js"]) expect(read(f)).toContain("<PressableStill");

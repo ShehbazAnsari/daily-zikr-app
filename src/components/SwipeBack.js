@@ -1,22 +1,17 @@
-import React, { startTransition, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Platform, StyleSheet, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
-import TabShell from "./TabShell";
 import Under, { peek, peeking } from "./Under";
 
 // Swipe from left to right anywhere on a screen to go back, like turning back
 // a page. iPhones already do this natively (set in the navigator), so this
 // covers Android phones and the web. Vertical scrolling is left alone.
 // The page it came from is there underneath, a little in the shade until it is in front.
-// The page answers a tap at once: it sets off with its own colours, and its
-// content is drawn in small pieces on the way.
-export default function withSwipeBack(Screen, tone = "Duas") {
+export default function withSwipeBack(Screen) {
   function SwipeBackScreen(props) {
     const { width } = useWindowDimensions();
     const x = useSharedValue(0);
-    const [ready, setReady] = useState(false);
-    useEffect(() => startTransition(() => setReady(true)), []);
     useEffect(() => () => { peek(false); peeking.value = 0; }, []);
     // If the page is still in front after all, it slides back into place.
     const settle = () => {
@@ -51,7 +46,7 @@ export default function withSwipeBack(Screen, tone = "Duas") {
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, shade]} />
         <GestureDetector gesture={pan}>
           <Animated.View style={[styles.fill, style]}>
-            {ready ? <Screen {...props} /> : <TabShell name={tone} />}
+            <Screen {...props} />
           </Animated.View>
         </GestureDetector>
       </Under>
