@@ -1,12 +1,11 @@
 import React, { useEffect } from "react";
-import { Platform, StyleSheet, useWindowDimensions } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming, Easing } from "react-native-reanimated";
 import Under, { peek, peeking } from "./Under";
 
 // Swipe from left to right anywhere on a screen to go back, like turning back
-// a page. iPhones already do this natively (set in the navigator), so this
-// covers Android phones and the web. Vertical scrolling is left alone.
+// a page, the same on every phone. Vertical scrolling is left alone.
 // The page it came from is there underneath, a little in the shade until it is in front.
 export default function withSwipeBack(Screen) {
   function SwipeBackScreen(props) {
@@ -24,7 +23,6 @@ export default function withSwipeBack(Screen) {
       requestAnimationFrame(settle);
     };
     const pan = Gesture.Pan()
-      .enabled(Platform.OS !== "ios")
       .activeOffsetX(18)
       .failOffsetX(-18)
       .failOffsetY([-14, 14])

@@ -127,10 +127,10 @@ describe("surah reader stays smooth", () => {
 
 describe("the Namaz page opens and answers quickly", () => {
   const p = read("src/screens/PrayerScreen.js");
-  it("an iPhone page opens as the tabs do, and a swipe back slides it", () => {
-    const n = read("navigation/AppNavigator.js");
-    expect(n).toContain('Platform.OS === "ios" ? "fade"');
-    expect(n).toContain("animationMatchesGesture: false");
+  it("a page opens as the tabs do", () => {
+    const st = read("src/components/ReadyStack.js");
+    expect(st).toContain("...BLOOM");
+    expect(st).toContain("useNativeDriver: native");
   });
   it("the dial on the tile is a picture, and the month is one drawing", () => {
     expect(read("src/components/QiblaArt.js").split("export function QiblaStill")[1]).not.toMatch(/<(Plate|Rose|Dial) /);
