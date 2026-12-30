@@ -53,8 +53,11 @@ describe("sunnah topics", () => {
   test("well-known duas are word for word", () => {
     const all = Object.values(SUNNAH_DUAS).flat();
     const get = (id) => all.find((d) => d.id === id).arabic;
-    expect(get("sleep-name")).toBe("بِٱسْمِكَ ٱللَّهُمَّ أَمُوتُ وَأَحْيَا");
-    expect(get("toilet-out")).toBe("غُفْرَانَكَ");
+    expect(get("sleep-name")).toBe("ٱللَّهُمَّ بِٱسْمِكَ أَمُوتُ وَأَحْيَا");
+    expect(get("toilet-out")).toBe("غُفْرَانَكَ، ٱلْحَمْدُ لِلَّهِ ٱلَّذِىٓ أَذْهَبَ عَنِّى ٱلْأَذَىٰ وَعَافَانِى");
+    expect(get("home-in")).toBe("ٱللَّهُمَّ إِنِّىٓ أَسْأَلُكَ خَيْرَ ٱلْمَوْلِجِ وَخَيْرَ ٱلْمَخْرَجِ، بِسْمِ ٱللَّهِ وَلَجْنَا، وَبِسْمِ ٱللَّهِ خَرَجْنَا، وَعَلَى ٱللَّهِ رَبِّنَا تَوَكَّلْنَا");
+    expect(ADHKAR.kids.find((d) => d.id === "k-toilet-out").arabic).toBe(get("toilet-out"));
+    expect(ADHKAR.kids.find((d) => d.id === "k-sleep").arabic).toBe(get("sleep-name"));
     expect(get("masjid-in")).toBe("ٱللَّهُمَّ ٱفْتَحْ لِي أَبْوَابَ رَحْمَتِكَ");
     expect(get("dawat-host")).toContain("بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُمْ");
     expect(get("travel-journey")).toContain("سُبْحَانَ ٱلَّذِي سَخَّرَ لَنَا هَٰذَا");
