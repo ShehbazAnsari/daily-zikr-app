@@ -1338,7 +1338,7 @@ export default [
   /* 1334 */ "Rudi nyumbani haraka kazi yako ikimalizika.",
   /* 1335 */ "Ukirudi, swali rakaa mbili msikitini kwanza.",
   /* 1336 */ "Unapopanda chombo cha usafiri",
-  /* 1337 */ "Kwa jina la Allah, sifa njema ni za Allah. Ametakasika aliyetutiishia hiki, wala hatukuwa na uwezo nacho; na hakika kwa Mola wetu tutarejea.",
+  /* 1337 */ "Kwa jina la Allah, sifa njema ni za Allah. Ametakasika aliyetutiishia hiki, wala hatukuwa na uwezo nacho; na hakika kwa Mola wetu tutarejea. Sifa zote ni za Allah (mara tatu). Allah ni Mkubwa zaidi (mara tatu). Umetakasika. Nimejidhulumu nafsi yangu, basi nisamehe, kwani hakuna anayesamehe dhambi ila Wewe.",
   /* 1338 */ "Dua ya safari",
   /* 1339 */ "Allah ni Mkubwa (mara tatu). Ametakasika aliyetutiishia hiki… Ewe Allah, tunakuomba katika safari yetu hii wema na uchamungu, na matendo unayoyaridhia. Ewe Allah, turahisishie safari hii na utufupishie umbali wake. Ewe Allah, Wewe ndiye Mwenzetu safarini na Mlinzi wa familia. Ewe Allah, najikinga Kwako na uchovu wa safari, mandhari ya huzuni, na kukuta madhara kwenye mali na familia tunaporudi.",
   /* 1340 */ "Unaposimama mahali",

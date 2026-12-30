@@ -1339,7 +1339,7 @@ export default [
   /* 1334 */ "Come back home soon once your work is done.",
   /* 1335 */ "On return, pray two rak'ah in the masjid first.",
   /* 1336 */ "Getting on a vehicle",
-  /* 1337 */ "In the name of Allah, praise be to Allah. Glory be to Him who made this of service to us when we could not have done it ourselves; and to our Lord we shall return.",
+  /* 1337 */ "In the name of Allah, praise be to Allah. Glory be to Him who made this of service to us when we could not have done it ourselves; and to our Lord we shall return. Praise be to Allah (three times). Allah is the Greatest (three times). Glory be to You. I have wronged myself, so forgive me, for none forgives sins but You.",
   /* 1338 */ "Dua of the journey",
   /* 1339 */ "Allah is the Greatest (three times). Glory be to Him who made this of service to us… O Allah, we ask You on this journey for goodness and piety, and deeds that please You. O Allah, make this journey easy and shorten its distance for us. O Allah, You are our Companion on the journey and the One who looks after our family. O Allah, I seek refuge in You from the hardship of travel, from a sad sight, and from finding harm in our wealth and family on return.",
   /* 1340 */ "When you stop at a place",

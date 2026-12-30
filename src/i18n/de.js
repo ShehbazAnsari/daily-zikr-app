@@ -1338,7 +1338,7 @@ export default [
   /* 1334 */ "Kehr bald heim, wenn deine Angelegenheit erledigt ist.",
   /* 1335 */ "Bete bei der Rückkehr zuerst zwei Rak'a in der Moschee.",
   /* 1336 */ "Beim Einsteigen in ein Fahrzeug",
-  /* 1337 */ "Im Namen Allahs, Lob sei Allah. Gepriesen sei Der, der uns dies dienstbar gemacht hat, wozu wir selbst nicht imstande gewesen wären; und zu unserem Herrn werden wir zurückkehren.",
+  /* 1337 */ "Im Namen Allahs, Lob sei Allah. Gepriesen sei Der, der uns dies dienstbar gemacht hat, wozu wir selbst nicht imstande gewesen wären; und zu unserem Herrn werden wir zurückkehren. Alles Lob gebührt Allah (dreimal). Allah ist der Größte (dreimal). Preis sei Dir. Ich habe mir selbst Unrecht getan, so vergib mir, denn niemand vergibt Sünden außer Dir.",
   /* 1338 */ "Reisegebet",
   /* 1339 */ "Allah ist der Größte (dreimal). Gepriesen sei Der, der uns dies dienstbar gemacht hat… O Allah, wir bitten Dich auf dieser Reise um Güte und Gottesfurcht und um Taten, die Dir gefallen. O Allah, mach uns diese Reise leicht und verkürze uns ihre Entfernung. O Allah, Du bist der Gefährte auf der Reise und der Hüter der Familie. O Allah, ich suche Zuflucht bei Dir vor der Mühsal der Reise, vor einem traurigen Anblick und davor, bei der Rückkehr Schaden an Besitz und Familie vorzufinden.",
   /* 1340 */ "Wenn du an einem Ort rastest",

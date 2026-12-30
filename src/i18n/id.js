@@ -1338,7 +1338,7 @@ export default [
   /* 1334 */ "Segeralah pulang setelah urusan selesai.",
   /* 1335 */ "Setibanya, salatlah dua rakaat di masjid terlebih dahulu.",
   /* 1336 */ "Naik kendaraan",
-  /* 1337 */ "Dengan nama Allah, segala puji bagi Allah. Mahasuci Dia yang telah menundukkan ini untuk kami, padahal kami tidak mampu menguasainya; dan kepada Tuhan kamilah kami akan kembali.",
+  /* 1337 */ "Dengan nama Allah, segala puji bagi Allah. Mahasuci Dia yang telah menundukkan ini untuk kami, padahal kami tidak mampu menguasainya; dan kepada Tuhan kamilah kami akan kembali. Segala puji bagi Allah (tiga kali). Allah Mahabesar (tiga kali). Mahasuci Engkau. Aku telah menzalimi diriku, maka ampunilah aku, karena tidak ada yang mengampuni dosa selain Engkau.",
   /* 1338 */ "Doa safar",
   /* 1339 */ "Allah Mahabesar (tiga kali). Mahasuci Dia yang telah menundukkan ini untuk kami… Ya Allah, kami memohon kepada-Mu dalam perjalanan ini kebaikan dan takwa, serta amal yang Engkau ridai. Ya Allah, mudahkanlah perjalanan kami ini dan dekatkanlah jaraknya. Ya Allah, Engkaulah Teman dalam perjalanan dan Pengganti yang menjaga keluarga. Ya Allah, aku berlindung kepada-Mu dari kesulitan perjalanan, pemandangan yang menyedihkan, dan keadaan buruk pada harta dan keluarga saat kembali.",
   /* 1340 */ "Saat singgah di suatu tempat",

@@ -1338,7 +1338,7 @@ export default [
   /* 1334 */ "İşiniz bitince eve çabuk dönün.",
   /* 1335 */ "Dönüşte önce mescitte iki rekât namaz kılın.",
   /* 1336 */ "Bir araca binerken",
-  /* 1337 */ "Bismillah, elhamdülillah. Bunu bizim hizmetimize veren Allah'ı tesbih ederiz; yoksa biz buna güç yetiremezdik. Şüphesiz biz Rabbimize döneceğiz.",
+  /* 1337 */ "Bismillah, elhamdülillah. Bunu bizim hizmetimize veren Allah'ı tesbih ederiz; yoksa biz buna güç yetiremezdik. Şüphesiz biz Rabbimize döneceğiz. Hamd Allah'adır (üç kez). Allah en büyüktür (üç kez). Seni tenzih ederim. Ben kendime zulmettim, beni bağışla; çünkü günahları Senden başka bağışlayan yoktur.",
   /* 1338 */ "Yolculuk duası",
   /* 1339 */ "Allahu Ekber (üç kez). Bunu bizim hizmetimize veren Allah'ı tesbih ederiz… Allah'ım, bu yolculuğumuzda Senden iyilik ve takva, razı olacağın ameller dileriz. Allah'ım, bu yolculuğu bize kolaylaştır ve uzaklığını kısalt. Allah'ım, yolculukta yoldaşımız ve ailemizin koruyucusu Sensin. Allah'ım, yolculuğun zorluğundan, üzücü manzaradan ve dönüşte malımızda ve ailemizde kötülük bulmaktan Sana sığınırım.",
   /* 1340 */ "Bir yerde konaklayınca",

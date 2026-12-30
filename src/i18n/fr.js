@@ -1338,7 +1338,7 @@ export default [
   /* 1334 */ "Rentrez vite chez vous une fois votre affaire terminée.",
   /* 1335 */ "Au retour, priez d'abord deux rak'a à la mosquée.",
   /* 1336 */ "En montant dans un véhicule",
-  /* 1337 */ "Au nom d'Allah, louange à Allah. Gloire à Celui qui a mis ceci à notre service alors que nous n'en étions pas capables ; et c'est vers notre Seigneur que nous retournerons.",
+  /* 1337 */ "Au nom d'Allah, louange à Allah. Gloire à Celui qui a mis ceci à notre service alors que nous n'en étions pas capables ; et c'est vers notre Seigneur que nous retournerons. Louange à Allah (trois fois). Allah est le Plus Grand (trois fois). Gloire à Toi. Je me suis fait du tort à moi-même, pardonne-moi, car nul ne pardonne les péchés sauf Toi.",
   /* 1338 */ "Invocation du voyage",
   /* 1339 */ "Allah est le Plus Grand (trois fois). Gloire à Celui qui a mis ceci à notre service… Ô Allah, nous Te demandons dans ce voyage la bonté et la piété, et les œuvres qui Te plaisent. Ô Allah, facilite-nous ce voyage et raccourcis-en la distance. Ô Allah, Tu es le Compagnon du voyage et Celui qui veille sur la famille. Ô Allah, je cherche refuge auprès de Toi contre la fatigue du voyage, un spectacle affligeant, et un mauvais retour dans nos biens et notre famille.",
   /* 1340 */ "En faisant halte quelque part",

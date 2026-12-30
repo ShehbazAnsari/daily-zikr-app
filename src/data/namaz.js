@@ -200,7 +200,7 @@ export const NAMAZ_STEPS = [
     arabic: "ٱللَّهُمَّ أَنتَ ٱلسَّلَامُ وَمِنكَ ٱلسَّلَامُ، تَبَارَكْتَ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ",
     translit: "Allahumma Antas-Salam wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram.",
     meaning: "O Allah, You are Peace and from You is peace. Blessed are You, O Possessor of majesty and honour.",
-    source: "Muslim 591",
+    source: "Muslim 592",
   },
   {
     id: "after-tahlil",

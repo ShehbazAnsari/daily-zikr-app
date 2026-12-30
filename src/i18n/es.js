@@ -1338,7 +1338,7 @@ export default [
   /* 1334 */ "Vuelve pronto a casa cuando termines lo que fuiste a hacer.",
   /* 1335 */ "Al volver, reza primero dos rak'as en la mezquita.",
   /* 1336 */ "Al subir a un vehículo",
-  /* 1337 */ "En el nombre de Allah, alabado sea Allah. Glorificado sea Quien puso esto a nuestro servicio, pues no habríamos podido hacerlo nosotros; y a nuestro Señor hemos de volver.",
+  /* 1337 */ "En el nombre de Allah, alabado sea Allah. Glorificado sea Quien puso esto a nuestro servicio, pues no habríamos podido hacerlo nosotros; y a nuestro Señor hemos de volver. Alabado sea Allah (tres veces). Allah es el Más Grande (tres veces). Gloria a Ti. He sido injusto conmigo mismo; perdóname, pues nadie perdona los pecados sino Tú.",
   /* 1338 */ "Dua del viaje",
   /* 1339 */ "Allah es el más Grande (tres veces). Glorificado sea Quien puso esto a nuestro servicio… Oh Allah, Te pedimos en este viaje bondad y piedad, y obras que Te complazcan. Oh Allah, facilítanos este viaje y acórtanos su distancia. Oh Allah, Tú eres el Compañero en el viaje y quien cuida de la familia. Oh Allah, me refugio en Ti de las penurias del viaje, de una visión triste y de encontrar daño en nuestros bienes y familia al volver.",
   /* 1340 */ "Al detenerse en un lugar",

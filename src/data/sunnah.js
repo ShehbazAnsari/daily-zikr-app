@@ -141,9 +141,9 @@ export const SUNNAH_DUAS = {
     {
       id: "clothes-on",
       title: "Putting on clothes",
-      arabic: "ٱلْحَمْدُ لِلَّهِ ٱلَّذِي كَسَانِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+      arabic: "ٱلْحَمْدُ لِلَّهِ ٱلَّذِي كَسَانِي هَٰذَا ٱلثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
       translit:
-        "Alhamdu lillahil-ladhi kasani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah",
+        "Alhamdu lillahil-ladhi kasani hadhath-thawba wa razaqanihi min ghayri hawlin minni wa la quwwah",
       meaning:
         "All praise is for Allah who clothed me with this and provided it for me, without any power or strength of my own.",
       count: 1,
@@ -186,11 +186,11 @@ export const SUNNAH_DUAS = {
       id: "travel-ride",
       title: "Getting on a vehicle",
       arabic:
-        "بِسْمِ ٱللَّهِ، ٱلْحَمْدُ لِلَّهِ، سُبْحَانَ ٱلَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ",
+        "بِسْمِ ٱللَّهِ، ٱلْحَمْدُ لِلَّهِ، سُبْحَانَ ٱلَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ، ٱلْحَمْدُ لِلَّهِ، ٱلْحَمْدُ لِلَّهِ، ٱلْحَمْدُ لِلَّهِ، ٱللَّهُ أَكْبَرُ، ٱللَّهُ أَكْبَرُ، ٱللَّهُ أَكْبَرُ، سُبْحَانَكَ إِنِّي ظَلَمْتُ نَفْسِي فَٱغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ ٱلذُّنُوبَ إِلَّا أَنْتَ",
       translit:
-        "Bismillah, alhamdu lillah, subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila rabbina lamunqalibun",
+        "Bismillah, alhamdu lillah, subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila rabbina lamunqalibun. Alhamdu lillah (3x), Allahu akbar (3x). Subhanaka inni zalamtu nafsi faghfir li, fa innahu la yaghfirudh-dhunuba illa ant",
       meaning:
-        "In the name of Allah, praise be to Allah. Glory be to Him who made this of service to us when we could not have done it ourselves; and to our Lord we shall return.",
+        "In the name of Allah, praise be to Allah. Glory be to Him who made this of service to us when we could not have done it ourselves; and to our Lord we shall return. Praise be to Allah (three times). Allah is the Greatest (three times). Glory be to You. I have wronged myself, so forgive me, for none forgives sins but You.",
       count: 1,
       source: "Abu Dawud 2602 · Tirmidhi 3446",
     },
@@ -240,9 +240,9 @@ export const SUNNAH_DUAS = {
     {
       id: "home-out",
       title: "Leaving home",
-      arabic: "بِسْمِ ٱللَّهِ، تَوَكَّلْتُ عَلَى ٱللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ",
+      arabic: "بِسْمِ ٱللَّهِ، تَوَكَّلْتُ عَلَى ٱللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ",
       translit:
-        "Bismillah, tawakkaltu 'alallah, wa la hawla wa la quwwata illa billah",
+        "Bismillah, tawakkaltu 'alallah, la hawla wa la quwwata illa billah",
       meaning:
         "In the name of Allah. I put my trust in Allah. There is no power and no strength except with Allah.",
       count: 1,
