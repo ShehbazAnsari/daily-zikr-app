@@ -1,6 +1,6 @@
 // The position of each step of the prayer, as a picture: a man or a woman on a prayer rug,
-// by day or by night. All nine positions are on one sheet (design/prayer3d, drawn by our own
-// renderer), and each step shows its own square of it.
+// by day or by night. All nine positions are on one sheet (design/prayer-people, built on the
+// CC0 MakeHuman base), and each step shows its own square of it.
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
