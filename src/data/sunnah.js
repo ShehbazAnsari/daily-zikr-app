@@ -87,11 +87,11 @@ export const SUNNAH_DUAS = {
     {
       id: "sleep-name",
       title: "When lying down",
-      arabic: "بِٱسْمِكَ ٱللَّهُمَّ أَمُوتُ وَأَحْيَا",
-      translit: "Bismika Allahumma amutu wa ahya",
-      meaning: "In Your name, O Allah, I die and I live.",
+      arabic: "ٱللَّهُمَّ بِٱسْمِكَ أَمُوتُ وَأَحْيَا",
+      translit: "Allahumma bismika amutu wa ahya",
+      meaning: "O Allah, in Your name I die and I live.",
       count: 1,
-      source: "Bukhari 6324",
+      source: "Bukhari 6325",
     },
     {
       id: "sleep-guard",
@@ -130,11 +130,11 @@ export const SUNNAH_DUAS = {
     {
       id: "toilet-out",
       title: "After coming out",
-      arabic: "غُفْرَانَكَ",
-      translit: "Ghufranak",
-      meaning: "I ask for Your forgiveness.",
+      arabic: "غُفْرَانَكَ، ٱلْحَمْدُ لِلَّهِ ٱلَّذِىٓ أَذْهَبَ عَنِّى ٱلْأَذَىٰ وَعَافَانِى",
+      translit: "Ghufranak. Alhamdu lillahil-ladhi adhhaba 'annil-adha wa 'afani",
+      meaning: "I ask for Your forgiveness. All praise is for Allah, who took away from me what harms and kept me well.",
       count: 1,
-      source: "Abu Dawud 30 · Tirmidhi 7",
+      source: "Abu Dawud 30 · Ibn Majah 301",
     },
   ],
   sunnah_clothes: [
@@ -252,11 +252,11 @@ export const SUNNAH_DUAS = {
     {
       id: "home-in",
       title: "Entering home",
-      arabic: "بِسْمِ ٱللَّهِ وَلَجْنَا، وَبِسْمِ ٱللَّهِ خَرَجْنَا، وَعَلَىٰ رَبِّنَا تَوَكَّلْنَا",
+      arabic: "ٱللَّهُمَّ إِنِّىٓ أَسْأَلُكَ خَيْرَ ٱلْمَوْلِجِ وَخَيْرَ ٱلْمَخْرَجِ، بِسْمِ ٱللَّهِ وَلَجْنَا، وَبِسْمِ ٱللَّهِ خَرَجْنَا، وَعَلَى ٱللَّهِ رَبِّنَا تَوَكَّلْنَا",
       translit:
-        "Bismillahi walajna, wa bismillahi kharajna, wa 'ala rabbina tawakkalna",
+        "Allahumma inni as'aluka khayral-mawliji wa khayral-makhraji, bismillahi walajna, wa bismillahi kharajna, wa 'alallahi rabbina tawakkalna",
       meaning:
-        "In the name of Allah we enter, in the name of Allah we leave, and in our Lord we trust. Then greet your family.",
+        "O Allah, I ask You for good in coming in and good in going out. In the name of Allah we enter, in the name of Allah we leave, and in Allah, our Lord, we trust. Then greet your family.",
       count: 1,
       source: "Abu Dawud 5096",
     },
