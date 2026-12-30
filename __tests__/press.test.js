@@ -21,3 +21,9 @@ test("every button of the app is that one: React Native's own can lose a tap whi
   }
   expect(JSON.parse(read("package.json")).reanimated.staticFeatureFlags.ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS).toBe(true);
 });
+test("pictures of rain and snow are there only while it rains or snows", () => {
+  const w = read("src/components/Weather.js");
+  expect(w.match(/\{raining \? <Rain /g)).toHaveLength(2);
+  expect(w.match(/\{snowing \? <Snow /g)).toHaveLength(2);
+  expect(w.match(/<(Rain|Snow) src/g)).toHaveLength(4);
+});

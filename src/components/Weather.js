@@ -115,6 +115,19 @@ export function Bank({ src, y, w, secs, amount, most, clock, width, flip }) {
   );
 }
 
+// Whether something that fades has to be there: from the moment it starts until it has faded
+// out. Rain and snow are 29 MB of pictures; under a clear sky they were kept all the same.
+function useThere(on, ms) {
+  const [there, setThere] = useState(on);
+  useEffect(() => {
+    if (on) { setThere(true); return undefined; }
+    const id = setTimeout(() => setThere(false), ms + 200);
+    return () => clearTimeout(id);
+  }, [on, ms]);
+  return on || there;
+}
+const FALL_MS = 2600;
+
 // Rain: a picture of streaks that repeats, sliding down its own slant.
 function Rain({ src, secs, amount, clock, u }) {
   const style = useAnimatedStyle(() => {
@@ -150,8 +163,10 @@ export const WeatherSky = memo(function WeatherSky({ width, height, sky, night, 
   const a = AMOUNT[sky];
   const cloud = useSoft(a.cloud, 3200);
   const dark = useSoft(a.dark, 3200);
-  const rain = useSoft(a.rain, 2600);
-  const snow = useSoft(a.snow, 2600);
+  const rain = useSoft(a.rain, FALL_MS);
+  const snow = useSoft(a.snow, FALL_MS);
+  const raining = useThere(a.rain > 0, FALL_MS);
+  const snowing = useThere(a.snow > 0, FALL_MS);
   const shade = useAnimatedStyle(() => ({ opacity: 0.36 * (Math.round(dark.value * 40) / 40) }));
   const src = night ? "night" : "dark";
   const bank = { clock, width };
@@ -166,8 +181,8 @@ export const WeatherSky = memo(function WeatherSky({ width, height, sky, night, 
       <Fading on={sky === "rain"} style={[styles.abs, onPhoto(width, height, 0, 934.5, 863.4, 590.6)]}>
         <Image source={RINGS} autoplay transition={0} contentFit="fill" style={StyleSheet.absoluteFill} />
       </Fading>
-      <Rain src={ART.rainFar} secs={1.05} amount={rain} clock={clock} u={u} />
-      <Snow src={ART.snowFar} secs={19} amount={snow} clock={clock} u={u} sway={14} />
+      {raining ? <Rain src={ART.rainFar} secs={1.05} amount={rain} clock={clock} u={u} /> : null}
+      {snowing ? <Snow src={ART.snowFar} secs={19} amount={snow} clock={clock} u={u} sway={14} /> : null}
     </View>
   );
 });
@@ -236,8 +251,10 @@ export function restingBeads(half) {
 export const WeatherFront = memo(function WeatherFront({ ref, width, height, sky, clock, scale: s, stringTop, perch }) {
   const u = Math.max(width / 390, height / 844);
   const a = AMOUNT[sky];
-  const rain = useSoft(a.rain, 2600);
-  const snow = useSoft(a.snow, 2600);
+  const rain = useSoft(a.rain, FALL_MS);
+  const snow = useSoft(a.snow, FALL_MS);
+  const raining = useThere(a.rain > 0, FALL_MS);
+  const snowing = useThere(a.snow > 0, FALL_MS);
   const half = width / 2 / s;
   const wet = sky === "rain" || sky === "snow";
   const pools = useMemo(() => {
@@ -264,8 +281,8 @@ export const WeatherFront = memo(function WeatherFront({ ref, width, height, sky
   }), [wet, sky, t0, t1]);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Rain src={ART.rainNear} secs={0.72} amount={rain} clock={clock} u={u} />
-      <Snow src={ART.snowNear} secs={11} amount={snow} clock={clock} u={u} sway={26} />
+      {raining ? <Rain src={ART.rainNear} secs={0.72} amount={rain} clock={clock} u={u} /> : null}
+      {snowing ? <Snow src={ART.snowNear} secs={11} amount={snow} clock={clock} u={u} sway={26} /> : null}
       {pools ? pools.map((bits, p) => bits.map((b, i) => <Bit key={`${sky}${p}-${i}`} b={b} t={p ? t1 : t0} s={s} />)) : null}
     </View>
   );
