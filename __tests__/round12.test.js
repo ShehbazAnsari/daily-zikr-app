@@ -62,7 +62,7 @@ describe("Tasbeeh and tabs", () => {
     const s = read("src/components/TabPages.js");
     expect(Number(s.match(/QUICK_MS = (\d+)/)[1])).toBeGreaterThanOrEqual(400);
     expect(s).toMatch(/if \(quick\) \{[^}]*now\.scale\.setValue\(1\);\s*now\.opacity\.setValue\(1\);/);
-    expect(s).toContain("if (quick) setLook(looks[chosen], 1)");
+    expect(s).toContain("now.opacity.setValue(solid ? 1 : 0)");
     expect(read("src/screens/TasbeehScreen.js")).not.toContain("useIsFocused"); // it would draw the whole page again on every change
   });
   it("endless animations rest while another tab is in front", () => {

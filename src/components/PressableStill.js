@@ -2,7 +2,6 @@ import React, { useRef } from "react";
 import { Animated, Platform, Pressable } from "react-native";
 import * as Haptics from "expo-haptics";
 import PressableScale from "./PressableScale";
-import { ANDROID } from "./androidFace";
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 const native = Platform.OS !== "web";
@@ -30,6 +29,6 @@ function Still({ children, style, onPress, haptic = true, ...rest }) {
   );
 }
 
-// Android moves it the way every other button moves (see androidFace.js).
+// Android moves it the way every other button moves.
 const OnAndroid = (props) => <PressableScale scaleTo={0.965} {...props} />;
-export default ANDROID ? OnAndroid : Still;
+export default Platform.OS === "android" ? OnAndroid : Still;
