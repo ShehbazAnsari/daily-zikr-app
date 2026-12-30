@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, TextInput, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ScrollView, TextInput, StyleSheet, View, useWindowDimensions } from "react-native";
+import Pressable from "../components/Press";
 import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Bar, useOnOpen } from "../door";

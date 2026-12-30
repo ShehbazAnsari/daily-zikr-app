@@ -20,15 +20,19 @@ test("every page behind a tile is made ready, the tab in front first", () => {
   expect(pagesFor("Home", at("2027-01-01")).some((p) => p[1]?.set === "friday")).toBe(true);
 });
 
-test("an Android phone keeps the pages of Duas or of Mothers, never both", () => {
+test("on Android only the few pages opened most wait", () => {
   const names = (l) => new Set(l.map((p) => p[0]));
+  const all = new Set(pagesFor("Home", at("2026-12-29")).map(([n, p]) => n + idOf(p)));
   const v = at("2026-12-29");
-  expect(names(pagesFor("Home", v, true))).toContain("Zakat");
+  for (const tab of ["Home", "Quran", "Tasbeeh", "Duas", "Mothers"]) {
+    const l = pagesFor(tab, v, true);
+    expect(l).toHaveLength(7);
+    l.forEach(([n, p]) => expect(all).toContain(n + idOf(p))); // exactly what a tile opens
+  }
   expect(names(pagesFor("Home", v, true))).not.toContain("MotherTool");
-  expect(names(pagesFor("Mothers", v, true))).not.toContain("Zakat");
-  expect(names(pagesFor("Home", v, true, (n) => n === "MotherTool"))).not.toContain("Zakat"); // nothing is made over again on the way through Home
-  expect(names(pagesFor("Duas", v, true, () => true))).not.toContain("MotherTool");
-  for (const tab of ["Home", "Quran", "Tasbeeh", "Duas", "Mothers"]) expect(pagesFor(tab, v, true).length).toBeLessThanOrEqual(16);
+  expect(names(pagesFor("Mothers", v, true))).not.toContain("Deeds");
+  expect(names(pagesFor("Home", v, true, (n) => n === "MotherTool"))).not.toContain("Deeds"); // nothing is made over again on the way through Home
+  expect(pagesFor("Duas", { ...v, now: new Date("2026-12-29T19:00:00") }, true)[0][1].set).toBe("evening");
 });
 
 test("opening and closing any page moves none of the others", () => {

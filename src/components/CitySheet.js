@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Pressable from "./Press";
 import Text from "./Text";
 import Sheet, { SheetScroll } from "./Sheet";
 import PressableScale from "./PressableScale";

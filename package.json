@@ -66,5 +66,10 @@
       "\\.(webp|png|jpg|jpeg|wav)$": "<rootDir>/__tests__/stubs/file.js",
       "^expo/virtual/env$": "<rootDir>/__tests__/stubs/env.js"
     }
+  },
+  "reanimated": {
+    "staticFeatureFlags": {
+      "ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+    }
   }
 }

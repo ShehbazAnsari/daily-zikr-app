@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
-import { Animated, Platform, Pressable } from "react-native";
+import { Animated, Platform } from "react-native";
+import Pressable from "./Press";
 import * as Haptics from "expo-haptics";
 import PressableScale from "./PressableScale";
 import { ANDROID } from "./androidFace";

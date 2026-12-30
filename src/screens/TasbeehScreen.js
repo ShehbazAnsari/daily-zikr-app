@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import { Modal, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import Pressable from "../components/Press";
 import Text from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
