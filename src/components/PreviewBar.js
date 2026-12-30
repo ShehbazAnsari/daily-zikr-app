@@ -2,7 +2,8 @@
 // clock through the Ramadan journey, so the design can be seen before the
 // dates come. Renders nothing in real builds.
 import React, { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Pressable from "./Press";
 import Text from "./Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLook } from "../state/AppState";

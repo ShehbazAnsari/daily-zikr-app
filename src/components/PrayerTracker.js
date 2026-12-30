@@ -2,7 +2,8 @@
 // 30-night view with prayers, fasts, taraweeh and juz. Tap any day (today or
 // earlier) to fill it in.
 import React, { memo, useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Pressable from "./Press";
 import Text from "./Text";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";

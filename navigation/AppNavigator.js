@@ -1,7 +1,6 @@
 import React, { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "react-native";
 import { NavigationContainer, DefaultTheme, DarkTheme, useIsFocused, useNavigationState } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createReadyStack } from "../src/components/ReadyStack";
 import { HoldWhileAway, useLook } from "../src/state/AppState";
 import TabBar from "../src/components/TabBar";
@@ -34,22 +33,18 @@ import { navRef, watchWidgetTaps } from "../src/widgetOpen";
 // Every inner page goes back with a left-to-right swipe (the reader keeps
 // its own swipes for turning pages). All but the Mushaf are made before they are asked for
 // (see Ready.js); one tapped sooner comes up in its own colours and its content follows.
-// Android makes a page when it is asked for, in the phone's own stack: keeping them all ready
-// made a middling phone lag everywhere (see ReadyStack.js).
-const ANDROID = Platform.OS === "android";
-const page = (Screen, tone) => (ANDROID ? withSwipeBack(Screen, tone) : ready(withSwipeBack(Screen), tone));
-const Settings = page(SettingsScreen, "Home");
-const Adhkar = page(AdhkarScreen, "Duas");
-const Names = page(NamesScreen, "Duas");
-const Prayer = page(PrayerScreen, "Duas");
-const MotherTool = page(MotherToolScreen, "Mothers");
-const Ramadan = page(RamadanScreen, "Duas");
-const Deeds = page(DeedsScreen, "Home");
-const Zakat = page(ZakatScreen, "Duas");
-const Sunnah = page(SunnahScreen, "Duas");
-const NamazGuide = page(NamazGuideScreen, "Duas");
-const Reader = ANDROID ? ReaderScreen : ready(ReaderScreen);
-const Qibla = page(QiblaScreen, "Qibla");
+const Settings = ready(withSwipeBack(SettingsScreen), "Home");
+const Adhkar = ready(withSwipeBack(AdhkarScreen), "Duas");
+const Names = ready(withSwipeBack(NamesScreen), "Duas");
+const Prayer = ready(withSwipeBack(PrayerScreen), "Duas");
+const MotherTool = ready(withSwipeBack(MotherToolScreen), "Mothers");
+const Ramadan = ready(withSwipeBack(RamadanScreen), "Duas");
+const Deeds = ready(withSwipeBack(DeedsScreen), "Home");
+const Zakat = ready(withSwipeBack(ZakatScreen), "Duas");
+const Sunnah = ready(withSwipeBack(SunnahScreen), "Duas");
+const NamazGuide = ready(withSwipeBack(NamazGuideScreen), "Duas");
+const Reader = ready(ReaderScreen);
+const Qibla = ready(withSwipeBack(QiblaScreen), "Qibla");
 
 // The five tabs stay in memory; the ones not on screen stand still.
 // A tab other than Home is drawn in small pieces that give way to a finger
@@ -79,11 +74,7 @@ const TasbeehTab = asTab(TasbeehScreen);
 const DuasTab = asTab(DuasScreen);
 const MothersTab = asTab(MothersScreen);
 
-const Stack = ANDROID ? createNativeStackNavigator() : createReadyStack();
-// Android's stack puts the page you came from away, so our swipe back uncovered an empty screen.
-// Opened like this, that page stays where it was, under the new one.
-const below = ANDROID ? { presentation: "transparentModal", contentStyle: { backgroundColor: "transparent" } } : undefined;
-const rise = ANDROID ? { animation: "fade_from_bottom" } : undefined;
+const Stack = createReadyStack();
 const byParams = ({ params }) => idOf(params); // the page made ready for exactly this tile
 const Tabs = createTabPages();
 
@@ -118,23 +109,23 @@ export default function AppNavigator() {
   useEffect(() => () => { stop.current?.(); stop.current = null; }, []);
   return (
     <NavigationContainer ref={navRef} theme={theme} onReady={listen}>
-      <Stack.Navigator screenOptions={ANDROID ? { headerShown: false, freezeOnBlur: false, animation: "slide_from_right", animationDuration: 220, contentStyle: { backgroundColor: colors.bg } } : undefined}>
+      <Stack.Navigator>
         <Stack.Screen name="Main" component={MainTabs} />
-        <Stack.Screen name="Reader" getId={byParams} component={Reader} options={rise} />
-        <Stack.Screen name="Mushaf" component={MushafScreen} options={rise} />
-        <Stack.Screen name="Settings" getId={byParams} component={Settings} options={below} />
-        <Stack.Screen name="Adhkar" getId={byParams} component={Adhkar} options={below} />
-        <Stack.Screen name="Names" getId={byParams} component={Names} options={below} />
-        <Stack.Screen name="Prayer" getId={byParams} component={Prayer} options={below} />
-        <Stack.Screen name="MotherTool" getId={byParams} component={MotherTool} options={below} />
-        <Stack.Screen name="Ramadan" getId={byParams} component={Ramadan} options={below} />
-        <Stack.Screen name="Deeds" getId={byParams} component={Deeds} options={below} />
-        <Stack.Screen name="Zakat" getId={byParams} component={Zakat} options={below} />
-        <Stack.Screen name="Sunnah" getId={byParams} component={Sunnah} options={below} />
-        <Stack.Screen name="NamazGuide" getId={byParams} component={NamazGuide} options={below} />
-        <Stack.Screen name="Qibla" getId={byParams} component={Qibla} options={below} />
+        <Stack.Screen name="Reader" getId={byParams} component={Reader} />
+        <Stack.Screen name="Mushaf" component={MushafScreen} />
+        <Stack.Screen name="Settings" getId={byParams} component={Settings} />
+        <Stack.Screen name="Adhkar" getId={byParams} component={Adhkar} />
+        <Stack.Screen name="Names" getId={byParams} component={Names} />
+        <Stack.Screen name="Prayer" getId={byParams} component={Prayer} />
+        <Stack.Screen name="MotherTool" getId={byParams} component={MotherTool} />
+        <Stack.Screen name="Ramadan" getId={byParams} component={Ramadan} />
+        <Stack.Screen name="Deeds" getId={byParams} component={Deeds} />
+        <Stack.Screen name="Zakat" getId={byParams} component={Zakat} />
+        <Stack.Screen name="Sunnah" getId={byParams} component={Sunnah} />
+        <Stack.Screen name="NamazGuide" getId={byParams} component={NamazGuide} />
+        <Stack.Screen name="Qibla" getId={byParams} component={Qibla} />
       </Stack.Navigator>
-      {ANDROID ? null : <Keeper />}
+      <Keeper />
     </NavigationContainer>
   );
 }

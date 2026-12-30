@@ -1,7 +1,8 @@
 // A small popup in the middle of the screen: a gold-framed card that
 // gently zooms in. For short notes (not for choices or long content).
 import React from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
+import Pressable from "./Press";
 import Text from "./Text";
 import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";

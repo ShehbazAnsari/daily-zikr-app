@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable } from "react-native";
+import Pressable from "./Press";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
 
